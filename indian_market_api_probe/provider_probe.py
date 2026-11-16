@@ -23,39 +23,20 @@ from urllib.parse import urlencode
 
 import requests
 
+import qualification as qual
+from qualification import redact, redact_text  # noqa: F401 (redact re-exported for tests)
+
 try:
     from dotenv import load_dotenv
     load_dotenv()
 except ImportError:
     pass
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 DEFAULT_SYMBOLS = ["RELIANCE", "TCS", "INFY"]
 DEFAULT_UPSTOX_KEYS = ["NSE_EQ|INE002A01018", "NSE_INDEX|Nifty 50"]
-REDACT_KEYS = {
-    "token", "access_token", "authorization", "api_key", "apikey", "api_secret",
-    "secret", "secret_key", "sessiontoken", "session_token", "api_session",
-    "x-sessiontoken", "x-appkey", "x-checksum", "checksum",
-}
-
-
 def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
-
-
-def redact(value: Any, key: str = "") -> Any:
-    """Redact secrets from nested provider responses before writing reports."""
-    if key.lower().replace("-", "_") in REDACT_KEYS or key.lower() in REDACT_KEYS:
-        return "<REDACTED>"
-    if isinstance(value, dict):
-        return {str(k): redact(v, str(k)) for k, v in value.items()}
-    if isinstance(value, list):
-        return [redact(v, key) for v in value]
-    if isinstance(value, str):
-        # Catch bearer tokens if an error message unexpectedly echoes one.
-        value = re.sub(r"(?i)(Bearer\s+)[A-Za-z0-9._~+/=-]+", r"\1<REDACTED>", value)
-        return value
-    return value
 
 
 def safe_json_response(response: requests.Response) -> dict[str, Any]:
@@ -85,9 +66,11 @@ def request_json(
     json_body: dict[str, Any] | None = None,
     data: str | bytes | None = None,
     timeout: int = 15,
+    role: str = qual.ROLE_REST,
 ) -> dict[str, Any]:
     item: dict[str, Any] = {
         "name": name,
+        "role": role,
         "method": method,
         "url": url,
         "params": params or {},
@@ -112,7 +95,7 @@ def request_json(
         item["application_status"] = app_status
         item["ok"] = bool(response.ok and not app_failed)
     except Exception as exc:
-        item.update({"ok": False, "error": f"{type(exc).__name__}: {exc}"})
+        item.update({"ok": False, "error": redact_text(f"{type(exc).__name__}: {exc}")})
     item["finished_at"] = now_iso()
     provider.setdefault("requests", []).append(item)
     return item
@@ -174,7 +157,7 @@ def gro_w_auth_token(session: requests.Session, result: dict[str, Any]) -> str |
         if isinstance(safe_body, dict) and "token" in safe_body:
             safe_body["token"] = "<REDACTED>"
         result.setdefault("requests", []).append({
-            "name": "Generate daily Groww access token", "method": "POST",
+            "name": "Generate daily Groww access token", "role": qual.ROLE_AUTH, "method": "POST",
             "url": "https://api.groww.in/v1/token/api/access",
             "request_body": {"key_type": "approval", "timestamp": timestamp, "checksum": "<REDACTED>"},
             "started_at": started, "finished_at": now_iso(),
@@ -185,7 +168,7 @@ def gro_w_auth_token(session: requests.Session, result: dict[str, Any]) -> str |
             return str(token_value)
     except Exception as exc:
         result.setdefault("requests", []).append({
-            "name": "Generate daily Groww access token", "method": "POST",
+            "name": "Generate daily Groww access token", "role": qual.ROLE_AUTH, "method": "POST",
             "url": "https://api.groww.in/v1/token/api/access", "started_at": started,
             "finished_at": now_iso(), "ok": False, "error": f"{type(exc).__name__}: {exc}",
         })
@@ -240,7 +223,7 @@ def run_groww(symbols: list[str], result: dict[str, Any]) -> None:
             }, headers=headers,
         )
     ok_count = sum(1 for x in result["requests"] if x.get("ok"))
-    result["status"] = "SUCCESS" if ok_count else "REQUESTS_FAILED"
+    result["status"] = "TRANSPORT_OK" if ok_count else "REQUESTS_FAILED"
 
 
 # --- ICICI Breeze ---
@@ -276,7 +259,7 @@ def run_icici(symbols: list[str], stream_seconds: int, result: dict[str, Any]) -
         session_key = success.get("session_token") if isinstance(success, dict) else None
         safe_customer_body = redact(customer_body)
         result.setdefault("requests", []).append({
-            "name": "Exchange Breeze API_Session for CustomerDetails session token",
+            "name": "Exchange Breeze API_Session for CustomerDetails session token", "role": qual.ROLE_AUTH,
             "method": "GET", "url": "https://api.icicidirect.com/breezeapi/api/v1/customerdetails",
             "request_body": {"SessionToken": "<REDACTED>", "AppKey": "<REDACTED>"},
             "started_at": cust_started, "finished_at": now_iso(),
@@ -287,7 +270,7 @@ def run_icici(symbols: list[str], stream_seconds: int, result: dict[str, Any]) -
     except Exception as exc:
         cust_ok, session_key = False, None
         result.setdefault("requests", []).append({
-            "name": "Exchange Breeze API_Session for CustomerDetails session token",
+            "name": "Exchange Breeze API_Session for CustomerDetails session token", "role": qual.ROLE_AUTH,
             "method": "GET", "url": "https://api.icicidirect.com/breezeapi/api/v1/customerdetails",
             "started_at": cust_started, "finished_at": now_iso(), "ok": False,
             "error": f"{type(exc).__name__}: {exc}",
@@ -356,7 +339,7 @@ def run_icici(symbols: list[str], stream_seconds: int, result: dict[str, Any]) -
                 sio.emit("leave", script_codes)
             sio.disconnect()
             result["stream"] = {
-                "status": "SUCCESS" if frames else "CONNECTED_NO_TICKS",
+                "status": "FRAMES_RECEIVED" if frames else "CONNECTED_NO_TICKS",
                 "endpoint": "https://breezeapi.icicidirect.com/ (Socket.IO path: ohlcvstream)",
                 "channel": channel,
                 "script_codes": script_codes,
@@ -364,13 +347,13 @@ def run_icici(symbols: list[str], stream_seconds: int, result: dict[str, Any]) -
                 "frames": frames,
             }
         except Exception as exc:
-            message = str(exc)
+            message = redact_text(str(exc))
             if "uri" in locals() and uri:
-                message = message.replace(uri, "<REDACTED_ONE_TIME_WEBSOCKET_URL>")
+                message = message.replace(uri, qual.REDACTED_URL)
             result["stream"] = {"status": "FAILED", "error": f"{type(exc).__name__}: {message}"}
 
     ok_count = sum(1 for x in result["requests"] if x.get("ok"))
-    result["status"] = "SUCCESS" if ok_count else "REQUESTS_FAILED"
+    result["status"] = "TRANSPORT_OK" if ok_count else "REQUESTS_FAILED"
 
 
 # --- Upstox V3 protobuf wire decoder ---
@@ -518,7 +501,7 @@ def run_upstox(symbols: list[str], instrument_keys: list[str], stream_seconds: i
                 "https://api.upstox.com/v2/instruments/search",
                 params={"query": symbol, "exchanges": "NSE", "segments": "EQ",
                         "instrument_types": "EQ", "page_number": 1, "records": 20},
-                headers=headers,
+                headers=headers, role=qual.ROLE_INSTRUMENT,
             )
             search_body = search_item.get("body", {})
             matches = search_body.get("data", []) if isinstance(search_body, dict) else []
@@ -583,7 +566,7 @@ def run_upstox(symbols: list[str], instrument_keys: list[str], stream_seconds: i
                 if isinstance(safe_data, dict) and "authorized_redirect_uri" in safe_data:
                     safe_data["authorized_redirect_uri"] = "<REDACTED_ONE_TIME_WEBSOCKET_URL>"
             result.setdefault("requests", []).append({
-                "name": "Authorize Upstox Market Data Feed V3", "method": "GET",
+                "name": "Authorize Upstox Market Data Feed V3", "role": qual.ROLE_WS_AUTH, "method": "GET",
                 "url": "https://api.upstox.com/v3/feed/market-data-feed/authorize",
                 "request_headers": {"Accept": "application/json", "Authorization": "<REDACTED>"},
                 "started_at": auth_started, "finished_at": now_iso(),
@@ -594,6 +577,8 @@ def run_upstox(symbols: list[str], instrument_keys: list[str], stream_seconds: i
                 result["stream"] = {"status": "AUTH_FAILED", "detail": "No authorized_redirect_uri returned."}
             else:
                 ws_file = output_dir / "upstox_market_data_v3.ndjson"
+                run_id = str(uuid.uuid4())
+                summary_frames: list[dict[str, Any]] = []
                 frame_count = 0
                 raw_byte_count = 0
                 deadline = time.monotonic() + stream_seconds
@@ -619,7 +604,10 @@ def run_upstox(symbols: list[str], instrument_keys: list[str], stream_seconds: i
                                 decoded = decode_upstox_frame(raw)
                             except Exception as decode_exc:
                                 decoded = {"decode_error": f"{type(decode_exc).__name__}: {decode_exc}"}
+                        decoded = redact(decoded)
+                        summary_frames.append({"received_monotonic": time.monotonic(), "decoded": decoded})
                         event = {
+                            "run_id": run_id,
                             "received_at": now_iso(),
                             "frame_number": frame_count + 1,
                             "raw_payload_base64": base64.b64encode(raw).decode("ascii"),
@@ -631,7 +619,9 @@ def run_upstox(symbols: list[str], instrument_keys: list[str], stream_seconds: i
                         frame_count += 1
                         raw_byte_count += len(raw)
                 result["stream"] = {
-                    "status": "SUCCESS" if frame_count else "CONNECTED_NO_FRAMES",
+                    "status": "FRAMES_RECEIVED" if frame_count else "CONNECTED_NO_FRAMES",
+                    "run_id": run_id,
+                    "summary": qual.summarize_frames(summary_frames),
                     "mode": "full",
                     "instrument_keys": instrument_keys,
                     "duration_seconds": stream_seconds,
@@ -641,13 +631,13 @@ def run_upstox(symbols: list[str], instrument_keys: list[str], stream_seconds: i
                     "decoded_schema_note": "Known V3 fields are decoded; unknown field numbers are retained in decoded._unknown_fields and complete original frames are preserved as base64/hex.",
                 }
         except Exception as exc:
-            message = str(exc)
+            message = redact_text(str(exc))
             if "uri" in locals() and uri:
-                message = message.replace(uri, "<REDACTED_ONE_TIME_WEBSOCKET_URL>")
+                message = message.replace(uri, qual.REDACTED_URL)
             result["stream"] = {"status": "FAILED", "error": f"{type(exc).__name__}: {message}"}
     ok_count = sum(1 for x in result["requests"] if x.get("ok"))
     if result["status"] != "AUTH_FAILED":
-        result["status"] = "SUCCESS" if ok_count else "REQUESTS_FAILED"
+        result["status"] = "TRANSPORT_OK" if ok_count else "REQUESTS_FAILED"
 
 
 def main() -> int:
@@ -715,8 +705,12 @@ def main() -> int:
             result["status"] = "FAILED"
             result["fatal_error"] = f"{type(exc).__name__}: {exc}"
         result["finished_at"] = now_iso()
+        result["transport_status"] = result["status"]
+        result["qualification"] = qual.qualify(result)
+        result["status"] = result["qualification"]["overall"]
         request_ok = sum(1 for r in result.get("requests", []) if r.get("ok"))
-        print(f"[{name}] status={result['status']} | successful HTTP requests={request_ok}/{len(result.get('requests', []))} | stream={result.get('stream', {}).get('status')}")
+        q = result["qualification"]
+        print(f"[{name}] overall={q['overall']} auth={q['authentication']} rest={q['rest_data']} ws={q['websocket_connection']}/{q['websocket_payload']} active_session={q['active_session_quality']} rights={q['use_rights']} | successful HTTP requests={request_ok}/{len(result.get('requests', []))} | stream={result.get('stream', {}).get('status')}")
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     report_path = output_dir / f"provider_probe_{stamp}.json"
