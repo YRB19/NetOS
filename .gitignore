@@ -16,3 +16,6 @@ htmlcov/
 # Slice 10 (Operator Console)
 .demo-artifacts/
 frontend/node_modules/
+
+# raw market-data captures (provider data; keep private)
+data/live/captures/
