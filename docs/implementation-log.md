@@ -223,3 +223,20 @@ by redaction (normalisation now strips enums at every depth); reconciliation-req
 **Found by existing guards and fixed (guards not weakened):** (1) `research` may not import `observability` -> split into neutral `prediction_ledger/` leaf (ADR-26); (2) execution path may not import `urllib` -> endpoint guard uses a strict regex; (3) duplicate class names across packages -> renamed (`PredictionEventType`, `Confirmatory*`).
 **Blocked by design:** US internal execution (India-only cost estimate, ADR-25). **Not verified (no network):** every provider, platform, entitlement and right.
 **Not done:** governance/promotion, real adapters, real AI predictions, console panel, any live data-shadow session or performance claim.
+
+
+## 2026-11-12 - Slice 13A Indian market-data provider qualification & roadmap freeze
+**Baseline:** uploaded tree, git HEAD `87b9973` (branch main; Slice 11-13 work uncommitted, nothing committed here); 1211 unittest OK (180 s), import-graph 0 violations; probe tests 2 OK.
+**Inspected:** probe source and README, two operator reports in `indian_market_api_probe/reports/` (Groww, Upstox REST), `markets/readiness.py`, ADR-25..28, slice status. WebSocket reports and NDJSON were NOT in the repository; their facts come from the operator brief.
+**Defects found:** probe reported Groww `SUCCESS` when only token generation worked; `authorized_redirect_uri` was redacted only by an ad hoc block (exceptions/NDJSON paths unguarded); NDJSON could not separate runs; "SUCCESS" stream label for after-hours frames.
+**Changed:** `indian_market_api_probe/qualification.py` (new), `provider_probe.py` (v1.1.0), README, tests (+29: aggregation 15, redaction 7, decoder market-info 3, records 4). Docs: `docs/provider-qualification/*`, `docs/roadmap/*`, feasibility, status.
+**Research:** official Upstox Analytics Token and Market Data Feed V3 pages retrieved by search; Groww/ICICI mostly third-party text; no official Terms pages retrieved. Everything marked unverified where unverified.
+**Not done:** active-session test, use-rights request, 13B+ work, no ADR needed.
+
+
+## 2026-11-13 - Slice 13B generic market-data infrastructure
+**Baseline:** 1211 unittest OK, import graph clean (13A end state). **Added:** data/live/{quote,feed_contract,upstox_v3,capture,feed_pipeline}.py, feed_transports/, tools/upstox_feed_capture.py, ADR-29, import rules (+packages registered in graph.py/checker.py), tests/slice13b (47 tests), docs/market-data-feed.md, .gitignore captures. **Evidence class:** unit + synthetic integration only; frames are encoder-built, not provider recordings. **Not done:** live/active-session run, threshold selection, real authorize/connect exercise.
+
+
+## 2026-11-13 - Slice 13C jurisdiction-neutral costs & Indian internal paper broker
+**Baseline:** 1258 unittest OK (13B end state). **Added:** shared/costs/neutral.py, markets/cost_registry.py, risk_execution/broker/adapters/paper_internal.py, simulation/multi_market/paper_feed.py, rule `risk_execution -X-> data.live|feed_transports`, ADR-30, docs/internal-paper-broker.md, cost-model.md update, tests/slice13c. **Unchanged by design:** shared/costs/calculator.py, schedule.py, models.py, SimulatedBrokerAdapter (only +3 lines: `_make_fill` factory so Fill construction stays in simulated.py), simulation/runner.py. **Evidence class:** unit + synthetic integration (encoder-built frames).

@@ -127,9 +127,24 @@ The Upstox decoder covers the main V3 schema fields: LTPC, depth quotes, OHLC in
 - Upstox Instrument Search: https://upstox.com/developer/api-documentation/instrument-search/
 - Upstox Market Data Feed V3: https://upstox.com/developer/api-documentation/v3/get-market-data-feed/
 
+## 5a. Probe 1.1.0 changes (Slice 13A)
+
+- **Status is no longer one word.** Each provider result carries `qualification` with separate dimensions (authentication,
+  instrument resolution, REST data, WebSocket authorization/connection/payload, active-session quality, use rights) and an
+  `overall`. Legacy transport result is kept as `transport_status`. A provider whose token works but whose data calls all fail is
+  `AUTHENTICATION_OK` + `REST_DATA_BLOCKED` + `NOT_QUALIFIED`. See `docs/provider-qualification/README.md`.
+- **Session awareness.** The WebSocket summary (`stream.summary`) records market-info segment status, per-instrument frame counts,
+  distinct timestamps, interval distribution, LTP changes and empty depth levels. `CLOSING_END`/`NORMAL_CLOSE` is classed
+  `AFTER_HOURS_FEED_PAYLOAD_OBSERVED`, never active-session evidence. No freshness threshold is applied.
+- **Redaction.** One-time authorization URLs (`authorized_redirect_uri` / `authorizedRedirectUri`, any `wss://` URL, `code=` and
+  token query parameters), Authorization headers, cookies, tokens and secrets are redacted in the JSON report, NDJSON decoded
+  payloads, exceptions and console output. Raw frame bytes (base64/hex) are kept; they carry no credentials.
+- NDJSON events now include a `run_id`; repeated runs append to the same file.
+- Existing reports are untouched (none of the two reports in `reports/` contained a one-time URL). `reports/*` is git-ignored.
+
 ## 6. Local self-tests (no credentials or network required)
 
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -v   # run from this directory
 python -m py_compile provider_probe.py
 ```

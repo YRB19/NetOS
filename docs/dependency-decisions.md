@@ -131,3 +131,30 @@ Frozen `ApprovedIntent`; deterministic platform-scoped client order id; unknown 
 
 ### ADR-28 — Readiness requires cited primary sources
 A lane/branch is `OPERATIONAL`/`AVAILABLE` only if every required check is `VERIFIED` with a primary-source reference and access date. Shipped defaults verify nothing, so nothing is operational.
+
+
+## ADR-29 — Provider-neutral market-data feed layer; transports as a leaf package (Slice 13B, 2026-11-13)
+**Context.** 13A left Upstox as a provisional candidate with after-hours evidence only. 13B needs a feed layer that survives a provider
+change and cannot give strategy, risk, research or execution code any path to a socket, a credential or a provider schema.
+**Decision.** (1) `data.live.quote.QuoteObservation` is the canonical tick/quote record (no provider vocabulary; event / available /
+ingestion times separate; UTC). (2) `data.live.feed_contract` holds the provider-neutral contracts (frames, transport events, bounded
+`ReconnectPolicy`, fail-closed `FeedSupervisor`); the supervisor has no default thresholds. (3) `data.live.upstox_v3` is the pure
+decoder + mapper (injected clock, no network); provider fields stop there. (4) `feed_transports/` is a new LEAF package (same pattern
+as ADR-22 `model_providers`): the only place that opens HTTP/WebSocket connections or reads tokens; no plane may import it, it may import
+only `data.live` contracts, `markets`, `shared`. Composition lives in `tools/`. (5) Raw bytes are captured (hash-chained) BEFORE mapping;
+replay must reproduce identical observations. (6) Existing `QualityEngine`/`ObservationStore` are reused via `candle_to_live_observation`
+and `to_quality_feed_event`; nothing in the bar pipeline changed.
+**Consequences.** Import-graph rules added (`feed_transports` leaf; `data.live.upstox_v3` unreachable from intelligence, risk_execution,
+research, observability, simulation, governance, console_api, domain, markets, prediction_ledger, model_providers). A second provider is a new
+mapper + transport; nothing downstream changes. A capture file contains provider market data and is git-ignored.
+**Not decided.** Staleness/silence thresholds and reconnect budget (must come from an active-session capture); the I1/1d candle timestamp
+semantics; the `ltt` epoch unit (assumed ms, configurable, flagged on every quote); provider approval (13A rights gate still open).
+
+
+## ADR-30 — Jurisdiction-neutral cost breakdown and Indian internal paper broker (Slice 13C, 2026-11-13)
+**Decision.** (1) Costs are exposed through `NeutralCostBreakdown` (named components) wrapping, never replacing, the India calculator; V1/V2 outputs are
+frozen by golden tests. (2) `markets.cost_registry.neutral_cost_model` is the sole lane->cost lookup and enforces jurisdiction/currency. (3) The Indian
+internal paper broker extends the existing simulated broker's lifecycle and swaps only the fill engine for a tick/depth model with explicit, versioned,
+required assumptions. (4) The broker consumes `MarketTick` defined inside `risk_execution`; `simulation.multi_market.paper_feed` converts 13B quotes; new rule
+`risk_execution -X-> data.live, feed_transports`. (5) No external call of any kind. **Not decided:** calibration of latency/slippage/participation; TR-5
+trade type; US internal broker and verified US schedule (13F); readiness flags for lane status are NOT flipped by this ADR (India data source still unverified).

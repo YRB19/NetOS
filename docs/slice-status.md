@@ -156,3 +156,30 @@ Backend, API, CSP, risk rules, strategy and storage untouched; no Slice 11 work;
 **Status: INFRASTRUCTURE COMPLETE; NO LANE OPERATIONAL; NOT an evidence slice.** Lane registry and per-lane readiness, live-observation capture with quality engine and tamper-evident store, hash-chained AI prediction ledger, independent read-only evaluator with coverage/INSUFFICIENT_SAMPLE handling, per-market confirmatory protocol machinery, contained external-paper mirror (mock only), 8-session matrix, per-lane reports with no combined performance. Details: `docs/multi-market-shadow.md`, `docs/market-source-feasibility.md`.
 **Lane status (shipped defaults):** IN data `BLOCKED`, internal `ENGINEERING_ONLY`, external `BLOCKED`; US data `ENGINEERING_ONLY`, internal `BLOCKED` (ADR-25), external `MOCK_ONLY`.
 **Still true:** Slice 12 Outcome B (inconclusive) unchanged; no real data source, platform or AI prediction; Governance & Promotion not implemented (not in this brief).
+
+
+## Slice 13A — Indian Market-Data Provider Qualification & Roadmap Freeze (2026-11-12)
+**Status: PARTIALLY COMPLETE.** Done: repository/roadmap inspection and reconciliation (`docs/roadmap/`), provider evidence classified
+per dimension (`docs/provider-qualification/`), probe 1.1.0 (separate status dimensions, session-aware stream summary, one-time-URL
+redaction), 31 probe tests, official-documentation review (partial, see below). **Outstanding acceptance items:** (1) active-session
+Upstox capture and review (NSE market closed during this work; after-hours evidence not presented as active-session); (2) written
+use-rights confirmation from Upstox (not yet requested); (3) official Terms-of-Use pages not retrieved; Groww 403 cause unresolved;
+ICICI Breeze untested. **Upstox is `PROVISIONAL_PRIMARY_CANDIDATE`, not operational.** Not started: 13B-13F. No production adapter, no
+internal paper broker, no orders, no profitability claim.
+
+
+## Slice 13B — Generic Multi-Provider Market-Data Infrastructure (2026-11-13)
+**Status: PARTIALLY COMPLETE.** Delivered and tested offline (synthetic Protobuf frames built by a test encoder): neutral `QuoteObservation`, contracts,
+bounded reconnect, fail-closed supervisor, pure Upstox V3 decoder/mapper, hash-chained capture + replay (parity proven), pipeline, Upstox transport
+(fake-socket tested), composition script, ADR-29 + import rules. **Outstanding:** (1) NO real-feed run — adapter has never touched the live
+Upstox socket in an active session (the transport's real `authorize`/`connect` defaults are untested); (2) `ltt`/candle-`ts` units and
+semantics unverified; (3) silence/reconnect thresholds unchosen; (4) 13A use-rights confirmation still open, so Upstox remains
+`PROVISIONAL_PRIMARY_CANDIDATE` and lane readiness is unchanged (`NOT_ESTABLISHED`). 13C-13F not started.
+
+
+## Slice 13C — Jurisdiction-Neutral Costs & Indian Internal Paper Broker (2026-11-13)
+**Status: PARTIALLY COMPLETE.** Delivered: neutral cost breakdown + lane registry (India V1/V2 byte-identical, golden-locked; US adapter, unverified), `InternalPaperBroker`
+(virtual INR, latency/depth/participation/slippage/TTL, independent ledger verification), 13B->broker composition glue, ADR-30 + import rule, 44 tests.
+**Outstanding:** paper assumptions are uncalibrated indicative values; no real-session replay has driven the broker (13B active-session capture still pending); not wired
+into `PipelineHarness`/runner (bar-based runner still uses the original simulated broker, unchanged); lane readiness unchanged (India data source unverified; cost
+schedule not fully verified); US internal path still BLOCKED. 13D-13F not started.
