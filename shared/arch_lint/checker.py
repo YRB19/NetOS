@@ -71,6 +71,7 @@ KNOWN_TOP_LEVEL_PACKAGES = frozenset(
         "model_providers",
         "markets",
         "prediction_ledger",
+        "feed_transports",
     }
 )
 

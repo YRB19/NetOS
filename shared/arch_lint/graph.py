@@ -38,6 +38,7 @@ FIRST_PARTY_TOP_LEVEL = {
     "model_providers",
     "markets",
     "prediction_ledger",
+    "feed_transports",
 }
 
 

@@ -360,3 +360,36 @@ _SLICE13_RULES: tuple[ForbiddenImportRule, ...] = (
     )
 )
 RULES = RULES + _SLICE13_RULES
+
+
+# ---------------------------------------------------------------------------
+# Slice 13B additions — feed transports (ADR-29)
+# ---------------------------------------------------------------------------
+# `feed_transports` is a leaf like `model_providers` (ADR-22): the ONLY package that opens market-data
+# sockets/HTTP. No plane imports it (composition scripts wire it). It may use only the provider-neutral
+# `data.live` contracts, `markets` and `shared`. Provider decoding/mapping (`data.live.upstox_v3`) is pure and
+# must not be reachable from strategy, risk, research, execution, governance or console code.
+_S13B = "Slice 13B / ADR-29: "
+_SLICE13B_RULES: tuple[ForbiddenImportRule, ...] = (
+    tuple(ForbiddenImportRule(src, "feed_transports", _S13B + "transports are a leaf; compose explicitly")
+          for src in ("domain", "data", "intelligence", "risk_execution", "observability", "research", "shared",
+                      "governance", "simulation", "console_api", "model_providers", "markets", "prediction_ledger"))
+    + tuple(ForbiddenImportRule("feed_transports", t, _S13B + "transports hold no strategy/risk/execution/evaluation access")
+            for t in ("intelligence", "risk_execution", "observability", "research", "governance", "simulation",
+                      "console_api", "model_providers", "prediction_ledger", "domain"))
+    + tuple(ForbiddenImportRule(src, "data.live.upstox_v3", _S13B + "provider schema must not leak past the mapper")
+            for src in ("intelligence", "risk_execution", "observability", "research", "governance", "simulation",
+                        "console_api", "domain", "markets", "prediction_ledger", "model_providers"))
+)
+RULES = RULES + _SLICE13B_RULES
+
+# ---------------------------------------------------------------------------
+# Slice 13C additions — internal paper broker (ADR-30)
+# ---------------------------------------------------------------------------
+# The broker consumes provider-neutral ticks defined in risk_execution; only `simulation` composition converts
+# data-layer quotes into ticks. The broker never sees feed code, transports or the data layer.
+_S13C = "Slice 13C / ADR-30: "
+RULES = RULES + tuple(
+    ForbiddenImportRule("risk_execution", t, _S13C + "execution must not import the data/feed layer; simulation composes")
+    for t in ("data.live", "feed_transports")
+)
