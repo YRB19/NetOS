@@ -1,0 +1,25 @@
+{
+  "provider": "Upstox",
+  "evidence_date": "2026-11-12",
+  "authentication": "AUTHENTICATION_OK",
+  "instrument_resolution": "INSTRUMENT_RESOLUTION_OK",
+  "rest_data": "REST_DATA_OK",
+  "websocket_authorization": "WEBSOCKET_AUTH_OK",
+  "websocket_connection": "WEBSOCKET_CONNECTED",
+  "websocket_payload": "AFTER_HOURS_FEED_PAYLOAD_OBSERVED",
+  "active_session_quality": "ACTIVE_SESSION_QUALITY_PENDING",
+  "use_rights": "USE_RIGHTS_PENDING",
+  "overall": "PROVISIONAL_PRIMARY_CANDIDATE",
+  "instrument_keys": {
+    "RELIANCE": "NSE_EQ|INE002A01018",
+    "TCS": "NSE_EQ|INE467B01029",
+    "INFY": "NSE_EQ|INE009A01021"
+  },
+  "open_items": [
+    "active-session capture",
+    "use-rights written confirmation",
+    "per-mode instrument limits",
+    "REST rate limits",
+    "tick-size semantics"
+  ]
+}

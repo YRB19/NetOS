@@ -1,0 +1,15 @@
+{
+  "provider": "Groww",
+  "evidence_date": "2026-11-12",
+  "authentication": "AUTHENTICATION_OK",
+  "rest_data": "REST_DATA_BLOCKED",
+  "rest_data_cause": "UNRESOLVED",
+  "websocket_connection": "NOT_TESTED",
+  "use_rights": "USE_RIGHTS_PENDING",
+  "overall": "NOT_QUALIFIED",
+  "open_items": [
+    "cause of HTTP 403",
+    "subscription status",
+    "support confirmation"
+  ]
+}

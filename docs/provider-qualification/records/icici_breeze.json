@@ -1,0 +1,14 @@
+{
+  "provider": "ICICI Breeze",
+  "evidence_date": "2026-11-12",
+  "authentication": "NOT_TESTED",
+  "account": "ACCOUNT_VERIFICATION_PENDING",
+  "rest_data": "NOT_TESTED",
+  "websocket_connection": "NOT_TESTED",
+  "use_rights": "USE_RIGHTS_PENDING",
+  "overall": "NOT_QUALIFIED",
+  "open_items": [
+    "account verification",
+    "first probe run"
+  ]
+}
