@@ -36,3 +36,14 @@ be described as dual-platform validation.
 Unofficial Investopedia browser wrapper/automation; TradingView page scraping; reverse-engineered exchange
 endpoints; undocumented APIs without permission; live broker endpoints. The repository's boundary test fails
 if Slice 13 sources mention these or import network modules.
+
+
+---
+## Update 2026-11-12 (Slice 13A) - India market data: first operator evidence
+The section "India market data - no source established" above was written without network access. Operator probe evidence now
+exists (see `docs/provider-qualification/`): **Upstox** provisional primary candidate (REST 12/12 OK, V3 WebSocket authorized,
+connected, after-hours payload decoded); **Groww** token OK but all data calls HTTP 403, cause unresolved, not qualified;
+**ICICI Breeze** account verification pending, untested. This does **not** change the lane status: the shipped default stays
+`NOT_ESTABLISHED`/`BLOCKED` until active-session quality and written use-rights confirmation exist and each required check is
+`VERIFIED` with a primary-source reference and access date (ADR-28). India external paper: unchanged, not required for the
+internal-paper pilot.
