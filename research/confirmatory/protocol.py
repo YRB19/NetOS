@@ -10,6 +10,8 @@ from pathlib import Path
 
 from markets.lane import MarketLane
 from prediction_ledger.models import Designation
+from shared.time.clock import is_utc
+from shared.versioning.atomic_json import write_json_atomic
 from shared.versioning.content_hash import hash_json_stable
 
 
@@ -80,8 +82,8 @@ class ConfirmatoryProtocolRegistry:
             if json.loads(path.read_text())["protocol_hash"] != h:
                 raise ProtocolDrift("protocol already frozen with different content")
             return h
-        path.write_text(json.dumps({"protocol_hash": h, "frozen_at": frozen_at.isoformat(),
-                                    "protocol": p.to_dict()}, sort_keys=True, indent=1))  # fmt: skip
+        write_json_atomic(path, {"protocol_hash": h, "frozen_at": frozen_at.isoformat(),
+                                 "protocol": p.to_dict()})
         return h
 
     def frozen_at(self, protocol_id: str) -> datetime:
@@ -130,7 +132,11 @@ class VariantLedger:
 
 
 class ConfirmatoryHoldoutRegistry:
-    """Per-market holdout exposure. Exposure in one market never changes another's."""
+    """Per-market immutable closed windows and monotonic exposure (single writer).
+
+    Reopening or redeclaring never makes inspected data untouched. Persistence is atomic;
+    a governed session's single-writer lock is still required for simultaneous processes.
+    """
 
     def __init__(self, root: Path | str, lane: MarketLane):
         self.lane = lane
@@ -138,21 +144,55 @@ class ConfirmatoryHoldoutRegistry:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.data = json.loads(self.path.read_text()) if self.path.exists() else {}
 
-    def _save(self) -> None:
-        self.path.write_text(json.dumps(self.data, sort_keys=True, indent=1))
+    def _reload(self) -> dict:
+        self.data = json.loads(self.path.read_text()) if self.path.exists() else {}
+        return self.data
+
+    @staticmethod
+    def _validate_window(start: datetime, end: datetime) -> None:
+        if not is_utc(start) or not is_utc(end) or end <= start:
+            raise ConfirmatoryProtocolError("holdout requires UTC start < end")
+
+    def _save(self, data: dict) -> None:
+        write_json_atomic(self.path, data)
+        self.data = data  # memory advances only after the replacement succeeds
 
     def declare(self, holdout_id: str, start: datetime, end: datetime) -> None:
-        self.data[holdout_id] = {"start": start.isoformat(), "end": end.isoformat(), "exposed": False, "why": ""}
-        self._save()
+        self._validate_window(start, end)
+        if not holdout_id or not holdout_id.strip():
+            raise ConfirmatoryProtocolError("holdout id must be non-empty")
+        data = self._reload()
+        if holdout_id in data:
+            old = data[holdout_id]
+            if (
+                datetime.fromisoformat(old["start"]) != start
+                or datetime.fromisoformat(old["end"]) != end
+            ):
+                raise ConfirmatoryProtocolError(
+                    "holdout already declared with different boundaries"
+                )
+            return
+        self._save({**data, holdout_id: {
+            "start": start.isoformat(), "end": end.isoformat(), "exposed": False, "why": "",
+        }})
 
     def mark_exposed(self, holdout_id: str, why: str) -> None:
-        self.data[holdout_id].update(exposed=True, why=why)
-        self._save()
+        data = self._reload()
+        if holdout_id not in data:
+            raise ConfirmatoryProtocolError("cannot expose an undeclared holdout")
+        if not why.strip():
+            raise ConfirmatoryProtocolError("exposure requires a reason")
+        if data[holdout_id]["exposed"]:
+            return  # preserve the original exposure and its reason
+        self._save({**data, holdout_id: {**data[holdout_id], "exposed": True, "why": why}})
 
     def overlaps_exposed(self, start: datetime, end: datetime) -> bool:
+        self._validate_window(start, end)
         return any(
-            h["exposed"] and datetime.fromisoformat(h["start"]) < end and start < datetime.fromisoformat(h["end"])
-            for h in self.data.values()
+            h["exposed"]
+            and datetime.fromisoformat(h["start"]) <= end
+            and start <= datetime.fromisoformat(h["end"])
+            for h in self._reload().values()
         )  # fmt: skip
 
 
