@@ -21,7 +21,7 @@ from domain.models.research_artifacts import SplitSpec
 from shared.costs.models import TradeType
 from shared.versioning.content_hash import hash_json_stable
 
-HARNESS_VERSION = "research-harness-v1"
+HARNESS_VERSION = "research-harness-v2"
 SUPPORTED_EXECUTION_ASSUMPTIONS = ("NEXT_BAR_OPEN",)
 SUPPORTED_CURRENCY = "INR"
 

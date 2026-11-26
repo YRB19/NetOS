@@ -49,7 +49,6 @@ from research.harness.failures import FailureCategory, ResearchRunFailure, RunSt
 from research.harness.jsonio import jsonable
 from research.harness.metrics import compute_metrics
 from research.harness.portfolio import ResearchPortfolio
-from research.harness.replay import HistoricalReplay
 from research.harness.runner import (
     ResearchHarness,
     UniverseTimeline,
@@ -78,7 +77,7 @@ from simulation.reconcile import reconcile
 from simulation.journaling import RunJournal, portfolio_payload
 from simulation.result import PipelineRunResult
 
-PIPELINE_VERSION = "simulation-pipeline-v1"
+PIPELINE_VERSION = "simulation-pipeline-v2"
 _AUTONOMY = 0  # research simulation only
 
 
@@ -137,7 +136,7 @@ class PipelineHarness(ResearchHarness):
         sv = str(getattr(strategy, "strategy_version_id", "UNKNOWN_STRATEGY"))
         baselines = tuple(baseline_strategy_version_ids or (sv,))
         try:
-            data_version = compute_market_data_snapshot_version(list(market_data))
+            data_version = self._data_snapshot_version(market_data)
         except Exception:  # noqa: BLE001
             data_version = "UNAVAILABLE"
         uni_sched = _safe_universe_schedule(universe_schedule)
@@ -270,7 +269,7 @@ class PipelineHarness(ResearchHarness):
         report["checks_passed"].append("cost_schedule_not_from_future")
 
         timeline = UniverseTimeline(list(universes))
-        replay = HistoricalReplay(market_data)
+        replay = self._make_replay(market_data, report)
         replay.require_instruments(timeline.all_instrument_ids())
         cycles = replay.decision_timestamps(w_start, w_end)
         if not cycles:

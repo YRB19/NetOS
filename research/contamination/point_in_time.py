@@ -201,7 +201,10 @@ class PointInTimeReplay:
 
     def decision_timestamps(self, start: datetime, end: datetime) -> list[datetime]:
         i = bisect_right(self._cycle_ts, end)
-        return [t for t in self._cycle_ts[:i] if t >= start]
+        # This bar-clock replay never backdates a delayed publication into its event-time
+        # cycle. A later eligible cycle can still see it via visible(); arrival-clock
+        # scheduling is a separate live-session concern.
+        return [t for t in self._cycle_ts[:i] if t >= start and self._cycle_avail[t] <= t]
 
     def visible(self, as_of: datetime) -> list[MarketData]:
         return self._ledger.resolve(as_of)

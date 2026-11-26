@@ -148,6 +148,27 @@ class ResearchHarness:
         self._cost_model = CostModel(self._registry)
 
     # ------------------------------------------------------------------ public
+    def _data_snapshot_version(self, market_data: list[MarketData]) -> str:
+        """Shared identity contract for research and execution harnesses."""
+        version = compute_market_data_snapshot_version(list(market_data))
+        if self._availability is not None:
+            version = "pit_" + hash_json_stable([version, self._availability.fingerprint()])[:32]
+        return version
+
+    def _make_replay(
+        self, market_data: list[MarketData], report: dict
+    ) -> HistoricalReplay | PointInTimeReplay:
+        """Every read (features, fills, marks and cycles) uses the same availability policy."""
+        if self._availability is not None:
+            report["point_in_time"] = self._availability.report()
+            return PointInTimeReplay(self._availability)
+        report["point_in_time"] = {
+            "status": "UNVERIFIABLE",
+            "reason": "no source-availability provenance supplied; event time only is enforced",
+            "clean_point_in_time_claim": False,
+        }
+        return HistoricalReplay(market_data)
+
     def run(
         self,
         config: ResearchConfig,
@@ -160,11 +181,7 @@ class ResearchHarness:
         strategy_version_id = str(getattr(strategy, "strategy_version_id", "UNKNOWN_STRATEGY"))
         baselines = tuple(baseline_strategy_version_ids or (strategy_version_id,))
         try:
-            data_version = compute_market_data_snapshot_version(list(market_data))
-            if self._availability is not None:
-                data_version = (
-                    "pit_" + hash_json_stable([data_version, self._availability.fingerprint()])[:32]
-                )
+            data_version = self._data_snapshot_version(market_data)
         except Exception:
             data_version = "UNAVAILABLE"
         uni_sched = _safe_universe_schedule(universe_schedule)
@@ -270,16 +287,7 @@ class ResearchHarness:
 
         # ---- data & universe ----------------------------------------------
         timeline = UniverseTimeline(list(universes))
-        if self._availability is not None:
-            replay = PointInTimeReplay(self._availability)
-            report["point_in_time"] = self._availability.report()
-        else:
-            replay = HistoricalReplay(market_data)
-            report["point_in_time"] = {
-                "status": "UNVERIFIABLE",
-                "reason": "no source-availability provenance supplied; event time only is enforced",
-                "clean_point_in_time_claim": False,
-            }
+        replay = self._make_replay(market_data, report)
         replay.require_instruments(timeline.all_instrument_ids())
         cycles = replay.decision_timestamps(w_start, w_end)
         if not cycles:
