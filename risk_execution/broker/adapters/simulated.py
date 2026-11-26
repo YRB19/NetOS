@@ -117,6 +117,9 @@ class SimulatedBrokerAdapter:
         self._faults: list[str] = []  # FAULT-INJECTION (tests only): one-shot place_order faults
 
     # ----------------------------------------------------------------- clock
+    def _make_fill(self, order_id, quantity, price, timestamp, fill_type, fill_id):  # Slice 13C: single Fill factory for subclasses
+        return Fill(order_id=order_id, quantity=quantity, price=price, timestamp=timestamp, fill_type=fill_type, fill_id=fill_id)
+
     def set_simulated_time(self, ts: datetime) -> None:
         if ts.tzinfo is None:
             raise ValueError("simulated time must be timezone-aware")
