@@ -178,3 +178,14 @@ directly by `TestIndependence`.
   scope for this component entirely.
 - `india-equity-v1-unverified` is preserved, still selectable, and still
   genuinely unverified — it is not "upgraded" by V2's existence.
+
+
+---
+## Update 2026-11-13 (Slice 13C) - jurisdiction-neutral view
+`shared/costs/neutral.py` adds `NeutralCostBreakdown` (named components `IN_BROKERAGE, IN_STT, IN_EXCHANGE_TXN, IN_SEBI_TURNOVER, IN_GST, IN_STAMP_DUTY`
+in a fixed order; `component_total == total_cost` enforced) as a WRAPPER over the unchanged India calculator: `calculator.py` and `schedule.py` were not
+modified, V1 (`india-equity-v1-unverified`) and V2 (`india-equity-v2-2026-03-verified`) results are locked by golden values and a neutral==legacy grid test.
+`markets/cost_registry.py` is the only sanctioned lane -> cost-model lookup (a schedule cannot cross lanes; a US model cannot drive the INR broker). The US
+adapter emits `US_COMMISSION, US_SEC_FEE, US_FINRA_TAF`; the US schedule is still UNVERIFIED (ADR-25) and no slippage/impact/tax is modelled in any schedule.
+`schedule_verified` = statutory components verified only. `cost_schedule_fully_verified()` stays False for both lanes (India brokerage is an assumption; BSE
+charges and the GST base are unverified).
