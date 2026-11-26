@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 from markets.lane import MarketLane
 from prediction_ledger.models import PredictionEventType, PredictionRecord, PredictionStatus
+from prediction_ledger.validation import validate_prediction_event
 from shared.versioning.content_hash import hash_json_stable
 
 GENESIS = "0" * 64
@@ -34,6 +36,10 @@ def verify_ledger(path: Path | str) -> LedgerVerification:
     if not p.exists():
         return LedgerVerification(True, 0, GENESIS)
     prev, n, errs = GENESIS, 0, []
+    known: dict[str, PredictionRecord] = {}
+    invalidated: set[str] = set()
+    late_rejected: set[str] = set()
+    last_recorded_at: datetime | None = None
     for i, raw in enumerate(p.read_text(encoding="utf-8").splitlines()):
         try:
             rec = json.loads(raw)
@@ -43,9 +49,24 @@ def verify_ledger(path: Path | str) -> LedgerVerification:
                 errs.append(f"line {i}: sequence gap")
             if line_hash(rec["prev"], rec["body"]) != rec["hash"]:
                 errs.append(f"line {i}: hash mismatch")
+            body = rec["body"]
+            last_recorded_at, prediction = validate_prediction_event(
+                body, known, invalidated, late_rejected, last_recorded_at
+            )
+            if prediction is not None:
+                if (
+                    prediction.prediction_id in known
+                    and prediction.lane is not known[prediction.prediction_id].lane
+                ):
+                    raise ValueError("prediction lane changed")
+                known[prediction.prediction_id] = prediction
+                if body["event"] == PredictionEventType.REJECTED_LATE.value:
+                    late_rejected.add(prediction.prediction_id)
+            else:
+                invalidated.add(body["prediction_id"])
             prev = rec["hash"]
         except Exception as e:  # noqa: BLE001
-            errs.append(f"line {i}: unreadable ({type(e).__name__})")
+            errs.append(f"line {i}: invalid ({type(e).__name__}: {e})")
             break
         n += 1
     return LedgerVerification(not errs, n, prev, tuple(errs))
