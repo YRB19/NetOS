@@ -1,5 +1,25 @@
 # Cumulative slice status
 
+## Current snapshot — 24 November 2026
+
+13A and 13B are committed **partial implementations**: active-session qualification,
+source semantics/thresholds and written data-use rights are still open. The pre-existing
+13C cost/internal-paper prototype remains uncommitted and under review. No lane is
+operationally qualified; governance and fresh-process paper recovery remain prerequisites.
+
+The first audit-remediation batch implements F12 replay selection/availability identity,
+F07 holdout redeclaration protection, F10 prediction chronology/frozen identity, F05 late
+revision handling and F06 quote readiness separate from transport activity. **Phase 1 is
+not complete:** registry reconciliation and independent freeze-time evidence remain open.
+See `remediation-progress.md` for contracts, limitations, remaining phases and exact checks.
+
+Verified: **1,354 pytest tests + 115 subtests**, **43 frontend tests**, zero import-boundary
+violations; narrow `mypy domain shared` passes (43 files). Repository-wide Ruff lint and
+format checks still fail on the existing baseline. Planned customer product: **paid buy/sell
+signals**, recorded in `product-direction.md`; existing executor scope restrictions remain.
+
+The sections below are historical slice records, not current operational-readiness approvals.
+
 ## Slice 5 — Research harness core (complete; see `research-harness.md`, `research-protocol.md`)
 
 Deterministic offline replay of canonical `MarketData` → `FeatureSnapshot` → strategy →

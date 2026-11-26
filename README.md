@@ -1,24 +1,25 @@
-# NetOS — Autonomous Indian-Equities Trading System (Research & Engineering)
+# NetOS — Trading Research and Paper Testing
 
-NetOS is a personal, single-operator project: a staged build towards a fully autonomous,
-capital-deploying trading system for Indian equities, under strict Waterfall discipline
-(Stage 0 research → 1 requirements → 2 architecture → 3 detailed design → slice-by-slice build).
-It is not a product, a signal service, or financial advice.
+NetOS currently implements private trading research and paper-testing infrastructure.
+The planned paid product delivers buy/sell signals; customer-account execution is a separate
+future decision. See [the product direction](docs/product-direction.md). The current executor's
+personal/family-use restrictions remain enforced, and no subscription service is released.
+Development follows staged requirements, architecture, design and slice-by-slice implementation.
 
 > **Nothing here has been shown to be profitable, broker-compatible, or ready for live capital.**
-> All results are simulation/backtest on synthetic or offline data. Passing tests proves engineering
-> correctness, not trading skill.
+> Existing tests and results are primarily synthetic/offline infrastructure evidence. Passing tests
+> verifies the exercised behaviors; it does not establish overall correctness or trading skill.
 
 ## Status
 
 | Area | State |
 |---|---|
 | Stages 0–3 (research, requirements, architecture, design) | Complete (`docs/00`–`05`) |
-| Implementation | Slices 0–12 complete; Slice 13+ not started |
-| Execution | Simulated broker only. No live broker adapter, no credentials, no real capital |
-| AI component | Bounded confidence-only overlay on deterministic Tier-2; stub provider; Slice 12 synthetic evaluation = Inconclusive |
+| Implementation | Slices 0–12 infrastructure delivered; 13A/13B committed with qualification gates open; 13C uncommitted and under review; audit remediation in progress |
+| Execution | Bar simulator and internal tick-driven paper prototype. No live order adapter or real-capital session |
+| AI component | Bounded confidence-only overlay on deterministic Tier-2; no demonstrated economic contribution; Slice 12 synthetic evaluation = Inconclusive |
 | Operator console | Local-only (127.0.0.1), read-only, no trading authority |
-| Verification | 1121 backend tests + 43 frontend tests pass; import-isolation lint: 0 violations |
+| Verification | See [remediation progress](docs/remediation-progress.md) for dated commands, counts and remaining gates |
 
 ## How to run it
 
@@ -29,14 +30,14 @@ cd ~/Developer/NetOS && source .venv/bin/activate
 python tools/build_ui_demo_fixtures.py --out ./.demo-artifacts
 python -m console_api --root ./.demo-artifacts
 # open http://127.0.0.1:8765/   (Ctrl-C to stop)
-python -m unittest discover -s tests -t .      # run the test suite
+python -m pytest -q                         # configured suite, including fixture-based tests
 ```
 
 ## Architecture in brief
 
 Five planes plus an isolated research environment:
 
-0. Governance — operator-owned limits, autonomy level, kill switch
+0. Governance — operator-owned limits, autonomy level, kill switch (runtime prerequisites still open)
 1. Data — ingestion, validation, staleness, normalization, feature snapshots
 2. Intelligence — replaceable brain (Tier-1 buy-and-hold, Tier-2 12-1 momentum, AI overlay); emits `CandidateTrade`, never orders
 3. Risk & Execution — deterministic, non-LLM; risk engine RR-1..9, sizing, order lifecycle, reconciliation, broker abstraction
@@ -49,10 +50,10 @@ rules or the kill switch; plane isolation enforced by an import-graph lint in CI
 ## Not done / open gates before any live use
 
 - Indian tax classification of frequent/automated trading.
-- Broker Terms of Service: Zerodha, Upstox and FYERS restrict fully automated trading contractually.
-- Confirmation of the NSE/ISF order-rate circular and equities order-type rules.
+- Current provider/broker terms, commercial data rights, and rules applicable to the intended service.
+- Active-session data qualification, history/corporate actions, governance and fresh-process recovery.
 - Operator decisions: numeric exposure/drawdown limits, latency bounds, profitability definition.
-- No Tier-A (independently verified live) evidence exists in the field for LLM trading agents.
+- No independently verified live performance is established for NetOS in the reviewed artifacts.
 
 ## Repository layout
 
@@ -69,4 +70,4 @@ Docs: `docs/00`–`05` stage series (historical, versioned, never silently edite
 
 ## Disclaimer
 
-Research software for a single operator. Not investment advice.
+Current release: private research software. No investment advice or paid signal service is provided.

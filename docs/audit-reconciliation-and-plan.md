@@ -1,0 +1,75 @@
+# NetOS — Audit reconciliation and remediation plan
+
+Date: 20 November 2026 · Baseline: commit `ee7a796` plus uncommitted Slice 13C work
+Inputs: `NetOS-project-review.md` (external audit), the repository archive, an independent read of the code.
+Status: proposal for owner approval. Nothing here changes trading behaviour, limits or history.
+
+## 1. What I verified myself, and what I did not
+
+Read directly in the code, confirming the audit:
+
+| Finding | Confirmed by |
+|---|---|
+| F01 governance absent | all four `governance/**/__init__.py` are 0 bytes |
+| F02 repeated ticks recreate liquidity | `paper_internal.on_tick` builds a fresh `_TickLiquidity` every call |
+| F04 TTL needs a tick for the same instrument | `live` list filtered by `tick.instrument_id` before the TTL check |
+| F05 revision bypasses lag check | `quality.py`: revision branch returns before the lag branch |
+| F06 bad bytes keep feed "usable" | `feed_pipeline.py`: `supervisor.on_frame` runs before `map_frame` |
+| F07 redeclare resets exposure | `ConfirmatoryHoldoutRegistry.declare` writes `exposed: False` unconditionally |
+| F11 wheel omits packages | `pyproject.toml` explicit list has no `data.live`, `markets`, `prediction_ledger`, `console_api`, `model_providers`, `feed_transports` |
+| F12 harness ignores availability ledger | `PipelineHarness` builds `HistoricalReplay(market_data)` |
+
+Not independently examined: F08 (read only the start), F09, F10, F13, F14 to F16 detail. I did not re-run the test suite or the probes, so the audit's counts (1,305 tests, 1,760 lint findings) are its figures, not mine. Treat F08/F09/F10/F13 as likely-true until each has a failing regression test.
+
+## 2. What the audit missed or under-weighted
+
+1. **Live credentials sit in the project tree.** `indian_market_api_probe/.env` holds a populated Groww API key and secret and an Upstox analytics token. It is git-ignored and absent from history (checked), but it was inside the zip that was shared. Treat all three as exposed: rotate them. One older raw probe report also contains a one-time feed URL (expired by now, but delete it).
+2. **The paper phase cannot show skill.** Tier-2 rebalances monthly and needs about 13 months of history. A three-month paper session is three decisions. Paper trading validates plumbing only. Evidence of an edge can only come from point-in-time historical data with corporate actions, which does not exist in the project yet. Data procurement is the critical path, not more engineering.
+3. **The product fork is undecided.** Stage 1, RR-6 and the README say personal use only, "not a signal service". The audit records paid signals as the intended product. These need a written decision before either is built. Paid buy/sell signals in India raise a SEBI research-analyst question; get a qualified securities lawyer's read before any customer-facing work. I am not giving a legal conclusion.
+4. **Status documents contradict the repo.** The roadmap says 13A "NOT STARTED" and names it the next action. The README says "Slice 13+ not started" and 1,121 tests. The repo has 13A and 13B committed and 13C uncommitted.
+5. **Version drift.** Developed on Python 3.14.6, CI on 3.12, `requires-python >=3.11`, mypy and ruff target 3.11. Dependencies `requests` and `websockets` are unpinned with no lockfile. `pyproject` still describes "Cumulative Slices 1–4" and says "no runtime dependencies".
+6. **Three import-checker entry points.** `scripts/check_import_graph.py` and `tools/check_import_graph.py` are byte-identical; CI runs a third (`shared.arch_lint.cli`). Confirm they apply the same rules, then keep one.
+7. **Self-attested timestamps.** `ProtocolRegistry.freeze(frozen_at=...)` accepts a caller-supplied time, so "frozen before the window" cannot be proven. Anchor each protocol hash outside the process (signed git tag or a published hash). Ten bare `write_text` calls, including `holdouts.json` and the protocol freeze file, are not atomic.
+8. **Repo hygiene.** 81 MB archive: a 136 MB `.venv` source, ten old slice zips, `build/`, caches, and a nested `.venv` and `.env` inside the probe folder.
+
+Where I qualify the audit: the 1,760 lint findings are mostly line length. Set the line length to match the code and run `ruff format` as one mechanical commit; do not hand-fix. F14 (AI overlay has no economic link) is correct, but do not build an economic link yet; run the narrow information test first.
+
+## 3. Plan
+
+Every fix is test-first: write the failing regression test, then fix. No feature work (13D dashboard, 13F US lane) until Phase 2 is green.
+
+**Phase 0 — today, no new code**
+- Rotate Groww key/secret and the Upstox token; delete the old raw probe report.
+- Commit the 13C work on its own branch and tag the baseline, so every later change is a diff.
+- Write a one-page product decision record: personal autonomous trading vs paid signals, and which is the critical path.
+- Reconcile roadmap, README and `slice-status.md` to the repo (13A/13B done, 13C in review).
+- Start the long-lead items in parallel: Upstox written use-rights, history and corporate-action source, a lawyer consultation if signals stay in scope.
+
+**Phase 1 — evidence integrity (research and data)**: F12, F07, F10, F05, F06, plus the older vs newer holdout registry merge and externally anchored protocol freezes.
+Exit: poisoned availability, redeclared holdouts, backdated corrections, late revisions and malformed frames cannot affect an order, a mark, or a usable-feed verdict, through the public entry points.
+
+**Phase 2 — execution integrity**: F08, F02, F03, F04, F09, F13 (fee scope per the chosen trading style).
+Exit: reordered, partial, duplicate and restarted events keep cash and exposure inside limits at every intermediate state.
+
+**Phase 3 — governed paper session**: F01 and F16 as one slice. A signed session authorization (hashes, instruments, limits, expiry, revocation) checked before every order and on restart; one composition boundary from feed to settlement; fresh-process recovery; bounded memory; single-writer lock.
+Exit: stop during a partial fill blocks new risk and still allows reconciliation; crash at each boundary produces zero duplicate effects.
+
+**Mechanical track (parallel, small commits)**: pick one Python version and test min and max in CI; pin dependencies and add a lockfile; complete package discovery plus static assets and an install-from-wheel test; ruff baseline; mypy scope widened and made blocking; one import checker; secret scan in CI.
+
+**Phase 4 — data qualification** (calendar-bound, starts in Phase 0): active-session Upstox capture, rights confirmed, instrument master, 13+ months of point-in-time history, corporate actions, market calendar, benchmark policy.
+
+**Phase 5 — evidence**: historical replay on the clean harness for the skill question; exploratory paper session for the plumbing question; freeze the confirmatory protocol before looking at outcomes.
+
+**Phase 6 — signal policy and paid-service gate** (only if the decision record says so): signal lifecycle, delivery-aware scoring, compliance classification, data licensing, then service infrastructure. Zero engineering on the paid service before the compliance read.
+
+## 4. Decisions I need from you
+
+1. Primary path: personal autonomous trading, paid signals, or both with a stated order.
+2. Python version to standardise on.
+3. Line length (suggest 120) so the lint baseline can be cleared mechanically.
+4. Initial universe, horizon (delivery or intraday), and the brokerage assumption to use.
+5. Whether the nested `indian_market_api_probe` moves into `tools/` or becomes its own repo.
+
+## 5. Delivery convention
+
+Every change ships as a root-relative delta zip, built from the git diff against the tagged baseline, so `unzip -o <zip>` from the repo root adds new files and overwrites changed ones. `unzip -o` cannot delete or rename, so each delta also carries `DELETIONS.txt` listing files to remove with `git rm`. Zips never include `.env`, `.venv`, `.git`, caches, `build/` or other zips.

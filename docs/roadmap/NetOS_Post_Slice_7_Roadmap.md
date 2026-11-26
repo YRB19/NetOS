@@ -1,8 +1,8 @@
 # NetOS Roadmap — Slice 7 Onward
 
-**Revision:** Slice 13 provider-qualification and staged-delivery update, 12 November 2026
+**Revision:** Audit reconciliation and implementation-status update, 24 November 2026
 **Document type:** Implementation roadmap and acceptance contract  
-**Status:** Proposed implementation baseline; provider evidence recorded; Slice 13A has not yet been executed; future stages are not implementation claims
+**Status:** 13A/13B implementation committed but qualification incomplete; 13C uncommitted and under review; evidence-integrity remediation in progress. No operational lane or paid-service release.
 **Scope:** Slice 7 through the eventual bounded-autonomy operating model  
 **Use:** A durable specification for implementing one slice at a time with Claude Code or another engineering agent
 
@@ -10,11 +10,15 @@
 
 ## 0. How to use this roadmap
 
-This roadmap covers the sequence from Slice 7 onward. The actual repository's Stage 2/Stage 3 design, ADRs, `docs/slice-status.md`, and `docs/implementation-log.md` remain authoritative for what is implemented. This revision makes Slice 13 the next planned workstream and divides it into gated delivery stages 13A–13F. Before executing 13A, inspect the current checkout and reconcile any conflict with the authoritative design. Do not infer that a roadmap stage is complete merely because its plan or provider test evidence exists.
+This roadmap covers the sequence from Slice 7 onward. The actual repository's Stage 2/Stage 3 design, ADRs, `docs/slice-status.md`, and `docs/implementation-log.md` remain authoritative for what is implemented. Slice 13 is divided into gated delivery stages 13A–13F. Implementation exists for 13A/13B and the uncommitted 13C prototype; provider rights, active-session qualification, governance and recovery remain open. See `docs/remediation-progress.md` for the current work queue. Do not infer that a roadmap stage is complete merely because its plan, commits or provider test evidence exist.
 
 This document is intentionally about functionality, system behavior, evidence, and acceptance tests—not visual styling. The Operator Console slice specifies what the UI shows, what it must not do, its data contract, and when it should be built. Colors, typography, branding, decorative effects, and component styling are separate design decisions.
 
 ### Overall target
+
+The owner's planned subscription delivers paid buy/sell signals; see `docs/product-direction.md`.
+The current executor remains private research/paper infrastructure with its existing scope restrictions.
+The historical personal-autonomy roadmap below does not authorize customer execution or paid release.
 
 NetOS is intended primarily for researching, evaluating, and eventually trading Indian equities with personal capital. Slice 13 additionally establishes a **separate US-equities research/paper lane** so the live-data and paper-execution workflow can be exercised in a second market. US and Indian market results, strategies, currencies, benchmarks, cost models, and reports must remain separate; evidence from one market does not establish performance in the other. Sustainable net profitability is a goal to investigate, **not a result established by the current synthetic tests or reported slices**. Passing tests, a positive backtest, or a paper-trading period does not prove future profits. Live use additionally requires independently verified market-data, broker, contractual, regulatory, operational, and risk approvals.
 
@@ -84,7 +88,7 @@ The sequencing is intentional: reliability and records first; stronger research 
 
 # Slice 7 — Order State Machine & Reconciliation Hardening
 
-**Status:** Proposed implementation baseline; provider evidence recorded; Slice 13A has not yet been executed; future stages are not implementation claims
+**Status:** Implemented; see `docs/slice-status.md` for the delivered scope and closure history. The specification below is retained for traceability.
 **Main achievement:** Orders cannot be duplicated, silently lost, or treated as settled while their state is uncertain.
 
 ## Features and scope
@@ -549,9 +553,9 @@ The parent Slice 13 remains the overall multi-market outcome. The stages below a
 
 | Stage | Name | Scope | Exit evidence |
 |---|---|---|---|
-| **13A** | Indian Market-Data Provider Qualification & Roadmap Freeze | Inspect existing repository/roadmap; classify Groww, Upstox and ICICI evidence; review permitted-use terms; fix provider-probe result aggregation/redaction if needed; freeze provider decision and downstream scope. | Provider evidence matrix, corrected status logic/tests, permitted-use review, active-session WebSocket quality test or an explicit pending blocker, and roadmap/status updated. If active-session quality or written permitted-use confirmation remains outstanding, record 13A as `PARTIALLY COMPLETE` and keep the provider unqualified for operational use. Current state: **NOT STARTED**. Preliminary provider evidence is recorded below. |
-| **13B** | Generic Multi-Provider Market-Data Infrastructure | Define provider-neutral adapter contracts and canonical market-observation schema; implement the selected provider adapter (Upstox first only after 13A approval); preserve raw payloads, source/receive timestamps, instrument identity and provenance; data-quality/staleness/reconnect handling; capture/replay. | Contract and adapter tests; exact field mapping; active-session capture; raw/replay parity; fail-closed stale/disconnect behaviour; no strategy dependency on provider-specific schemas. |
-| **13C** | Jurisdiction-Neutral Costs & Indian Internal Paper Broker | Generalise the existing cost-component model across jurisdictions without altering India V1/V2 historical results; integrate it into the existing simulator; implement/complete Indian internal paper execution using virtual INR. | Exact V1/V2 regression; US schedule remains unverified until sourced; market/currency isolation; realistic, versioned fill/latency/slippage assumptions; orders/fills/cash/positions/costs reconcile; no external order calls. |
+| **13A** | Indian Market-Data Provider Qualification & Roadmap Freeze | Inspect existing repository/roadmap; classify Groww, Upstox and ICICI evidence; review permitted-use terms; fix provider-probe result aggregation/redaction if needed; freeze provider decision and downstream scope. | **PARTIALLY COMPLETE:** qualification records and probe changes committed. Active-session quality and written use-rights remain outstanding; the provider is not operationally qualified. See `docs/provider-qualification/`. |
+| **13B** | Generic Multi-Provider Market-Data Infrastructure | Define provider-neutral adapter contracts and canonical market-observation schema; preserve raw payloads, source/receive timestamps, instrument identity and provenance; data-quality/staleness/reconnect handling; capture/replay. | **PARTIALLY COMPLETE:** offline implementation and tests committed. Real active-session validation, source semantics, calibrated thresholds and 13A rights remain open. Building an adapter does not qualify a provider. |
+| **13C** | Jurisdiction-Neutral Costs & Indian Internal Paper Broker | Generalise the existing cost-component model across jurisdictions without altering India V1/V2 historical results; implement Indian internal paper execution using virtual INR. | **IN REVIEW, uncommitted:** neutral costs and tick-broker prototype exist. Audit execution defects, calibration, full runner integration and fresh-process recovery remain open. Historical cost schedules stay unchanged; no operational readiness claim. |
 | **13D** | NetOS Market & Paper-Trading Dashboard | Extend the existing console with Indian market charting, watchlists, provider/data health, AI and deterministic signals, paper orders/fills, portfolio, costs, P&L and decision replay. Use a charting library such as TradingView Lightweight Charts with NetOS's own authorized feed. | Read-only UI; dashboard uses canonical NetOS APIs; no scraping or use of TradingView-hosted data for AI/automated decisions; UI totals reconcile to journals and portfolio records. |
 | **13E** | Indian Live-Data Shadow & Paper Pilot | Operate the selected authorized Indian data feed during market sessions; run internal Tier-1/Tier-2 paper portfolios; freeze prediction records; evaluate outcomes; monitor feed and execution quality. | Predeclared pilot protocol, active-session data-quality evidence, immutable decision/order/fill records, cost-adjusted results and limitations. A one-month pilot is operational evidence, not proof of future profitability. |
 | **13F** | US/India Dual-Market Completion & External Comparator | Complete the independent US lane and its data qualification; evaluate Alpaca Paper as an optional US external comparator; retain India internal paper execution; add any market-specific external comparator only after separate approval. | Separate market configs, source rights, data/portfolio/evaluation reports and isolation tests. No pooled INR/USD metrics; external comparator status separately reported. |
@@ -1001,4 +1005,4 @@ Before each slice, the implementer must:
 7. Package the tested repository or record its commit/hash and explain any sandbox-reset reconstruction.
 8. Produce the mandatory test report, state the completion level, list limitations, and stop. Do not begin the following slice.
 
-**Immediate next action:** execute Slice 13A — Indian Market-Data Provider Qualification & Roadmap Freeze — against the current repository. Use the supplied Groww and Upstox reports as evidence, keep ICICI pending, review permitted-use terms, correct provider-probe status aggregation if needed, and update the roadmap/status documents. Do not start the production Upstox adapter (13B) until the 13A review is complete. An active-session WebSocket test may remain an explicit follow-up acceptance item; after-hours connection and payload delivery must be recorded accurately, not mislabelled as a failure or as proof of active-session quality.
+**Immediate next action:** continue audit remediation against the current checkout, following `docs/remediation-progress.md` and the reconciliation plan. Close evidence-integrity and execution defects before dashboard/US expansion or an unattended paper session. In parallel, resolve provider rights, source history/corporate actions and complete active-session qualification. Preserve the distinction between committed infrastructure and operational evidence; the existing after-hours capture does not satisfy an active-session gate.

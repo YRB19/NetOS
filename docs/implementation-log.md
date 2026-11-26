@@ -1,5 +1,25 @@
 # Implementation log
 
+## 2026-11-24 — First evidence-integrity remediation batch
+
+Started from `ee7a796` with the owner's existing uncommitted 13C work preserved. Added
+regressions before fixes (41 initial failures, one passing control), then implemented:
+shared availability-aware replay/identity in both harnesses; availability-gated bar-clock
+cycles; idempotent holdout declarations and monotonic exposure; atomic holdout/protocol
+snapshots; shared prediction writer/reader chronology and frozen-field checks; delivery-lag
+validation for revisions; and per-instrument quote readiness distinct from transport health.
+
+New harness version IDs are v2; historical artifacts/cost schedules were not rewritten.
+The legacy fixture remains byte-identical and has separate round-trip and v1-identity-pinned
+behavior checks. Recorded the owner's paid-signal direction and reconciled README/roadmap
+status without marking qualification gates complete.
+
+Verification: 1,354 pytest tests + 115 subtests; 48 new remediation regressions; 43 frontend
+tests; import check zero violations; narrow mypy passes (43 files). Existing global Ruff
+baseline remains failing. Phase 1 registry reconciliation and independent freeze-time
+evidence are still open; execution/governance/paper-release gates are unchanged. See
+`remediation-progress.md` for details. No commit/tag, provider call or credential operation.
+
 ## 2026-09-27 — Cumulative Slices 1–4 reconciliation
 
 Reconstructed one root-level project from the four user-supplied archives.

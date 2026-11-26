@@ -389,9 +389,26 @@ class EvidenceAndCompatibility(unittest.TestCase):
         lines = fx.read_text().splitlines()
         recs = [decision_record_from_dict(json.loads(x)) for x in lines]
         self.assertEqual(len(recs), 3)
+        self.assertEqual(
+            "".join(dumps(record, indent=None) for record in recs), fx.read_text(),
+            "Legacy artifacts must round-trip byte-for-byte independently of runner version",
+        )
+
+    def test_legacy_no_ledger_decisions_unchanged_with_original_identity_version(self):
+        fx = (
+            Path(__file__).resolve().parents[1]
+            / "fixtures"
+            / "legacy"
+            / "decision_records_slice7.jsonl"
+        )
         strat, b = tier2(0.3)
-        res = PipelineHarness().run(config(), strat, weekly_bars(), [universe()], pipeline(b),
-                                    journal_factory=lambda rid: InMemoryJournal(rid))  # fmt: skip
+        # Test-only identity pin: production remains v2. This preserves the old exact
+        # no-ledger economic/serialization assertion without rewriting its frozen IDs.
+        with mock.patch("simulation.runner.PIPELINE_VERSION", "simulation-pipeline-v1"):
+            res = PipelineHarness().run(
+                config(), strat, weekly_bars(), [universe()], pipeline(b),
+                journal_factory=lambda rid: InMemoryJournal(rid),
+            )
         now = [dumps(x, indent=None) for x in res.run.decision_records[:3]]
         self.assertEqual(
             "".join(now),

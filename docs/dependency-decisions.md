@@ -158,3 +158,31 @@ internal paper broker extends the existing simulated broker's lifecycle and swap
 required assumptions. (4) The broker consumes `MarketTick` defined inside `risk_execution`; `simulation.multi_market.paper_feed` converts 13B quotes; new rule
 `risk_execution -X-> data.live, feed_transports`. (5) No external call of any kind. **Not decided:** calibration of latency/slippage/participation; TR-5
 trade type; US internal broker and verified US schedule (13F); readiness flags for lane status are NOT flipped by this ADR (India data source still unverified).
+
+## ADR-31 — Evidence-integrity remediation contracts (2026-11-24)
+
+Both research/execution harnesses share replay selection and availability-aware data
+identity. Bar-clock cycles require some contemporaneously available observation; delayed
+publications are never backdated. Version new runs as `research-harness-v2` and
+`simulation-pipeline-v2`; preserve historical artifacts and cost schedules.
+
+The per-market holdout registry has immutable closed interval boundaries, idempotent
+declarations, monotonic exposure and atomic snapshots. Closed boundaries match evaluation
+windows. Reload before updates to avoid overwrites by sequential stale handles. This is
+still a single-writer contract; it does not consolidate the older trial registry yet.
+
+Prediction writer and read-only verifier share semantic event validation. Forecast identity,
+target/window, benchmark, configuration, status and evidence designation cannot change
+under a correction. Event times must be UTC and nondecreasing; inputs/creation precede
+commit. Snapshot nested dictionaries before persisting/retaining state. Invalid historical
+entries fail verification without rewriting them. Actual publication time still requires
+independent evidence; caller timestamps and hash chains do not supply it.
+
+Transport liveness and quote readiness are separate contracts. `FeedPipeline.usable`
+requires an explicit quality policy and fresh valid regular-session quotes for every
+required instrument after reconnect. It does not establish executable-book age, equate
+last-trade time to book time, or finalize candles. Late revisions remain captured but
+cannot become usable or refresh freshness by bypassing the delivery-lag rule.
+
+No dependency was added and no Python/line-length policy was changed. These fixes do not
+approve any market lane, session, risk setting, AI economic influence or paid release.

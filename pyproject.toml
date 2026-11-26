@@ -9,7 +9,7 @@ readme = "README.md"
 # (dataclasses, enum, uuid, datetime). This is deliberate — see
 # docs/dependency-decisions.md for the rationale (Technology discipline
 # section of the implementation prompt).
-dependencies = []
+dependencies = ["requests","websockets"]
 
 [project.optional-dependencies]
 dev = [

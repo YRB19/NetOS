@@ -1,0 +1,44 @@
+# NetOS product direction
+
+Recorded: 24 November 2026. The owner confirmed paid buy/sell signals on 20 November 2026.
+This records that intent; it does not approve a launch or live trading.
+
+## Intended customer product
+
+The planned paid subscription delivers **buy/sell signals**. Customer-account execution,
+customer brokerage credentials and discretionary account management are separate future
+decisions. The current implementation remains a private research and paper-testing system.
+
+## Implementation order
+
+1. Make research evidence, market-data handling and internal paper execution trustworthy.
+2. Establish a governed, recoverable private paper session. Its purpose is operational
+   validation; a short session with monthly momentum decisions is insufficient evidence
+   of skill. Research evidence also needs appropriate historical data and/or sufficiently
+   informative prospective samples.
+3. Define a precise signal policy and evaluate it against deterministic baselines, with
+   publication/delivery-aware outcomes and realistic costs.
+4. Resolve the paid service's applicable registration/compliance, data-use rights,
+   onboarding/records and performance-marketing requirements before customer release.
+   Build subscription infrastructure against that approved service contract.
+
+The personal/family restrictions in Stage 1 and RR-6 stay enforced for the current executor.
+This record does not remove them or make a legal classification. A signal-service requirements
+baseline must be approved separately before release. Private autonomous trading is not the
+critical commercial path established by the owner's answer.
+
+## Decisions still open
+
+Target customers, instrument universe, delivery versus intraday horizon, entry/exit and expiry
+rules, benchmark and economic success criteria, permitted risk limits, and service hours/latency
+remain to be specified. Test-fixture values are not approved operator settings. Python support,
+dependency locking, lint policy and probe-directory placement are engineering follow-ups;
+this remediation retains the current configuration rather than silently choosing new policies.
+
+## Immediate external work
+
+Confirm provider rights and source suitable history, corporate actions and universe data.
+Obtain the relevant compliance assessment for paid signals. Claude's reconciliation also
+reports credentials in a previously shared archive: rotate them through the providers and
+review exports. This change set does not inspect, print, rotate or delete credentials, and
+does not claim that external work is complete.
