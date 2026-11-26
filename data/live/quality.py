@@ -93,16 +93,17 @@ class QualityEngine:
         if not o.price_valid():
             return QualityDecision(QualityVerdict.INVALID_PRICE, "non-positive/non-finite/inconsistent OHLC")
         prev = self._seen.get(o.identity)
-        if prev is not None:
-            if o.revision <= prev:
-                return QualityDecision(QualityVerdict.DUPLICATE, f"revision {o.revision} <= seen {prev}")
-            self._seen[o.identity] = o.revision
-            self._touch(o)
-            return QualityDecision(QualityVerdict.CORRECTION_ACCEPTED, f"revision {o.revision}")
+        if prev is not None and o.revision <= prev:
+            return QualityDecision(
+                QualityVerdict.DUPLICATE, f"revision {o.revision} <= seen {prev}"
+            )
         if o.available_time - o.event_time > p.max_event_to_available_lag:
             self._seen[o.identity] = o.revision
             return QualityDecision(QualityVerdict.LATE, "event->availability lag exceeds policy")
         self._seen[o.identity] = o.revision
+        if prev is not None:
+            self._touch(o)
+            return QualityDecision(QualityVerdict.CORRECTION_ACCEPTED, f"revision {o.revision}")
         latest = self._latest_event.get(o.instrument_id)
         self._touch(o)
         if latest is not None and o.event_time < latest:
