@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 from dataclasses import dataclass
 from datetime import datetime
@@ -10,6 +11,7 @@ from pathlib import Path
 from markets.lane import MarketLane
 from prediction_ledger.models import PredictionEventType, PredictionRecord, PredictionStatus
 from prediction_ledger.validation import validate_prediction_event
+from shared.time.attestation import Commitment
 from shared.versioning.content_hash import hash_json_stable
 
 GENESIS = "0" * 64
@@ -35,12 +37,16 @@ def verify_ledger(path: Path | str) -> LedgerVerification:
     p = Path(path)
     if not p.exists():
         return LedgerVerification(True, 0, GENESIS)
+    return _verify_text(p.read_text(encoding="utf-8"))
+
+
+def _verify_text(text: str) -> LedgerVerification:
     prev, n, errs = GENESIS, 0, []
     known: dict[str, PredictionRecord] = {}
     invalidated: set[str] = set()
     late_rejected: set[str] = set()
     last_recorded_at: datetime | None = None
-    for i, raw in enumerate(p.read_text(encoding="utf-8").splitlines()):
+    for i, raw in enumerate(text.splitlines()):
         try:
             rec = json.loads(raw)
             if rec["prev"] != prev:
@@ -80,6 +86,20 @@ class PredictionView:
     invalidated: bool
     late_rejected: bool
     invalidation_reason: str = ""
+    event_hash: str = ""
+    original_event_hash: str = ""
+
+    def commitment(self) -> Commitment:
+        return Commitment(
+            "prediction-event-v1", self.record.lane.value,
+            self.record.prediction_id, self.event_hash,
+        )
+
+    def original_commitment(self) -> Commitment:
+        return Commitment(
+            "prediction-event-v1", self.original.lane.value,
+            self.original.prediction_id, self.original_event_hash,
+        )
 
     @property
     def scoreable(self) -> bool:
@@ -94,29 +114,41 @@ class LedgerReader:
     def __init__(self, root: Path | str, lane: MarketLane):
         self.lane = lane
         self.path = Path(root) / lane.value / "predictions.jsonl"
-        rep = verify_ledger(self.path)
+        # Verify and expose the same snapshot. Re-reading a file after verification
+        # could otherwise attach an anchored hash to an unverified replacement body.
+        text = self.path.read_text(encoding="utf-8") if self.path.exists() else ""
+        rep = _verify_text(text)
         if not rep.ok:
             raise LedgerReadError(f"ledger failed verification: {rep.errors}")
         self.head_hash, self.event_count = rep.head_hash, rep.count
         self._views: dict[str, dict] = {}
-        if self.path.exists():
-            for raw in self.path.read_text(encoding="utf-8").splitlines():
-                b = json.loads(raw)["body"]
+        if text:
+            for raw in text.splitlines():
+                entry = json.loads(raw)
+                b = entry["body"]
                 ev = b["event"]
                 if ev in (PredictionEventType.RECORDED.value, PredictionEventType.REJECTED_LATE.value):
                     r = PredictionRecord.from_dict(b["record"])
-                    self._views[r.prediction_id] = {"orig": r, "eff": r, "n": 0, "inv": False,
-                                                    "late": ev == PredictionEventType.REJECTED_LATE.value, "why": ""}  # fmt: skip
+                    self._views[r.prediction_id] = {
+                        "orig": r, "eff": r, "n": 0, "inv": False,
+                        "late": ev == PredictionEventType.REJECTED_LATE.value, "why": "",
+                        "orig_hash": entry["hash"], "eff_hash": entry["hash"],
+                    }
                 elif ev == PredictionEventType.CORRECTED.value:
                     r = PredictionRecord.from_dict(b["record"])
                     v = self._views[r.prediction_id]
                     v["eff"], v["n"] = r, v["n"] + 1
+                    v["eff_hash"] = entry["hash"]
                 elif ev == PredictionEventType.INVALIDATED.value:
                     v = self._views[b["prediction_id"]]
                     v["inv"], v["why"] = True, b["reason"]
 
     def views(self) -> tuple[PredictionView, ...]:
         return tuple(
-            PredictionView(v["eff"], v["orig"], v["n"], v["inv"], v["late"], v["why"])
+            PredictionView(
+                PredictionRecord.from_dict(copy.deepcopy(v["eff"].to_dict())),
+                PredictionRecord.from_dict(copy.deepcopy(v["orig"].to_dict())),
+                v["n"], v["inv"], v["late"], v["why"], v["eff_hash"], v["orig_hash"],
+            )
             for v in self._views.values()
-        )  # fmt: skip
+        )
