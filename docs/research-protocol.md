@@ -40,3 +40,73 @@ Closure: confirmatory status is granted only by `ResearchEvaluationService` (sta
 ## Slice 12 addendum
 AI-vs-baseline evaluations use a separate frozen specification (`research/ai_eval/spec.py`, write-once registry under `ai_eval_specs/`) and the existing trial ledger and holdout registry (one confirmatory exposure per window). Evidence class caps the outcome at B unless data is real and signals are live-captured with a cutoff before the window. See `docs/ai-vs-baseline-evaluation.md`.
 
+## Independent commit-time evidence (30 November 2026, ADR-33)
+
+Local freeze dates cannot establish prospective commitment. The research, shadow-protocol,
+AI-specification and forecast paths now require independent signed time evidence before
+granting confirmation. No authority is configured by default. Exploratory/descriptive work
+continues with explicit verification and eligibility caps.
+
+The adapter uses [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161.html) receipts and
+[OpenSSL verification](https://docs.openssl.org/4.1/man1/openssl-ts/). The operator must
+approve an independently operated authority, its public CA bundle, a bundle SHA-256 pin
+obtained through a trusted channel, and its numeric TSA policy OIDs. Do not use the generated
+test TSA for real evidence. Trust is never learned from a receipt or discovered automatically.
+
+Example operator composition, with an existing `ExperimentProtocol` object `p`:
+
+```python
+from pathlib import Path
+from research.protocol.registry import protocol_commitment
+from research.validity.service import ResearchEvaluationService
+from shared.time.attestation import RFC3161Verifier, TimestampEvidence
+
+verifier = RFC3161Verifier(
+    ca_file=approved_ca_bundle,
+    ca_sha256=approved_bundle_sha256,  # out-of-band trusted pin, not receipt metadata
+    policy_oids=frozenset(approved_tsa_policy_oids),
+)
+proofs = TimestampEvidence(evaluation_root, verifier)
+commitment = protocol_commitment(p)
+Path(query_file).write_bytes(verifier.query(commitment))
+```
+
+Deliver the TSQ to the approved authority outside this offline workflow and retain the TSR
+response. This is an operator action, not an automatic network request by NetOS. Then:
+
+```python
+proof = proofs.attach(commitment, Path(response_file).read_bytes(), p.split.test_start)
+# Begin evaluation after proof.latest; its receipt must precede both window and start.
+service = ResearchEvaluationService(evaluation_root, time_evidence=proofs)
+# Supply the same approved policy to later build_verified_report(..., time_evidence=proofs).
+```
+
+Evidence lives in `commit-time/<commitment-digest>.json`, with a stable attachment lock.
+Different receipts cannot overwrite an attached receipt. Readers recheck signatures, exact
+content, current pinned trust, policy and deadline; saved verification flags or local dates
+are not proof. The signed time plus accuracy must be strictly before the applicable window.
+Missing accuracy fails closed. Queries omit nonce deliberately: this is proof of content
+existence, not request freshness. Reusing proof for identical content does not change its
+time bound.
+
+Generate other descriptors through these public helpers:
+
+- Shadow protocol: `ConfirmatoryProtocolRegistry.commitment(p)` before `p.window_start`.
+  Construct with `time_evidence=proofs`. `freeze` writes a local snapshot;
+  `check_no_drift` and `confirmatory_verdict(..., registry=registry)` enforce eligibility.
+- Prediction: `LedgerReader(...).views()[i].commitment()` before `record.valid_from`.
+  Each correction has a new event hash. `original_commitment()` and
+  `OutcomeEvaluator.evaluate_originals` retain an original-forecast audit after amendments
+  or invalidation. Supply `time_evidence=proofs` to the evaluator. Descriptive scoring and
+  timing-verified counts are separate; neither automatically establishes confirmation.
+- AI comparison: `FrozenSpecRegistry.commitment(spec)` for the experiment, plus
+  `signal_commitment(spec, signal.to_payload())` for every primary-arm signal before its
+  decision timestamp. Supply `time_evidence=proofs` to `tools.ai_vs_baseline.run_evaluation`.
+  Retrospectively generated or replayed signals cannot acquire pre-decision receipts now.
+
+OpenSSL checks certificate validity at verification time. Online revocation, archival
+validation, public delivery, completeness of alternative experiments and production trust
+rotation remain separate open contracts. Stop confirmation if any required proof, exact
+hash, pin, allowed policy, signed accuracy or deadline fails. No approved independent
+authority or real prospective receipt has been configured by this implementation batch.
+

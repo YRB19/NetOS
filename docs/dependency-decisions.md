@@ -220,3 +220,99 @@ failure, read-only verification, competing processes and freeze/write serializat
 `remediation-progress.md` for exact commands and results. This supersedes ADR-31's temporary
 single-writer/two-registry limitation; broader session governance and independent timing
 remain open.
+
+## ADR-33 — Independent commit-time bounds; no authority by default (2026-11-30)
+
+**Problem.** Local protocol, AI-spec and forecast timestamps can be caller-supplied or
+backdated. Hashes establish identity, not independently when content existed.
+
+**Decision.** Offline RFC 3161 verification with domain-separated commitments, an explicitly
+supplied pinned CA bundle and allowed numeric TSA policy OIDs. OpenSSL verifies signatures,
+imprints and chains using isolated trust paths/configuration. Parse its UTC/accuracy output
+only after successful cryptographic verification. Require signed accuracy and
+`genTime + accuracy < deadline`; missing accuracy is not perfect precision. The receipt
+cannot choose trust or assert that it is verified.
+
+No Python dependency or numerical trading policy changed. A capable OpenSSL CLI is an
+explicit runtime capability, tested with OpenSSL 4.1.0 on macOS. Missing tooling/trust caps
+eligibility. Receipt attachment uses atomic replacement and local POSIX advisory locking;
+verification is read-only. Queries are offline and omit nonce because they prove content
+existence, not freshness of a particular request. No authority is contacted automatically.
+
+Research confirmation requires the protocol receipt before window/evaluation start. Shadow
+confirmation requires the exact frozen configuration. AI comparison requires the separate
+spec receipt and exact primary-arm signal receipts before their decision opportunities.
+Forecast receipts bind ledger event hashes; corrections cannot inherit original proof.
+Keep original forecast scoring separately auditable after later amendments/invalidation.
+
+New schema versions record these contracts without rewriting historical artifacts. Tests
+use generated local test-only TSA keys and actual OpenSSL verification; they do not establish
+independence. Production trust approval, prospective receipts, publication/completeness,
+online revocation and long-term validation remain open. Time evidence is not profitability,
+operator authorization or subscription qualification.
+
+Sources reviewed 2026-11-30: [RFC 3161 §2.4.2](https://www.rfc-editor.org/rfc/rfc3161.html),
+[OpenSSL timestamp query/verification](https://docs.openssl.org/4.1/man1/openssl-ts/).
+See `remediation-progress.md` and `research-protocol.md` for verification and operation.
+
+## ADR-34 — Independent pending-order reservations (2026-11-30)
+
+**Problem.** Unfilled sells reduced projected exposure and funded replacement buys.
+The replay composition also omitted cash reserved by buys in other instruments. A
+synthetic public-runner regression submitted 2,376,000 of reference buy notional against
+1,000,000 cash while all orders remained unfilled.
+
+**Decision.** Long-only BUY exposure is held quantity plus all pending BUY remainders,
+without netting pending sells. SELL capacity is held quantity less pending sells;
+unfilled buys are not sellable. Sizing subtracts whole-book pending BUY reference
+notional from booked cash and never adds pending sell proceeds. Invalid pending
+sides/quantities or invalid/locally understated cash reservations fail closed.
+
+The existing sequential replay runner supplies all live remaining orders immediately
+before each risk/sizing/submission sequence. Settlement books executed fills first;
+only the unfilled remainder stays reserved. Confirmed terminal remainders are removed.
+Sizing journal evidence includes the aggregate. A single-instrument sizing caller may
+retain the legacy `None` aggregate fallback; multi-instrument callers must supply it.
+
+`exposure_policy=held-plus-pending-buys-v1` enters the risk configuration hash;
+`reservation_policy=pending-buys-only-whole-book-v1` enters sizing identity. The replay
+version is `simulation-pipeline-v3`. Historical artifacts/cost schedules stay unchanged.
+No dependency, production threshold or dependent execution policy is introduced.
+
+**Limits.** These are current-reference reservations before fees, with no guaranteed
+fill-price bound. Low-level broker/lifecycle calls do not own an account-wide price,
+portfolio or reservation authority. Concurrent submission, fresh-process recovery,
+governed tick-driven composition and remaining Phase 2 defects still require work.
+Synthetic tests establish the exercised contracts, not an unattended paper session.
+
+## ADR-35 — Process paper quote liquidity once across delivery (2026-11-30)
+
+**Problem.** `InternalPaperBroker.on_tick()` recreated depth participation caps on each
+call. An identical quote refilled a partial order, including after recapture with a new
+receive timestamp or source reference. Sharing liquidity within one call did not prevent
+replenishment across calls.
+
+**Decision.** Session-local execution-content identity is instrument/currency/venue,
+UTC event instant, LTP and ordered depth. Decimal equality handles equivalent numeric
+scales. Receive/capture metadata and provenance cannot refresh that identity. Preserve
+provider, venue and raw-frame hash at composition; bind nonempty source references and
+frame hashes immutably by provider/instrument. Reject conflicting content, including
+rebindings of aliases learned from duplicate captures. Keep identities even when no order
+fills or latency prevents execution. Record duplicate counts; emit no duplicate fill.
+
+Last-trade time is not treated as a book sequence: changed depth at the same trade time
+can be distinct. An unchanged earlier execution payload is conservatively suppressed
+after intervening updates. Provider update semantics/calibration remain unqualified.
+Duplicate receive time may advance the monotonic simulation clock and perform existing
+matching-instrument expiry checks; it cannot supply liquidity. Previously seen older
+duplicates do not rewind time, while new out-of-order input retains the clock rejection.
+
+`internal-paper-broker-v2` and `tick_replay_policy=quote-content-and-source-once-v1`
+identify the changed model. No dependency, numeric trading assumption or historical cost
+schedule changed. Public broker and mapped-feed regressions cover both sides, shared caps,
+metadata changes, conflicts, late/old repeats, empty references, latency and expiry.
+
+**Limits.** Identities are caller-supplied consistency evidence, not market authentication.
+Seen content/aliases are retained without eviction in memory; durable recovery, state
+capacity and ownership are Phase 3 work. Quote validation/freshness, global heartbeat TTL
+and fee-scope defects remain separate gates. No unattended session qualification follows.
