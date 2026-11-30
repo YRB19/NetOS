@@ -7,14 +7,15 @@ already-exposed holdout 'untouched' again. Exposure history is append-only.
 
 from __future__ import annotations
 
-import json
-import os
 from collections.abc import Callable
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
 
+from markets.lane import MarketLane
 from research.protocol.protocol import HoldoutReusePolicy
+from research.trials.holdout_store import HoldoutReuseError as HoldoutReuseError
+from research.trials.holdout_store import HoldoutStore
 from shared.time.clock import ensure_utc, utc_now
 from shared.versioning.content_hash import hash_json_stable
 
@@ -22,10 +23,6 @@ from shared.versioning.content_hash import hash_json_stable
 class HoldoutStatus(str, Enum):  # noqa: UP042
     UNTOUCHED = "UNTOUCHED"
     REUSED_NON_CONFIRMATORY = "REUSED_NON_CONFIRMATORY"
-
-
-class HoldoutReuseError(RuntimeError):
-    pass
 
 
 def holdout_id_for(*, dataset_id: str, dataset_hash: str, universe_versions: tuple[str, ...],
@@ -40,50 +37,46 @@ def holdout_id_for(*, dataset_id: str, dataset_hash: str, universe_versions: tup
 
 class HoldoutRegistry:
     def __init__(self, root: Path | str, clock: Callable[[], datetime] = utc_now) -> None:
-        self._dir = Path(root) / "holdouts"
+        self._store = HoldoutStore(root)
+        self.path = self._store.path
         self._clock = clock
 
-    def _path(self, holdout_id: str) -> Path:
-        return self._dir / f"{holdout_id}.jsonl"
-
     def exposures(self, holdout_id: str) -> list[dict]:
-        p = self._path(holdout_id)
-        if not p.exists():
-            return []
-        return [json.loads(ln) for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        return self._store.exposures(holdout_id)
 
     def status(self, holdout_id: str) -> HoldoutStatus:
+        """Known exposure for this ID; scoped reuse is decided atomically by expose()."""
         return (
             HoldoutStatus.REUSED_NON_CONFIRMATORY
-            if self.exposures(holdout_id)
+            if self._store.is_exposed(holdout_id)
             else HoldoutStatus.UNTOUCHED
         )
 
     def expose(self, *, holdout_id: str, protocol_id: str, protocol_hash: str | None,
-               run_id: str | None, mode: str, policy: HoldoutReusePolicy) -> HoldoutStatus:  # fmt: skip
+               run_id: str | None, mode: str, policy: HoldoutReusePolicy,
+               lane: MarketLane | None = None, start: datetime | None = None,
+               end: datetime | None = None) -> HoldoutStatus:  # fmt: skip
         """Record an exposure. Any prior exposure (exploratory or confirmatory) means the
         holdout is no longer untouched: REJECT refuses, otherwise the new use is recorded as
-        REUSED_NON_CONFIRMATORY. History is never erased."""
-        prior = self.exposures(holdout_id)
-        if prior and policy is HoldoutReusePolicy.REJECT:
-            raise HoldoutReuseError(
-                f"holdout {holdout_id} was already exposed {len(prior)} time(s); the frozen "
-                f"protocol policy REJECTs reuse"
-            )
-        status = HoldoutStatus.REUSED_NON_CONFIRMATORY if prior else HoldoutStatus.UNTOUCHED
-        self._dir.mkdir(parents=True, exist_ok=True)
+        REUSED_NON_CONFIRMATORY. History is never erased. Supply lane/start/end for
+        scoped overlap checks; omitted scope remains unresolved and blocks all markets.
+        """
+        if not isinstance(policy, HoldoutReusePolicy):
+            raise ValueError("holdout reuse policy must be explicit")
         rec = {
             "holdout_id": holdout_id,
-            "exposure_number": len(prior) + 1,
             "protocol_id": protocol_id,
             "protocol_hash": protocol_hash,
             "run_id": run_id,
             "mode": mode,
-            "status_at_exposure": status.value,
             "recorded_at": ensure_utc(self._clock()).isoformat(),
         }
-        with open(self._path(holdout_id), "a", encoding="utf-8") as f:
-            f.write(json.dumps(rec, sort_keys=True) + "\n")
-            f.flush()
-            os.fsync(f.fileno())
-        return status
+        return HoldoutStatus(
+            self._store.expose(
+                rec,
+                reject=policy is HoldoutReusePolicy.REJECT,
+                lane=lane,
+                start=start,
+                end=end,
+            )
+        )
