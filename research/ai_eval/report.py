@@ -9,7 +9,7 @@ from pathlib import Path
 from research.harness.jsonio import jsonable
 from shared.versioning.content_hash import hash_json_stable
 
-ARTIFACT_SCHEMA = "ai-vs-baseline-artifact-v1"
+ARTIFACT_SCHEMA = "ai-vs-baseline-artifact-v2"
 _SECRET_KEY = re.compile(r"(api[_-]?key|secret|authorization|bearer|password|credential)", re.I)
 _SECRET_VAL = re.compile(r"(nvapi-[A-Za-z0-9_-]{8,}|sk-[A-Za-z0-9_-]{16,}|Bearer\s+[A-Za-z0-9._-]{12,})")
 

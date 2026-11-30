@@ -17,6 +17,12 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from research.harness.jsonio import jsonable
+from shared.time.attestation import (
+    Commitment,
+    TimestampEvidence,
+    TimeVerification,
+    verify_commit_time,
+)
 from shared.time.clock import ensure_utc
 from shared.versioning.content_hash import hash_json_stable
 
@@ -166,6 +172,16 @@ class AIEvaluationSpec:
 PRIMARY_METRIC = "net_return_difference_ai_minus_tier2"
 
 
+def signal_commitment(spec: AIEvaluationSpec, payload: dict) -> Commitment:
+    """Bind a captured AI signal to its frozen experiment and decision opportunity."""
+    value = jsonable(payload)
+    return Commitment(
+        "ai-signal-v1", "IN_EQUITIES",
+        f"{spec.spec_id}:v{spec.version}:{value['instrument_id']}@{value['decision_timestamp']}",
+        hash_json_stable({"spec_hash": spec.spec_hash(), "signal": value}),
+    )
+
+
 class FrozenSpecRegistry:
     """Write-once store of frozen specs (`<root>/ai_eval_specs/<id>.v<N>.json`)."""
 
@@ -174,6 +190,23 @@ class FrozenSpecRegistry:
 
     def _path(self, spec: AIEvaluationSpec) -> Path:
         return self.dir / f"{spec.spec_id}.v{spec.version}.json"
+
+    @staticmethod
+    def commitment(spec: AIEvaluationSpec) -> Commitment:
+        return Commitment(
+            "ai-evaluation-spec-v1", "IN_EQUITIES",
+            f"{spec.spec_id}:v{spec.version}", spec.spec_hash(),
+        )
+
+    def verify_time(
+        self, spec: AIEvaluationSpec, started_at: datetime,
+        time_evidence: TimestampEvidence | None = None,
+    ) -> TimeVerification:
+        self.verify_frozen(spec, started_at)
+        return verify_commit_time(
+            time_evidence, self.commitment(spec),
+            min(ensure_utc(started_at), ensure_utc(spec.confirmatory_window[0])),
+        )
 
     def freeze(self, spec: AIEvaluationSpec, at: datetime) -> str:
         errs = spec.validate()
@@ -197,12 +230,13 @@ class FrozenSpecRegistry:
         return h
 
     def verify_frozen(self, spec: AIEvaluationSpec, started_at: datetime) -> str:
-        """Raise unless this exact spec was frozen no later than `started_at`."""
+        """Verify local identity/order only. Independent timing requires verify_time()."""
         p = self._path(spec)
         if not p.exists():
             raise SpecTamperedError("spec is not frozen: confirmatory evaluation refused")
         rec = json.loads(p.read_text(encoding="utf-8"))
-        if rec["spec_hash"] != spec.spec_hash():
+        if (rec["spec_hash"] != spec.spec_hash()
+                or hash_json_stable(rec["spec"]) != spec.spec_hash()):
             raise SpecTamperedError("spec differs from the frozen version (silent change refused)")
         if datetime.fromisoformat(rec["frozen_at"]) > ensure_utc(started_at):
             raise SpecTamperedError("spec was frozen AFTER the evaluation started")

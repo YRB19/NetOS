@@ -24,6 +24,7 @@ from intelligence.llm_component.prompt import PROMPT_TEMPLATE_ID, prompt_hash
 from intelligence.llm_component.provider import ProviderUnavailable
 from intelligence.llm_component.schema import OUTPUT_SCHEMA_VERSION
 from intelligence.llm_component.signals import SignalConfig, SignalService, SignalStore
+from markets.lane import MarketLane
 from observability.decision_log.events import EventType as ET
 from observability.decision_log.journal import InMemoryJournal
 from observability.decision_log.query import JournalReader
@@ -37,6 +38,7 @@ from research.ai_eval.spec import (
     AIEvaluationSpec,
     FrozenSpecRegistry,
     SpecError,
+    signal_commitment,
 )
 from research.ai_eval.stats import (
     adjusted_confidence_level,
@@ -52,11 +54,12 @@ from research.trials.ledger import TrialLedger, TrialOutcome
 from research.validity.metrics import compute_extended_metrics, final_marks_from_market_data
 from research.validity.service import compute_dataset_hash
 from shared.costs import CostModel
+from shared.time.attestation import TimestampEvidence, verify_commit_time
 from shared.time.clock import ensure_utc
 from shared.versioning.content_hash import hash_json_stable
 from simulation import PipelineHarness
 
-EVALUATION_VERSION = "ai-vs-baseline-eval-v1"
+EVALUATION_VERSION = "ai-vs-baseline-eval-v2"
 AI_ARMS = ("TIER2_AI_DISABLED", "TIER2_AI_NEUTRAL", "TIER2_AI_ENABLED", "TIER2_AI_UNAVAILABLE")
 
 
@@ -222,14 +225,19 @@ def _authority_checks(base_reader, base_res, arm_reader, arm_res, universe_ids: 
     }
 
 
-def run_evaluation(root: Path | str, spec: AIEvaluationSpec, scn: Scenario, *, started_at: datetime) -> dict:
+def run_evaluation(
+    root: Path | str, spec: AIEvaluationSpec, scn: Scenario, *, started_at: datetime,
+    time_evidence: TimestampEvidence | None = None,
+) -> dict:
     root = Path(root)
     started_at = ensure_utc(started_at)
     # ---- 0. frozen-spec gate: nothing runs against a spec that is not frozen exactly as given ----
     errs = spec.validate()
     if errs:
         raise SpecError("; ".join(errs))
-    spec_hash = FrozenSpecRegistry(root).verify_frozen(spec, started_at)
+    registry = FrozenSpecRegistry(root)
+    spec_hash = registry.verify_frozen(spec, started_at)
+    timing = registry.verify_time(spec, started_at, time_evidence)
     split = scn.run_config.split
     conf0, conf1 = ensure_utc(spec.confirmatory_window[0]), ensure_utc(spec.confirmatory_window[1])
     if (ensure_utc(split.test_start), ensure_utc(split.test_end)) != (conf0, conf1):
@@ -254,11 +262,14 @@ def run_evaluation(root: Path | str, spec: AIEvaluationSpec, scn: Scenario, *, s
     dataset_hash = compute_dataset_hash(list(scn.bars))
     hid = holdout_id_for(dataset_id=spec.dataset_id, dataset_hash=dataset_hash, universe_versions=spec.universe_versions,
                          test_start=conf0, test_end=conf1)  # fmt: skip
-    findings: list[str] = []
+    findings: list[str] = [] if timing.verified else [f"COMMIT_TIME_UNVERIFIED: {timing.reason}"]
     try:
-        hstatus = holdouts.expose(holdout_id=hid, protocol_id=spec.spec_id, protocol_hash=spec_hash,
-                                  run_id=f"ai_eval_{spec_hash[:12]}", mode="CONFIRMATORY",
-                                  policy=HoldoutReusePolicy.DOWNGRADE_TO_NON_CONFIRMATORY).value  # fmt: skip
+        hstatus = holdouts.expose(
+            holdout_id=hid, protocol_id=spec.spec_id, protocol_hash=spec_hash,
+            run_id=f"ai_eval_{spec_hash[:12]}", mode="CONFIRMATORY",
+            policy=HoldoutReusePolicy.DOWNGRADE_TO_NON_CONFIRMATORY,
+            lane=MarketLane.IN_EQUITIES, start=conf0, end=conf1,
+        ).value
     except HoldoutReuseError as e:  # pragma: no cover - policy above never rejects
         raise EvaluationConfigError(str(e)) from e
     if hstatus != "UNTOUCHED":
@@ -323,6 +334,15 @@ def run_evaluation(root: Path | str, spec: AIEvaluationSpec, scn: Scenario, *, s
         "TIER2_AI_UNAVAILABLE": signals_for(_Unavailable()),
         "TIER2_AI_DISABLED": signals_for(None, enabled=False),
     }
+    signal_times = [verify_commit_time(
+        time_evidence, signal_commitment(spec, signal.to_payload()),
+        ensure_utc(signal.decision_timestamp),
+    ) for signal in sig_sets["TIER2_AI_ENABLED"]]
+    if not signal_times or not all(proof.verified for proof in signal_times):
+        findings.append(
+            "AI_SIGNAL_COMMIT_TIME_UNVERIFIED: "
+            f"{sum(not proof.verified for proof in signal_times)} of {len(signal_times)} signals"
+        )
     docs = {d.document_id: d for d in scn.disclosures.records()}
     cutoff_dt = scn.model_cutoff.cutoff
     audits = {a: audit_signals([s.to_payload() for s in recs], documents=docs, expected_snapshot_ids=expected,
@@ -500,6 +520,13 @@ def run_evaluation(root: Path | str, spec: AIEvaluationSpec, scn: Scenario, *, s
         "evaluation_version": EVALUATION_VERSION, "spec": spec.payload(), "spec_hash": spec_hash,
         "experiment_id": "aiexp_" + spec_hash[:16], "evaluation_run_id": "aieval_" + hash_json_stable([spec_hash, dataset_hash])[:16],
         "evidence_class": measured, "effective_confirmatory": eff_conf, "data_origin": scn.data_origin,
+        "spec_commit_time": timing.to_dict(),
+        "signal_commit_time": {
+            "verified": bool(signal_times) and all(proof.verified for proof in signal_times),
+            "total": len(signal_times),
+            "verified_n": sum(proof.verified for proof in signal_times),
+            "proofs": [proof.to_dict() for proof in signal_times],
+        },
         "dataset_hash": dataset_hash, "holdout": {"id": hid, "status_at_exposure": hstatus},
         "data_quality": {"bars": len(scn.bars), "instruments": len({b.instrument_id for b in scn.bars}),
                          "first_bar": min(b.timestamp for b in scn.bars).isoformat(), "last_bar": max(b.timestamp for b in scn.bars).isoformat(),
