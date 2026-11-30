@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, replace
 from datetime import datetime
 from enum import Enum
 
@@ -18,6 +18,7 @@ from markets.lane import DataProvenance, MarketLane
 from prediction_ledger.models import ConfidenceSemantics, Direction
 from prediction_ledger.reader import LedgerReader, PredictionView
 from research.prediction_eval import metrics as M
+from shared.time.attestation import TimestampEvidence, verify_commit_time
 
 
 class ResultCategory(str, Enum):  # noqa: UP042
@@ -52,6 +53,9 @@ class PredictionOutcome:
     cross_check: str = "NOT_AVAILABLE"  # NOT_AVAILABLE | MATCH | MISMATCH | NOT_INDEPENDENT
     independence: str = "SINGLE_SOURCE"
     corporate_action_check: str = "NOT_VERIFIED"
+    commit_time_verified: bool = False
+    commit_time_reason: str = "NOT_VERIFIED"
+    commitment_digest: str = ""
 
 
 def _ref(obs: list[LiveObservation], t: datetime, max_gap_s: float):
@@ -72,6 +76,7 @@ class OutcomeEvaluator:
     second_source: ObservationReader | None = None
     corporate_actions: Callable[[str, datetime, datetime], bool] | None = None  # True if action in window
     cross_check_tolerance_bps: float = 25.0
+    time_evidence: TimestampEvidence | None = None
 
     def __post_init__(self) -> None:
         if self.ledger.lane is not self.lane or self.observations.lane is not self.lane:
@@ -81,6 +86,17 @@ class OutcomeEvaluator:
 
     def evaluate(self, as_of: datetime) -> list[PredictionOutcome]:
         return [self._one(v, as_of) for v in self.ledger.views()]
+
+    def evaluate_originals(self, as_of: datetime) -> list[PredictionOutcome]:
+        """Audit original issued forecasts even after later corrections/invalidations.
+
+        The original hash/receipt is checked independently of any amendment. This
+        descriptive audit does not undo invalidation or grant confirmatory eligibility.
+        """
+        return [self._one(replace(
+            view, record=view.original, event_hash=view.original_event_hash,
+            invalidated=False, corrections=0,
+        ), as_of) for view in self.ledger.views()]
 
     def _one(self, v: PredictionView, as_of: datetime) -> PredictionOutcome:
         r = v.record
@@ -139,19 +155,23 @@ class OutcomeEvaluator:
         rel = ri - rb
         realized = Direction.UP if rel > band else Direction.DOWN if rel < -band else Direction.FLAT
         obs = (ia, ib, ba, bb)
+        timing = verify_commit_time(self.time_evidence, v.commitment(), r.valid_from)
         return PredictionOutcome(
             r.prediction_id, True, None, realized, realized == r.direction, ri, rb, rel,
             tuple(sorted({o.provenance.value for o in obs})), tuple(o.content_hash() for o in obs),
-            cross, indep, ca,
+            cross, indep, ca, timing.verified, timing.reason, timing.commitment_digest,
         )  # fmt: skip
 
 
 def evidence_class(outcomes: Iterable[PredictionOutcome], source_verified: bool) -> str:
     """LIVE_DATA_SHADOW only if every scored outcome used LIVE data AND the source is verified."""
-    prov = {p for o in outcomes if o.scored for p in o.provenances}
+    scored = [o for o in outcomes if o.scored]
+    prov = {p for o in scored for p in o.provenances}
     if not prov:
         return "NO_SCORED_OUTCOMES"
     if prov == {DataProvenance.LIVE.value} and source_verified:
+        if not all(o.commit_time_verified for o in scored):
+            return "COMMIT_TIME_UNVERIFIED"
         return "LIVE_DATA_SHADOW"
     if DataProvenance.SYNTHETIC.value in prov:
         return "SYNTHETIC_ENGINEERING"
@@ -182,6 +202,12 @@ def coverage_report(lane: MarketLane, ledger: LedgerReader, outcomes: list[Predi
         "invalidated": sum(1 for v in ledger.views() if v.invalidated),
         "unscored": sum(1 for o in outcomes if not o.scored), "unscored_reasons": dict(sorted(reasons.items())),
         "matured_scored": sum(1 for o in outcomes if o.scored),
+        "commit_time_verified_scored": sum(
+            1 for o in outcomes if o.scored and o.commit_time_verified
+        ),
+        "commit_time_unverified_scored": sum(
+            1 for o in outcomes if o.scored and not o.commit_time_verified
+        ),
         "mirrored_external_orders": inp.mirrored_external_orders, "platform_rejections": inp.platform_rejections,
         "unreconciled_platform_events": inp.unreconciled_platform_events,
     }  # fmt: skip
@@ -191,8 +217,14 @@ def summarize(lane: MarketLane, ledger: LedgerReader, outcomes: list[PredictionO
     views = {v.record.prediction_id: v.record for v in ledger.views()}
     sc = [o for o in outcomes if o.scored]
     n, hits = len(sc), sum(1 for o in sc if o.hit)
-    out: dict = {"lane": lane.value, "category": ResultCategory.PREDICTION.value, "scored_n": n,
-                 "min_n_required": min_n}  # fmt: skip
+    out: dict = {
+        "lane": lane.value,
+        "category": ResultCategory.PREDICTION.value,
+        "scored_n": n,
+        "min_n_required": min_n,
+        "commit_time_verified_n": sum(o.commit_time_verified for o in sc),
+        "commit_time_unverified_n": sum(not o.commit_time_verified for o in sc),
+    }
     if n < min_n:
         out["status"] = "INSUFFICIENT_SAMPLE"
         out["note"] = "descriptive counts only; no interval or inferential claim"
