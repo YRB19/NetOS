@@ -10,7 +10,8 @@ Fill model (deterministic):
     (and > t). A tick NetOS could not yet have seen is never used.
   * liquidity: a BUY consumes ASK levels, a SELL consumes BID levels, best price first. At each level at most
     floor(displayed_qty * max_participation) shares are taken. Liquidity consumed by one order on a tick is
-    not available to the next order on the same tick. Empty (all-zero) levels are skipped.
+    not available to the next order on the same tick. Each distinct quote is processed once
+    across deliveries; recapture metadata cannot replenish depth. Empty levels are skipped.
   * price: size-weighted average of consumed levels, then `extra_slippage_bps` applied ADVERSELY, rounded
     adversely to the paisa (BUY up, SELL down).
   * no liquidity: the order keeps resting (no fill from LTP unless `allow_ltp_fallback` is explicitly set).
@@ -25,8 +26,9 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
+from typing import Literal
 
 from domain.models.enums import Action, FillType, OrderState
 from risk_execution.broker.adapters.simulated import (
@@ -39,7 +41,8 @@ from shared.costs.neutral import IndiaNeutralCostModel, NeutralCostBreakdown
 from shared.versioning.content_hash import hash_json_stable
 
 ADAPTER_ID = "internal-paper-broker"
-ADAPTER_VERSION = "internal-paper-broker-v1"
+ADAPTER_VERSION = "internal-paper-broker-v2"
+TICK_REPLAY_POLICY = "quote-content-and-source-once-v1"
 _PAISA = Decimal("0.01")
 
 
@@ -49,6 +52,9 @@ class BookLevel:
     bid_price: Decimal
     ask_qty: int
     ask_price: Decimal
+
+
+_TickIdentity = tuple[str, str, str, datetime, Decimal, tuple[BookLevel, ...]]
 
 
 @dataclass(frozen=True)
@@ -63,10 +69,24 @@ class MarketTick:
     levels: tuple[BookLevel, ...]
     provenance: str  # LIVE | REPLAY | SYNTHETIC ... carried into every fill record
     source_ref: str = ""
+    provider_id: str = ""
+    venue: str = ""
+    frame_sha256: str = ""
 
     def __post_init__(self) -> None:
         if self.available_time.tzinfo is None or self.event_time.tzinfo is None:
             raise ValueError("tick times must be timezone-aware")
+
+    def liquidity_identity(self) -> _TickIdentity:
+        """Execution content, independent of receive/capture metadata and provenance.
+
+        Last-trade time is not a book sequence: a changed book at the same trade
+        time remains distinct. Decimal equality avoids scale-dependent identities.
+        """
+        return (
+            self.instrument_id, self.currency, self.venue,
+            self.event_time.astimezone(UTC), self.ltp, self.levels,
+        )
 
 
 @dataclass(frozen=True)
@@ -164,6 +184,11 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
         self.paper_config, self._neutral = config, cost_model
         self.paper_fills: list[PaperFillRecord] = []
         self.rejected_ticks: list[tuple[str, str]] = []
+        # Session-local, retained even when no order fills. Never evict and make
+        # an old quote executable again. Durable/bounded session recovery is open.
+        self._seen_ticks: set[_TickIdentity] = set()
+        self._tick_aliases: dict[tuple[str, str, str, str], _TickIdentity] = {}
+        self.duplicate_ticks = 0
 
     # the bar-open engine must not be reachable on this broker
     def advance(self, *a, **k):  # type: ignore[override]
@@ -171,16 +196,43 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
 
     def assumptions_payload(self) -> dict:
         return {"adapter_version": ADAPTER_VERSION, "assumptions": self.paper_config.assumptions.payload(),
+                "tick_replay_policy": TICK_REPLAY_POLICY,
                 "trade_type": self.paper_config.trade_type.value, "cost_schedule_version": self._neutral.schedule_version,
                 "cost_schedule_verified": self._neutral.schedule_verified, "currency": "INR"}  # fmt: skip
 
     # ------------------------------------------------------------------ fills
+    def _observe_tick(self, tick: MarketTick) -> Literal["NEW", "DUPLICATE", "CONFLICT"]:
+        identity = tick.liquidity_identity()
+        aliases = [
+            (kind, tick.provider_id, tick.instrument_id, value)
+            for kind, value in (("ref", tick.source_ref), ("frame", tick.frame_sha256))
+            if value
+        ]
+        for alias in aliases:
+            previous = self._tick_aliases.get(alias)
+            if previous is not None and previous != identity:
+                self.rejected_ticks.append((tick.source_ref, "conflicting tick source identity"))
+                return "CONFLICT"
+        duplicate = identity in self._seen_ticks
+        # Old duplicates are harmless; new out-of-order input retains the existing
+        # clock error. Later redelivery advances receive time, never execution.
+        if self._now is None or tick.available_time >= self._now or not duplicate:
+            self.set_simulated_time(tick.available_time)
+        self._seen_ticks.add(identity)
+        for alias in aliases:
+            self._tick_aliases[alias] = identity
+        if duplicate:
+            self.duplicate_ticks += 1
+        return "DUPLICATE" if duplicate else "NEW"
+
     def on_tick(self, tick: MarketTick) -> tuple[BrokerFillReport, ...]:
         if tick.currency != "INR":
             self.rejected_ticks.append((tick.source_ref, f"currency {tick.currency} != INR"))
             return ()
+        delivery = self._observe_tick(tick)
+        if delivery == "CONFLICT":
+            return ()
         a = self.paper_config.assumptions
-        self.set_simulated_time(tick.available_time)  # monotonic; raises if time moves backwards
         latency = timedelta(seconds=float(a.latency_seconds))
         liq = _TickLiquidity(
             ask=[int(Decimal(lv.ask_qty) * a.max_participation) if lv.ask_qty > 0 and lv.ask_price > 0 else 0 for lv in tick.levels],
@@ -195,6 +247,8 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
             if a.order_ttl_seconds is not None and (tick.available_time - bo.accepted_at).total_seconds() > float(a.order_ttl_seconds):
                 self._stop(bo, tick.available_time, "expired: not filled within order_ttl_seconds")
                 continue
+            if delivery == "DUPLICATE":
+                continue  # expiry remains active, but no old quote can execute again
             if tick.available_time <= bo.accepted_at or tick.available_time < bo.accepted_at + latency:
                 continue  # NetOS could not have acted on this tick yet
             rep = self._fill_against(bo, tick, liq)

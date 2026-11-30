@@ -26,4 +26,5 @@ def quote_to_tick(q: QuoteObservation, lane: MarketLane = MarketLane.IN_EQUITIES
         raise LaneMismatch(f"quote lane {q.lane.value} != broker lane {lane.value}")
     levels = tuple(BookLevel(lv.bid_qty, _d(lv.bid_price), lv.ask_qty, _d(lv.ask_price)) for lv in q.depth)
     return MarketTick(q.instrument_id, q.currency, q.event_time, q.available_time, _d(q.ltp), levels,
-                      q.provenance.value, q.source_ref)  # fmt: skip
+                      q.provenance.value, q.source_ref, provider_id=q.provider_id,
+                      venue=q.venue, frame_sha256=q.frame_sha256)  # fmt: skip
