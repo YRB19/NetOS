@@ -12,6 +12,7 @@ from markets.lane import MarketLane
 from prediction_ledger.models import Designation
 from research.trials.holdout_store import HoldoutStore
 from research.trials.holdout_store import HoldoutStoreError as ConfirmatoryProtocolError
+from shared.time.attestation import Commitment, TimestampEvidence, verify_commit_time
 from shared.time.clock import is_utc
 from shared.versioning.atomic_json import write_json_atomic
 from shared.versioning.content_hash import hash_json_stable
@@ -61,8 +62,10 @@ class ConfirmatoryProtocol:
 
 
 class ConfirmatoryProtocolRegistry:
-    def __init__(self, root: Path | str, lane: MarketLane):
+    def __init__(self, root: Path | str, lane: MarketLane,
+                 *, time_evidence: TimestampEvidence | None = None):
         self.lane = lane
+        self.time_evidence = time_evidence
         self._holdouts = HoldoutStore(root)
         self.dir = Path(root) / lane.value / "protocols"
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -101,14 +104,26 @@ class ConfirmatoryProtocolRegistry:
     def frozen_at(self, protocol_id: str) -> datetime:
         return datetime.fromisoformat(json.loads((self.dir / f"{protocol_id}.json").read_text())["frozen_at"])
 
+    @staticmethod
+    def commitment(p: ConfirmatoryProtocol) -> Commitment:
+        return Commitment("shadow-protocol-v1", p.lane.value, p.protocol_id, p.protocol_hash())
+
     def check_no_drift(self, p: ConfirmatoryProtocol, current_config_hash: str) -> None:
         path = self.dir / f"{p.protocol_id}.json"
         if not path.exists():
             raise ConfirmatoryProtocolError("protocol not frozen")
-        if json.loads(path.read_text())["protocol_hash"] != p.protocol_hash():
+        stored = json.loads(path.read_text())
+        if (stored["protocol_hash"] != p.protocol_hash()
+                or hash_json_stable(stored["protocol"]) != p.protocol_hash()):
             raise ProtocolDrift("protocol content differs from the frozen protocol")
         if current_config_hash != p.config_hash:
             raise ProtocolDrift("configuration differs from the frozen confirmatory configuration")
+        if p.designation is Designation.CONFIRMATORY:
+            result = verify_commit_time(self.time_evidence, self.commitment(p), p.window_start)
+            if not result.verified:
+                raise ConfirmatoryProtocolError(
+                    f"independent timestamp not verified: {result.reason}"
+                )
 
 
 class VariantLedger:
@@ -177,7 +192,14 @@ def holm_adjust(pvalues: dict[str, float]) -> dict[str, float]:
     return out
 
 
-def confirmatory_verdict(p: ConfirmatoryProtocol, *, elapsed_days: int, coverage_ratio: float, scored_n: int) -> dict:
+def confirmatory_verdict(
+    p: ConfirmatoryProtocol,
+    *,
+    elapsed_days: int,
+    coverage_ratio: float,
+    scored_n: int,
+    registry: ConfirmatoryProtocolRegistry | None = None,
+) -> dict:
     reasons = []
     if elapsed_days < p.min_duration_days:
         reasons.append("below minimum duration")
@@ -185,6 +207,19 @@ def confirmatory_verdict(p: ConfirmatoryProtocol, *, elapsed_days: int, coverage
         reasons.append("below minimum coverage")
     if scored_n < p.min_scored_predictions:
         reasons.append("below minimum scored sample")
+    verdict = "INSUFFICIENT_SAMPLE" if reasons else "EVALUABLE_AGAINST_PREDECLARED_CRITERIA"
+    if p.designation is not Designation.CONFIRMATORY:
+        verdict = "EXPLORATORY_ONLY"
+    elif not reasons:
+        try:
+            if registry is None:
+                raise ConfirmatoryProtocolError("independent timestamp registry is required")
+            if registry.lane is not p.lane:
+                raise ConfirmatoryProtocolError("protocol lane mismatch")
+            registry.check_no_drift(p, p.config_hash)
+        except ConfirmatoryProtocolError as exc:
+            verdict = "UNVERIFIED_COMMIT_TIME"
+            reasons.append(str(exc))
     return {"lane": p.lane.value, "protocol_id": p.protocol_id,
-            "verdict": "INSUFFICIENT_SAMPLE" if reasons else "EVALUABLE_AGAINST_PREDECLARED_CRITERIA",
+            "verdict": verdict,
             "reasons": reasons}  # fmt: skip
