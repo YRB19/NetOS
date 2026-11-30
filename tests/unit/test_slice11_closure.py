@@ -198,18 +198,20 @@ class CutoffInConfirmatoryEvaluation(unittest.TestCase):
     DOC_BEFORE = CutoffDeclaration(CutoffBasis.PROVIDER_DOCUMENTED, datetime(2025, 6, 30, tzinfo=UTC), "SYNTHETIC test declaration")
     DOC_OVERLAP = CutoffDeclaration(CutoffBasis.PROVIDER_DOCUMENTED, datetime(2026, 6, 1, tzinfo=UTC), "SYNTHETIC test declaration")
 
-    def test_non_ai_run_semantics_unchanged(self):
+    def test_non_ai_run_still_requires_independent_time(self):
         out, _ = self._run(Tier1EqualWeightBuyHold())
         self.assertEqual(out.status, "COMPLETED")
-        self.assertTrue(out.evidence.effective_confirmatory)
+        self.assertFalse(out.evidence.effective_confirmatory)
         self.assertIsNone(out.evidence.model_provenance)
         self.assertNotIn("ai_model_provenance", out.report)
-        self.assertEqual(out.reasons, ())
+        self.assertTrue(out.reasons)
+        self.assertTrue(all(r.startswith("COMMIT_TIME_UNVERIFIED") for r in out.reasons))
 
-    def test_documented_cutoff_before_test_window_can_be_confirmatory(self):
+    def test_documented_cutoff_before_window_still_requires_independent_time(self):
         out, _ = self._run(self._overlay(self.DOC_BEFORE))
         self.assertEqual(out.status, "COMPLETED", out.reasons)
-        self.assertTrue(out.evidence.effective_confirmatory, out.evidence.downgrade_reasons)
+        self.assertFalse(out.evidence.effective_confirmatory)
+        self.assertTrue(all(r.startswith("COMMIT_TIME_UNVERIFIED") for r in out.reasons))
         prov = out.report["ai_model_provenance"]
         self.assertEqual(prov["evaluation_class"], "CONFIRMATORY_ELIGIBLE")
         self.assertEqual(prov["cutoff_basis"], "PROVIDER_DOCUMENTED")

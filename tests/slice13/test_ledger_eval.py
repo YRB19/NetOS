@@ -204,7 +204,7 @@ class EvaluatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             outs = self.mk(d, self.rows(), prov=DataProvenance.LIVE).evaluate(T0 + timedelta(hours=2))
             self.assertEqual(evidence_class(outs, False), "ENGINEERING_REPLAY_OR_UNVERIFIED_SOURCE")
-            self.assertEqual(evidence_class(outs, True), "LIVE_DATA_SHADOW")
+            self.assertEqual(evidence_class(outs, True), "COMMIT_TIME_UNVERIFIED")
 
     def test_coverage_denominators_and_summary_insufficient(self):
         with tempfile.TemporaryDirectory() as d:

@@ -166,7 +166,8 @@ class ProtocolEnforcementTests(unittest.TestCase):
             c = Ctx(d, historical=True)
             c.register()
             ok = c.run()
-            self.assertEqual(ok.report["research_validity_verdict"], "CONFIRMATORY_CHECKS_PASSED")
+            self.assertEqual(ok.report["research_validity_verdict"], "EXPLORATORY_ONLY")
+            self.assertFalse(ok.report["protocol_commit_time"]["verified"])
             ev = ok.evidence
             forged = dataclasses.replace(ev, protocol_hash="0" * 64)
             r = build_verified_report(
@@ -214,9 +215,7 @@ class HoldoutEnforcementTests(unittest.TestCase):
             c.register()
             first = c.run()
             self.assertEqual(first.report["holdout"]["status"], "UNTOUCHED")
-            self.assertEqual(
-                first.report["research_validity_verdict"], "CONFIRMATORY_CHECKS_PASSED"
-            )
+            self.assertEqual(first.report["research_validity_verdict"], "EXPLORATORY_ONLY")
             runs_before = len(list((Path(d) / "runs").iterdir()))
             second = c.run()
             self.assertEqual(second.status, "REJECTED_PREFLIGHT")
@@ -447,7 +446,7 @@ class ReportSemanticsTests(unittest.TestCase):
             )
         )
         with d:
-            self.assertEqual(out.report["research_validity_verdict"], "CONFIRMATORY_CHECKS_PASSED")
+            self.assertEqual(out.report["research_validity_verdict"], "EXPLORATORY_ONLY")
             self.assertEqual(out.report["criterion_outcome"], "CRITERIA_NOT_MET")
             self.assertEqual(out.report["profitability_claim"], "NONE")
             self.assertIn("NOT a statement about returns", out.report["verdict_meaning"])
@@ -462,7 +461,7 @@ class ReportSemanticsTests(unittest.TestCase):
         )
         with d:
             self.assertEqual(out.report["criterion_outcome"], "ADVERSE")
-            self.assertEqual(out.report["research_validity_verdict"], "CONFIRMATORY_CHECKS_PASSED")
+            self.assertEqual(out.report["research_validity_verdict"], "EXPLORATORY_ONLY")
             self.assertFalse(any("contamin" in r.lower() for r in out.report["reasons"]))
 
     def test_criteria_met_is_reported_only_as_met(self):
@@ -522,9 +521,9 @@ class ReportSemanticsTests(unittest.TestCase):
     def test_report_schema_version_and_no_overwrite(self):
         d, c, out = self._hist()
         with d:
-            self.assertEqual(out.report["schema"], "validity-report-v2")
+            self.assertEqual(out.report["schema"], "validity-report-v3")
             self.assertTrue(out.report_path.exists())
-            self.assertEqual(out.report["evidence_verification"], "VERIFIED")
+            self.assertEqual(out.report["evidence_verification"], "LOCAL_ONLY")
 
 
 if __name__ == "__main__":

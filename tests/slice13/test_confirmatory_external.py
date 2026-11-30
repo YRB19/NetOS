@@ -37,7 +37,8 @@ class Confirmatory(unittest.TestCase):
             self.assertEqual(r.freeze(proto(), D(11, 21)), h)
             with self.assertRaises(ProtocolDrift):
                 r.freeze(proto(horizons=("1d", "5d")), D(11, 21))
-            r.check_no_drift(proto(), "cfg1")
+            with self.assertRaisesRegex(ConfirmatoryProtocolError, "timestamp"):
+                r.check_no_drift(proto(), "cfg1")  # local freeze alone cannot confirm
             with self.assertRaises(ProtocolDrift):
                 r.check_no_drift(proto(), "cfg-CHANGED")
 
@@ -86,7 +87,7 @@ class Confirmatory(unittest.TestCase):
         self.assertEqual(v["verdict"], "INSUFFICIENT_SAMPLE")
         self.assertEqual(len(v["reasons"]), 3)
         self.assertEqual(confirmatory_verdict(proto(), elapsed_days=40, coverage_ratio=0.9, scored_n=200)["verdict"],
-                         "EVALUABLE_AGAINST_PREDECLARED_CRITERIA")
+                         "UNVERIFIED_COMMIT_TIME")
 
 
 def intent(i=1, lane=US, inst="AAA", qty=10, px=100.0):
