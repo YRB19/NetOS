@@ -17,7 +17,7 @@ Strategies emit candidates only. The pipeline cannot call sizing or the broker e
 | Rule | Check |
 |---|---|
 | RR-CONFIG | risk config valid (else every candidate is vetoed) |
-| RR-1 exposure | BUY: `size_hint` <= `max_position_fraction`; projected gross (positions + pending orders + the increase needed to reach the hinted target) <= `max_gross_exposure_fraction` x equity; headroom for >= 1 share |
+| RR-1 exposure | BUY: `size_hint` <= `max_position_fraction`; projected gross (held positions + pending BUY remainders + the increase needed to reach the hinted target) <= `max_gross_exposure_fraction` x equity; headroom for >= 1 share |
 | RR-2 leverage | projected gross / equity <= `max_leverage`; headroom for >= 1 share. Research constraint only — no broker margin model |
 | RR-3 drawdown | BUY vetoed when `(peak-equity)/peak >= max_drawdown_fraction` or when the halt is **latched**; the runner latches on first breach and never self-clears. SELLs are allowed |
 | RR-4 universe | instrument must be in the permitted universe. SELL of a *held, removed* instrument is allowed only if `allow_exit_of_removed_instruments=True` (operator choice, versioned) |
@@ -50,6 +50,19 @@ invalid config, or any internal exception => VETO (`RR-FAILSAFE` as last resort)
 §12.2); test values are labelled examples. `rule_set_hash()` -> `RiskRuleVersion`; `configuration_version()`
 -> existing `ConfigurationVersion` (deterministic id `riskcfg_<hash>`). Changing any value changes the
 version and the experiment identity; historical results are never mutated.
+
+As of 30 November 2026, `exposure_policy=held-plus-pending-buys-v1` also enters the
+rule hash. Pending sells reserve sellable shares but release no per-position, gross
+or leverage headroom before their fills are booked. Pending buys cannot be sold before
+they fill. Malformed pending sides/quantities fail closed. This long-only policy assumes
+independent orders; no dependent sell-before-buy guarantee is implemented.
+
+The replay runner re-evaluates each candidate with the latest settled portfolio and
+all earlier live remainders before sizing/submission, including orders created in that
+cycle. The low-level lifecycle manager still validates approval identity/version/ceiling;
+it has no portfolio/price authority. Arbitrary callers and concurrent submitters must not
+treat that API as an account-wide reservation service. The governed tick-driven runner
+and fresh-process recovery remain open.
 
 ## Known behaviours to be aware of
 

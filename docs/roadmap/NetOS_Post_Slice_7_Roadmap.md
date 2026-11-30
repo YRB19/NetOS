@@ -1,8 +1,8 @@
 # NetOS Roadmap — Slice 7 Onward
 
-**Revision:** Holdout consolidation and implementation-status update, 30 November 2026
+**Revision:** Holdout/timing work and Phase 2 reservation/quote replay fixes, 30 November 2026
 **Document type:** Implementation roadmap and acceptance contract  
-**Status:** 13A/13B implementation committed but qualification incomplete; 13C prototype committed and under review; holdout consolidation implemented, independent timing evidence open. No operational lane or paid-service release.
+**Status:** 13A/13B qualification incomplete; 13C prototype committed and under review; holdout work committed; timestamp verification, replay reservations and session-local quote replay protection implemented. Production timing trust/prospective receipts and remaining execution/governance gates open. No operational lane or paid-service release.
 **Scope:** Slice 7 through the eventual bounded-autonomy operating model  
 **Use:** A durable specification for implementing one slice at a time with Claude Code or another engineering agent
 

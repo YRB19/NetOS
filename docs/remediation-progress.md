@@ -1,5 +1,211 @@
 # Audit remediation progress
 
+## 30 November 2026 — Phase 2 quote replay liquidity (F02)
+
+Starting HEAD: `6eee891`, retaining the uncommitted timestamp and F08 reservation batches.
+No prior edits or historical audit/cost artifacts were rewritten. This batch is uncommitted;
+no push, provider request, credential operation or deployment was performed.
+
+**Reproduced.** Two deliveries of a quote displaying four eligible ask shares filled four
+shares each from one partial order. The per-call shared caps did not survive repeated
+`on_tick()` calls. Recapturing an identical feed payload with another receive time and
+source reference also created another fill. Fifteen initial regression cases failed.
+
+**Implemented.** The broker records instrument/currency/venue, UTC event time, LTP and
+ordered depth as a session-local execution-content identity. Repeated receive/capture
+metadata, raw-frame hash, provider labels or provenance cannot replenish that content.
+Provider/instrument-scoped nonempty source references and raw-frame hashes bind immutably;
+conflicting content is recorded and rejected. Aliases learned from duplicate captures
+also become immutable. The feed bridge retains provider, venue and frame hash.
+
+Each observation is spent even if there was no order or latency prevented execution.
+Earlier duplicates cannot rewind the clock; later receive time advances it without
+execution. Existing matching-instrument expiry still runs on duplicates; a review regression
+caught and corrected its initial accidental bypass. A changed book at unchanged last-trade
+time remains distinct. Identical content returning after an intervening update is
+conservatively suppressed without a qualified independent update identity.
+
+Model identity is now `internal-paper-broker-v2`, with
+`tick_replay_policy=quote-content-and-source-once-v1` in its assumptions payload. Costs and
+numeric assumptions are unchanged. See ADR-35 and `internal-paper-broker.md`.
+
+Verification (synthetic/offline):
+
+- `.venv/bin/python -m pytest -q`: **1,448 passed + 115 subtests** on the final tree.
+- `.venv/bin/python -m pytest -q tests/remediation`: **141 passed**, including **23** new
+  replay regressions. Public broker and mapped-feed coverage includes both sides,
+  participation caps, old/interleaved repeats, metadata/Decimal/timezone equivalence,
+  no-order/latency cases, new orders, source conflicts, multi-instrument frames, provider
+  scoping, explicit LTP fallback, clock behavior, expiry and independent ledger checks.
+- Import checker: **0 violations**. `mypy domain shared`: **44 files passed**.
+  The established three Node test files: **43 passed**, no failures/skips.
+- New tests pass Ruff lint/format; no introduced Ruff diagnostics in modified tracked
+  Python files versus HEAD. Global baseline remains failing: **1,732 findings (1,601 E501)**;
+  formatting **84 files need changes / 326 formatted**. `git diff --check` passes.
+  No clean-wheel, Python 3.12, real-session replay or external broker qualification.
+
+**Status: PARTIALLY COMPLETE — Phase 2.** F02's single-instance replay path is fixed.
+Seen identities/aliases remain in memory without eviction; durable reconstruction,
+bounded session state and single-writer ownership remain open. This is not restart-safe
+paper-session qualification. Source identities are consistency evidence, not authenticated
+market truth. Unchanged legitimate replenishment may be underfilled, and book-update
+semantics/model calibration remain unqualified. Operational Phase 1 timing trust/evidence
+also remains open.
+
+Next code experiment: F03, carry quote validity, session and qualified freshness policy
+through the execution boundary. Invalid, ineligible-session or stale execution inputs
+must produce no fills. Stop paper qualification if conversion loses those restrictions.
+Global heartbeat expiry (F04), retry payload conflicts (F09), fee scope (F13) and the
+governed tick-driven runner remain open.
+
+## 30 November 2026 — Phase 2 pending-order reservations (F08)
+
+Starting HEAD: `6eee891`, with the completed timestamp batch still uncommitted. This
+reservation batch extends that working tree; earlier work and the untracked November 20
+audit are preserved. No commit, push, provider call or credential change was made here.
+
+**Reproduced.** A public `PipelineHarness` run accepted 2,376,000 of reference buy notional
+against 1,000,000 cash while all orders remained unfilled. Separate risk tests reproduced
+pending sells releasing gross/per-position/leverage headroom, and sizing treated their
+unfilled proceeds as spendable. Cross-instrument pending buys were missing from cash sizing.
+
+**Implemented.** Held shares plus pending BUY remainders determine BUY exposure. Pending
+SELLs encumber sellable shares but free no BUY capacity until fills are booked. Sizing
+subtracts the whole-book pending BUY reference notional from booked cash, with no pending
+sale proceeds. Invalid pending intents and invalid/locally understated reservation amounts
+fail closed. The sequential replay composition recomputes this state before each candidate's
+risk/sizing/submission, including earlier orders in the same cycle. Partial fills move their
+executed portion into cash/positions; confirmed cancellation/rejection removes the remainder.
+The sizing journal records the aggregate used.
+
+Risk and sizing policy markers change their hashes; the replay version is now
+`simulation-pipeline-v3`. The old serialization/economics fixture retains its original
+bytes. Its test-only identity pins now include the legacy risk/sizing payloads as well as
+the legacy runner version. Production paths retain the new identities. No historical
+artifact, cost schedule or operator risk threshold was rewritten. See ADR-34.
+
+Verification (synthetic/offline):
+
+- `.venv/bin/python -m pytest -q`: **1,425 passed + 115 subtests** on the final tree.
+  The first full run had one legacy identity-pin failure; after the test-only compatibility
+  adjustment, its targeted journal/reservation run passed **54 tests**.
+- `.venv/bin/python -m pytest -q tests/remediation`: **118 passed**, including **26** new
+  reservation regressions: gross/position/leverage, booked-sale release, sellable shares,
+  malformed intents/reservations, same-cycle/cross-cycle whole-book cash, differing prices,
+  partial fills, confirmed cancellation/rejection and journal evidence.
+- Import checker: **0 violations**. `mypy domain shared`: **44 files passed**.
+  The three established Node test files: **43 passed**, no failures/skips.
+- New test file passes Ruff lint/format. No introduced Ruff diagnostics in any modified
+  tracked Python file compared with HEAD. Global checks still fail on the existing baseline:
+  **1,732 lint findings (1,601 E501)** and **84 files need formatting / 325 formatted**.
+  `git diff --check` passes. No new clean-wheel, Python 3.12 or broker/provider qualification.
+
+**Status: PARTIALLY COMPLETE — Phase 2.** F08's public risk/sizing and sequential replay
+paths are fixed and tested. Reservations are current-reference notionals before fees;
+market gaps/slippage can still require fill-time rejection. The legacy single-instrument
+sizing context may omit the aggregate; multi-instrument callers must supply all pending
+buy notional. Low-level broker/lifecycle APIs do not own account-wide reservation state.
+Concurrent submission and a newly reconstructed tick-driven session remain unqualified.
+No unattended paper, real-capital or subscription release is authorized by these tests.
+Operational Phase 1 still needs approved real independent timestamp trust and evidence.
+
+Next code experiment: F02, redeliver the identical quote/book after a partial fill and prove
+that executable liquidity cannot be replenished by the replay. Stop paper qualification
+if redelivery can create additional fills. F03/F04/F09/F13 and governance/recovery remain open.
+
+## 30 November 2026 — Independent commit-time verification
+
+Starting HEAD: `6eee891`. At the owner's request, OpenCode first committed the holdout
+batch as `bd16f61` (store), `0012caa` (guards), `eb147a3` (tests), and `6eee891` (docs).
+Verified all four commits in Git. Nothing was pushed; historical `docs/reviews/` stayed
+untracked. The timing implementation below is a subsequent working-tree batch.
+
+Implemented offline RFC 3161 receipt verification in `shared/time/attestation.py`.
+Domain-separated commitments bind kind, market, subject and SHA-256 content hash. OpenSSL
+checks the signed imprint and certificate chain against an operator-supplied, SHA-256-pinned
+CA bundle and allowed numeric TSA policy OIDs. Explicit empty CA directory/store and OpenSSL
+configuration isolate verification from system trust/configuration. Signed accuracy is
+required: `timestamp + accuracy` must be strictly before the eligibility deadline.
+Wrong hashes/scope, unknown policy, changed trust, missing accuracy, malformed/oversized
+receipts, missing tooling and timeout fail closed.
+
+`TimestampEvidence.attach` verifies before locked, atomic, write-once attachment. Readers
+repeat cryptographic verification without repairing files or trusting saved verification
+booleans. Trust comes from operator composition, never from receipt metadata. Queries are
+generated locally without nonce: the contract proves content existence, not request freshness.
+No timestamp authority was contacted by this batch.
+
+Public boundaries now enforce the gate:
+
+- Research evaluation and read-only report reconstruction require the exact experiment
+  protocol receipt before both the test window and evaluation start. Without proof,
+  real/historical results are non-confirmatory; synthetic results retain engineering
+  classification. A forged evidence-pointer flag cannot restore confirmation. Quality
+  and integrity failures retain their existing caps.
+- Shadow protocols may persist a local snapshot for requesting a receipt, but
+  `check_no_drift` and a positive `confirmatory_verdict` require independent timing for
+  the exact frozen protocol/configuration. An omitted registry cannot grant eligibility.
+- The separate AI comparison requires its frozen-spec receipt before the window/evaluation,
+  plus exact primary-arm signal receipts before their decision opportunities. Signal
+  commitments include the frozen spec hash. Its holdout writes now supply India lane/window
+  metadata rather than creating unresolved global exposure. Other provenance labels cannot
+  override missing time evidence.
+- Prediction receipts bind exact ledger event hashes, including their preceding chain.
+  Corrections require new proof. The reader verifies/exposes one captured text snapshot
+  and returns detached nested dictionaries, preventing cached content from changing behind
+  an anchored hash.
+- Forecast scoring remains descriptive with explicit timing-verification counts. Live-price
+  provenance alone cannot grant `LIVE_DATA_SHADOW` without time proof. `evaluate_originals`
+  retains a separate audit of original issued forecasts after corrections/invalidations,
+  checking their original receipts. Late original commitments remain unscoreable; this does
+  not reverse an invalidation or approve the effective forecast.
+
+New artifacts use `validity-report-v3`, `ai-vs-baseline-eval-v2`, and
+`ai-vs-baseline-artifact-v2`. Historical artifacts, cost schedules and harness IDs were not
+rewritten. Old assertions granting confirmation from local timestamps now expect a cap.
+Positive tests use real signed receipts from a generated **local test-only TSA**; these
+exercise cryptography and do not establish independence or a qualified track record.
+
+Five public-boundary regressions failed before integration. The expanded timing suite now
+has **23 passing tests**, covering signature/trust/hash/policy/accuracy, missing and corrupt evidence,
+restart/read-only verification, public report/forecast/spec/signal gates, original forecast
+audit, and reader snapshot isolation.
+
+| Command | Final timing-batch result |
+|---|---|
+| `.venv/bin/python -m pytest -q` | **1,399 passed; 115 subtests passed**, 95.61 seconds |
+| `.venv/bin/python -m pytest -q tests/remediation` | **92 passed** (included in the full run) |
+| Three configured frontend Node suites | **43 passed**, no failures/skips |
+| `.venv/bin/python scripts/check_import_graph.py` | **0 violations** |
+| `.venv/bin/python -m mypy domain shared` | **Passed, 44 files**, existing narrow scope |
+| New attestation module / test helper / timing tests Ruff check/format | **Passed**, 3 files |
+| Modified older Python files vs HEAD lint diagnostics | **No introduced findings** |
+| Repository-wide `ruff check .` | **Still fails:** 1,732 findings, including 1,601 E501 |
+| Repository-wide `ruff format --check .` | **Still fails:** 84 files need formatting; 324 formatted |
+| `git diff --check` | **Passed** |
+
+Runtime: Python 3.14.6, Node 20.20.2, OpenSSL 4.1.0. A first full pass had 1,395 tests;
+review then found the separate AI-spec/signal path and a detached-reader requirement.
+Those were covered and the final complete run passed above. The documentation retry was
+an exact-heading patch mismatch; no code/test failure was hidden by that retry.
+
+**Operational Phase 1 evidence remains open:** no real independent authority is configured
+by default and no real prospective receipt has been acquired. Approve trust/policy and test
+a receipt for a fresh future-window protocol after reopening before claiming confirmation.
+See `research-protocol.md` for the operator workflow.
+
+A receipt establishes a bound on content existence, not public delivery, completeness of
+all experiment variants, market-data truth, operator authority or profitability. OpenSSL
+checks certificate validity at verification time; online revocation, archival validation,
+production trust rotation and publication/completeness policy remain open. POSIX local
+locking is not distributed locking. Python 3.12 and clean-wheel qualification remain open.
+
+Next experiment: approve an independent TSA and pin/policy, acquire a prospective receipt,
+then reopen and verify the exact hash before evaluation. Stop confirmation on absent, late
+or mismatched proof. Next code work: Phase 2 pending-order cash/exposure reservations and
+execution integrity. No trading policy, provider credentials, deployment or paid release
+was changed by this batch.
+
 ## 30 November 2026 — Holdout registry consolidation
 
 Starting HEAD: `a3a1c3b`. The November 24 fixes and existing Slice 13C prototype are
@@ -176,9 +382,11 @@ primarily tests operations and cannot support a credible edge claim by itself.
    reconciliation is implemented in the November 30 batch above. A locally timestamped signed
    tag alone does not independently prove a pre-window freeze. Preserve existing exposure
    histories during any migration; do not claim confirmation from a new empty registry.
-2. Phase 2: pending-order exposure/cash reservations, duplicate-liquidity protection,
-   execution quote/session validity, heartbeat TTL, conflicting retry payloads and partial
-   fill fee scope. These are still open; the paper broker is not ready for unattended use.
+2. Phase 2: pending-order exposure/cash reservations are implemented for the public risk/sizing
+   boundaries and replay runner (F08); session-local quote replay protection is implemented
+   in the paper broker (F02). Remaining: execution quote/session validity, heartbeat TTL,
+   conflicting retry payloads and partial
+   fill fee scope. The paper broker is not ready for unattended use.
 3. Phase 3: durable operator authority/stop and the complete tick-driven runner, single-writer
    ownership, bounded state and fresh-process recovery. Atomic file replacement is only
    one component of that recovery contract.

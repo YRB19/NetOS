@@ -1,5 +1,90 @@
 # Implementation log
 
+## 2026-11-30 — Phase 2 F02 quote replay liquidity
+
+On HEAD `6eee891` with prior timestamp/reservation edits preserved, reproduced extra fills
+from the same displayed quote across broker calls and feed recaptures. Added session-local
+execution-content deduplication plus immutable provider/instrument source-reference and
+raw-frame bindings. Forwarded provider/venue/frame identity in composition. New receive
+time, capture metadata and provenance cannot replenish liquidity; changed depth at the
+same last-trade time remains eligible as a distinct observation. Quotes seen before an
+order or latency eligibility cannot later execute. Duplicates preserve clock monotonicity
+and existing matching-instrument expiry. Conflicts are recorded without fills.
+
+Versioned as `internal-paper-broker-v2` / `quote-content-and-source-once-v1` (ADR-35).
+Preserved original artifacts, cost schedules and numeric assumptions. Fifteen initial
+replay regressions failed; review also caught and corrected skipped expiry on duplicates.
+Verified 1,448 Python tests + 115 subtests; 141 remediation tests including 23 new here;
+43 frontend tests; 0 import violations; narrow mypy passes 44 files. New tests lint/format
+clean with no introduced lint in modified tracked Python. Global Ruff still fails at
+1,732 findings / 84 files needing formatting; whitespace check passes. Exact commands and
+limits are in `remediation-progress.md`.
+
+Phase 2 remains PARTIALLY COMPLETE. Session-local identities are retained without eviction;
+fresh-process recovery, state capacity/ownership and provider book-update qualification
+remain open. F03 quote eligibility is next. No commits/pushes, network/provider actions or
+release in this batch; the cumulative timing/reservation/replay changes remain uncommitted.
+
+## 2026-11-30 — Phase 2 F08 cash/exposure reservations
+
+Extended the uncommitted timing batch on HEAD `6eee891`; preserved historical audit and
+cost artifacts. Reproduced 2,376,000 of independently resting reference BUY notional against
+1,000,000 cash through the replay runner. Removed pending SELL netting from BUY exposure
+and target sizing, prohibited spending pending sale proceeds, and wired whole-book BUY
+reference-notional reservations into sizing and journal evidence before each submission.
+Pending sells still encumber held shares; invalid intent/reservation inputs fail closed.
+Partial fills reserve only the remainder; confirmed cancellation/rejection releases it.
+
+Added exposure/sizing policy identity markers and `simulation-pipeline-v3` (ADR-34).
+Historical fixtures are byte-preserved; their test-only identity compatibility pins include
+the old payloads. No operator thresholds, costs, dependency or broker behavior changed.
+
+Verified 1,425 Python tests + 115 subtests, including 118 remediation tests (26 new here);
+43 frontend tests; import checker 0 violations; narrow mypy passes 44 files. The first full
+run's sole failure was the legacy identity test, corrected without editing its fixture.
+New tests lint/format clean; no introduced lint in modified tracked Python. Global Ruff
+remains at 1,732 findings / 84 files needing formatting. Diff whitespace check passes.
+Exact commands and limits: `remediation-progress.md`.
+
+Phase 2 remains PARTIALLY COMPLETE; F02 is next. These reference-price reservations do
+not qualify concurrent, restarted or governed tick-driven sessions. No commits/pushes,
+provider requests, deployments or paid release in this batch; timing/reservation edits
+remain in the working tree.
+
+## 2026-11-30 — OpenCode commit handoff and independent time gates
+
+The owner requested focused commits before the next batch. OpenCode created `bd16f61`
+(holdout store), `0012caa` (integration), `eb147a3` (tests), and `6eee891` (docs). Verified
+their paths/history; nothing was pushed and historical audit evidence stayed untracked.
+This timing batch starts from `6eee891` and remains uncommitted for review.
+
+Implemented offline RFC 3161 verification with explicit pinned CA/policy, isolated OpenSSL
+trust/configuration, signed accuracy bounds, domain-separated exact-content commitments,
+locked atomic receipt attachment and read-only re-verification. No authority is configured
+by default. Research/shadow protocols, separate AI specs/signals and prediction ledger
+events now expose/enforce independent time eligibility. AI holdout writes supply India
+scope. Forecast amendments cannot inherit original proof; originals remain separately
+auditable. The reader verifies one snapshot and returns detached nested data.
+
+New validity/AI evaluation schema versions record the contract without rewriting old
+artifacts or cost schedules. Positive crypto/integration tests use a generated local
+TEST-ONLY TSA; production independence is not claimed. Missing or late proof caps
+confirmation while descriptive/engineering work continues. ADR-33 and research-protocol.md
+document the operator receipt workflow and remaining trust/publication/archival limits.
+
+Verification: **1,399 pytest tests + 115 subtests**, 95.61 s; **92 remediation regressions**,
+including 23 new timing tests; **43 frontend tests**; zero import violations; mypy passes
+44 files. New module/tests pass Ruff lint/format; no new lint diagnostics in older changed
+code. Global baseline still fails: 1,732 lint findings; 84 files need formatting. Python
+3.14.6, Node 20.20.2, OpenSSL 4.1.0; Python 3.12/clean wheel were not reproduced.
+
+Five initial public-boundary regressions failed before integration. Final review extended
+coverage to the separate AI evaluator and reader snapshot isolation. A docs-only patch
+retry corrected an exact-heading mismatch. No TSA/provider/broker API was contacted by
+NetOS, no credentials or trading policies changed, and no release occurred. Operational
+Phase 1 remains open pending approved independent trust and a real prospective receipt;
+Phase 2 execution cash/exposure reservations are the next code work.
+
 ## 2026-11-30 — Unified holdout exposure and mandatory freeze guard
 
 Started from `a3a1c3b`; the earlier remediation and 13C prototype are now committed.

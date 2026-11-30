@@ -1,5 +1,15 @@
 # AI vs baseline evaluation (Slice 12)
 
+**30 November 2026 timing addendum (ADR-33):** new evaluations use
+`ai-vs-baseline-eval-v2` / `ai-vs-baseline-artifact-v2`. Confirmation requires independently
+verified receipts for the exact frozen specification and each primary-arm signal before its
+decision opportunity. Missing receipts cap `effective_confirmatory` even when other source
+labels claim live/provider evidence. The report records spec and signal time verification;
+holdout exposure includes its India market/window. Local freeze/provider timestamps alone
+cannot grant confirmation. No production timestamp authority is configured by default.
+See `research-protocol.md` for receipt composition. The records below describe historical
+framework delivery and synthetic results; historical artifacts were not rewritten.
+
 **Status: COMPLETE as an evaluation framework; the AI question itself is UNANSWERED (Outcome B, evidence capped).**
 Slice 12 is an evaluation stage. It promotes nothing, enables no live path, changes no risk threshold and no autonomy
 level. Everything measured here is **synthetic data with offline-fixture signals**: it verifies the evaluation

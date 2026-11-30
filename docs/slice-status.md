@@ -2,7 +2,8 @@
 
 ## Current snapshot — 30 November 2026
 
-Starting HEAD `a3a1c3b` includes the earlier evidence-integrity fixes and the Slice 13C
+Starting HEAD `6eee891` includes the four owner-requested OpenCode holdout commits and earlier
+evidence-integrity fixes and the Slice 13C
 cost/internal-paper prototype. That prototype remains under review; no lane is operationally
 qualified. Provider rights, active-session qualification, governance and fresh-process
 paper recovery remain open.
@@ -10,14 +11,24 @@ paper recovery remain open.
 Both holdout APIs now share one locked atomic store. Cross-API overlap, changed IDs and
 omitted/foreign freeze guards cannot establish a fresh holdout. Legacy inputs retain their
 history; unknown scope blocks confirmation in both markets. Read-only evidence verification
-does not write migration state. **Phase 1 remains incomplete pending independent protocol/
-forecast commit-time evidence.** See `remediation-progress.md` and ADR-32 for migration and
-filesystem limits; Phase 2 execution defects remain open.
+does not write migration state. The subsequent timing batch implements offline RFC 3161
+verification across research/shadow/AI protocols and forecasts, with explicit trust pins,
+accuracy bounds, exact-event commitments and read-only reconstruction. No authority is
+configured by default. **Operational Phase 1 remains open pending approved independent
+trust and a real prospective receipt.** See ADR-32/33 and `remediation-progress.md` for
+contracts and verification. Phase 2 F08 now prevents pending sells from releasing BUY
+cash/exposure and reserves whole-book pending BUY notional in the sequential replay runner.
+Policy identities and `simulation-pipeline-v3` distinguish the corrected behavior (ADR-34).
+F02 adds session-local execution-content replay protection and immutable source bindings
+in `internal-paper-broker-v2` (ADR-35); recapture cannot replenish consumed depth. Quote
+eligibility, global expiry, retry/fee defects and tick-driven governance/recovery remain open.
 
-Verified: **1,375 pytest tests + 115 subtests**, including **69 remediation regressions**;
-zero import-boundary violations; narrow mypy passes (43 files). New store/adapter/tests
-pass lint and formatting. The existing repository-wide Ruff baseline still fails.
-Frontend suites were not rerun for this Python-only batch. Planned product remains paid
+Verified: **1,448 Python tests + 115 subtests**, including **141 remediation regressions**;
+**43 frontend tests**; zero import-boundary violations; narrow mypy passes (44 files).
+New attestation/remediation files pass lint/format, with no introduced lint in modified older files.
+The existing repository-wide Ruff baseline still fails. Exact commands and limitations
+are recorded in `remediation-progress.md`.
+Planned product remains paid
 buy/sell signals, with no paid release or customer-account execution enabled.
 
 ## Snapshot — 24 November 2026 (historical)

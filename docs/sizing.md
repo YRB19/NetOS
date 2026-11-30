@@ -12,8 +12,11 @@ belongs to this candidate, has no failed check and a ceiling >= 1.
 
 ## Calculation (Decimal, integer shares, FLOOR)
 
-* BUY: `target_value = size_hint x equity x (1 - cash_buffer)`; `qty = floor((target_value - (held + pending_buy - pending_sell) x price) / price)`,
-  then `min(qty, risk ceiling, affordable)` where affordable = `floor((cash + pending_sell_value - pending_buy_value)/price)`.
+* BUY: `target_value = size_hint x equity x (1 - cash_buffer)`;
+  `qty = floor((target_value - (held + pending_buy) x price) / price)`,
+  then `min(qty, risk ceiling, affordable)` where
+  `affordable = floor((cash - pending_buy_notional)/price)`.
+  Pending sells release neither holdings for a replacement BUY nor spendable proceeds.
 * SELL: `size_hint == 0` -> full exit of the unencumbered holding; else keep `floor(size_hint x equity x (1-buffer) / price)`.
   Clamped to `[0, ceiling, holding]`.
 * `min_trade_notional` skips small partial trades (full exits exempt). Zero qty => `NO_TRADE` with reason.
@@ -29,8 +32,22 @@ strategy/config fields; those travel in `SizingDecision`, `DecisionRecord` and t
 ## Config
 
 `SizingConfig(label, cash_buffer in [0,1), min_trade_notional)`; payload is part of experiment identity.
+Its `reservation_policy=pending-buys-only-whole-book-v1` versions the corrected behavior.
+
+`SizingInputs.pending_buy_qty` and `pending_sell_qty` describe the candidate instrument's
+unfilled remainders. `pending_buy_notional` is a finite nonnegative Decimal covering **all**
+unfilled buys across the account at current reference prices, including that instrument.
+It cannot be smaller than the candidate's own pending buy value. `None` retains the
+single-instrument calculation (`pending_buy_qty x price`); multi-instrument callers must
+supply the aggregate. The replay runner does so before every submission, and the journal
+records the amount actually used. Filled quantities are booked in cash/positions and
+removed from the remainder; confirmed cancellation/rejection releases only the remainder.
 
 ## Limitations
 
 No lot sizes, price bands, margin, tax or impact model; reference price is the cycle's last close while
 fills occur at the next open, so realised notional differs (rejection if cash is short).
+Reservations are reference-price notionals before fees, not guaranteed maximum fill
+costs or a broker margin/settlement model. The low-level broker/lifecycle APIs do not
+independently reconstruct an account-wide reservation book. No concurrent or restarted
+tick-driven session is qualified by these synthetic runner tests.
