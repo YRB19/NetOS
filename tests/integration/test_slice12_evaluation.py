@@ -52,8 +52,20 @@ class FullEvaluation(unittest.TestCase):
         self.assertEqual(d["outcome"], "B")
         self.assertEqual(self.art["evidence_class"], "SYNTHETIC_DATA_OFFLINE_FIXTURE_SIGNALS")
         self.assertFalse(self.art["effective_confirmatory"])
+        self.assertFalse(self.art["spec_commit_time"]["verified"])
+        self.assertFalse(self.art["signal_commit_time"]["verified"])
+        self.assertGreater(self.art["signal_commit_time"]["total"], 0)
+        self.assertEqual(self.art["signal_commit_time"]["verified_n"], 0)
+        self.assertTrue(any("COMMIT_TIME_UNVERIFIED" in f for f in self.art["findings"]))
         self.assertIn("R2 evidence cap", " ".join(d["rule_trace"]))
         self.assertEqual(self.art["promotion"], "NOT_PERMITTED_BY_THIS_SLICE")
+
+    def test_ai_holdout_exposure_has_explicit_market_scope(self):
+        from research.trials.holdout import HoldoutRegistry
+
+        rows = HoldoutRegistry(self.root).exposures(self.art["holdout"]["id"])
+        self.assertTrue(rows)
+        self.assertTrue(all(row["lane"] == "IN_EQUITIES" for row in rows))
 
     def test_every_ablation_arm_completed_and_ai_disabled_matches_tier2_exactly(self):
         rows = {r["arm"]: r for r in self.art["ablation"]}

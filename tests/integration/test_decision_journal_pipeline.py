@@ -20,6 +20,8 @@ from research.harness.failures import FailureCategory, RunStatus
 from research.harness.jsonio import dumps
 from risk_execution.broker.adapters.simulated import SimulatedBrokerAdapter
 from risk_execution.order_lifecycle import OrderLifecycleManager
+from risk_execution.risk_engine.config import RiskConfig
+from risk_execution.sizing.sizer import SizingConfig
 from simulation import PipelineHarness
 from tests.unit._pipeline_helpers import (
     broker_config,
@@ -402,9 +404,25 @@ class EvidenceAndCompatibility(unittest.TestCase):
             / "decision_records_slice7.jsonl"
         )
         strat, b = tier2(0.3)
-        # Test-only identity pin: production remains v2. This preserves the old exact
-        # no-ledger economic/serialization assertion without rewriting its frozen IDs.
-        with mock.patch("simulation.runner.PIPELINE_VERSION", "simulation-pipeline-v1"):
+        # Test-only legacy identity pins. Production is v3 with versioned exposure
+        # and reservation policies; frozen fixtures keep their original IDs.
+        risk_payload, sizing_payload = RiskConfig.payload, SizingConfig.payload
+
+        def legacy_risk(cfg):
+            payload = risk_payload(cfg)
+            payload.pop("exposure_policy")
+            return payload
+
+        def legacy_sizing(cfg):
+            payload = sizing_payload(cfg)
+            payload.pop("reservation_policy")
+            return payload
+
+        with (
+            mock.patch("simulation.runner.PIPELINE_VERSION", "simulation-pipeline-v1"),
+            mock.patch.object(RiskConfig, "payload", legacy_risk),
+            mock.patch.object(SizingConfig, "payload", legacy_sizing),
+        ):
             res = PipelineHarness().run(
                 config(), strat, weekly_bars(), [universe()], pipeline(b),
                 journal_factory=lambda rid: InMemoryJournal(rid),
