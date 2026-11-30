@@ -186,3 +186,37 @@ cannot become usable or refresh freshness by bypassing the delivery-lag rule.
 
 No dependency was added and no Python/line-length policy was changed. These fixes do not
 approve any market lane, session, risk setting, AI economic influence or paid release.
+
+## ADR-32 — One holdout exposure store across research APIs (2026-11-30)
+
+**Problem.** Trial evaluation exposures and per-market holdout declarations had independent
+files and checks. A protocol freeze could omit its optional guard; changing dataset/holdout
+identity could also evade an exact-ID trial reuse check.
+
+**Decision.** Keep both public adapters over `research.trials.holdout_store.HoldoutStore`,
+with one `holdouts/registry.json` per evaluation root. Closed interval overlap in the same
+market establishes reuse, irrespective of dataset/universe/holdout identity. Scoped rows
+cannot later change their lane or boundaries. The India-only evaluation service records
+scope before running; per-market confirmatory freezes always use the same-root store and
+hold its lock until their protocol file is persisted. REJECT refuses exposed windows;
+the explicit downgrade policy retains subsequent exposure as non-confirmatory.
+
+Import both legacy formats monotonically and retain their source bytes. Unknown legacy
+scope contaminates both markets until independently evidenced scope recovery; new metadata
+cannot overwrite it. Corruption/conflict/truncation/reset or missing migrated sources fails
+closed. Keep legacy files and the stable lock file; upgrade all writers together. Read-only
+trial/evidence access merges legacy inputs in memory without persisting migration.
+
+**Tradeoff.** Market/window contamination is conservative across instrument subsets. The
+snapshot retains all exposure history and migration inputs, so storage/scan cost grows with
+history. POSIX `fcntl.flock` provides cooperative local filesystem serialization on the
+current macOS/Linux targets; network filesystems, Windows and mixed old/new writers are not
+qualified. No dependency or historical ID/cost schedule changed. Atomic storage and locking
+do not independently attest time or prevent coherent deletion/rewrite of all evidence.
+
+**Verification.** Cross-API/public evaluation and freeze tests, lane isolation, closed-end
+overlap, immutable scope, legacy import/reopen, corrupt/reset/truncated evidence, replacement
+failure, read-only verification, competing processes and freeze/write serialization. See
+`remediation-progress.md` for exact commands and results. This supersedes ADR-31's temporary
+single-writer/two-registry limitation; broader session governance and independent timing
+remain open.

@@ -1,5 +1,28 @@
 # Implementation log
 
+## 2026-11-30 — Unified holdout exposure and mandatory freeze guard
+
+Started from `a3a1c3b`; the earlier remediation and 13C prototype are now committed.
+Both research holdout adapters use one locked atomic store. Scoped market/window overlap
+survives ID/data/protocol changes and restart. Confirmatory freezes require their own root's
+guard through persistence. Both legacy formats import monotonically without rewriting source
+files; unknown scope remains unresolved and blocks all confirmatory markets. Corruption,
+legacy reset/truncation/conflict and missing migrated inputs fail closed. Trial/evidence
+reads do not write migration state; invalid evidence returns a failed verification result.
+
+Regression-first result: 16 failures and one passing control; expanded to 21 new passing
+tests, including real competing processes, freeze/write serialization and failed replacement.
+Full suite: 1,375 passed + 115 subtests (94.54 s); remediation: 69 passed; focused related:
+123 passed + 7 subtests. Import check: zero violations; mypy domain/shared: 43 files pass.
+New store/adapter/tests pass Ruff lint/format; no introduced findings in older modified
+modules. Global baseline: 1,743 lint findings, 84 files needing formatting. No frontend change
+or rerun. Python 3.14.6; CI 3.12 and clean-wheel installation not exercised.
+
+ADR-32 documents conservative legacy scope, POSIX/local-filesystem locking and coordinated
+writer upgrades. Independent protocol/forecast time evidence remains the next Phase 1 gate;
+execution defects, governance and paper qualification stay open. This batch was committed per owner request on 2026-11-30;
+no external call/publication, credential change, deployment or historical audit rewrite.
+
 ## 2026-11-24 — First evidence-integrity remediation batch
 
 Started from `ee7a796` with the owner's existing uncommitted 13C work preserved. Added

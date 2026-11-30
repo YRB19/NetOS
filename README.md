@@ -15,7 +15,7 @@ Development follows staged requirements, architecture, design and slice-by-slice
 | Area | State |
 |---|---|
 | Stages 0–3 (research, requirements, architecture, design) | Complete (`docs/00`–`05`) |
-| Implementation | Slices 0–12 infrastructure delivered; 13A/13B committed with qualification gates open; 13C uncommitted and under review; audit remediation in progress |
+| Implementation | Slices 0–12 infrastructure delivered; 13A/13B committed with qualification gates open; 13C prototype committed and under review; holdout registries consolidated; independent timing evidence still open |
 | Execution | Bar simulator and internal tick-driven paper prototype. No live order adapter or real-capital session |
 | AI component | Bounded confidence-only overlay on deterministic Tier-2; no demonstrated economic contribution; Slice 12 synthetic evaluation = Inconclusive |
 | Operator console | Local-only (127.0.0.1), read-only, no trading authority |

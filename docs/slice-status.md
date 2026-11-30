@@ -1,6 +1,26 @@
 # Cumulative slice status
 
-## Current snapshot — 24 November 2026
+## Current snapshot — 30 November 2026
+
+Starting HEAD `a3a1c3b` includes the earlier evidence-integrity fixes and the Slice 13C
+cost/internal-paper prototype. That prototype remains under review; no lane is operationally
+qualified. Provider rights, active-session qualification, governance and fresh-process
+paper recovery remain open.
+
+Both holdout APIs now share one locked atomic store. Cross-API overlap, changed IDs and
+omitted/foreign freeze guards cannot establish a fresh holdout. Legacy inputs retain their
+history; unknown scope blocks confirmation in both markets. Read-only evidence verification
+does not write migration state. **Phase 1 remains incomplete pending independent protocol/
+forecast commit-time evidence.** See `remediation-progress.md` and ADR-32 for migration and
+filesystem limits; Phase 2 execution defects remain open.
+
+Verified: **1,375 pytest tests + 115 subtests**, including **69 remediation regressions**;
+zero import-boundary violations; narrow mypy passes (43 files). New store/adapter/tests
+pass lint and formatting. The existing repository-wide Ruff baseline still fails.
+Frontend suites were not rerun for this Python-only batch. Planned product remains paid
+buy/sell signals, with no paid release or customer-account execution enabled.
+
+## Snapshot — 24 November 2026 (historical)
 
 13A and 13B are committed **partial implementations**: active-session qualification,
 source semantics/thresholds and written data-use rights are still open. The pre-existing
