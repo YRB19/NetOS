@@ -105,13 +105,14 @@ class SizingTests(unittest.TestCase):
         self.assertEqual(d.quantity, 100)  # affordable shares only
         self.assertIsNone(size_order(cand(), rd(), inputs(cash=50.0), self.cfg).order_request)
 
-    def test_pending_orders_are_netted(self):
+    def test_pending_buys_count_toward_target(self):
         d = size_order(cand(), rd(), inputs(pending_buy_qty=2970), self.cfg)
         self.assertIs(d.outcome, SizingOutcome.NO_TRADE)
 
-    def test_pending_sales_proceeds_fund_buys(self):
+    def test_pending_sales_proceeds_cannot_fund_buys(self):
         d = size_order(cand(), rd(), inputs(held=3000, cash=0.0, pending_sell_qty=3000), self.cfg)
-        self.assertEqual(d.quantity, 2970)  # proceeds of the pending sale (300,000) fund the buy
+        self.assertEqual(d.quantity, 0)
+        self.assertIsNone(d.order_request)
 
     def test_min_trade_notional(self):
         cfg = sizing_config(min_trade_notional=Decimal("500000"))
