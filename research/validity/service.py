@@ -19,6 +19,7 @@ from pathlib import Path
 from data.features.context_builder import compute_market_data_snapshot_version
 from data.features.universe import PermittedUniverse
 from domain.models.market_data import MarketData
+from markets.lane import MarketLane
 from research.contamination.model_cutoff import assess_ai_model
 from research.contamination.point_in_time import AvailabilityLedger
 from research.experiments.store import _files_for, content_digest, write_run
@@ -32,6 +33,7 @@ from research.splits.plan import validate_split_with_horizon
 from research.stats.pbo import compute_pbo
 from research.stats.regimes import RegimeDefinition, classify, equal_weight_index, segment_equity
 from research.trials.holdout import HoldoutRegistry, HoldoutReuseError, holdout_id_for
+from research.trials.holdout_store import HoldoutStoreError
 from research.trials.ledger import TrialLedger, TrialOutcome
 from research.validity.assumptions import ExecutionAssumptions
 from research.validity.evaluation import build_verified_report, write_report
@@ -196,11 +198,28 @@ class ResearchEvaluationService:
                 else HoldoutReusePolicy.DOWNGRADE_TO_NON_CONFIRMATORY
             )
             try:
-                holdout_status = self.holdouts.expose(holdout_id=hid, protocol_id=protocol.protocol_id,
-                                                      protocol_hash=p_hash, run_id=attempt_id, mode=mode, policy=policy).value  # fmt: skip
-            except HoldoutReuseError as e:
-                self.ledger.record(outcome=TrialOutcome.REJECTED, lifecycle="TERMINAL", attempt_id=attempt_id,
-                                   reason=str(e), holdout_reused=True, **base_kw)  # fmt: skip
+                # This harness/portfolio/cost path is India-only. The multi-market
+                # shadow path must continue supplying its own explicit lane.
+                holdout_status = self.holdouts.expose(
+                    holdout_id=hid,
+                    protocol_id=protocol.protocol_id,
+                    protocol_hash=p_hash,
+                    run_id=attempt_id,
+                    mode=mode,
+                    policy=policy,
+                    lane=MarketLane.IN_EQUITIES,
+                    start=config.split.test_start,
+                    end=config.split.test_end,
+                ).value
+            except HoldoutStoreError as e:
+                self.ledger.record(
+                    outcome=TrialOutcome.REJECTED,
+                    lifecycle="TERMINAL",
+                    attempt_id=attempt_id,
+                    reason=str(e),
+                    holdout_reused=isinstance(e, HoldoutReuseError),
+                    **base_kw,
+                )
                 return EvaluationOutcome("REJECTED_PREFLIGHT", attempt_id, (str(e),))
             exposed = True
             if holdout_status != "UNTOUCHED":

@@ -10,13 +10,11 @@ from pathlib import Path
 
 from markets.lane import MarketLane
 from prediction_ledger.models import Designation
+from research.trials.holdout_store import HoldoutStore
+from research.trials.holdout_store import HoldoutStoreError as ConfirmatoryProtocolError
 from shared.time.clock import is_utc
 from shared.versioning.atomic_json import write_json_atomic
 from shared.versioning.content_hash import hash_json_stable
-
-
-class ConfirmatoryProtocolError(Exception):
-    pass
 
 
 class ProtocolDrift(ConfirmatoryProtocolError):
@@ -65,17 +63,31 @@ class ConfirmatoryProtocol:
 class ConfirmatoryProtocolRegistry:
     def __init__(self, root: Path | str, lane: MarketLane):
         self.lane = lane
+        self._holdouts = HoldoutStore(root)
         self.dir = Path(root) / lane.value / "protocols"
         self.dir.mkdir(parents=True, exist_ok=True)
 
     def freeze(self, p: ConfirmatoryProtocol, frozen_at: datetime, holdouts: ConfirmatoryHoldoutRegistry | None = None) -> str:
         if p.lane is not self.lane:
             raise ConfirmatoryProtocolError("protocol lane mismatch")
+        if holdouts is not None and (
+            holdouts.lane is not self.lane or holdouts._store.root != self._holdouts.root
+        ):
+            raise ConfirmatoryProtocolError("holdout registry root or lane mismatch")
         if p.designation is Designation.CONFIRMATORY:
+            if not is_utc(frozen_at):
+                raise ConfirmatoryProtocolError("freeze time must be UTC")
             if frozen_at > p.window_start:
-                raise ConfirmatoryProtocolError("confirmatory protocol must be frozen before its window starts")
-            if holdouts is not None and holdouts.overlaps_exposed(p.window_start, p.window_end):
-                raise ConfirmatoryProtocolError("confirmatory window overlaps an EXPOSED holdout in this market")
+                raise ConfirmatoryProtocolError(
+                    "confirmatory protocol must be frozen before its window starts"
+                )
+            # Mandatory same-root guard, held through persistence; the optional legacy
+            # parameter cannot substitute an empty store or skip the exposure check.
+            with self._holdouts.guard_unexposed(self.lane, p.window_start, p.window_end):
+                return self._freeze(p, frozen_at)
+        return self._freeze(p, frozen_at)
+
+    def _freeze(self, p: ConfirmatoryProtocol, frozen_at: datetime) -> str:
         path = self.dir / f"{p.protocol_id}.json"
         h = p.protocol_hash()
         if path.exists():
@@ -132,68 +144,27 @@ class VariantLedger:
 
 
 class ConfirmatoryHoldoutRegistry:
-    """Per-market immutable closed windows and monotonic exposure (single writer).
-
-    Reopening or redeclaring never makes inspected data untouched. Persistence is atomic;
-    a governed session's single-writer lock is still required for simultaneous processes.
-    """
+    """Per-market view over the same locked store used by trial evaluations."""
 
     def __init__(self, root: Path | str, lane: MarketLane):
         self.lane = lane
-        self.path = Path(root) / lane.value / "holdouts.json"
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.data = json.loads(self.path.read_text()) if self.path.exists() else {}
+        self._store = HoldoutStore(root)
+        self.path = self._store.path
+        self._store.declarations(lane)  # validate and import legacy history on reopen
 
-    def _reload(self) -> dict:
-        self.data = json.loads(self.path.read_text()) if self.path.exists() else {}
-        return self.data
-
-    @staticmethod
-    def _validate_window(start: datetime, end: datetime) -> None:
-        if not is_utc(start) or not is_utc(end) or end <= start:
-            raise ConfirmatoryProtocolError("holdout requires UTC start < end")
-
-    def _save(self, data: dict) -> None:
-        write_json_atomic(self.path, data)
-        self.data = data  # memory advances only after the replacement succeeds
+    @property
+    def data(self) -> dict:
+        """Detached declaration view. Mutating it cannot change durable exposure."""
+        return self._store.declarations(self.lane)
 
     def declare(self, holdout_id: str, start: datetime, end: datetime) -> None:
-        self._validate_window(start, end)
-        if not holdout_id or not holdout_id.strip():
-            raise ConfirmatoryProtocolError("holdout id must be non-empty")
-        data = self._reload()
-        if holdout_id in data:
-            old = data[holdout_id]
-            if (
-                datetime.fromisoformat(old["start"]) != start
-                or datetime.fromisoformat(old["end"]) != end
-            ):
-                raise ConfirmatoryProtocolError(
-                    "holdout already declared with different boundaries"
-                )
-            return
-        self._save({**data, holdout_id: {
-            "start": start.isoformat(), "end": end.isoformat(), "exposed": False, "why": "",
-        }})
+        self._store.declare(self.lane, holdout_id, start, end)
 
     def mark_exposed(self, holdout_id: str, why: str) -> None:
-        data = self._reload()
-        if holdout_id not in data:
-            raise ConfirmatoryProtocolError("cannot expose an undeclared holdout")
-        if not why.strip():
-            raise ConfirmatoryProtocolError("exposure requires a reason")
-        if data[holdout_id]["exposed"]:
-            return  # preserve the original exposure and its reason
-        self._save({**data, holdout_id: {**data[holdout_id], "exposed": True, "why": why}})
+        self._store.mark_exposed(self.lane, holdout_id, why)
 
     def overlaps_exposed(self, start: datetime, end: datetime) -> bool:
-        self._validate_window(start, end)
-        return any(
-            h["exposed"]
-            and datetime.fromisoformat(h["start"]) <= end
-            and start <= datetime.fromisoformat(h["end"])
-            for h in self._reload().values()
-        )  # fmt: skip
+        return self._store.overlaps_exposed(self.lane, start, end)
 
 
 def holm_adjust(pvalues: dict[str, float]) -> dict[str, float]:

@@ -15,6 +15,7 @@ from pathlib import Path
 from research.protocol.protocol import ExperimentProtocol
 from research.protocol.registry import ProtocolError, ProtocolNotRegistered, ProtocolRegistry
 from research.trials.holdout import HoldoutRegistry
+from research.trials.holdout_store import HoldoutStoreError
 from research.trials.ledger import TrialLedger, TrialOutcome
 from shared.time.clock import ensure_utc
 
@@ -81,9 +82,14 @@ class EvaluationEvidence:
         # holdout
         hr = HoldoutRegistry(root)
         if self.exposure_recorded:
-            rec = next(
-                (r for r in hr.exposures(self.holdout_id) if r["run_id"] == self.attempt_id), None
-            )
+            try:
+                rec = next(
+                    (r for r in hr.exposures(self.holdout_id) if r["run_id"] == self.attempt_id),
+                    None,
+                )
+            except (HoldoutStoreError, OSError) as exc:
+                problems.append(f"HOLDOUT_STORE_NOT_VERIFIED: {exc}")
+                rec = None
             if rec is None:
                 problems.append("HOLDOUT_EXPOSURE_NOT_RECORDED")
                 out["holdout_status"], out["holdout_exposure_number"] = "UNVERIFIED", None
