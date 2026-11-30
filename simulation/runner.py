@@ -77,7 +77,7 @@ from simulation.reconcile import reconcile
 from simulation.journaling import RunJournal, portfolio_payload
 from simulation.result import PipelineRunResult
 
-PIPELINE_VERSION = "simulation-pipeline-v2"
+PIPELINE_VERSION = "simulation-pipeline-v3"
 _AUTONOMY = 0  # research simulation only
 
 
@@ -452,6 +452,12 @@ class PipelineHarness(ResearchHarness):
                     pending_sell_qty=sum(lv.remaining for lv in live.values()
                                          if lv.request.instrument_id == cand.instrument_id and lv.request.side is Action.SELL),
                     research_run_id=run_id,
+                    pending_buy_notional=sum(
+                        (Decimal(lv.remaining) * prices[lv.request.instrument_id]
+                         for lv in live.values()
+                         if lv.request.side is Action.BUY and lv.remaining > 0),
+                        Decimal(0),
+                    ),
                 )  # fmt: skip
                 sd = size_order(cand, rd, inputs, pc.sizing)
                 rj.sizing(did, sd, inputs, pc.sizing, rd.approved_qty, t)

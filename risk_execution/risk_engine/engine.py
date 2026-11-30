@@ -396,14 +396,25 @@ class RiskEngine:
         buy_q: dict[str, int] = {}
         sell_q: dict[str, int] = {}
         for pi in ctx.pending_intents:
+            if (
+                not isinstance(pi.instrument_id, str)
+                or not pi.instrument_id.strip()
+                or pi.side not in (Action.BUY, Action.SELL)
+                or not isinstance(pi.side, Action)
+                or isinstance(pi.quantity, bool)
+                or not isinstance(pi.quantity, int)
+                or pi.quantity < 0
+            ):
+                raise ValueError("invalid pending intent")
             d = buy_q if pi.side is Action.BUY else sell_q
-            d[pi.instrument_id] = d.get(pi.instrument_id, 0) + int(pi.quantity)
+            d[pi.instrument_id] = d.get(pi.instrument_id, 0) + pi.quantity
         insts = set(held) | set(buy_q) | set(sell_q) | {c.instrument_id}
         proj = {
-            i: max(ZERO, held.get(i, ZERO) * px(i) + Decimal(buy_q.get(i, 0)) * px(i)
-                   - Decimal(sell_q.get(i, 0)) * px(i))
+            i: max(ZERO, (held.get(i, ZERO) + Decimal(buy_q.get(i, 0))) * px(i))
             for i in insts
         }  # fmt: skip
+        # An independently resting sale may never fill. It encumbers shares for
+        # further SELLs, but cannot release BUY headroom until the fill is booked.
         gross = sum(proj.values(), ZERO)
         cfg = self._config
         p = px(c.instrument_id)

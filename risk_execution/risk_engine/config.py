@@ -95,6 +95,7 @@ class RiskConfig:
             "max_orders_per_window": self.max_orders_per_window,
             "permitted_account_scope": self.permitted_account_scope,
             "allow_exit_of_removed_instruments": self.allow_exit_of_removed_instruments,
+            "exposure_policy": "held-plus-pending-buys-v1",
         }  # fmt: skip
 
     def rule_set_hash(self) -> str:

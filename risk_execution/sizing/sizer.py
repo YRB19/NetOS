@@ -7,7 +7,7 @@ import. Integer shares, FLOOR rounding, never negative, never above the risk cei
 
 BUY  : target_value = size_hint * equity * (1 - cash_buffer)
        qty = floor((target_value - effective_position_value) / price)
-       then clamped to min(risk ceiling, affordable cash incl. pending sells/buys)
+       then clamped to min(risk ceiling, cash less all pending BUY reservations)
 SELL : size_hint == 0 -> full exit of the unencumbered holding
        else qty = effective_qty - floor(size_hint * equity * (1 - cash_buffer) / price)
        clamped to [0, risk ceiling]
@@ -68,6 +68,7 @@ class SizingConfig:
     def payload(self) -> dict:
         return {"label": self.label, "cash_buffer": str(Decimal(self.cash_buffer)),
                 "min_trade_notional": str(Decimal(self.min_trade_notional)),
+                "reservation_policy": "pending-buys-only-whole-book-v1",
                 "rounding": ROUNDING, "order_type": "MARKET"}  # fmt: skip
 
 
@@ -79,6 +80,10 @@ class SizingInputs:
     pending_buy_qty: int = 0
     pending_sell_qty: int = 0
     research_run_id: str = ""
+    # Whole-book unfilled BUY notional at the current reference prices. None is
+    # the legacy single-instrument context: pending_buy_qty * reference_price.
+    # Multi-instrument callers must supply the aggregate, including this name.
+    pending_buy_notional: Decimal | None = None
 
 
 @dataclass(frozen=True)
@@ -177,13 +182,25 @@ def _size(
     target_value = Decimal(str(h)) * eq * keep
     ceiling = int(rd.approved_qty)
     cash = Decimal(str(pf.cash_balance))
+    if not cash.is_finite() or cash < 0:
+        return _no(c, rd, SizingOutcome.REJECTED_INVALID_INPUT, "invalid cash balance", p)
+    local_reservation = Decimal(inp.pending_buy_qty) * p
+    reserved = inp.pending_buy_notional
+    if reserved is None:
+        reserved = local_reservation
+    if (
+        not isinstance(reserved, Decimal)
+        or not reserved.is_finite()
+        or reserved < local_reservation
+    ):
+        return _no(c, rd, SizingOutcome.REJECTED_INVALID_INPUT, "invalid pending BUY notional", p)
     min_notional = Decimal(cfg.min_trade_notional)
 
     if c.action is Action.BUY:
-        effective = held + inp.pending_buy_qty - inp.pending_sell_qty
+        effective = held + inp.pending_buy_qty
         delta = target_value - Decimal(effective) * p
         want = _floor(delta / p) if delta > 0 else 0
-        cash_avail = cash + Decimal(inp.pending_sell_qty) * p - Decimal(inp.pending_buy_qty) * p
+        cash_avail = cash - reserved
         afford = _floor(cash_avail / p) if cash_avail > 0 else 0
         qty = max(0, min(want, ceiling, afford))
         if qty <= 0:

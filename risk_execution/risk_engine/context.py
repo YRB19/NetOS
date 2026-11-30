@@ -23,7 +23,7 @@ PROTECTED_TARGETS = frozenset(
 
 @dataclass(frozen=True)
 class PendingIntent:
-    """An order already submitted but not yet fully filled (counts toward exposure)."""
+    """Unfilled remainder: BUY adds exposure; SELL encumbers held shares only."""
 
     instrument_id: str
     side: Action

@@ -147,6 +147,7 @@ class RunJournal:
             "risk_quantity_ceiling": ceiling,
             "inputs": {"equity": inputs.equity, "reference_price": inputs.reference_price,
                        "pending_buy_qty": inputs.pending_buy_qty, "pending_sell_qty": inputs.pending_sell_qty,
+                       "pending_buy_notional": inputs.pending_buy_notional,
                        "cash_balance": pf.cash_balance if pf else None,
                        "positions": [{"instrument_id": p.instrument_id, "quantity": p.quantity} for p in pf.positions] if pf else [],
                        "sizing_config": {"label": cfg.label, "cash_buffer": cfg.cash_buffer, "min_trade_notional": cfg.min_trade_notional}},
