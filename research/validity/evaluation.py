@@ -16,9 +16,10 @@ from research.experiments.store import ArtifactConflict, content_digest, _files_
 from research.harness.jsonio import dumps, jsonable
 from research.harness.result import ResearchRunResult
 from research.protocol.protocol import Comparator, ExperimentMode, ExperimentProtocol
+from shared.time.attestation import TimestampEvidence
 from shared.versioning.content_hash import hash_json_stable
 
-REPORT_SCHEMA = "validity-report-v2"
+REPORT_SCHEMA = "validity-report-v3"
 _CMP = {Comparator.GT: lambda a, b: a > b, Comparator.GE: lambda a, b: a >= b,
         Comparator.LT: lambda a, b: a < b, Comparator.LE: lambda a, b: a <= b}  # fmt: skip
 
@@ -53,7 +54,8 @@ def assess_criteria(protocol: ExperimentProtocol, extended_metrics: dict) -> dic
 
 def _assemble(*, protocol, protocol_hash, protocol_registered_at, result, extended_metrics, quality,
               holdout_status, trial_accounting, pbo, regimes, walk_forward, purge, journal_refs,
-              verification, validity_override, reasons, model_provenance=None) -> dict:  # fmt: skip
+              verification, validity_override, reasons, model_provenance=None,
+              protocol_commit_time=None) -> dict:  # fmt: skip
     """Shared assembly. `validity_override` (verdict, reason) lets the caller cap the verdict."""
     contamination = result.contamination_report
     pit = contamination.get("point_in_time", {})
@@ -132,6 +134,8 @@ def _assemble(*, protocol, protocol_hash, protocol_registered_at, result, extend
     }
     if model_provenance is not None:  # additive: non-AI reports are byte-for-byte unchanged
         body["ai_model_provenance"] = model_provenance
+    if protocol_commit_time is not None:
+        body["protocol_commit_time"] = protocol_commit_time
     body["report_hash"] = hash_json_stable(jsonable(body))
     return body
 
@@ -139,9 +143,10 @@ def _assemble(*, protocol, protocol_hash, protocol_registered_at, result, extend
 def build_verified_report(*, evidence, protocol: ExperimentProtocol, result: ResearchRunResult,
                           extended_metrics: dict, quality: dict, pbo: dict | None = None,
                           regimes: dict | None = None, walk_forward: dict | None = None,
-                          purge: dict | None = None, journal_refs: dict | None = None) -> dict:  # fmt: skip
+                          purge: dict | None = None, journal_refs: dict | None = None,
+                          time_evidence: TimestampEvidence | None = None) -> dict:  # fmt: skip
     """Report whose protocol/holdout/ledger/artifact facts are RE-DERIVED from durable stores."""
-    v = evidence.verify(protocol)
+    v = evidence.verify(protocol, time_evidence=time_evidence)
     reasons: list[str] = list(evidence.downgrade_reasons)
     if result.run_id != evidence.run_id:
         v["problems"].append("RUN_ID_MISMATCH: result is not the run this evidence was issued for")
@@ -155,6 +160,24 @@ def build_verified_report(*, evidence, protocol: ExperimentProtocol, result: Res
         )
     elif protocol.mode is not ExperimentMode.CONFIRMATORY:
         override = ("EXPLORATORY_ONLY", "exploratory protocol")
+    elif not v["protocol_commit_time"]["verified"]:
+        # Synthetic results remain engineering evidence; real/historical outcomes
+        # cannot acquire confirmation from self-attested registration times.
+        pit = result.contamination_report.get("point_in_time", {})
+        quality_blocks = (
+            quality["evidence_class"] == "SYNTHETIC_INFRASTRUCTURE"
+            or quality["blocking_errors"]
+            or not pit.get("clean_point_in_time_claim")
+            or (purge is not None and any(b["status"] == "NOT_DECLARED" for b in purge.values()))
+        )
+        override = (
+            None
+            if quality_blocks
+            else (
+                "EXPLORATORY_ONLY",
+                "COMMIT_TIME_UNVERIFIED: " + v["protocol_commit_time"]["reason"],
+            )
+        )
     elif not evidence.effective_confirmatory:
         override = (
             "EXPLORATORY_ONLY",
@@ -168,13 +191,19 @@ def build_verified_report(*, evidence, protocol: ExperimentProtocol, result: Res
     ta = {k: v[k] for k in ("trial_count", "trials_by_outcome", "unresolved_count", "event_count",
                             "ledger_head_hash", "trial_denominator", "ledger_chain_ok")}  # fmt: skip
     ta["derived_from"] = "verified trial ledger"
+    verification_status = "FAILED"
+    if v["ok"]:
+        verification_status = "VERIFIED" if v["protocol_commit_time"]["verified"] else "LOCAL_ONLY"
     return _assemble(
         protocol=protocol, protocol_hash=evidence.protocol_hash, protocol_registered_at=v.get("protocol_registered_at"),
         result=result, extended_metrics=extended_metrics, quality=quality, holdout_status=v["holdout_status"],
         trial_accounting=ta, pbo=pbo, regimes=regimes, walk_forward=walk_forward, purge=purge,
-        journal_refs=journal_refs, verification={"status": "VERIFIED" if v["ok"] else "FAILED", "problems": v["problems"]},
+        journal_refs=journal_refs, verification={
+            "status": verification_status,
+            "problems": v["problems"]},
         validity_override=override, reasons=reasons,
-        model_provenance=getattr(evidence, "model_provenance", None))  # fmt: skip
+        model_provenance=getattr(evidence, "model_provenance", None),
+        protocol_commit_time=v["protocol_commit_time"])  # fmt: skip
 
 
 def build_report(*, protocol: ExperimentProtocol, protocol_hash: str, protocol_registered_at: str | None,

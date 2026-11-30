@@ -28,7 +28,7 @@ from research.harness.failures import FailureCategory
 from research.harness.result import ResearchRunResult
 from research.harness.runner import ResearchHarness
 from research.protocol.protocol import ExperimentMode, ExperimentProtocol, HoldoutReusePolicy
-from research.protocol.registry import ProtocolError, ProtocolRegistry
+from research.protocol.registry import ProtocolError, ProtocolRegistry, protocol_commitment
 from research.splits.plan import validate_split_with_horizon
 from research.stats.pbo import compute_pbo
 from research.stats.regimes import RegimeDefinition, classify, equal_weight_index, segment_equity
@@ -41,6 +41,7 @@ from research.validity.evidence import EvaluationEvidence
 from research.validity.metrics import compute_extended_metrics, final_marks_from_market_data
 from research.validity.quality import DatasetProvenance, assess_quality
 from shared.costs import CostModel
+from shared.time.attestation import TimestampEvidence, verify_commit_time
 from shared.time.clock import ensure_utc, utc_now
 from shared.versioning.content_hash import hash_json_stable
 
@@ -67,10 +68,17 @@ class EvaluationOutcome:
 
 
 class ResearchEvaluationService:
-    def __init__(self, root: Path | str, clock: Callable[[], datetime] = utc_now,
-                 harness_factory: Callable[[AvailabilityLedger | None], ResearchHarness] | None = None) -> None:  # fmt: skip
+    def __init__(
+        self,
+        root: Path | str,
+        clock: Callable[[], datetime] = utc_now,
+        harness_factory: Callable[[AvailabilityLedger | None], ResearchHarness] | None = None,
+        *,
+        time_evidence: TimestampEvidence | None = None,
+    ) -> None:
         self.root = Path(root)
         self._clock = clock
+        self.time_evidence = time_evidence
         self.protocols = ProtocolRegistry(self.root, clock)
         self.ledger = TrialLedger(self.root, clock)
         self.holdouts = HoldoutRegistry(self.root, clock)
@@ -173,6 +181,12 @@ class ResearchEvaluationService:
         problems = self._preflight(protocol, config, strategy, market_data, universe_schedule, provenance,
                                    baseline_ids, dataset_hash, hid, started_at)  # fmt: skip
         downgrade: list[str] = []
+        timing = verify_commit_time(
+            self.time_evidence, protocol_commitment(protocol),
+            min(protocol.split.test_start, started_at),
+        )
+        if confirmatory and not timing.verified:
+            downgrade.append(f"COMMIT_TIME_UNVERIFIED: {timing.reason}")
         # Slice 11: AI-enabled evaluations are confirmatory-eligible only with a linked ModelVersion and
         # DOCUMENTED cutoff provenance that the test window does not overlap. Non-AI evaluations skip this
         # block entirely (their validity semantics are unchanged).
@@ -294,8 +308,18 @@ class ResearchEvaluationService:
                                                 protocol.embargo_days or 0, protocol.links.get("information_horizon_justification"))  # fmt: skip
         except ValueError as e:
             purge = {"split": {"status": "NOT_DECLARED", "reason": str(e)}}
-        report = build_verified_report(evidence=evidence, protocol=protocol, result=result, extended_metrics=metrics,
-                                       quality=quality, pbo=pbo, regimes=regimes, purge=purge, journal_refs=journal_refs)  # fmt: skip
+        report = build_verified_report(
+            evidence=evidence,
+            protocol=protocol,
+            result=result,
+            extended_metrics=metrics,
+            quality=quality,
+            pbo=pbo,
+            regimes=regimes,
+            purge=purge,
+            journal_refs=journal_refs,
+            time_evidence=self.time_evidence,
+        )
         path = write_report(report, self.root, attempt_id)
         return EvaluationOutcome("COMPLETED" if result.succeeded else "FAILED", attempt_id, tuple(downgrade),
                                  result, evidence, report, path)  # fmt: skip

@@ -13,10 +13,16 @@ from datetime import datetime
 from pathlib import Path
 
 from research.protocol.protocol import ExperimentProtocol
-from research.protocol.registry import ProtocolError, ProtocolNotRegistered, ProtocolRegistry
+from research.protocol.registry import (
+    ProtocolError,
+    ProtocolNotRegistered,
+    ProtocolRegistry,
+    protocol_commitment,
+)
 from research.trials.holdout import HoldoutRegistry
 from research.trials.holdout_store import HoldoutStoreError
 from research.trials.ledger import TrialLedger, TrialOutcome
+from shared.time.attestation import TimestampEvidence, verify_commit_time
 from shared.time.clock import ensure_utc
 
 
@@ -37,7 +43,9 @@ class EvaluationEvidence:
     run_artifact_digest: str | None = None
     model_provenance: dict | None = None  # Slice 11: set only for AI-enabled evaluations
 
-    def verify(self, protocol: ExperimentProtocol) -> dict:
+    def verify(
+        self, protocol: ExperimentProtocol, time_evidence: TimestampEvidence | None = None
+    ) -> dict:
         from research.validity.evaluation import ReproducibilityFailure, verify_stored_run  # noqa: PLC0415
 
         root = Path(self.root)
@@ -55,6 +63,11 @@ class EvaluationEvidence:
         except (ProtocolNotRegistered, ProtocolError) as e:
             problems.append(f"PROTOCOL_NOT_VERIFIED: {e}")
         out["protocol_registered_at"] = registered_at.isoformat() if registered_at else None
+        out["protocol_commit_time"] = verify_commit_time(
+            time_evidence,
+            protocol_commitment(protocol),
+            min(protocol.split.test_start, self.evaluation_started_at),
+        ).to_dict()
         # ledger
         led = TrialLedger(root)
         chain = led.verify()
