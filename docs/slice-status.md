@@ -1,13 +1,35 @@
 # Cumulative slice status
 
-## Current snapshot — 1 December 2026
+## Current snapshot — 1 December 2026, F13
 
-Started F04 at `57bb533`; concurrent commits arrived through `edb9747`. The earlier
-protocol-commitment helper is committed (`96179d0`). Broker commit `eeb713a` contains v4,
-including heartbeat, despite its v3 message. New expiry regressions and final documentation
-remain uncommitted. No lane or paid service is operationally qualified.
+HEAD remains `8471928`; F09/F13 edits and new F04/F09/F13 tests remain uncommitted.
+Earlier work and historical audit/cost artifacts are preserved. Bar broker V3 and paper
+broker V6 now share explicit cumulative order-fee booking (ADR-39). All six components
+accrue on executed order turnover, rounded cumulatively to paisa HALF_UP; reports book
+only the increases. Partial fills cannot reset a brokerage cap or repeat delivery-flat
+brokerage. Failed/duplicate fills, cancellation, expiry and retries add no fee effects.
+Config/assumptions/fill evidence identify the new policy; historical fixtures remain intact.
 
-`internal-paper-broker-v4` enforces explicit quote policy and processing time at conversion
+The F03 quote gate, F04 global expiry and F09 request binding remain implemented. The
+raw mapper still lacks qualified book-clock evidence. No operational lane or paid service
+is qualified. Production fee scope/rounding and trade style, independent scheduling,
+operator authority, durable stop, single-writer ownership, bounded state and complete
+broker/portfolio/feed recovery remain open. Fee accumulators require that same recovery.
+
+Verified working tree: **1,608 pytest + 115 subtests**, **301 remediation tests (29 new)**,
+**43 frontend tests**, **0 import violations**, narrow mypy **45 files**. New helper/tests
+pass lint/format; no introduced tracked-file Ruff diagnostics. Global Ruff remains failing
+(1,723 findings; 85 files need formatting). See the newest `remediation-progress.md` entry
+for exact commands, compatibility pins and the root-relative cumulative delta baseline.
+
+## Snapshot — 1 December 2026, F09 (historical)
+
+F09 started at `8471928`, which includes F04 documentation. Earlier protocol-commitment
+helper is committed (`96179d0`); broker commit `eeb713a` contains heartbeat V4 despite its
+V3 message. F09 changes and new F04/F09 regression files remain uncommitted. Preserved
+historical audits and unrelated edits. No lane or paid service is operationally qualified.
+
+`internal-paper-broker-v5` enforces explicit quote policy and processing time at conversion
 and consumption, retains canonical quality/session/book-clock evidence and rejects invalid,
 stale or unsupported quotes. Book time is distinct from last-trade/receive time. Fresh book
 with old last trade can fill; LTP fallback has its own age bound. Policy hashes and original
@@ -15,11 +37,16 @@ clocks are recorded in new fills. The raw mapper has no qualified book clock and
 from execution. Source/session semantics, numeric thresholds and operator governance remain
 open (ADR-36). Global heartbeat expiry now sweeps all active orders on trusted UTC time
 advancement, before quote validation and across instruments (ADR-37). Booked partial fills
-remain intact; independent scheduling, retry/fee scope and durable/bounded recovery remain open.
+remain intact. F09 now binds keys to the complete original request at broker and lifecycle
+boundaries (ADR-38). Changed terms raise a typed conflict, preserve the original order and
+record a lifecycle halt. Foreign broker intent cannot be adopted by key-only recovery/events.
+Bar broker V2 and lifecycle snapshot V3 distinguish the contract (V1/V2 snapshots readable).
+Independent scheduling, fee scope and durable/bounded broker recovery remain open.
 
-Verified working tree: **1,536 pytest + 115 subtests**, **229 remediation regressions**,
+Verified working tree: **1,579 pytest + 115 subtests**, **272 remediation regressions**,
 **43 frontend tests**, **0 import violations**, narrow mypy **44 files**. New policy/tests
-pass lint/format with no introduced tracked-file diagnostics. Global Ruff remains failing.
+pass lint/format with no introduced tracked-file diagnostics. Global Ruff remains failing
+(1,723 findings; 85 files need formatting, including an unrelated whitespace edit).
 See `remediation-progress.md` for exact checks, continuity and limits. Independent real
 timestamp trust/evidence, data rights, active sessions and paid-signal qualification remain open.
 

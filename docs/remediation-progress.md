@@ -1,5 +1,126 @@
 # Audit remediation progress
 
+## 1 December 2026 — Phase 2 cumulative order-fee booking (F13)
+
+Started at HEAD `8471928` with the earlier F04/F09 regressions and F09 working
+changes preserved. F13 remains uncommitted. Historical audit inputs, original cost
+schedules/calculator and the unrelated attestation whitespace edit were preserved.
+Verification covers the working tree. No commit/push, provider, credential, deployment
+or release operation was issued.
+
+**Reproduced.** One 10,000-share intraday order at 100 charged 40 of brokerage
+when filled in two halves instead of the declared 20 order cap. A separately versioned,
+synthetic nonzero delivery-flat schedule reproduced repeated flat brokerage in the bar
+broker. Both initial public-boundary regressions failed before implementation.
+
+**Implemented.** Both brokers use `india-order-cumulative-components-v1` (ADR-39).
+Sum exact executed turnover per order, calculate cumulative components with the unchanged
+pinned India calculator and its paisa HALF_UP rule, then book only each component's
+increase. All six components have explicit order scope under this simulation convention;
+GST therefore tracks cumulative rounded brokerage/exchange/SEBI charges. No approximate
+cumulative average price, unfilled request turnover or new production rates are used.
+
+The accumulator commits only on successful booking. Cancellation, expiry, insufficient
+cash/position, duplicate quotes and order retries add no fees. Each order keeps a separate
+cap. Reports contain incremental charges; paper records match neutral components, retain
+the policy, and record cumulative turnover/cost in charge notes. Neutral and legacy views
+are cross-checked before booking. New bar config identities include the policy. Model
+versions: `simulated-broker-v3` and `internal-paper-broker-v6`. Historical fixture bytes
+remain unchanged; its compatibility test pins original identities and per-fill booking
+through test-only hooks.
+
+Verification (synthetic/offline):
+
+- `.venv/bin/python -m pytest -q`: **1,608 passed + 115 subtests**, 94.73 seconds.
+  The first full run passed 1,602 tests with one historical-identity compatibility failure;
+  explicit test-only legacy config/booking pins resolved it. The final full run passed.
+- `.venv/bin/python -m pytest -q tests/remediation`: **301 passed**, including **29**
+  new fee-scope cases. Focused remediation/broker/fee/reconciliation/journal tests:
+  **391 passed + 4 subtests**. Covers both sides/trade types, below/crossing/above cap,
+  nonzero delivery-flat fees, tiny fills/rounding, changing prices, every intermediate
+  bar-fill total, distinct orders, retries/replay, partial terminal orders, rejected
+  neutral-cost checks and continued accrual, plus idempotent portfolio/lifecycle settlement.
+- Import checker: **0 violations**. `mypy domain shared`: **45 files passed**.
+  Established frontend Node tests: **43 passed**, no failures/skips.
+- New helper/tests pass Ruff lint/format. No introduced tracked Python Ruff diagnostics
+  against HEAD. Global Ruff still fails: **1,723 findings (1,592 E501)**. Global formatting:
+  **85 need changes / 331 formatted**. `git diff --check` passes. Python **3.14.6**;
+  no Python 3.12, clean-wheel, real broker/provider or fresh-process qualification.
+
+**Status: PARTIALLY COMPLETE — Phase 2.** F13's declared order-booking component is
+implemented. Production trading style, broker-specific tariff/rounding, daily/per-security
+and delivery-debit charges remain unqualified. The policy does not support fee corrections
+or rebates. Broker orders, fill history and fee accumulators remain in memory; recovery
+must restore them together before further execution. No unattended session is qualified.
+
+Next experiment: Phase 3 operator authority/stop. Prove that missing, mismatched, expired
+or revoked session authorization blocks new risk, including after a restart, while valid
+original fills can still reconcile during a stop. Stop if a queued order can bypass the
+current authorization, a restarted process forgets a stop, or settlement duplicates an effect.
+Independent heartbeat scheduling, single-writer ownership, bounded state, fresh-process
+broker/feed/portfolio recovery and external data/compliance gates remain open.
+
+Delivery: `/tmp/netos-remediation-8471928-f13-20261201.zip` is a root-relative cumulative
+working-tree delta against starting commit `8471928`. No baseline tag exists in this
+checkout; `DELTA-MANIFEST.json` identifies the exact untagged commit explicitly. No tag or history is invented. It includes earlier
+uncommitted F04/F09 files as well as F13, and an empty `DELETIONS.txt` (no deletions).
+
+## 1 December 2026 — Phase 2 order retry payload binding (F09)
+
+Started and verified at HEAD `8471928`. F04 documentation is now committed there; its
+34-test expiry file remains untracked. This batch's F09 changes remain uncommitted.
+Preserved historical audit files, costs and the unrelated whitespace edit in
+`shared/time/attestation.py`. No commit/push, provider, credential, deployment or release
+operation was issued here. Verification covers the working tree, not a clean HEAD checkout.
+
+**Reproduced.** Both broker and lifecycle returned duplicate success when quantity changed
+from 10 to 20 under the same key. Both initial public-boundary regressions failed.
+
+**Implemented.** Both boundaries compare the complete frozen request before duplicate
+success: instrument, side, quantity, order type, price and risk-decision identity. Equal
+numeric terms remain equal, without rounding or hash-only comparisons. Changed terms raise
+typed `IdempotencyConflict`. The broker preserves original order/ledger/sequence and counts
+conflicts separately. Known keys are checked before new-placement fault injection, including
+after a lost response or terminal order. No numeric production policy changed.
+
+Local lifecycle conflicts log/checkpoint a halt without resending or changing the trusted
+original order, fills or submission status; legitimate later original fills still apply.
+Exact duplicates validate their approval argument. A conflicting order already at the broker
+persists distinct `IDEMPOTENCY_CONFLICT` submission status, halts and leaves broker identity
+unbound. Later key-only events are quarantined; uncertain/restart lookup cannot adopt it.
+Restore checks the supplied request's actual key too. Versions are `simulated-broker-v2`,
+`internal-paper-broker-v5` and lifecycle snapshot V3 (reads V1/V2), per ADR-38. The historical
+serialization fixture stays byte-for-byte unchanged, with a test-only broker identity pin.
+
+Verification (synthetic/offline):
+
+- `.venv/bin/python -m pytest -q`: **1,579 passed + 115 subtests**, 92.34 seconds.
+  First run: 1,571 passed / one historical-identity fixture failed; pinning the original
+  broker version only in that compatibility test resolved it. Final full run passed.
+- `.venv/bin/python -m pytest -q tests/remediation`: **272 passed**, including **43** new
+  retry regressions. Focused broker/lifecycle/provenance/journal/remediation checks:
+  **180 passed + 5 subtests**. Covers changed terms, rejected/partial/filled/cancelled orders,
+  exact retries, fault queues, lost responses, durable lifecycle incident restore, foreign
+  event quarantine, continued valid original fills, wrong restore keys and V2 compatibility.
+- Import checker: **0 violations**; `mypy domain shared`: **44 files passed**; established
+  frontend Node tests: **43 passed**, no failures/skips.
+- New retry tests pass Ruff lint/format; lifecycle file passes formatting. No introduced
+  Ruff diagnostics in F09's modified tracked Python against HEAD. Global Ruff remains
+  failing: **1,723 findings (1,592 E501)**. Global formatting: **85 need changes / 329
+  formatted**, including the unrelated attestation whitespace edit. `git diff --check`
+  passes. No clean-wheel, Python 3.12, real-provider/session or fresh-process qualification.
+
+**Status: PARTIALLY COMPLETE — Phase 2.** F09's broker/lifecycle binding component is
+implemented. Broker bindings and counters remain instance-local memory; lifecycle checkpoint
+tests reconstruct the manager while retaining the broker, not broker/portfolio/feed state.
+No multi-account registry, durable broker recovery, automatic conflict resolution or governed
+session is claimed. Independent heartbeat scheduling, ownership and bounded state remain open.
+
+Next experiment: F13, compare one fill versus fragmented fills under the same explicitly
+chosen order-level fee policy. Stop if fragmentation changes a capped per-order fee, or if
+the implementation must guess the trading style, fee scope or production brokerage schedule.
+The governed tick-driven runner and paid-signal qualification remain separate open work.
+
 ## 1 December 2026 — Phase 2 global order expiry (F04)
 
 Started on `57bb533` with F03 and earlier work preserved. Concurrent granular commits

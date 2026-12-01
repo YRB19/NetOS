@@ -16,7 +16,7 @@ Development follows staged requirements, architecture, design and slice-by-slice
 |---|---|
 | Stages 0–3 (research, requirements, architecture, design) | Complete (`docs/00`–`05`) |
 | Implementation | Slices 0–12 infrastructure delivered; 13A/13B qualification open; 13C prototype under review; holdout commits complete; timestamp, reservation and quote gates implemented; production trust and execution qualification open |
-| Execution | Bar simulator and internal tick-driven paper prototype with quote gates and global expiry on trusted time advancement. Independent heartbeat scheduling and recovery remain open. Explicit book clock/policy required; raw mapper output remains ineligible |
+| Execution | Bar simulator and internal tick-driven paper prototype with quote gates, global expiry, request-bound retries and cumulative order-fee booking. Production fee qualification, independent heartbeat scheduling and recovery remain open. Explicit book clock/policy required; raw mapper output remains ineligible |
 | AI component | Bounded confidence-only overlay on deterministic Tier-2; no demonstrated economic contribution; Slice 12 synthetic evaluation = Inconclusive |
 | Operator console | Local-only (127.0.0.1), read-only, no trading authority |
 | Verification | See [remediation progress](docs/remediation-progress.md) for dated commands, counts and remaining gates |

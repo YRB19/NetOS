@@ -1,5 +1,58 @@
 # Implementation log
 
+## 2026-12-01 — Phase 2 F13 cumulative order-fee booking
+
+Started at `8471928` with earlier F04/F09 work preserved; changes remain uncommitted.
+Reproduced brokerage 40 versus an order cap of 20 with two tick fills, plus repeated
+synthetic delivery-flat brokerage in the bar broker. Both initial regressions failed.
+
+Added `india-order-cumulative-components-v1` (ADR-39): evaluate all six components on
+exact cumulative executed turnover with the existing paisa HALF_UP calculator, then book
+only the increases. Update fee state only on a successful fill; preserve separate order
+caps and incremental reports through portfolio/lifecycle settlement. Record the policy and
+cumulative turnover/cost in new evidence. Versions: bar V3, paper V6. Original calculators,
+schedules and fixture bytes stay unchanged; compatibility tests pin legacy semantics.
+
+Verified **1,608 pytest + 115 subtests**, **301 remediation tests (29 new)**, **391 focused
+tests + 4 subtests**, **43 frontend tests**, zero import violations and narrow mypy **45
+files**. New helper/tests lint/format clean; no new tracked-file Ruff diagnostics. Global
+Ruff still has 1,723 findings / 85 format failures. The final full run passed after explicit
+test-only legacy config/booking pins fixed one compatibility failure; fixture bytes remain
+unchanged. Exact commands and delta delivery details are in `remediation-progress.md`.
+Production tariff/
+rounding and trade-style qualification, daily/per-security/delivery-debit fees, durable
+fee/order recovery, independent heartbeat scheduling and governed sessions remain open.
+Next experiment is operator authorization and durable stop with settlement still permitted.
+No commit/push, provider/credential action, deployment or release was performed.
+
+## 2026-12-01 — Phase 2 F09 immutable order-key binding
+
+Started at `8471928`; F09 remains uncommitted. Preserved the untracked F04 expiry regressions,
+historical audit files and unrelated attestation whitespace edit. No commits/pushes,
+provider requests, credentials, deployments or release operations were performed here.
+
+Reproduced silent duplicate success for changed quantity at broker and lifecycle boundaries.
+Both now compare the full frozen request and raise `IdempotencyConflict` on changed terms.
+Broker conflicts preserve financial/order state and have a separate counter. Local lifecycle
+conflicts log/persist a halt, preserve the original order, and allow its legitimate fills.
+Foreign broker bindings retain a distinct unresolved conflict status; key-only events are
+quarantined and restart lookup cannot adopt them. Restore verifies the actual request key.
+Exact retries still return the original current status and revalidate supplied approval.
+Known-key checks precede new-placement test faults. Versions: bar broker V2, paper broker V5,
+lifecycle snapshot V3 with V1/V2 reads (ADR-38). No historical costs or numeric policies changed.
+
+Verified **1,579 pytest + 115 subtests**, **272 remediation tests (43 new)**,
+**180 focused tests + 5 subtests**, **43 frontend tests**, zero import violations and
+narrow mypy **44 files**. The first full run exposed a frozen identity fixture; a test-only
+old-broker version pin preserves it unchanged. Final full run passed. New tests lint/format
+clean; no introduced tracked-file lint. Global Ruff still fails (1,723 findings, 85 format
+failures including unrelated whitespace). Exact checks/limits: `remediation-progress.md`.
+
+Phase 2 remains PARTIALLY COMPLETE. Binding/counter durability, independent scheduling,
+governed startup/shutdown, single-writer ownership and complete broker/portfolio/feed recovery
+remain open. Retained-broker lifecycle restoration is a narrower guarantee. F13 fee scope
+is the next bounded experiment, with explicit policy rather than guessed production defaults.
+
 ## 2026-12-01 — Phase 2 F04 global order expiry
 
 Started from `57bb533`; concurrent commits arrived through `edb9747`. The previously

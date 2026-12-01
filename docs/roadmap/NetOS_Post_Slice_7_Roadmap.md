@@ -1,8 +1,8 @@
 # NetOS Roadmap — Slice 7 Onward
 
-**Revision:** Phase 2 global heartbeat expiry, 1 December 2026
+**Revision:** Phase 2 cumulative order-fee booking, 1 December 2026
 **Document type:** Implementation roadmap and acceptance contract  
-**Status:** 13A/13B qualification incomplete; 13C prototype committed and under review; holdout work committed; timestamp, reservation, quote and global expiry components implemented. Independent scheduling, real clock semantics, thresholds, timing trust and remaining execution/governance gates open. No operational lane or paid-service release.
+**Status:** 13A/13B qualification incomplete; 13C prototype committed and under review; holdout work committed; timestamp, reservation, quote, global expiry, request binding and cumulative order-fee components implemented. Production fee qualification, independent scheduling, real clock semantics, thresholds, timing trust and remaining execution/governance gates open. No operational lane or paid-service release.
 **Scope:** Slice 7 through the eventual bounded-autonomy operating model  
 **Use:** A durable specification for implementing one slice at a time with Claude Code or another engineering agent
 
