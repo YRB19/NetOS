@@ -316,3 +316,61 @@ metadata changes, conflicts, late/old repeats, empty references, latency and exp
 Seen content/aliases are retained without eviction in memory; durable recovery, state
 capacity and ownership are Phase 3 work. Quote validation/freshness, global heartbeat TTL
 and fee-scope defects remain separate gates. No unattended session qualification follows.
+
+## ADR-36 — Explicit quote admissibility at conversion and execution (2026-12-01)
+
+**Problem.** Canonical quote conversion dropped session and validity information; the
+broker accepted crossed depth and a current receipt with unknown book age. Last-trade
+time cannot substitute for independently qualified book-update semantics.
+
+**Decision.** Add optional canonical book time/basis, left unknown by the current mapper.
+Carry these plus lane, session, ingestion time, quality findings and source identity into
+the broker-facing tick. A frozen `ExecutionQuotePolicy` provides explicit instrument/venue
+scope, allowed clock bases, receive/book ages, book delivery lag and separate LTP age.
+There are no numeric defaults or new runtime dependencies. Only regular sessions are
+modelled. Missing policy, processing time or book-clock evidence fails closed.
+
+Conversion checks canonical validity and the supplied policy; the broker recomputes
+admissibility against its own policy and processing time. Reject malformed/crossed/unordered
+depth, invalid context/timestamps, stale input and per-instrument/venue book-clock rollback.
+Fresh book with old trade remains usable; fallback on an empty book side requires fresh
+LTP. Synthetic clock declarations cannot qualify live/replay observations. Rejections
+produce no financial effects; conflicting/replayed content retains ADR-35 protections.
+
+Use `internal-paper-broker-v3` and `execution-quote-policy-v1`. Full policy/hash enters the
+assumptions payload; each new fill records processing, receipt and book time/basis plus
+broker policy hash. No historical artifact, cost schedule or numeric trading policy is
+rewritten. Fixtures inject declared synthetic clocks explicitly, including mapped-feed
+examples formerly using unqualified replay metadata.
+
+**Limits.** Clock/session labels and injected processing time remain trusted composition
+inputs, not cryptographic market evidence or implemented governance. The raw mapper has
+no qualified book clock and is blocked until that external contract is established.
+Threshold calibration, session/calendar freshness, heartbeat expiry, bounded/durable
+recovery and single-writer ownership remain open. This gate is not paper-session approval.
+
+## ADR-37 — Global expiry on trusted paper time advancement (2026-12-01)
+
+**Problem.** Expiry lived in the validated matching-symbol quote loop. No quotes,
+other-symbol traffic or rejected quotes left overdue orders active. Manual clock
+advancement also did not expire them.
+
+**Decision.** `heartbeat(now)` advances trusted monotonic time and sweeps every active
+order. Return newly terminal `OrderStatus` snapshots for existing lifecycle processing;
+unfilled orders reject, partial remainders cancel, all booked financial effects remain.
+`set_simulated_time` uses the same path. Valid processing time passed to `on_tick` advances
+expiry before any quote checks; provider timestamps cannot advance the clock alone.
+Previously seen older duplicates cannot rewind it, and new backward time remains an error.
+
+Preserve strict `age > TTL`, comparing Decimal seconds from integer microseconds with the
+finite positive Decimal TTL. Explicit `None` still disables expiry. No numeric production
+threshold or dependency is introduced. Record actual observation time, not a retroactive
+deadline transition. Repeated sweeps are idempotent; a late quote cannot fill an already
+expired order. Model identity is `internal-paper-broker-v4` with
+`expiry_policy=all-orders-on-trusted-time-v1`; historical cost/artifact records are preserved.
+
+**Limits.** This deterministic component has no ambient wall clock or background timer.
+The future governed runner must schedule independent heartbeats, persist/reconcile terminal
+evidence and enforce startup/shutdown and fresh-process recovery with original accepted
+times. Retained in-memory statuses do not prove durable recovery. Those orchestration,
+ownership and state-capacity gates remain open.

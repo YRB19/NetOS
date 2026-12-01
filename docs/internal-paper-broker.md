@@ -2,6 +2,9 @@
 `risk_execution/broker/adapters/paper_internal.py` - virtual INR, no network, no credentials, no clock, no randomness. Extends `SimulatedBrokerAdapter`
 (same lifecycle, idempotency, cancel/reject rules) and replaces only the fill engine (ticks instead of next-bar-open). The bar-open `advance()` is disabled.
 Pipeline: 13B `QuoteObservation` -> `simulation/multi_market/paper_feed.quote_to_tick` -> `InternalPaperBroker.on_tick`.
+Current model: **`internal-paper-broker-v4`**, requiring explicit quote policy, processing
+time, regular session and book-clock evidence, with global expiry on trusted time advancement.
+See the F03/F04 contracts below.
 
 | Assumption (all in `PaperAssumptions`, versioned, recorded per fill) | Behaviour |
 |---|---|
@@ -10,7 +13,7 @@ Pipeline: 13B `QuoteObservation` -> `simulation/multi_market/paper_feed.quote_to
 | book walk | BUY consumes asks, SELL consumes bids, best first; empty levels skipped; size-weighted price |
 | `extra_slippage_bps` | adverse; BUY rounds up, SELL rounds down, to the paisa |
 | `allow_ltp_fallback` | off by default; no depth = no fill |
-| `order_ttl_seconds` | unfilled -> REJECTED; partially filled remainder -> CANCELLED |
+| `order_ttl_seconds` | every trusted clock advance sweeps all instruments; unfilled -> REJECTED; partial remainder -> CANCELLED; strict age > TTL |
 | costs | neutral India model, pinned schedule, cross-checked against legacy (mismatch refuses to book) |
 | `trade_type` | DELIVERY default; intraday-vs-delivery is still an open operator decision (TR-5) |
 
@@ -48,5 +51,83 @@ underfill a genuine replenishment; it does not establish queue or market-impact 
 The seen-content and alias registries live only in memory, retain all entries and are not
 evicted. **Durable restart reconstruction, bounded session state and single-writer ownership
 remain open.** A newly constructed broker is not replay-safe from this change alone.
-Quote validity/session/age enforcement (F03), global heartbeat expiry (F04), order retry
-payload conflicts (F09), partial-fill fee scope (F13) and the governed runner remain open.
+F03's execution gate is implemented in v3 below; provider clock qualification remains open.
+F04's global heartbeat component is implemented in v4 below. Independent scheduling,
+retry payload conflicts (F09), partial-fill fee scope (F13) and the governed runner remain open.
+
+## Execution quote admissibility — 1 December 2026 (ADR-36)
+
+`ExecutionQuotePolicy` is a pure, frozen, content-hashed input with no numeric defaults.
+It declares permitted instruments/venues, allowed book-clock bases and separate maximum
+receive age, book age, book-to-receipt lag and LTP age. All durations are explicit
+nonnegative timedeltas. Only regular-session execution is modelled. The broker's
+assumptions payload records the complete policy/hash, or `None` when unconfigured.
+
+`QuoteObservation` now carries optional `book_time` and `book_time_basis`; the existing
+event time retains its last-trade meaning. No mapper automatically substitutes receipt,
+ingestion, last-trade or frame `currentTs` for a qualified book clock. The current mapper
+therefore emits `None` / `UNKNOWN` and its raw output **cannot execute** through this gate.
+`SOURCE_BOOK_UPDATE` requires a provider-semantic qualification outside this code change;
+`SYNTHETIC_DECLARED` is accepted only on explicitly synthetic observations. A supplied label
+is not independent proof of its semantics or operator approval.
+
+Both boundaries enforce checks:
+
+```python
+checked = quote_to_tick(quote, policy=policy, now=conversion_time)
+reports = paper.on_tick(checked, now=processing_time)
+```
+
+Conversion raises `ExecutionQuoteRejected` with reasons on missing/invalid evidence. It
+retains canonical quality findings, lane, session, ingestion/book clocks and source
+identity. The broker independently checks its own configured policy at consumption time;
+a permissive or earlier conversion does not authorize a later fill. Missing policy/time,
+unknown or unsupported context, non-regular session, canonical quality findings, missing
+book time/basis, invalid chronology, excessive ages/lag, non-finite/nonpositive prices,
+negative/fractional/bool depth quantities, unordered levels and crossed books cannot fill.
+Per-instrument/venue book clocks cannot move backward. Quote rejections are recorded;
+they do not fabricate fills or sale proceeds.
+
+A fresh book can execute despite an old last trade. If explicit LTP fallback is needed
+for the order's empty side, `max_ltp_age` applies separately; the presence of a fresh bid
+cannot make a stale LTP executable for a buy. Latency still requires a new eligible
+received observation. Fill time is processing time, with original receipt/book time,
+book basis and actual broker policy hash retained in each new `PaperFillRecord`.
+
+Test fixtures explicitly declare synthetic clocks, sessions and limits. Their fixture
+subclass injects processing time; production `on_tick()` supplies no such default.
+Mapped-feed positive fixtures are labelled synthetic when enriched with test metadata.
+This is neither real provider qualification nor an active-session replay. `FeedPipeline.usable()`
+continues to describe valid receipt coverage and is not execution authority. Live/replay
+book semantics, thresholds, calendar/session freshness, provider rights, independent heartbeat
+scheduling, durable recovery and governance remain prerequisites for an unattended session.
+
+## Global order expiry — 1 December 2026 (ADR-37)
+
+`internal-paper-broker-v4` records `expiry_policy=all-orders-on-trusted-time-v1`.
+`heartbeat(now)` advances the injected monotonic clock and expires every ACKNOWLEDGED or
+PARTIALLY_FILLED order whose age is strictly greater than its configured TTL, across all
+instruments. It returns the newly terminal `OrderStatus` snapshots in submission order.
+Unfilled orders become REJECTED; only partial remainders become CANCELLED. Booked fills,
+fees, cash, positions and pending settlement evidence are preserved. Transition times
+record when expiry was observed; deadlines are not backdated.
+
+`set_simulated_time(now)` delegates to the same sweep. `on_tick(..., now=now)` advances
+trusted processing time before currency, quality, replay or instrument checks, so an
+invalid or other-symbol quote cannot suppress expiry. Source quote timestamps never
+stand in for the processing clock. Missing processing time cannot advance it. New
+out-of-order time remains an error; a previously seen old duplicate cannot rewind it.
+
+The existing strict `age > TTL` boundary is retained, using Decimal seconds derived from
+integer microseconds rather than float comparison. A configured TTL must be a finite
+positive Decimal. `None` retains the explicit no-expiry option; no production value is
+selected. Repeated heartbeats return no repeated terminal transitions and never create
+fills. A fresh quote after a missed-heartbeat gap first expires overdue orders, preventing
+a late fill. New orders use their own acceptance time.
+
+The caller must schedule heartbeats independently of feed traffic and journal/reconcile
+terminal statuses through the existing lifecycle contract. Status polling can recover a
+missed return value while the broker remains in memory. There is **no background timer or
+complete governed session runner** here. Process death, shutdown policy, durable order/
+accepted-time recovery, fresh-process replay protection, state capacity and single-writer
+ownership remain open. This change qualifies the exercised component, not an unattended session.
