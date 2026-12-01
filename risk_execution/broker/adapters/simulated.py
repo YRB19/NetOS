@@ -6,8 +6,8 @@ SIMULATION ASSUMPTIONS (explicit; NOT realistic market microstructure):
     ("NEXT_BAR_OPEN"), no slippage, no market impact, no queueing.
   * Fill size per bar: all remaining quantity (default), or — deterministically —
     max(1, floor(quantity * max_fill_fraction_per_bar)) when the fraction is < 1.
-  * Charges per fill come from the shared India-equity Cost Model (the same schedule
-    the research portfolio uses), so broker cash and portfolio cash reconcile exactly.
+  * Fill charges are incremental cumulative-order accruals from the pinned India
+    schedule (ADR-39); the portfolio books the reported increments exactly.
   * The broker keeps its OWN cash/position ledger (independent accounting) so the
     pipeline can reconcile against it.
   * Time is injected (`set_simulated_time`); no wall clock, no randomness, no network.
@@ -37,15 +37,18 @@ from risk_execution.broker.interface import (
     BrokerRequestError,
     BrokerSession,
     CredentialsNotSupported,
+    IdempotencyConflict,
     OrderStatus,
     broker_order_id_for_idempotency_key,
     order_id_for_idempotency_key,
 )
 from shared.costs import CostInputs, CostModel, TradeType, TransactionSide
+from shared.costs.booking import ORDER_COST_BOOKING_POLICY, order_cost_accrual
+from shared.costs.models import CostEstimate
 from shared.versioning.content_hash import hash_json_stable
 
 ADAPTER_ID = "simulated-broker"
-ADAPTER_VERSION = "simulated-broker-v1"
+ADAPTER_VERSION = "simulated-broker-v3"
 FILL_ASSUMPTION = "FULL_OR_FIXED_FRACTION_AT_NEXT_BAR_OPEN_NO_SLIPPAGE"
 
 
@@ -79,7 +82,8 @@ class SimulatedBrokerConfig:
         return {"label": self.label, "initial_cash": str(Decimal(self.initial_cash)),
                 "cost_schedule_version": self.cost_schedule_version,
                 "max_fill_fraction_per_bar": str(Decimal(self.max_fill_fraction_per_bar)),
-                "fill_assumption": FILL_ASSUMPTION, "adapter_version": ADAPTER_VERSION}  # fmt: skip
+                "fill_assumption": FILL_ASSUMPTION, "adapter_version": ADAPTER_VERSION,
+                "order_cost_booking_policy": ORDER_COST_BOOKING_POLICY}  # fmt: skip
 
 
 @dataclass
@@ -90,6 +94,7 @@ class _BrokerOrder:
     accepted_at: datetime
     filled: int = 0
     fills: list[BrokerFillReport] = field(default_factory=list)
+    booked_cost: CostEstimate | None = None
 
     @property
     def quantity(self) -> int:
@@ -114,6 +119,7 @@ class SimulatedBrokerAdapter:
         self._now: datetime | None = None
         self._seq = 0
         self.duplicate_submissions = 0
+        self.conflicting_submissions = 0
         self._faults: list[str] = []  # FAULT-INJECTION (tests only): one-shot place_order faults
 
     # ----------------------------------------------------------------- clock
@@ -195,15 +201,19 @@ class SimulatedBrokerAdapter:
         self._check(session)
         if not isinstance(request, OrderRequest):
             raise BrokerRequestError("place_order requires an OrderRequest")
+        existing = self._by_key.get(request.idempotency_key)
+        if existing is not None:
+            # The frozen request is the binding: compare ALL fields, including approval
+            # identity. No lossy/rounded economic fingerprint or second ledger is needed.
+            if request != self._orders[existing].request:
+                self.conflicting_submissions += 1
+                raise IdempotencyConflict("idempotency key is bound to a different order request")
+            self.duplicate_submissions += 1
+            return self._status(self._orders[existing], duplicate=True)
         now = self._time()
         fault = self._faults.pop(0) if self._faults else None
         if fault == "FAIL_BEFORE_ACCEPT":  # connection lost before the broker saw the request
             raise ConnectionError("simulated: connection lost before acceptance")
-        existing = self._by_key.get(request.idempotency_key)
-        if existing is not None:
-            self.duplicate_submissions += 1
-            return self._status(self._orders[existing], duplicate=True)
-
         self._seq += 1
         order = Order(
             order_request_id=request.idempotency_key,
@@ -295,8 +305,10 @@ class SimulatedBrokerAdapter:
             remaining = bo.quantity - bo.filled
             q = remaining if frac == 1 else min(remaining, max(1, int(Decimal(bo.quantity) * frac)))
             side = TransactionSide.BUY if r.side is Action.BUY else TransactionSide.SELL
-            est = self._cost.estimate(
-                CostInputs(side, TradeType.DELIVERY, q, price, self.config.cost_schedule_version)
+            est, cumulative = order_cost_accrual(
+                self._cost.estimate,
+                CostInputs(side, TradeType.DELIVERY, q, price, self.config.cost_schedule_version),
+                bo.booked_cost,
             )
             turnover = Decimal(q) * price
             if r.side is Action.BUY and turnover + est.total_cost > self._cash:
@@ -306,6 +318,7 @@ class SimulatedBrokerAdapter:
                 self._stop(bo, timestamp, "insufficient position at fill")
                 continue
             self._book(r, q, price, turnover, est.total_cost)
+            bo.booked_cost = cumulative
             bo.filled += q
             done = bo.filled >= bo.quantity
             fill = Fill(
