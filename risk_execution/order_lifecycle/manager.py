@@ -24,15 +24,20 @@ from domain.models.enums import Action, OrderState, RiskVerdict
 from domain.models.order import InvalidOrderTransition, Order
 from domain.models.order_request import OrderRequest
 from domain.models.risk_decision import RiskDecision
-from risk_execution.broker.interface import BrokerRequestError, order_id_for_idempotency_key
+from risk_execution.broker.interface import (
+    BrokerRequestError,
+    IdempotencyConflict,
+    order_id_for_idempotency_key,
+)
 from risk_execution.order_lifecycle.checkpoint import CheckpointError, CheckpointStore
 from risk_execution.order_lifecycle.events import BrokerEvent, EventKind
 from shared.versioning.content_hash import hash_json_stable
 
 
-SNAPSHOT_VERSION = "order-lifecycle-snapshot-v2"
+SNAPSHOT_VERSION = "order-lifecycle-snapshot-v3"
 _READABLE_VERSIONS = (
     "order-lifecycle-snapshot-v1",
+    "order-lifecycle-snapshot-v2",
     SNAPSHOT_VERSION,
 )  # v1 restores with provenance = UNKNOWN
 
@@ -58,6 +63,7 @@ class SubmissionStatus(str, Enum):  # noqa: UP042
     RECONCILED_FROM_BROKER = "RECONCILED_FROM_BROKER"
     ABSENT_AT_BROKER = "ABSENT_AT_BROKER"  # broker lookup authoritatively says: never received
     UNRESOLVED = "UNRESOLVED"
+    IDEMPOTENCY_CONFLICT = "IDEMPOTENCY_CONFLICT"  # broker key binds foreign intent
 
 
 class SubmitOutcome(str, Enum):  # noqa: UP042
@@ -231,7 +237,12 @@ class OrderLifecycleManager:
     def _unresolved(r: OrderRecord) -> bool:
         return (
             r.order.state is OrderState.RECONCILIATION_REQUIRED
-            or r.submission in (SubmissionStatus.SENT_UNCONFIRMED, SubmissionStatus.UNRESOLVED)
+            or r.submission
+            in (
+                SubmissionStatus.SENT_UNCONFIRMED,
+                SubmissionStatus.UNRESOLVED,
+                SubmissionStatus.IDEMPOTENCY_CONFLICT,
+            )
             or r.unresolved_reason is not None
             or bool(r.quarantined)
         )
@@ -399,9 +410,24 @@ class OrderLifecycleManager:
         key = getattr(request, "idempotency_key", None)
         existing = self._records.get(key) if key else None
         if existing is not None:
+            if not isinstance(request, OrderRequest) or request != existing.request:
+                detail = "idempotency key is bound to a different order request"
+                halt = self._halt("IDEMPOTENCY_CONFLICT", detail, key)
+                self._log(
+                    existing,
+                    None,
+                    "SUBMIT",
+                    "IDEMPOTENCY_CONFLICT",
+                    detail,
+                    halt_id=halt.halt_id,
+                )
+                self._persist("conflicting local retry")
+                raise IdempotencyConflict(detail)
+            self._validate_approval(request, risk_decision)
             if existing.submission in (
                 SubmissionStatus.SENT_UNCONFIRMED,
                 SubmissionStatus.UNRESOLVED,
+                SubmissionStatus.IDEMPOTENCY_CONFLICT,
             ):
                 raise UnresolvedSubmission(
                     f"order {key} outcome unknown; reconcile before any retry"
@@ -437,6 +463,22 @@ class OrderLifecycleManager:
             raise
         try:
             status = adapter.place_order(session, request)
+        except IdempotencyConflict as e:
+            # A foreign order already exists at the broker. This is NOT evidence
+            # that this local intent was absent, accepted or safe to reconcile by key.
+            rec.submission = SubmissionStatus.IDEMPOTENCY_CONFLICT
+            rec.failure = self._clip(str(e))
+            halt = self._halt("IDEMPOTENCY_CONFLICT", str(e), key, clean_recon=True)
+            self._log(
+                rec,
+                None,
+                "SUBMIT",
+                "IDEMPOTENCY_CONFLICT",
+                str(e),
+                halt_id=halt.halt_id,
+            )
+            self._persist("conflicting broker request")
+            raise
         except (
             BrokerRequestError
         ) as e:  # adapter contract: structurally invalid, NO order was created
@@ -539,6 +581,15 @@ class OrderLifecycleManager:
             self._log(None, ident, ev.kind.value, "UNKNOWN_ORDER", why)
             h = self._halt("UNKNOWN_ORDER_EVENT", f"{ident}: {why}")
             return EventResult(EventStatus.UNKNOWN_ORDER, why, halt_id=h.halt_id)
+
+        if rec.submission is SubmissionStatus.IDEMPOTENCY_CONFLICT:
+            return self._quarantine(
+                rec,
+                ident,
+                ev,
+                "IDEMPOTENCY_CONFLICT",
+                "broker key binds a different intent; key-only events cannot resolve it",
+            )
 
         fp = ev.fingerprint()
         prior = rec.seen.get(ident)
@@ -1148,20 +1199,25 @@ class OrderLifecycleManager:
         for d in body["records"]:
             q = d["request"]
             req = requests.get(q["idempotency_key"])
-            if req is None or (
-                req.instrument_id,
-                req.side.value,
-                req.quantity,
-                req.order_type.value,
-                req.risk_decision_id,
-                req.limit_price,
-            ) != (
-                q["instrument_id"],
-                q["side"],
-                q["quantity"],
-                q["order_type"],
-                q["risk_decision_id"],
-                q["limit_price"],
+            if (
+                req is None
+                or req.idempotency_key != q["idempotency_key"]
+                or (
+                    req.instrument_id,
+                    req.side.value,
+                    req.quantity,
+                    req.order_type.value,
+                    req.risk_decision_id,
+                    req.limit_price,
+                )
+                != (
+                    q["instrument_id"],
+                    q["side"],
+                    q["quantity"],
+                    q["order_type"],
+                    q["risk_decision_id"],
+                    q["limit_price"],
+                )
             ):
                 raise ValueError(
                     f"original OrderRequest for {q['idempotency_key']!r} missing or different from snapshot"
