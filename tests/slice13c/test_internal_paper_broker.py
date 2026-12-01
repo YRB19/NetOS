@@ -12,11 +12,13 @@ from domain.models.enums import Action, FillType, OrderState
 from domain.models.order_request import OrderRequest, OrderType
 from markets.cost_registry import UsNeutralCostModel, neutral_cost_model
 from markets.lane import DataProvenance, MarketLane
+from markets.lane import SessionPhase
 from risk_execution.broker.adapters.paper_internal import (
     INDICATIVE_PAPER_ASSUMPTIONS_V1 as DEFAULTS, BookLevel, InternalPaperBroker, InternalPaperConfig, MarketTick,
     PaperAssumptions, verify_ledger_from_fills,
 )  # fmt: skip
 from risk_execution.broker.interface import BrokerOperationNotSupported
+from risk_execution.broker.quote_policy import ExecutionQuotePolicy
 from shared.costs.models import TradeType
 from simulation.multi_market.paper_feed import LaneMismatch, quote_to_tick
 from tests.slice13b import pb
@@ -25,6 +27,21 @@ from tests.slice13b.test_upstox_mapper import KEY, LTT_MS, RECV
 T0 = datetime(2026, 11, 16, 5, 0, 0, tzinfo=UTC)
 A = "RELIANCE"
 A0 = PaperAssumptions("t-assump", D("1"), D("0"), D("1"), None)  # zero slippage, full participation: easy arithmetic
+TEST_QUOTE_POLICY = ExecutionQuotePolicy(
+    "synthetic-execution-quotes-v1", frozenset({A, "TCS"}), frozenset({"NSE", "XTST"}),
+    frozenset({"SYNTHETIC_DECLARED", "SOURCE_BOOK_UPDATE"}),
+    timedelta(seconds=30), timedelta(seconds=30), timedelta(seconds=30), timedelta(seconds=30),
+)
+
+
+class FixturePaperBroker(InternalPaperBroker):
+    """TEST ONLY: inject the fixture's processing time; production has no time default."""
+
+    def on_tick(self, quote, *, now=None):
+        processing_time = now if now is not None else max(
+            quote.available_time, quote.ingestion_time or quote.available_time
+        )
+        return super().on_tick(quote, now=processing_time)
 
 
 def at(s):
@@ -36,7 +53,12 @@ def lv(bq, bp, aq, ap):
 
 
 def tick(s, levels, inst=A, ccy="INR", ltp="100", prov="SYNTHETIC"):
-    return MarketTick(inst, ccy, at(s) - timedelta(milliseconds=5), at(s), D(ltp), tuple(levels), prov, f"t{s}")
+    return MarketTick(
+        inst, ccy, at(s) - timedelta(milliseconds=5), at(s), D(ltp), tuple(levels), prov,
+        f"t{s}", venue="NSE", lane="IN_EQUITIES", session="REGULAR", ingestion_time=at(s),
+        book_time=at(s) - timedelta(milliseconds=5),
+        book_time_basis=("SYNTHETIC_DECLARED" if prov == "SYNTHETIC" else "SOURCE_BOOK_UPDATE"),
+    )
 
 
 def req(key, side=Action.BUY, qty=10.0, inst=A):
@@ -44,7 +66,11 @@ def req(key, side=Action.BUY, qty=10.0, inst=A):
 
 
 def broker(assump=A0, cash="1000000", cost=None, **kw):
-    b = InternalPaperBroker(InternalPaperConfig("paper", D(cash), assump, **kw), cost or neutral_cost_model(MarketLane.IN_EQUITIES))
+    kw.setdefault("quote_policy", TEST_QUOTE_POLICY)
+    b = FixturePaperBroker(
+        InternalPaperConfig("paper", D(cash), assump, **kw),
+        cost or neutral_cost_model(MarketLane.IN_EQUITIES),
+    )
     s = b.authenticate()
     b.set_simulated_time(T0)
     return b, s
@@ -249,8 +275,9 @@ class ConfigAndIsolation(unittest.TestCase):
         self.assertIn("uncalibrated", DEFAULTS.version_id)
         b, _ = broker(DEFAULTS)
         p = b.assumptions_payload()
-        self.assertEqual((p["currency"], p["adapter_version"]), ("INR", "internal-paper-broker-v2"))
+        self.assertEqual((p["currency"], p["adapter_version"]), ("INR", "internal-paper-broker-v4"))
         self.assertEqual(p["tick_replay_policy"], "quote-content-and-source-once-v1")
+        self.assertEqual(p["expiry_policy"], "all-orders-on-trusted-time-v1")
         self.assertIn("cost_schedule_version", p)
 
     def test_us_cost_model_refused(self):
@@ -279,15 +306,18 @@ class ConfigAndIsolation(unittest.TestCase):
 
 
 class EndToEnd(unittest.TestCase):
-    def test_feed_frames_to_paper_fill_and_reconcile(self):
+    def test_synthetic_enriched_feed_frames_to_paper_fill_and_reconcile(self):
         mapper = UpstoxV3Mapper({KEY: InstrumentRef("RELIANCE")}, DataProvenance.REPLAY, clock=lambda: RECV)
         payload = pb.response({KEY: pb.feed(1234.5, LTT_MS, depth=[(10, 1234.0, 30, 1234.5), (10, 1233.5, 50, 1235.0)])})
         q = mapper.map_frame(FeedFrame(RECV, payload, "run1", 1)).quotes[0]
+        # Test-only metadata, not evidence of a qualified Upstox book clock/session.
+        q = replace(q, provenance=DataProvenance.SYNTHETIC, session=SessionPhase.REGULAR,
+                    book_time=RECV, book_time_basis="SYNTHETIC_DECLARED")
         b, s = broker(DEFAULTS)
         b.place_order(s, req("e2e", qty=20.0))
-        reps = b.on_tick(quote_to_tick(q))
+        reps = b.on_tick(quote_to_tick(q, policy=TEST_QUOTE_POLICY, now=q.ingestion_time))
         self.assertEqual(len(reps), 1)
-        self.assertEqual(b.paper_fills[0].tick_provenance, "REPLAY")
+        self.assertEqual(b.paper_fills[0].tick_provenance, "SYNTHETIC")
         self.assertEqual(b.paper_fills[0].tick_ref, "run1:1")
         self.assertEqual(b.verify_ledger(), [])
 
