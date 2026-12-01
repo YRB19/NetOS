@@ -26,7 +26,6 @@ from shared.versioning.content_hash import hash_json_stable
 
 MAX_RECEIPT_BYTES = 1024 * 1024
 
-
 class AttestationError(ValueError):
     pass
 
