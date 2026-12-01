@@ -23,7 +23,11 @@ class BrokerError(Exception):
 
 
 class BrokerRequestError(BrokerError):
-    """The request is structurally invalid; no order was created."""
+    """The attempted request was refused; it created no new order."""
+
+
+class IdempotencyConflict(BrokerRequestError):
+    """The key already binds a different request; the original order is untouched."""
 
 
 class CredentialsNotSupported(BrokerError):
