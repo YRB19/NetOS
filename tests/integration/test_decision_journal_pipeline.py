@@ -18,7 +18,7 @@ from observability.decision_log.journal import FileDecisionJournal, InMemoryJour
 from observability.decision_log.query import JournalReader, decision_record_from_dict
 from research.harness.failures import FailureCategory, RunStatus
 from research.harness.jsonio import dumps
-from risk_execution.broker.adapters.simulated import SimulatedBrokerAdapter
+from risk_execution.broker.adapters.simulated import SimulatedBrokerAdapter, SimulatedBrokerConfig
 from risk_execution.order_lifecycle import OrderLifecycleManager
 from risk_execution.risk_engine.config import RiskConfig
 from risk_execution.sizing.sizer import SizingConfig
@@ -405,8 +405,10 @@ class EvidenceAndCompatibility(unittest.TestCase):
         )
         strat, b = tier2(0.3)
         # Test-only legacy identity pins. Production is v3 with versioned exposure
-        # and reservation policies; frozen fixtures keep their original IDs.
+        # and reservation policies plus broker v3; frozen fixtures keep their original IDs
+        # and per-fill booking semantics. Production does not use these compatibility hooks.
         risk_payload, sizing_payload = RiskConfig.payload, SizingConfig.payload
+        broker_payload = SimulatedBrokerConfig.payload
 
         def legacy_risk(cfg):
             payload = risk_payload(cfg)
@@ -418,10 +420,26 @@ class EvidenceAndCompatibility(unittest.TestCase):
             payload.pop("reservation_policy")
             return payload
 
+        def legacy_broker(cfg):
+            payload = broker_payload(cfg)
+            payload.pop("order_cost_booking_policy")
+            return payload
+
+        def legacy_accrual(estimate, inputs, previous):
+            cost = estimate(inputs)
+            return cost, cost
+
         with (
             mock.patch("simulation.runner.PIPELINE_VERSION", "simulation-pipeline-v1"),
+            mock.patch(
+                "risk_execution.broker.adapters.simulated.ADAPTER_VERSION", "simulated-broker-v1"
+            ),
             mock.patch.object(RiskConfig, "payload", legacy_risk),
             mock.patch.object(SizingConfig, "payload", legacy_sizing),
+            mock.patch.object(SimulatedBrokerConfig, "payload", legacy_broker),
+            mock.patch(
+                "risk_execution.broker.adapters.simulated.order_cost_accrual", legacy_accrual
+            ),
         ):
             res = PipelineHarness().run(
                 config(), strat, weekly_bars(), [universe()], pipeline(b),

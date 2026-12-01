@@ -275,7 +275,7 @@ class ConfigAndIsolation(unittest.TestCase):
         self.assertIn("uncalibrated", DEFAULTS.version_id)
         b, _ = broker(DEFAULTS)
         p = b.assumptions_payload()
-        self.assertEqual((p["currency"], p["adapter_version"]), ("INR", "internal-paper-broker-v4"))
+        self.assertEqual((p["currency"], p["adapter_version"]), ("INR", "internal-paper-broker-v6"))
         self.assertEqual(p["tick_replay_policy"], "quote-content-and-source-once-v1")
         self.assertEqual(p["expiry_policy"], "all-orders-on-trusted-time-v1")
         self.assertIn("cost_schedule_version", p)

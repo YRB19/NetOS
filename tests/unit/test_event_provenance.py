@@ -179,7 +179,7 @@ class SnapshotProvenance(unittest.TestCase):
         r, req = self._loaded()
         k = req.idempotency_key
         snap = json.loads(json.dumps(r.mgr.snapshot()))
-        self.assertEqual(snap["body"]["version"], "order-lifecycle-snapshot-v2")
+        self.assertEqual(snap["body"]["version"], "order-lifecycle-snapshot-v3")
         body = json.loads(json.dumps(snap["body"]))
         body["version"] = "order-lifecycle-snapshot-v1"
         for rec in body["records"]:
