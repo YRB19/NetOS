@@ -1,5 +1,33 @@
 # Implementation log
 
+## 2026-12-01 — Phase 2 F03 execution quote admissibility
+
+Started on `6eee891`; during the work prior granular commits appeared through `57bb533`.
+Preserved that history, all working edits and historical audit/cost artifacts. F03 remains
+uncommitted. The earlier protocol-commitment helper in `research/protocol/registry.py` is
+also still uncommitted; it is needed by the attestation integration. Tests below exercised
+the working tree, not a clean checkout of the new commits.
+
+Reproduced crossed-book and unknown-book-age fills. Added explicit canonical book time/basis,
+carried quality/session/clock/context into execution and enforced a frozen, hashed policy
+at both conversion and broker consumption. Missing policy or processing/book clock fails
+closed. Recheck chronology, receipt/book age and delivery lag, instrument/venue/lane/session,
+price/depth validity and book rollback. Fresh book with old last trade is permitted; LTP
+fallback has a separate age bound. Fills retain processing/receipt/book clocks and policy
+hash. Model is `internal-paper-broker-v3`, policy schema v1 (ADR-36). No numeric production
+limits or dependencies were added; source mapper leaves unqualified book clocks unknown.
+
+Final checks: 1,502 pytest + 115 subtests; 195 remediation tests including 54 new here;
+108 targeted quote/replay/broker tests; 43 frontend tests; import checker 0 violations;
+narrow mypy passes 44 files. New policy/tests lint/format clean, no introduced tracked-file
+lint. Global Ruff still fails: 1,723 findings, 84 files requiring format. Whitespace check
+passes. Exact commands and limits: `remediation-progress.md`.
+
+Phase 2 remains PARTIALLY COMPLETE. Real book-clock/session semantics, calibrated thresholds,
+trusted operator composition and durable/bounded recovery remain open. Raw mapper output
+is intentionally ineligible for execution. F04 heartbeat expiry is next. No commit/push,
+provider/credential action, deployment or paid release was performed by this batch.
+
 ## 2026-11-30 — Phase 2 F02 quote replay liquidity
 
 On HEAD `6eee891` with prior timestamp/reservation edits preserved, reproduced extra fills

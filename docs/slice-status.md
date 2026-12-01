@@ -1,6 +1,26 @@
 # Cumulative slice status
 
-## Current snapshot — 30 November 2026
+## Current snapshot — 1 December 2026
+
+HEAD advanced from `6eee891` to `57bb533` during F03 work, committing prior batches.
+F03 remains a working-tree change; the earlier required protocol-commitment helper also
+remains uncommitted. No lane or paid service is operationally qualified.
+
+`internal-paper-broker-v3` enforces explicit quote policy and processing time at conversion
+and consumption, retains canonical quality/session/book-clock evidence and rejects invalid,
+stale or unsupported quotes. Book time is distinct from last-trade/receive time. Fresh book
+with old last trade can fill; LTP fallback has its own age bound. Policy hashes and original
+clocks are recorded in new fills. The raw mapper has no qualified book clock and is blocked
+from execution. Source/session semantics, numeric thresholds and operator governance remain
+open (ADR-36), alongside heartbeat expiry, retry/fee scope and durable/bounded recovery.
+
+Verified working tree: **1,502 pytest + 115 subtests**, **195 remediation regressions**,
+**43 frontend tests**, **0 import violations**, narrow mypy **44 files**. New policy/tests
+pass lint/format with no introduced tracked-file diagnostics. Global Ruff remains failing.
+See `remediation-progress.md` for exact checks, continuity and limits. Independent real
+timestamp trust/evidence, data rights, active sessions and paid-signal qualification remain open.
+
+## Snapshot — 30 November 2026 (historical)
 
 Starting HEAD `6eee891` includes the four owner-requested OpenCode holdout commits and earlier
 evidence-integrity fixes and the Slice 13C

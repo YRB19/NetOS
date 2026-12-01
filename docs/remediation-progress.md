@@ -1,5 +1,69 @@
 # Audit remediation progress
 
+## 1 December 2026 — Phase 2 execution quote admissibility (F03)
+
+Started from HEAD `6eee891` with earlier work preserved. During this batch, existing
+granular commits for the prior work became visible through `57bb533`. The F03 changes
+remain uncommitted. The earlier `research/protocol/registry.py` commitment helper is also
+still uncommitted and required by the attestation integration; preserve/include it before
+treating that commit set as self-contained. Verification below covers the working tree,
+not a clean checkout of those commits. No commit/push, provider request, credential or
+deployment operation was performed by this batch.
+
+**Reproduced.** The public broker filled a crossed book, and a quote with current receipt
+but unknown book time and day-old last-trade time. Both initial boundary regressions failed.
+Conversion preserved neither session nor canonical quality findings.
+
+**Implemented.** `QuoteObservation` has optional UTC book time/basis, separate from last
+trade, receipt and ingestion. Conversion carries these plus lane/session, canonical quality
+findings and source identity, and checks an explicit `ExecutionQuotePolicy` and processing
+time. The broker independently rechecks its own policy and processing time. No saved
+admissibility boolean grants execution. Missing policy/time/book evidence, unsupported
+context/session, invalid chronology, stale receipt/book, excessive book delivery lag and
+malformed/crossed/unordered depth cannot fill. Per-instrument/venue book clocks cannot roll
+back. Fresh book with old last trade remains usable; LTP fallback on an empty book side
+requires its own fresh trade timestamp.
+
+Policy duration/scope/basis inputs have no numeric defaults and are content-hashed. Full
+policy/hash is recorded in assumptions; new fills retain processing time, receipt time,
+book time/basis and actual broker policy hash. Model version: `internal-paper-broker-v3`;
+policy schema: `execution-quote-policy-v1`. Historical artifacts and cost schedules remain
+unchanged. Test-only fixture helpers inject explicitly declared processing/book clocks;
+mapped-feed positive fixtures now label synthetic enrichment honestly. See ADR-36.
+
+Verification (synthetic/offline):
+
+- `.venv/bin/python -m pytest -q`: **1,502 passed + 115 subtests** in 92.53 s on the final
+  tree. The first run passed 1,497 tests; later boundary cases and book-clock checks were
+  followed by the final run. Final targeted quote/replay/broker run: **108 passed**.
+- `.venv/bin/python -m pytest -q tests/remediation`: **195 passed**, including **54** new
+  F03 regressions. Coverage includes missing policy/time/basis, nonregular sessions,
+  instrument/venue/lane context, chronology, nonfinite/invalid prices and quantities,
+  depth ordering/crossing, old trade versus fresh book, empty-side LTP fallback, delayed
+  consumption, stricter broker policy, exact age boundaries, book rollback, retained fill
+  evidence and unqualified mapper rejection. Existing replay/expiry/ledger tests are retained.
+- Import checker: **0 violations**. `mypy domain shared`: **44 files passed**.
+  Established three frontend Node files: **43 passed**, no failures/skips.
+- New policy/tests and modified replay tests pass Ruff lint/format. No introduced Ruff
+  diagnostics in modified tracked Python versus HEAD. Global baseline still fails:
+  **1,723 findings (1,592 E501)**; **84 files need formatting / 328 formatted**.
+  `git diff --check` passes. No new clean-wheel, Python 3.12, provider or real-session test.
+
+**Status: PARTIALLY COMPLETE — Phase 2.** The execution gate is implemented. Actual
+book-clock semantics, approved thresholds and session/calendar freshness remain unqualified.
+The current mapper does not supply a qualified book clock and leaves `None` / `UNKNOWN`;
+its raw output therefore cannot execute. Do not manufacture book time from receipt, LTT
+or a frame clock, or relabel live/replay data as synthetic to pass the gate. Source/clock
+annotations are trusted composition inputs, not independent market proof or governance.
+`FeedPipeline.usable()` is not execution authority. Durable/bounded recovery, ownership,
+real timestamp authority and other operational prerequisites remain open.
+
+Next experiment: F04, expire every resting remainder from a trusted heartbeat even with
+no quotes, invalid quotes or only another instrument's quotes. Preserve booked fills.
+Stop qualification if an order remains active beyond its TTL after time advancement or
+can fill after expiry. Retry payload conflicts (F09), fee scope (F13) and the governed
+tick-driven runner remain open.
+
 ## 30 November 2026 — Phase 2 quote replay liquidity (F02)
 
 Starting HEAD: `6eee891`, retaining the uncommitted timestamp and F08 reservation batches.
@@ -384,7 +448,8 @@ primarily tests operations and cannot support a credible edge claim by itself.
    histories during any migration; do not claim confirmation from a new empty registry.
 2. Phase 2: pending-order exposure/cash reservations are implemented for the public risk/sizing
    boundaries and replay runner (F08); session-local quote replay protection is implemented
-   in the paper broker (F02). Remaining: execution quote/session validity, heartbeat TTL,
+   in the paper broker (F02). Execution quote admissibility is implemented (F03), with
+   real clock/session semantics and threshold qualification open. Remaining: heartbeat TTL,
    conflicting retry payloads and partial
    fill fee scope. The paper broker is not ready for unattended use.
 3. Phase 3: durable operator authority/stop and the complete tick-driven runner, single-writer
