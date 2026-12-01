@@ -41,12 +41,17 @@ from risk_execution.broker.interface import (
     OrderStatus,
 )
 from risk_execution.broker.quote_policy import ExecutionQuotePolicy, execution_quote_problems
-from shared.costs.models import TradeType, TransactionSide
-from shared.costs.neutral import IndiaNeutralCostModel, NeutralCostBreakdown
+from shared.costs.booking import ORDER_COST_BOOKING_POLICY, order_cost_accrual
+from shared.costs.models import CostInputs, TradeType, TransactionSide
+from shared.costs.neutral import (
+    IndiaNeutralCostModel,
+    NeutralCostBreakdown,
+    india_breakdown_from_estimate,
+)
 from shared.versioning.content_hash import hash_json_stable
 
 ADAPTER_ID = "internal-paper-broker"
-ADAPTER_VERSION = "internal-paper-broker-v4"
+ADAPTER_VERSION = "internal-paper-broker-v6"
 TICK_REPLAY_POLICY = "quote-content-and-source-once-v1"
 EXPIRY_POLICY = "all-orders-on-trusted-time-v1"
 _PAISA = Decimal("0.01")
@@ -186,6 +191,7 @@ class PaperFillRecord:
     book_time: datetime | None = None
     book_time_basis: str = "UNKNOWN"
     quote_policy_hash: str = ""
+    order_cost_booking_policy: str = ""
 
 
 @dataclass
@@ -252,6 +258,7 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
         return {"adapter_version": ADAPTER_VERSION, "assumptions": self.paper_config.assumptions.payload(),
                 "tick_replay_policy": TICK_REPLAY_POLICY,
                 "expiry_policy": EXPIRY_POLICY,
+                "order_cost_booking_policy": ORDER_COST_BOOKING_POLICY,
                 "quote_policy": policy.payload() if policy else None,
                 "quote_policy_hash": policy.content_hash() if policy else None,
                 "trade_type": self.paper_config.trade_type.value, "cost_schedule_version": self._neutral.schedule_version,
@@ -362,10 +369,20 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
         price = px.quantize(_PAISA, rounding=ROUND_CEILING if buy else ROUND_FLOOR)
         side = TransactionSide.BUY if buy else TransactionSide.SELL
         tt = self.paper_config.trade_type
-        neutral = self._neutral.estimate(side, tt, qty, price)
-        legacy = self._neutral.legacy_estimate(side, tt, qty, price)
-        if neutral.total_cost != legacy.total_cost:
+        legacy, cumulative = order_cost_accrual(
+            lambda inputs: self._neutral.legacy_estimate(
+                inputs.side, inputs.trade_type, inputs.quantity, inputs.price
+            ),
+            CostInputs(side, tt, qty, price, self._neutral.schedule_version),
+            bo.booked_cost,
+        )
+        neutral_cumulative = self._neutral.estimate(side, tt, 1, cumulative.gross_turnover)
+        expected = india_breakdown_from_estimate(
+            cumulative, 1, cumulative.gross_turnover, self._neutral.schedule_verified
+        )
+        if neutral_cumulative != expected:
             raise AssertionError("neutral/legacy cost mismatch: refusing to book")  # cannot happen unless code is broken
+        neutral = india_breakdown_from_estimate(legacy, qty, price, self._neutral.schedule_verified)
         turnover = Decimal(qty) * price
         if buy and turnover + neutral.total_cost > self._cash:
             self._stop(bo, now, "insufficient cash at fill")
@@ -377,6 +394,7 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
             if i >= 0:
                 caps[i] -= q
         self._book(r, qty, price, turnover, neutral.total_cost)
+        bo.booked_cost = cumulative
         bo.filled += qty
         done = bo.filled >= bo.quantity
         fid = "fill_" + hash_json_stable([bo.order.order_id, now.isoformat(), bo.filled])[:24]
@@ -394,7 +412,8 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
             vwap.quantize(Decimal("0.0001")), a.extra_slippage_bps, price, now, tick.source_ref,
             tick.provenance, a.version_id, neutral, quote_available_time=tick.available_time,
             book_time=tick.book_time, book_time_basis=tick.book_time_basis,
-            quote_policy_hash=self.paper_config.quote_policy.content_hash()))  # fmt: skip
+            quote_policy_hash=self.paper_config.quote_policy.content_hash(),
+            order_cost_booking_policy=ORDER_COST_BOOKING_POLICY))  # fmt: skip
         return rep
 
     # --------------------------------------------------------- independent audit
