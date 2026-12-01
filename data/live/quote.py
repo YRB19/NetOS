@@ -67,6 +67,8 @@ class QuoteObservation:
     frame_sha256: str = ""
     feed_entitlement: str = "UNSPECIFIED"
     source_limitations: tuple[str, ...] = field(default_factory=tuple)
+    book_time: datetime | None = None
+    book_time_basis: str = "UNKNOWN"
 
     def __post_init__(self) -> None:
         for n in ("provider_id", "instrument_id", "provider_instrument_key", "venue", "currency"):
@@ -74,6 +76,8 @@ class QuoteObservation:
                 raise ValueError(f"{n} must be non-empty")
         for n in ("event_time", "available_time", "ingestion_time"):
             _utc(n, getattr(self, n))
+        if self.book_time is not None:
+            _utc("book_time", self.book_time)
         if not isinstance(self.provenance, DataProvenance):
             raise ValueError("provenance must be a DataProvenance")
         if not isinstance(self.ltp, (int, float)) or isinstance(self.ltp, bool):
@@ -99,6 +103,7 @@ class QuoteObservation:
             "candles": [{**{k: v for k, v in vars(c).items() if k != "ts"}, "ts": dt(c.ts)} for c in self.candles],
             "session": self.session.value, "source_ref": self.source_ref, "frame_sha256": self.frame_sha256,
             "feed_entitlement": self.feed_entitlement, "source_limitations": list(self.source_limitations),
+            "book_time": dt(self.book_time), "book_time_basis": self.book_time_basis,
         }  # fmt: skip
 
     def content_hash(self) -> str:
