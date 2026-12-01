@@ -10,6 +10,7 @@ from pathlib import Path
 
 from research.harness.jsonio import dumps
 from research.protocol.protocol import ExperimentMode, ExperimentProtocol
+from shared.time.attestation import Commitment
 from shared.time.clock import ensure_utc, utc_now
 from shared.versioning.content_hash import hash_json_stable
 
@@ -24,6 +25,16 @@ class ProtocolConflict(ProtocolError):
 
 class ProtocolNotRegistered(ProtocolError):
     pass
+
+
+def protocol_commitment(protocol: ExperimentProtocol) -> Commitment:
+    """The existing evaluation harness is India-only; bind family/version and content."""
+    return Commitment(
+        "experiment-protocol-v1",
+        "IN_EQUITIES",
+        f"{protocol.protocol_id}:v{protocol.version}",
+        protocol.protocol_hash(),
+    )
 
 
 @dataclass(frozen=True)
