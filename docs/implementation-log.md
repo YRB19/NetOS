@@ -1,5 +1,33 @@
 # Implementation log
 
+## 2026-12-01 — Phase 2 F04 global order expiry
+
+Started from `57bb533`; concurrent commits arrived through `edb9747`. The previously
+missing attestation helper is committed as `96179d0`. Broker commit `eeb713a` captured
+the heartbeat implementation and contains v4 despite its v3 message. This batch did not
+issue commits or pushes; new F04 regressions/final docs remain uncommitted. Tests cover
+the working tree; historical artifacts/costs and earlier edits are preserved.
+
+Reproduced three expiry bypasses: other-symbol quote, rejected quote and direct clock
+advance. Added global `heartbeat(now)` plus the `set_simulated_time` hook and pre-validation
+tick-time sweep. Validate aware monotonic time and normalize to UTC. Expire all due
+ACKNOWLEDGED/PARTIALLY_FILLED orders, returning only newly terminal statuses. Partial fills,
+fees, ledgers and pending settlement evidence remain intact. Keep strict age > TTL using
+exact Decimal/microsecond arithmetic; reject nonfinite/non-Decimal TTL, retain explicit
+None. No numeric production value or dependency changed. Version v4 and expiry policy
+marker distinguish the model (ADR-37).
+
+Verified 1,536 Python tests + 115 subtests; 229 remediation regressions (34 new here);
+142 focused broker/quote/expiry tests; 43 frontend tests; import checker 0 violations;
+narrow mypy passes 44 files. New tests lint/format clean; no introduced tracked-file lint.
+Global Ruff remains failing: 1,723 findings / 84 files need formatting. Diff check passes.
+Exact commands and limitations: `remediation-progress.md`.
+
+Phase 2 remains PARTIALLY COMPLETE. No background scheduler, governed session, durable
+startup/shutdown or fresh-process restore is claimed. Independent heartbeat scheduling,
+accepted-time persistence, ownership and state capacity remain open. F09 conflicting
+retry payloads is next; no provider/credential action, deployment or release occurred.
+
 ## 2026-12-01 — Phase 2 F03 execution quote admissibility
 
 Started on `6eee891`; during the work prior granular commits appeared through `57bb533`.

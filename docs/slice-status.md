@@ -2,19 +2,22 @@
 
 ## Current snapshot — 1 December 2026
 
-HEAD advanced from `6eee891` to `57bb533` during F03 work, committing prior batches.
-F03 remains a working-tree change; the earlier required protocol-commitment helper also
-remains uncommitted. No lane or paid service is operationally qualified.
+Started F04 at `57bb533`; concurrent commits arrived through `edb9747`. The earlier
+protocol-commitment helper is committed (`96179d0`). Broker commit `eeb713a` contains v4,
+including heartbeat, despite its v3 message. New expiry regressions and final documentation
+remain uncommitted. No lane or paid service is operationally qualified.
 
-`internal-paper-broker-v3` enforces explicit quote policy and processing time at conversion
+`internal-paper-broker-v4` enforces explicit quote policy and processing time at conversion
 and consumption, retains canonical quality/session/book-clock evidence and rejects invalid,
 stale or unsupported quotes. Book time is distinct from last-trade/receive time. Fresh book
 with old last trade can fill; LTP fallback has its own age bound. Policy hashes and original
 clocks are recorded in new fills. The raw mapper has no qualified book clock and is blocked
 from execution. Source/session semantics, numeric thresholds and operator governance remain
-open (ADR-36), alongside heartbeat expiry, retry/fee scope and durable/bounded recovery.
+open (ADR-36). Global heartbeat expiry now sweeps all active orders on trusted UTC time
+advancement, before quote validation and across instruments (ADR-37). Booked partial fills
+remain intact; independent scheduling, retry/fee scope and durable/bounded recovery remain open.
 
-Verified working tree: **1,502 pytest + 115 subtests**, **195 remediation regressions**,
+Verified working tree: **1,536 pytest + 115 subtests**, **229 remediation regressions**,
 **43 frontend tests**, **0 import violations**, narrow mypy **44 files**. New policy/tests
 pass lint/format with no introduced tracked-file diagnostics. Global Ruff remains failing.
 See `remediation-progress.md` for exact checks, continuity and limits. Independent real

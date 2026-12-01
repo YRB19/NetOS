@@ -355,7 +355,7 @@ recovery and single-writer ownership remain open. This gate is not paper-session
 other-symbol traffic or rejected quotes left overdue orders active. Manual clock
 advancement also did not expire them.
 
-**Decision.** `heartbeat(now)` advances trusted monotonic time and sweeps every active
+**Decision.** `heartbeat(now)` normalizes trusted time to UTC and sweeps every active
 order. Return newly terminal `OrderStatus` snapshots for existing lifecycle processing;
 unfilled orders reject, partial remainders cancel, all booked financial effects remain.
 `set_simulated_time` uses the same path. Valid processing time passed to `on_tick` advances
@@ -374,3 +374,4 @@ The future governed runner must schedule independent heartbeats, persist/reconci
 evidence and enforce startup/shutdown and fresh-process recovery with original accepted
 times. Retained in-memory statuses do not prove durable recovery. Those orchestration,
 ownership and state-capacity gates remain open.
+UTC normalization prevents timezone fallback from rewinding elapsed order age.

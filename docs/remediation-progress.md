@@ -1,5 +1,66 @@
 # Audit remediation progress
 
+## 1 December 2026 — Phase 2 global order expiry (F04)
+
+Started on `57bb533` with F03 and earlier work preserved. Concurrent granular commits
+arrived through `edb9747` during this run. `96179d0` includes the previously uncommitted
+protocol-commitment helper. The broker commit `eeb713a` also captured the new heartbeat
+implementation: its message says v3, but the file contains **`internal-paper-broker-v4`**.
+The new F04 regression file and this final documentation update remain uncommitted.
+Verification covers the working tree. This batch itself issued no commit/push, provider,
+credential, deployment or release operation; historical audit/cost files are preserved.
+
+**Reproduced.** Overdue orders stayed active when only another instrument quoted, when
+the incoming quote was rejected, or when the injected clock advanced without any quote.
+All three initial public-boundary regressions failed.
+
+**Implemented.** `heartbeat(now)` validates monotonic aware time, normalizes it to UTC,
+and sweeps every ACKNOWLEDGED/PARTIALLY_FILLED order across instruments. It returns newly
+terminal `OrderStatus` snapshots in submission order. Unfilled orders reject; partial
+remainders cancel without changing booked fills, fees, cash, positions or pending
+settlement evidence. Repeated sweeps produce no duplicate transitions. Status timestamps
+record when expiry was observed, never a retroactive deadline.
+
+`set_simulated_time` delegates to the same sweep. Trusted processing time in `on_tick`
+advances expiry before currency, quality, identity or symbol checks. Missing clock or
+source timestamps alone cannot advance it. New backward time still fails; a previously
+seen old duplicate cannot rewind the clock. A fresh quote after a missed-heartbeat gap
+first expires overdue orders and cannot fill them. Per-order acceptance times are retained.
+
+The existing strict **age > TTL** rule is unchanged, using Decimal seconds from integer
+microseconds rather than float comparisons. TTL must be finite positive Decimal when set;
+explicit `None` still disables it. No numeric production setting changed. Model identity:
+`internal-paper-broker-v4`, `expiry_policy=all-orders-on-trusted-time-v1` (ADR-37).
+
+Verification (synthetic/offline):
+
+- `.venv/bin/python -m pytest -q`: **1,536 passed + 115 subtests** on the final tree.
+  The first run passed 1,535 tests; final review added the timezone-fallback regression.
+- `.venv/bin/python -m pytest -q tests/remediation`: **229 passed**, including **34** new
+  F04 regressions. Focused expiry/quote/replay/broker tests: **142 passed**. Coverage includes
+  no quotes, other-symbol/rejected/conflicting quotes, partial remainder preservation,
+  late fills, exact/submicrosecond TTL values, invalid/disabled TTL, invalid/backward clocks,
+  repeated heartbeat, terminal orders, acceptance times, UTC/DST normalization and delivery
+  into the existing lifecycle contract without losing pending settlement evidence.
+- Import checker: **0 violations**. `mypy domain shared`: **44 files passed**.
+  Established three frontend Node files: **43 passed**, no failures/skips.
+- New tests pass Ruff lint/format. No introduced Ruff diagnostics in modified tracked
+  Python. Global checks remain failing: **1,723 findings (1,592 E501)**; formatting
+  **84 files need changes / 329 formatted**. `git diff --check` passes.
+  No clean-wheel, Python 3.12, provider/real-session or fresh-process recovery qualification.
+
+**Status: PARTIALLY COMPLETE — Phase 2.** The global expiry component is implemented.
+The caller must schedule heartbeat independently of feed traffic and journal/reconcile
+terminal statuses. No background timer, governed startup/shutdown or durable broker restore
+is implemented here. Retained in-memory status polling is not fresh-process recovery.
+Those orchestration, accepted-time persistence, ownership, bounded-state, book-clock and
+timing/data-rights gates remain open; no unattended paper session is qualified.
+
+Next experiment: F09, retry an identical idempotency key with each economically relevant
+order field changed. Only an identical retry may return the existing order. Stop if a
+changed instrument, side, quantity, order type, price or approval can silently return success.
+Fee scope (F13) and the governed tick-driven runner remain open.
+
 ## 1 December 2026 — Phase 2 execution quote admissibility (F03)
 
 Started from HEAD `6eee891` with earlier work preserved. During this batch, existing
@@ -449,8 +510,9 @@ primarily tests operations and cannot support a credible edge claim by itself.
 2. Phase 2: pending-order exposure/cash reservations are implemented for the public risk/sizing
    boundaries and replay runner (F08); session-local quote replay protection is implemented
    in the paper broker (F02). Execution quote admissibility is implemented (F03), with
-   real clock/session semantics and threshold qualification open. Remaining: heartbeat TTL,
-   conflicting retry payloads and partial
+   real clock/session semantics and threshold qualification open. Global heartbeat expiry
+   is implemented as a component (F04); independent scheduling/recovery remain open.
+   Remaining: conflicting retry payloads and partial
    fill fee scope. The paper broker is not ready for unattended use.
 3. Phase 3: durable operator authority/stop and the complete tick-driven runner, single-writer
    ownership, bounded state and fresh-process recovery. Atomic file replacement is only

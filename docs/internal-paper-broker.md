@@ -105,9 +105,10 @@ scheduling, durable recovery and governance remain prerequisites for an unattend
 ## Global order expiry — 1 December 2026 (ADR-37)
 
 `internal-paper-broker-v4` records `expiry_policy=all-orders-on-trusted-time-v1`.
-`heartbeat(now)` advances the injected monotonic clock and expires every ACKNOWLEDGED or
+`heartbeat(now)` normalizes the injected clock to UTC and expires every ACKNOWLEDGED or
 PARTIALLY_FILLED order whose age is strictly greater than its configured TTL, across all
 instruments. It returns the newly terminal `OrderStatus` snapshots in submission order.
+UTC normalization keeps elapsed age monotonic across local timezone clock changes.
 Unfilled orders become REJECTED; only partial remainders become CANCELLED. Booked fills,
 fees, cash, positions and pending settlement evidence are preserved. Transition times
 record when expiry was observed; deadlines are not backdated.
