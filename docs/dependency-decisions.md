@@ -375,3 +375,75 @@ evidence and enforce startup/shutdown and fresh-process recovery with original a
 times. Retained in-memory statuses do not prove durable recovery. Those orchestration,
 ownership and state-capacity gates remain open.
 UTC normalization prevents timezone fallback from rewinding elapsed order age.
+
+## ADR-38 — Bind order keys to immutable intent at both submission boundaries (2026-12-01)
+
+**Problem.** Broker and lifecycle duplicate branches silently returned an existing order
+for a changed request with the same idempotency key. A 10-share request followed by a
+20-share request appeared successful as a duplicate of the 10-share order at both boundaries.
+
+**Decision.** Compare the complete frozen `OrderRequest` to the retained original before
+any duplicate success. This covers instrument, side, quantity, order type, optional price
+and approval identity, preserves numeric equality, and avoids a lossy second fingerprint.
+A changed request raises typed `IdempotencyConflict`, a `BrokerRequestError` subtype.
+Broker conflicts increment a distinct diagnostic counter; do not change sequence, order,
+fills, ledger or duplicate count. Known keys are checked before test faults for new placements.
+Equal retries return the current original status even after rejection, cancellation, fills
+or a lost response; they neither consume faults nor replenish anything.
+
+Lifecycle local conflicts record/persist a halt and audit row before raising, without
+resending or changing original financial/order state. Exact local duplicates revalidate
+the supplied approval. If the broker instead holds foreign intent, persist the distinct
+`IDEMPOTENCY_CONFLICT` submission status, halt, keep the broker ID unbound and quarantine
+key-only events. Uncertain-submission lookup and restart replay cannot adopt that order.
+No automated conflict resolution is introduced. Restore also checks the actual request key
+against its snapshot, not just the caller's dictionary lookup key.
+
+Version the execution contracts as `simulated-broker-v2`, `internal-paper-broker-v5` and
+`order-lifecycle-snapshot-v3` (reads V1/V2). Keep historical artifacts and costs unchanged;
+the frozen Slice 7 serialization test explicitly pins its historical broker identity.
+No dependency or numeric production policy changes.
+
+**Limits.** The broker key namespace is its single instance/account ledger, not a global
+multi-account service. Bindings/counters remain in memory; lifecycle checkpoint persistence
+does not reconstruct broker, portfolio or feed state. Durable single-writer recovery and
+independent orchestration remain open. This is a synthetic contract check, not session
+qualification or evidence of profitability, broker compatibility or paid-product readiness.
+## ADR-39 — Incremental cumulative-order cost booking (F13, 1 December 2026)
+
+**Trigger.** A 10,000-share intraday order at 100 booked 40 of brokerage when
+filled in two halves, although its pinned schedule caps one order at 20.
+An explicit synthetic delivery-flat schedule reproduced the same reset in the bar broker.
+
+**Decision.** `india-order-cumulative-components-v1` is a simulation booking policy
+shared by both brokers. Sum actual executed turnover for each accepted order; evaluate
+the pinned India calculator on that exact sum, rounding each cumulative component to
+paisa with its existing HALF_UP rule. Book only the component differences since the
+last successful fill. Brokerage, STT, exchange charges, SEBI charges, GST and stamp
+duty all use this declared **order** scope. In particular, GST accrues on cumulative
+rounded brokerage/exchange/SEBI charges; it is not recalculated on each isolated fill's
+brokerage cap. The calculator depends on turnover, side and trade type, so use exact
+turnover rather than an approximate cumulative average price. No schedule/rate changes.
+
+Only a successful fill commits the cumulative fee state. Unfilled quantities, rejected
+fills, cancellation, expiry, duplicate quotes and exact retries add no fees. Each order
+has its own accumulator; a new key begins a new order and a new cap. The fill report
+contains the incremental `CostEstimate`; paper records contain matching neutral components.
+Both views are cross-checked before booking. Portfolio settlement continues to book the
+reported increment once. This fixes the fee contract independently of ledger equality.
+
+**Identity and compatibility.** Bar broker V3 and paper broker V6 supersede V2/V5.
+The policy is in bar config identity, paper assumptions, new fill charge notes and paper
+fill records, together with cumulative executed turnover/cost in the notes. A missing
+paper-record policy defaults to unknown, not evidence of this policy. Historical V1/V2
+calculator outputs, schedules and serialized fixtures remain unchanged. The compatibility
+test explicitly pins legacy identities and per-fill booking in test-only hooks.
+
+**Limits.** Aggregation/rounding scope is an explicit simulation convention, not a
+verified broker contract-note rule. Per-fill, per-day, per-security and delivery-debit
+charges are not supported by this policy; neither are fee corrections/rebates. New
+multi-fill results may differ from historical per-fill rounding and need their new model
+identity. The existing paper trade-type choice/default is unchanged; production trade
+style, broker schedule and contract-note rounding still require qualification. The fee
+accumulator is instance-local, like the broker orders/fills. Durable broker restoration,
+ownership, independent scheduling and governed sessions remain open.

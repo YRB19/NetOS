@@ -33,7 +33,24 @@ CANCEL_CONFIRMED by kind + order ref (naturally once per order). No identity at 
 Fills are additionally guarded by `fill_id` across envelopes. Same identity + same fingerprint ⇒ duplicate
 ignored (logged); same identity + different payload ⇒ conflict ⇒ quarantine + escalate + halt. Distinct
 fill_ids with identical qty/price are two fills. Submission idempotency: the existing canonical
-`idempotency_key`; the same key is never re-sent (`DUPLICATE_NOT_RESENT`), even while halted.
+`idempotency_key`; only an equal immutable request with a matching valid approval can return
+`DUPLICATE_NOT_RESENT`, even while halted. Changed instrument, side, quantity, type, price
+or approval identity raises `IdempotencyConflict` before a broker call. Record/checkpoint a
+halt and audit row while preserving the original trusted order, fills and submission state.
+Uncertain originals still require reconciliation before an equal retry.
+
+If the adapter reports a conflicting request already bound at the broker, persist submission
+status `IDEMPOTENCY_CONFLICT`, halt and leave the broker ID unbound. Key-only ACK/fill/terminal
+events are quarantined, never applied; `resolve_uncertain_submission` and restart recovery
+cannot adopt the foreign intent. No automatic conflict-resolution path is provided. Operator
+investigation and explicit independent evidence remain required; an unchanged retry is not
+resolution. Broker conflicts are a specific `BrokerRequestError` subtype and must be caught
+before ordinary local refusal handling. There was no new order, but another intent exists.
+
+New snapshots use `order-lifecycle-snapshot-v3` for the explicit conflict status. V1/V2 remain
+readable, and supplied original requests must match the snapshot's key as well as all terms.
+Checkpoint tests reconstruct the manager with the original request and a retained broker;
+they do not prove fresh-process broker/portfolio recovery or durable account-wide deduplication.
 
 ## 4. Event outcome table
 | Event | State | Outcome |

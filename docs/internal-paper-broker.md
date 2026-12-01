@@ -2,9 +2,12 @@
 `risk_execution/broker/adapters/paper_internal.py` - virtual INR, no network, no credentials, no clock, no randomness. Extends `SimulatedBrokerAdapter`
 (same lifecycle, idempotency, cancel/reject rules) and replaces only the fill engine (ticks instead of next-bar-open). The bar-open `advance()` is disabled.
 Pipeline: 13B `QuoteObservation` -> `simulation/multi_market/paper_feed.quote_to_tick` -> `InternalPaperBroker.on_tick`.
-Current model: **`internal-paper-broker-v4`**, requiring explicit quote policy, processing
+Current model: **`internal-paper-broker-v6`**, requiring explicit quote policy, processing
 time, regular session and book-clock evidence, with global expiry on trusted time advancement.
-See the F03/F04 contracts below.
+It also binds every order key to the original request (F09/ADR-38), using the shared broker
+check before accepting a duplicate. Changed terms raise `IdempotencyConflict`; booked fills,
+fees and order state remain intact. V6 adds cumulative order-fee accrual (F13/ADR-39).
+See `simulated-broker.md` and the contracts below.
 
 | Assumption (all in `PaperAssumptions`, versioned, recorded per fill) | Behaviour |
 |---|---|
@@ -14,7 +17,7 @@ See the F03/F04 contracts below.
 | `extra_slippage_bps` | adverse; BUY rounds up, SELL rounds down, to the paisa |
 | `allow_ltp_fallback` | off by default; no depth = no fill |
 | `order_ttl_seconds` | every trusted clock advance sweeps all instruments; unfilled -> REJECTED; partial remainder -> CANCELLED; strict age > TTL |
-| costs | neutral India model, pinned schedule, cross-checked against legacy (mismatch refuses to book) |
+| costs | incremental cumulative order components, pinned India schedule, neutral/legacy cumulative views cross-checked before booking |
 | `trade_type` | DELIVERY default; intraday-vs-delivery is still an open operator decision (TR-5) |
 
 `INDICATIVE_PAPER_ASSUMPTIONS_V1` (1 s latency, 2 bps, 50% participation, 300 s TTL) is **uncalibrated round numbers** and says so in its id. There is no default
@@ -53,7 +56,8 @@ evicted. **Durable restart reconstruction, bounded session state and single-writ
 remain open.** A newly constructed broker is not replay-safe from this change alone.
 F03's execution gate is implemented in v3 below; provider clock qualification remains open.
 F04's global heartbeat component is implemented in v4 below. Independent scheduling,
-retry payload conflicts (F09), partial-fill fee scope (F13) and the governed runner remain open.
+the governed runner and production fee qualification remain open. F09's request binding is
+implemented in v5 and F13's order accrual in v6; broker restart persistence remains open.
 
 ## Execution quote admissibility — 1 December 2026 (ADR-36)
 
@@ -132,3 +136,25 @@ missed return value while the broker remains in memory. There is **no background
 complete governed session runner** here. Process death, shutdown policy, durable order/
 accepted-time recovery, fresh-process replay protection, state capacity and single-writer
 ownership remain open. This change qualifies the exercised component, not an unattended session.
+
+## Cumulative order-fee booking — 1 December 2026 (ADR-39)
+
+`internal-paper-broker-v6` declares `india-order-cumulative-components-v1` in its
+assumptions payload and each new fill's evidence. Sum exact executed turnover per order,
+evaluate each component with the pinned calculator's existing paisa HALF_UP rounding,
+then charge only its increase since the previous successful fill. All six components
+use order scope under this simulation convention, including GST. A capped brokerage fee
+does not reset on another tick; nonzero delivery-flat brokerage applies on the first fill
+only. New orders have separate caps. Charges never include the unfilled request quantity.
+
+Broker reports contain incremental charges and fill turnover; neutral paper records match
+those increments and retain the booking policy. Charge notes retain cumulative executed
+turnover and total cost. Cancellation, expiry, insufficient cash/position, duplicate quotes
+and order retries cannot add fees or advance the accumulator. Existing portfolio/lifecycle
+settlement uses those reports without recomputing isolated-fill fees.
+
+This does not select a production trading style or broker tariff. Per-day/per-security,
+per-fill and delivery-debit charges need separate qualified policies; contract-note rounding
+has not been verified. Historical calculators, schedules and artifacts are preserved.
+`verify_ledger()` still checks accounting from booked reports, not an independent tariff.
+The fee state is in memory and needs durable restoration with the rest of the broker.

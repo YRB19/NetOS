@@ -26,13 +26,39 @@ earlier text that said cancelling an unfilled ACKNOWLEDGED order was forbidden.
 MARKET only (LIMIT and fractional quantity => REJECTED). Fill price = bar **open** of the first bar strictly after
 acceptance. No slippage, impact or queueing. Default: full fill. Optional deterministic partial fills:
 `max(1, floor(quantity x max_fill_fraction_per_bar))` per bar of the *original* quantity; remainder may be
-cancelled. SELLs execute before BUYs within a bar. Charges per fill come from the shared India-equity Cost
-Model. A fill the broker cannot afford (cash/position) => REJECTED (or remainder CANCELLED), never silent.
+cancelled. SELLs execute before BUYs within a bar. V3 charges incremental cumulative-order
+fees from the shared India-equity schedule (ADR-39). Each cumulative component is rounded
+to paisa HALF_UP, then its previously booked value is subtracted. The policy
+`india-order-cumulative-components-v1` covers all six components and is recorded in config
+identity and charge notes. Thus delivery-flat brokerage applies once per order, and
+fragmentation cannot change cumulative component totals for equal executed turnover.
+Only successful fills advance the order accumulator. A fill the broker cannot afford
+(cash/position) => REJECTED (or remainder CANCELLED), never silent. Production broker/daily/
+delivery-debit fee qualification and durable broker fee-state recovery remain open.
 
 ## Determinism and idempotency
 
-Order/broker/fill ids derive from the request's idempotency key. A duplicate `place_order` returns the existing
-order (`duplicate=True`), creates nothing, fills once.
+Order/broker/fill ids derive from the request's idempotency key. Since `simulated-broker-v2`
+(ADR-38), the key binds the original frozen `OrderRequest`, including instrument, side,
+quantity, order type, price terms and risk-decision identity. An equal retry returns the
+existing order (`duplicate=True`), including its current fills/terminal state. Changed terms
+raise `IdempotencyConflict` (a `BrokerRequestError`) without changing the original order,
+ledger or sequence. Conflicts increment `conflicting_submissions`, never the duplicate count.
+Numeric equality such as quantity `10` versus `10.0` is preserved; no rounding or hash-only
+comparison is used. All current request fields participate in equality.
+
+Known-key checks precede new-request clock/fault handling. Equal retries and conflicts do
+not consume the test-only next-placement fault. A lost acceptance response still binds the
+original request. Even a rejected, cancelled or filled order keeps its binding. Scope is
+one broker instance/account ledger, shared across its authentication calls; there is no
+multi-account request field, durable broker restore or cross-instance registry.
+
+The lifecycle independently rejects changed local retries before any adapter call, logs
+and checkpoints an `IDEMPOTENCY_CONFLICT` halt when a store is configured, and preserves
+the trusted original order and its later legitimate fills. An exact retry also requires a
+matching valid approval argument. A conflicting order already at the broker is a separate
+unresolved submission condition: never accept it or its later events by key alone.
+See `order-state-machine-reconciliation.md` for that recovery boundary.
 
 ## Reconciliation
 
