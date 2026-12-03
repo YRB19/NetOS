@@ -1,5 +1,109 @@
 # Audit remediation progress
 
+## 3 December 2026 — Phase 3 OS-clock fencing and process fault qualification (F01/F16/F04)
+
+Effective implementation baseline: `90ba1c4a737a1db000f1b5cabe0954263906b927`.
+HEAD advanced externally from `2161a26` during initial inspection, committing the earlier
+tracked account work; this batch made no commit/push. All ten pre-existing untracked files
+(account modules/docs/tests, decision-trace tests and five review inputs) remain byte-identical
+to the starting inventory. Checks cover this working tree. No real account/operator-session,
+provider, credential, deployment, release or production process was operated.
+
+**Reproduced gaps.** Four initial new contract tests failed: frozen injected clocks could
+hide owner real elapsed time, slow permission work, final market-validation delay and active
+action age when caller/watchdog did not run first. Later failing regressions established
+late local-effect acknowledgment, idle process-suspension gap and delayed heartbeat renewal.
+Final review added three failing post-commit fence/expiry/clock cases: the default
+DispatchBlocked flag could incorrectly report no possible outcome after an effect.
+A SIGSTOP test observed only DISPATCHER_CLOSED after resumption, rather than an elapsed-time
+fence: the idle watchdog had silently renewed frozen injected time before shutdown.
+
+**Implemented.** ADR-52 binds `paper-dispatch-policy-v2`, stdlib `time.monotonic` and changed
+source into signed actual data configuration. Sample OS time before initial clock I/O and
+check the same explicit action budget before/after permission work, final market validation,
+receipt buffering and final evidence acknowledgment. Recheck current authority after local
+and external commits without extending the completed risk pair. Track OS active-action,
+successful-heartbeat age and probe/wait duration; a suspended process or frozen injected
+clocks cannot renew a missed budget. Preserve all existing UTC/injected-clock/STOP/expiry/
+quote/risk/sizing/pending/account/ownership gates. No operating interval or financial policy
+was selected. Existing policies/artifacts are not silently upgraded, rewritten or reopened.
+
+Record three canonical finite hexadecimal OS-monotonic samples per v2 DISPATCH receipt.
+Read-only reconstruction verifies exact schema, ordering, strict signed budget, constant
+start and non-regressing checks within an action, then progression across actions. Rechained
+missing/boolean/nonfinite/noncanonical/expired/changed-start/regressing evidence refuses
+qualification even with only a genesis risk minimum. These remain local clock observations,
+not independent attestation or OS isolation. Late acknowledgment keeps actual effects and
+incomplete evidence. Every post-commit DispatchBlocked now retains `outcome_may_exist=True`;
+timeout does not prove zero execution or completed cancellation.
+
+**Independent synthetic process matrix.** Disposable child receives public context and
+signed scope; the independent parent retains only a temporary TEST-ONLY operator signing
+key. Pause at idle, strategy, owner control probe, external INTENT, broker PLACE INTENT,
+fill-cost work, local risk EFFECT and external account EFFECT. Confirm SIGSTOP with the
+kernel, independently wait beyond the explicit test bound, verify both account/ledger locks
+and byte-identical histories, then resume the same child. Check late-success refusal and
+financial conservation. Parent STOP during idle pending/partial-fill or pre-permission
+work is rechecked by the resumed owner; only it confirms safe cancellation. Historical
+closed-account inspection remains read-only and non-executable.
+
+SIGKILL during idle partial fill, strategy, broker intent, fill cost and local/external
+effects preserves the used claim. Complete lower accounting reconstructs without duplicate
+effects; open broker intents and incomplete account closure refuse qualification. A STOP
+writer blocked by a held shared control lock is explicitly uncommitted; killing only that
+disposable child releases the lock so STOP can commit, without manufacturing cancellation.
+No test supervisor steals a lease, resets history or restarts an account. These are pauses
+at Python storage/control boundaries, not real blocked kernel fsync, power loss or broker
+operation. No deployable production supervisor or signing-key distribution policy is added.
+
+Verification (synthetic/offline, TEST-ONLY temporary keys/data and disposable child PIDs):
+
+- FULL_SUITE_RESULT_PENDING
+- Combined process/dispatcher/risk-memory/account/decision-trace/fresh-session regression
+  command: **250 passed / 113.72 seconds**, including all **37 new supervision cases**.
+  That run preceded three final post-commit outcome-flag regressions, which passed separately
+  (**3 passed / 0.11 seconds**) after correction. Final collection confirms **824 remediation
+  tests**, including all **40 new supervision cases**. Before the final idle-heartbeat
+  additions, new module alone passed **35 tests / 36.20 seconds**; an earlier process/guard
+  subset passed **24 tests / 32.66 seconds**. Before the final outcome-flag correction, an
+  intermediate full suite passed **2,128 tests + 115 subtests / 247.72 seconds**. No final
+  40-case module-only or latest complete remediation-only execution is claimed; the final full suite covers those cases.
+- Initial new receipt verification incorrectly compared a repeated action start against a
+  previous check within that same action; corrected the distinction between check ordering
+  and new-action start ordering. A receipt-sink test initially used an incomplete mock window;
+  it now uses the actual typed authority-window contract. An intermediate parallel focused
+  run hit the existing two-second synthetic caller timeout; its isolated rerun passed,
+  followed by the sequential 250-case result above. No configured time bound was relaxed.
+- Import checker **0 violations**. `mypy domain shared`: **46 files passed**. Scoped
+  `mypy --follow-imports=silent` on both modified runtime modules: **2 files passed**.
+  Three established frontend Node suites: **43 passed**, no failures/skips. Four modified/
+  new runtime/test/helper files pass scoped Ruff lint/format. Global Ruff remains **1,723
+  findings (1,592 E501)**; global format **85 files requiring formatting / 378 formatted**.
+  `git diff --check` passes. Python **3.14.6**, Node **20.20.2**. Python 3.12, clean-wheel,
+  real provider/session, host sleep/reboot and power-loss qualification were not performed.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** Owner OS-clock fencing and the exercised process
+fault matrix are implemented/qualified on synthetic local POSIX fixtures. Production
+external supervision/denial transport and independently retained receipts, trusted account/
+key/root/permission/clock provisioning, coherent rollback of all trusted roots, operational
+capacity and provider/history qualification remain open. Used-session reopening stays
+blocked; no operating lane or paid service is qualified. Fee/financial policies, historical
+results and previous evidence files are preserved.
+
+Next experiment: prototype an operator-bound deny-only external supervision channel with
+bounded heartbeat progress and durable stop receipts. Supply no signing key, execution
+access, borrowed lease or automatic restart. Stop if replayed/stale progress can clear a
+fence, a replacement process adopts a used account/session, or monitor death is reported
+as confirmed cleanup.
+
+Delivery: `/tmp/netos-remediation-90ba1c4-process-supervision-20261203.zip`, root-relative
+cumulative delta against the actual untagged baseline above, retaining every prior account-
+binding archive source member at its current bytes. Manifest records baseline, exact
+membership and per-file hashes; unchanged historical review inputs remain excluded and
+`DELETIONS.txt` is empty. Verify CRC, safe paths, prior membership and exact current bytes.
+Adjacent `.zip.sha256` records the archive digest. API, precise matrix, v2 provisioning and
+trust limits: `paper-process-supervision.md`.
+
 ## 3 December 2026 — Phase 3 operator account/root binding and retained receipts (F01/F16)
 
 Started/finished at unchanged HEAD `2161a269987fea06931a9bc28b94683d35b72aa2`.

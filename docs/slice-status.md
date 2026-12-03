@@ -1,6 +1,28 @@
 # Cumulative slice status
 
-## Current snapshot — 3 December 2026, operator account/root binding and retained receipts
+## Current snapshot — 3 December 2026, OS-clock fencing and process fault qualification
+
+Effective implementation baseline is `90ba1c4`, which committed the earlier tracked account
+batch during this session's initial inspection. Prior untracked account modules/docs/tests,
+decision-trace tests and review inputs are preserved. ADR-52 fixes reproduced owner deadline,
+late acknowledgment and idle-heartbeat gaps with frozen injected clocks. Signed dispatch v2
+uses OS monotonic elapsed time from before initial clock I/O through final permission and
+evidence acknowledgment. Track OS heartbeat age/probe budgets and retain three canonical
+OS samples per dispatch receipt; independently verify their chronology and signed budget.
+
+Forty new synthetic cases include kernel-confirmed child SIGSTOP/SIGCONT/SIGKILL,
+account/ledger exclusion, committed versus blocked STOP writers, delayed control/intent/
+effect/cost work, exact financial conservation, receipt tampering and post-commit possible-
+outcome flags. Final configured checks and cumulative delta: `remediation-progress.md`;
+contracts: `paper-process-supervision.md`.
+
+Phase 3 remains PARTIALLY COMPLETE. The independent supervisor is a disposable test parent,
+not a production monitor or signing-key distribution policy. Production deny-only transport,
+trusted clock/key/root/receipt provisioning, coherent rollback, capacity and provider/history
+qualification remain open. Used-session reopening stays blocked; no operating lane or paid
+service is qualified.
+
+## Snapshot — 3 December 2026, operator account/root binding and retained receipts (historical)
 
 Starting HEAD is `2161a26`; the previously recorded runtime work is now committed. Existing
 untracked review inputs and decision-trace tests are preserved. ADR-51 adds opt-in signed

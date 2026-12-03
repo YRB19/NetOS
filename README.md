@@ -16,7 +16,7 @@ Development follows staged requirements, architecture, design and slice-by-slice
 |---|---|
 | Stages 0–3 (research, requirements, architecture, design) | Complete (`docs/00`–`05`) |
 | Implementation | Slices 0–12 infrastructure delivered; 13A/13B qualification open; 13C prototype under review; holdout commits complete; timestamp, reservation and quote gates implemented; production trust and execution qualification open |
-| Execution | Bar/tick simulators, signed authority, exclusive ownership and durable broker evidence. Joint recovery reconstructs accounting, pending reservations and opt-in feed-state/admission history. Actual artifact binding and a current-authority read-only startup verdict are implemented. Opt-in fresh composition, bounded dispatch and independent STOP/expiry heartbeat are implemented. Signed dispatch/feature policy, durable observed risk memory, physical gates and captured-observation decision traces support read-only reconstruction. An opt-in signed account-to-ledger mapping and external four-history action receipts prevent a second root or writer within the pinned operator registry. Trusted provisioning/receipt retention, coherent rollback, reopening and operational qualification remain open. Raw mapper output remains ineligible |
+| Execution | Bar/tick simulators, signed authority, exclusive ownership and durable broker evidence. Joint recovery reconstructs accounting, pending reservations and opt-in feed-state/admission history. Actual artifact binding and a current-authority read-only startup verdict are implemented. Opt-in fresh composition, bounded dispatch and independent STOP/expiry heartbeat are implemented. Signed dispatch/feature policy, durable observed risk memory, physical gates and captured-observation decision traces support read-only reconstruction. An opt-in signed account-to-ledger mapping and external four-history action receipts prevent a second root or writer within the pinned operator registry. Signed v2 dispatch also enforces OS monotonic owner/heartbeat deadlines, with independent synthetic SIGSTOP/SIGKILL qualification. Trusted provisioning/receipt retention, production external supervision, coherent rollback, reopening and operational qualification remain open. Raw mapper output remains ineligible |
 | AI component | Bounded confidence-only overlay on deterministic Tier-2; no demonstrated economic contribution; Slice 12 synthetic evaluation = Inconclusive |
 | Operator console | Local-only (127.0.0.1), read-only, no trading authority |
 | Verification | See [remediation progress](docs/remediation-progress.md) for dated commands, counts and remaining gates |
@@ -74,6 +74,7 @@ See `docs/paper-settlement-recovery.md` for joint lifecycle/approval and portfol
 See `docs/paper-pending-reservations.md` for pending-risk reconstruction and current-mark requirements.
 See `docs/paper-feed-recovery.md` for durable quality/transport state and consumed-event reconciliation.
 See `docs/paper-account-binding.md` for signed account/root mapping and retained action receipts.
+See `docs/paper-process-supervision.md` for OS-clock fencing and the synthetic process fault matrix.
 
 ## Disclaimer
 

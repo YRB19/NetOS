@@ -1,5 +1,29 @@
 # Implementation log
 
+## 2026-12-03 — Phase 3 OS-clock fencing and independent process fault matrix
+
+Effective implementation baseline: `90ba1c4a737a1db000f1b5cabe0954263906b927`; prior untracked
+account modules/docs/tests, decision-trace tests and historical review inputs are preserved.
+ADR-52 fixes reproduced owner deadline, final evidence acknowledgment and idle-heartbeat gaps
+when injected clocks freeze. Sign actual dispatch v2 with stdlib OS monotonic identity and
+source. Include initial clock reads, permission/market checks, receipt work and post-commit
+acknowledgment in the owner's existing action budget. Track OS watchdog action/heartbeat
+age and probe duration. Validate three canonical OS samples within/across each durable
+physical dispatch receipt. Do not rewrite or upgrade old artifacts or choose operating limits.
+
+Independent disposable child-process tests pause at strategy/control/account/broker/cost/
+effect boundaries. Parent confirms stopped state, holds no execution lease, verifies both
+locks and frozen histories, then commits TEST-ONLY signed STOP, resumes, or kills only that
+child. Preserve effects and incomplete receipts; blocked STOP is not a committed denial and
+process death is not cancellation confirmation. Complete lower accounting reconstructs;
+open broker intents and account closure omissions remain unqualified and non-executable.
+
+Forty new supervision cases include explicit possible-outcome flags for post-commit
+fence/expiry/clock denials. Exact full-suite/static checks and delta are in `remediation-progress.md`; API/evidence and v2
+provisioning changes are in `paper-process-supervision.md`. Phase 3 remains PARTIALLY COMPLETE.
+No production supervisor, real account/session, provider, credential, fee/financial policy,
+deployment, release or used-session restart was introduced.
+
 ## 2026-12-03 — Phase 3 operator account/root binding and retained receipts
 
 Starting HEAD: `2161a269987fea06931a9bc28b94683d35b72aa2`. Prior feature/risk/dispatch runtime
