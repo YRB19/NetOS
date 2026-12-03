@@ -1,6 +1,6 @@
 """Process-stall qualification with synthetic accounts and TEST-ONLY controls."""
 
-from threading import Event
+from threading import Event, Thread
 from types import SimpleNamespace
 
 import pytest
@@ -110,6 +110,7 @@ def test_late_local_commit_cannot_acknowledge_success_without_other_threads():
 
     clock, _ = sampled_clock()
     driver = object.__new__(PaperDispatcher)
+    driver._supervision = None
     driver._clock, driver._account = clock, None
     driver._risk = SimpleNamespace(
         failed=False,
@@ -271,14 +272,32 @@ def test_sigstop_beyond_budget_refuses_late_success_and_preserves_ownership(supe
     "stage,preparation",
     [("idle", "pending"), ("idle", "partial"), ("strategy", "empty"), ("control", "empty")],
 )
-def test_parent_commits_stop_while_owner_process_is_suspended(supervised, stage, preparation):
+def test_parent_requests_stop_while_owner_process_is_suspended(supervised, stage, preparation):
     from governance.config.paper_account import AccountBindingError
 
     owner = supervised(stage, preparation)
     owner.assert_exclusive()
     rig = owner.bound[0]
-    rig.append("STOP", {"reason": "synthetic external process supervision"})
+    written, errors = Event(), []
+
+    def stop():
+        try:
+            rig.append("STOP", {"reason": "synthetic external process supervision"})
+        except BaseException as exc:
+            errors.append(exc)
+        finally:
+            written.set()
+
+    writer = Thread(target=stop, daemon=True)
+    writer.start()
+    # SIGSTOP may also freeze the watchdog while it holds a control read lock.
+    # A requested STOP is not committed until append returns. In that case let
+    # the owner's original action/heartbeat budget expire before resuming it.
+    if not written.wait(0.2):
+        Event().wait(3.15)
     result = owner.resume()
+    writer.join(timeout=5)
+    assert written.is_set() and not errors
     assert not result["acknowledged"]
     assert result["status"]["fenced"]
     assert result["status"]["cancellation_confirmed"]
@@ -480,6 +499,7 @@ def test_late_account_commit_cannot_acknowledge_success_without_other_threads():
 
     clock, _ = sampled_clock()
     driver = object.__new__(PaperDispatcher)
+    driver._supervision = None
     driver._clock = clock
     driver._account_heads = lambda: {}
     driver._risk = SimpleNamespace(failed=False, begin=lambda *_: None, commit=lambda: None)
@@ -502,6 +522,7 @@ def test_slow_idle_heartbeat_cannot_renew_frozen_injected_time():
     from simulation.paper_dispatcher import PaperDispatcher
 
     driver = object.__new__(PaperDispatcher)
+    driver._supervision = None
     driver._clock, _ = sampled_clock()
     driver._state, driver._pulse_lock = Lock(), Lock()
     driver._stop, driver._fenced = Event(), Event()
@@ -523,6 +544,7 @@ def test_post_commit_denial_never_reports_a_definite_zero_outcome(denial):
 
     clock, _ = sampled_clock()
     driver = object.__new__(PaperDispatcher)
+    driver._supervision = None
     driver._clock, driver._account = clock, None
 
     def commit():

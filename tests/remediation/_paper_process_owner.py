@@ -29,6 +29,12 @@ def main():
     context_path, stage, preparation = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
     with context_path.open("rb") as stream:
         context = pickle.load(stream)
+    monitor = None
+    supervision_policy = context["components"]["dispatch_policy"].get("supervision")
+    if supervision_policy is not None:
+        from simulation.paper_supervision import launch_supervisor
+
+        monitor = launch_supervisor(context["identity"], supervision_policy)
     source = TimeSource()  # Explicitly frozen injected clocks during suspension.
     driver = PaperDispatcher(
         context["config"],
@@ -41,6 +47,7 @@ def main():
         action_timeout=timedelta(seconds=3),
         heartbeat_interval=timedelta(seconds=0.05),
         account_minimum_head=context["minimum"],
+        supervision=monitor.channel if monitor is not None else None,
         **context["components"],
     )
     ready((None, driver, source, context["components"]))
@@ -159,6 +166,8 @@ def main():
         possible_outcome = getattr(exc, "outcome_may_exist", None)
     driver.pulse()
     driver.close()
+    if monitor is not None:
+        monitor.close()
     broker = driver._session._broker
     evidence = {
         "before": before,
