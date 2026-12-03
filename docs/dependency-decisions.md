@@ -808,3 +808,34 @@ external process supervision, operational capacity and provider/history qualific
 open. Used-session reopening stays blocked. Financial/fee policies and historical artifacts
 are unchanged. See `paper-account-binding.md` and remediation progress for APIs, exact tests,
 fresh-process inspection and SIGKILL evidence.
+
+## ADR-52 — Owner OS-clock deadlines and independent process fault matrix (3 December 2026)
+
+**Trigger.** The caller/watchdog supplied a real wait bound, but owner gates still depended
+on injected clocks. Four new contract tests reproduced real overruns without those other
+threads; later tests reproduced a late evidence-commit acknowledgment and idle heartbeat
+renewal with frozen injected time. Full-process SIGSTOP disables every in-process observer.
+
+**Decision.** Bind `paper-dispatch-policy-v2` and `time.monotonic` into signed actual data
+configuration. Sample OS time before initial clock I/O; enforce the same configured action
+budget through owner permission, final market validation, receipt work and final evidence
+acknowledgment. Recheck current authority after commits without extending the completed risk
+pair. Post-commit denials retain `outcome_may_exist=True`, including fence/expiry/clock
+failures. Track OS active-action and successful-heartbeat age, including delayed probes, so a
+resumed owner refuses stale permission without depending on caller/watchdog scheduling.
+Record and independently validate three canonical OS-monotonic samples in every v2 dispatch
+receipt; keep all UTC/injected-clock and historical signed-window checks.
+
+Use an independent synthetic parent/child supervisor matrix with kernel-confirmed SIGSTOP,
+SIGCONT, SIGKILL, signed test STOP, durable intent/effect boundaries and blocked STOP writers.
+Preserve both ownership locks while stopped; no supervisor can confirm cancellation by
+borrowing a lease or killing the child. Late commits retain actual effects and incomplete
+evidence. Read-only reconstruction remains non-executable and used-session reopening blocked.
+
+**Limits.** This qualifies local synthetic process boundaries, not a production supervisor,
+OS isolation, independently attested clocks, actual blocked fsync/power loss, distributed
+storage or real provider sessions. No signing key is delivered to the child; the test parent
+retains a TEST-ONLY operator key. Production denial transport/receipts, trusted provisioning,
+capacity and operating qualification remain open. Financial/fee policy and historic artifacts
+are unchanged. See `paper-process-supervision.md` and remediation progress for the precise
+matrix, v2 provisioning change, checks and cumulative delta.
