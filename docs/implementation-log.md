@@ -1,5 +1,43 @@
 # Implementation log
 
+## 2026-12-03 — Bounded synthetic paper capacity and STOP qualification (ADR-54)
+
+Baseline `4d3caf73e0ade94fafed3b1e4a75da3afe811676` plus prior dirty remediation. A bounded
+12-cycle profile reproduced peak-memory and STOP-latency failures. Reuse only identical
+validated settlement checkpoints, then batch existing owner safety cancellations within
+one durable broker INTENT/EFFECT and reconcile. Interrupted cancellation stays uncertain;
+complete reconstruction preserves fills/fees/cash. Sign new broker policy/source binding;
+retain historical artifacts. No limits, financial assumptions or serializer were changed.
+
+Add an explicit-bounds development tool and retained failed/final synthetic reports. Same
+normal bounds now pass: 60 actions in 27.846 seconds, STOP fence 0.090 s, cancellation
+1.045 s, peak-RSS growth 73,203,712 bytes. Monitor and actual risk-cap exhaustion preserve
+finances and refuse incomplete-account inspection/reopening. Exact test/static results:
+`remediation-progress.md`; contract/evidence: `paper-capacity-qualification.md`.
+
+Phase 3 remains PARTIALLY COMPLETE. Next is the operator-bound first-session preflight and
+actual feed permission/active-session qualification. No real account/provider, deployment,
+commit/push, used-session restart or paid-service release is performed. This bounded batch
+ends before that operating qualification.
+
+## 2026-12-03 — Phase 3 deny-only runtime supervision (ADR-53)
+
+Baseline `4d3caf73e0ade94fafed3b1e4a75da3afe811676`; preserve the existing progress edit,
+account-binding doc, decision-trace tests and historical review inputs. Add a stdlib-only
+separate monitor with signed v3 root/source/bounds/capacity binding, single-use inherited
+channel and exact challenge/sequence checks. Direct fresh composition cannot omit its
+bound capability. Active deadlines survive watchdog traffic; timeout/death/replay/unsafe
+storage deny and never reset accounts or borrow leases. Retain start/terminal observations
+and validate recorded CHECK acknowledgments during read-only reconstruction. Post-commit
+failures preserve possible outcomes. A test-harness shared-lock/SIGSTOP race is bounded
+without claiming a pending STOP was committed or relaxing owner deadlines.
+
+All qualification uses disposable synthetic processes/accounts and TEST-ONLY keys; no real
+provider, credential, operator session, release or deployment is operated. Exact passing
+counts and checks are recorded in `remediation-progress.md`. Phase 3 remains PARTIALLY
+COMPLETE; trusted deployment/independent retention, rollback/recovery, capacity and provider
+qualification remain open. Next: bounded synthetic capacity/STOP-latency soak.
+
 ## 2026-12-03 — Phase 3 OS-clock fencing and independent process fault matrix
 
 Effective implementation baseline: `90ba1c4a737a1db000f1b5cabe0954263906b927`; prior untracked

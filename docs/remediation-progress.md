@@ -1,10 +1,222 @@
 # Audit remediation progress
 
+## 3 December 2026 — Phase 3 bounded capacity and STOP qualification (F01/F16)
+
+Starting HEAD: `4d3caf73e0ade94fafed3b1e4a75da3afe811676`, with the prior ADR-53 dirty
+implementation intact. Preserve all ten starting untracked source/doc/review inputs. No
+commit, push, provider access, real account, credential, deployment or external document
+write is performed. Evidence is **SYNTHETIC_ENGINEERING**, using disposable roots, TEST-ONLY
+keys and the actual v3-supervised composition.
+
+**Reproduced defects and implementation (ADR-54).** The initial absent-runner collection
+failed. The original 12-cycle/60-action profile failed predeclared limits: 31.736 seconds,
+173,768,704 bytes peak-RSS growth and cancellation unconfirmed within two seconds. A new
+regression reproduced identical settlement checkpoints consuming capacity. Validate ownership/
+durable bytes first, then reuse only an exactly identical broker/lifecycle/portfolio state.
+Changed broker heads still append and existing history stays intact. The intermediate run
+reduced peak growth to 79,151,104 bytes but still failed STOP; both failed reports remain.
+
+A two-order regression reproduced per-order durable cancellation overhead. Add one owner-only
+`CANCEL_ALL` INTENT/EFFECT around existing per-order cancellations and reconcile afterward.
+No fills, expiry heartbeat, new risk or fee/cap change is introduced. Complete batch recovery
+retains partial fills and all cancellations. Interruption between cancellations leaves an
+open intent and refuses reconstruction. Broker policy v2 and broker/settlement source hashes
+are bound into new signed artifacts; historical artifacts are not upgraded. A test-side
+reference to a nonexistent recovery-view accessor failed, then was corrected to assert
+recovered lifecycle histories; runtime behavior was not relaxed. The shared atomic serializer
+was measured and left unchanged.
+
+The new development tool requires explicit plan bounds and a new output root. It records
+journal byte/record caps, owner high-water RSS growth, whole-run wall time, duplicate effects,
+idle byte conservation, independent STOP append commitment/fence/cancellation and closed
+account reconstruction. Test keys are outside retained output and deleted after cleanup.
+Unexpected inspection errors, tiny wall/STOP budgets and existing-output overwrite attempts
+refuse. Capacity PASS is expected refusal evidence; incomplete accounting remains refused.
+
+**Final standalone profiles** (original limits retained; source and reports under
+`qualification/2026-12-03-paper-capacity/`):
+
+- Normal: **PASS**, 12 cycles / 60 actions / 11 fills, **27.846 seconds** total. STOP commit
+  **0.041 s**, fence **0.090 s**, cancellation **1.045 s**, all within the two-second test
+  budget. Peak-RSS growth **73,203,712 bytes** against 128 MiB; zero duplicate financial
+  effects; idle journal hashes unchanged. Account reconstructs read-only; reopening refuses.
+  Final record counts broker **74**, settlement **83**, feed **96**, risk **122**, account
+  **125**. Largest journal is settlement **2,415,886 bytes**, below its 16 MiB cap.
+- Monitor quota 40: **PASS: expected refusal**, 5 completed assessments / **0.561 seconds**;
+  terminal `CAPACITY`, unchanged finances, incomplete account inspection and reopening refused.
+- Actual risk quota: **PASS: expected refusal**, **256 assessments / 53.583 seconds**. Both
+  risk and feed reach **512 records**; next risk intent refuses without changing finances.
+  Account evidence stays incomplete; reopening refuses. No quota is raised or history pruned.
+
+The normal profile's 2.155 actions/s includes startup, STOP, reconstruction and cleanup;
+it is not an operating throughput rating. RSS is owner high-water increase, not current
+memory/leak or monitor memory. No full-day/session envelope is inferred from these samples.
+
+Verification:
+
+- Baseline configured suite: **2,174 passed + 115 subtests / 290.20 seconds**; import
+  checker **0 violations**. New checkpoint and batch regressions failed before their fixes.
+- Focused storage/execution/settlement/account run: **134 passed / 21.34 seconds**. Final
+  storage module including TTL cancellation semantics: **8 passed / 0.86 seconds**.
+- Final configured full suite: **2,197 passed + 115 subtests / 321.64 seconds**, unassisted.
+  Includes **890 remediation tests**, confirmed by separate collection, and **23 new cases**
+  (15 capacity-tool, 8 storage/batch cases). No skips, xfails or errors were reported.
+- Import checker **0 violations**. `mypy domain shared`: **46 files passed**; scoped
+  mypy on four changed runtime/tool modules: **4 files passed**. Six changed/new Python
+  files pass scoped Ruff lint/format. Established frontend suites **43 passed**, no skips.
+  Global Ruff remains **1,723 findings / 1,592 E501**; format baseline **85 requiring
+  formatting / 385 formatted**. Global lint/format therefore still exit nonzero.
+- Python **3.14.6**, Node **20.20.2**. No Python 3.12, wheel-install, actual provider,
+  host sleep/reboot, physical blocked-fsync or power-loss qualification. Notion is not
+  updated or claimed verified. `git diff --check` passes. All ten starting untracked inputs
+  and all 25 snapshotted runtime/tool/test sources remain byte-identical through the final
+  run. Report/public-file checksums, new documentation links and final source hashes verify.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** The bounded synthetic capacity/STOP experiment
+is complete, including its measured fixes. No operating lane or paid service is qualified.
+Trusted host/root/key provisioning and independent retention, coherent rollback/recovery,
+an actual operator envelope and active-session feed permission/quality remain open. Used
+accounts remain non-executable. Historical records and fee/financial policies are preserved.
+
+**Smallest next experiment and stop point.** Prepare an operator-bound first-session
+preflight on the intended host with explicit instrument/risk/time/action/storage/latency
+limits and independent retained minima; demonstrate first-start, STOP, close and read-only
+fresh-process reconstruction. Qualify the selected feed's active-session semantics and
+permission separately before connecting it. Stop on unsafe/missing receipts, cap/headroom
+breach, unknown state, invalid required data, duplicate effects, financial mismatch, STOP
+budget breach or unconfirmed cancellation. Preserve evidence; never reopen a used account
+to clear a failure. The internal broker is the initial India paper venue; a new external
+broker is unnecessary for this step. This batch stops before operating/provider qualification.
+
+**Cumulative delivery.** `/tmp/netos-remediation-4d3caf7-paper-capacity-20261203.zip`
+contains the previous ADR-53 delta's 24 source members at their current tested bytes plus
+this batch's code, docs and dated JSON reports. It uses root-relative paths, a per-file SHA-256
+manifest and empty `DELETIONS.txt`; no secrets, private keys, caches or historical-review
+inputs are included. The adjacent `.zip.sha256` contains the archive hash. Final CRC, exact
+membership, current-byte and all manifest-hash verification passed: **37 source/report files**
+plus the manifest and deletion list. All 24 previous source members are retained. No commit/
+push is made.
+
+## 3 December 2026 — Phase 3 deny-only runtime supervision (F01/F16)
+
+Starting implementation baseline: `4d3caf73e0ade94fafed3b1e4a75da3afe811676`.
+Preserve the existing final-result progress edit and all seven pre-existing untracked
+account-doc/decision-test/historical-review inputs. This batch makes no commit/push and
+operates no real account, provider, credential, signing-key distribution, release or deployment.
+All tests use synthetic data, TEST-ONLY temporary keys/roots and disposable child processes.
+
+**Established omissions and regression.** ADR-52 provided synthetic parent supervision,
+not a runtime denial transport. New acceptance collection failed on the absent module.
+A direct FreshPaperSession regression then demonstrated that signed supervision policy
+could be composed with an ordinary clock and no bound monitor; it failed before the fix.
+
+**Implemented (ADR-53).** Add a stdlib-only independent POSIX monitor with inherited
+anonymous pipes and public exact identity/configuration binding. Opt-in signed dispatch v3 pins
+receipt root/device/inode, source, channel identity, progress/response bounds and exchange
+capacity. The monitor receives no supplied private key, broker object or account/ledger lease.
+Claim one process/session/sampled-clock capability and require it during direct composition
+and each permission boundary. Omitting/changing it cannot reuse the signed v3 configuration.
+Keep legacy policy paths explicit; do not upgrade or rewrite grants or historical artifacts.
+
+Bound frames, total round-trip/lock time and exact sequence/random-challenge acknowledgment.
+Replay, other-session/invalid/duplicate/oversized/trickled messages, EOF, timeout, monitor
+failure and capacity exhaustion poison admission. BEGIN establishes one active deadline;
+IDLE/CHECK traffic cannot extend it. Recheck ordinary operator controls after transport;
+keep all existing STOP/expiry/clock/quote/risk/sizing/pending/account gates. After evidence
+commits, verify monitor and END then recheck permission within the original owner budget.
+Preserve actual effects and `outcome_may_exist=True` after post-commit loss.
+
+Exclusively create/fsync a single-use START binding and a terminal denial observation in a
+separate root. Retain bounded files without reset, overwrite, rotation or pruning. A failed
+write/monitor death invents no receipt or cleanup. Read-only receipt inspection verifies
+binding/root/schema/digest and always returns cancellation/reopening false. V3 risk receipts
+retain exact CHECK evidence; reconstruction verifies its binding, shape, digest, integer
+capacity and sequence progression, preserving the existing physical-time/signed-window checks.
+Only the original writer may cancel through intact accounting. No lease borrowing, automatic
+restart, second writer, migration or used-account reopening is introduced.
+
+**Qualification.** Normal synthetic submissions, partial fills, duplicate conservation and
+closed-account reconstruction pass through the supervised composition. Operator STOP overrides
+a healthy monitor. Whole-owner kernel-confirmed SIGSTOP leaves both ownership locks and
+histories intact while the independent runtime monitor durably records timeout; resumption
+refuses late success. SIGKILL after partial fills yields only a disconnection observation.
+Monitor death/stall, active deadline despite watchdog messages, replay/invalid frames,
+capacity, root replacement, failed/unsafe receipts, post-commit uncertainty and six rechained
+receipt mutations are exercised. Direct composition without the signed capability refuses.
+
+An intermediate pipe-test run exposed a missing private test-helper import; corrected
+without changing protocol behavior.
+An older process test reproduced an unbounded test-side STOP append: SIGSTOP can also freeze
+a watchdog holding a shared control lock, even when the worker is outside that lock. Resumed
+only the disposable stuck child to release the test. The test now runs the STOP writer
+separately, distinguishes pending from committed STOP and expires the original action/
+heartbeat budget before resumption if needed. No runtime time bound or accounting assertion
+is relaxed. The initial combined run (82 cases) included that manual test-child release;
+its 141.81-second result is diagnostic, not the final unassisted qualification below.
+Final ownership review reproduced a forked claim waiting on an inherited lock before
+checking PID. A disposable fork acceptance test failed, then the claim was changed to reject
+the process mismatch before touching that lock. The first full run was intentionally
+interrupted for this correction and is not a qualification result.
+The interrupted full run also failed the established no-network-import test on `socket`,
+even though only local IPC was used. Replaced the transport with anonymous nonblocking pipes
+and bounded select/read/write; preserved the test and network-free execution contract.
+The import checker initially rejected a direct simulation-to-governance identity import;
+used the existing read-only execution boundary instead, with no architecture-rule exception.
+
+Verification:
+
+- Before implementation: configured baseline **2,131 passed + 115 subtests / 242.96 seconds**;
+  import checker **0 violations**. Initial absent-module collection and direct-capability
+  regression failed as described above.
+- Before the final pipe change, the new monitor module passed **43 tests / 24.24 seconds**
+  after the fork correction (42 cases had previously passed / 24.23 seconds). Updated
+  existing process module:
+  **40 passed / 39.38 seconds**, unassisted after the bounded STOP-writer correction.
+  Earlier transport/dispatcher/risk run: **85 passed / 35.93 seconds**, before final gates.
+- Final pipe transport plus existing Slice 6 isolation suite: **53 passed + 18 subtests /
+  25.02 seconds**, including all **43 new monitor cases**.
+- Final full suite: **2,174 passed + 115 subtests / 257.32 seconds**. Includes
+  all **867 remediation tests** and **43 new monitor cases**, with collection confirmed.
+  The final run completed unassisted on the pipe implementation and corrected ownership/
+  STOP-writer checks..
+- Import checker **0 violations**. `mypy domain shared`: **46 files passed**; scoped
+  `mypy --follow-imports=silent` on five runtime modules: **5 files passed**. Eight changed/
+  new runtime/test files pass scoped Ruff lint/format. Established frontend Node suites:
+  **43 passed**, no skips/failures. Global Ruff remains **1,723 findings / 1,592 E501**;
+  global format **85 files requiring formatting / 381 formatted**. `git diff --check` passes; the
+  seven starting untracked inputs are byte-identical. Archive CRC/membership/hash/current-
+  byte verification passed before delivery. Python 3.14.6, Node 20.20.2.
+  No Python 3.12, clean-wheel, provider session, host sleep/reboot or power-loss claim.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** Runtime deny-only supervision is implemented
+and exercised on local synthetic POSIX fixtures. Same-user processes/checksums are not
+OS isolation, authenticated independent storage or timestamp attestation. Deployment trust,
+independent receipt retention, coherent rollback/recovery policy, operating capacity and
+actual feed/history qualification remain open. No operating lane or paid service is qualified;
+used-session reopening remains blocked. Fee/financial policy and historical inputs are intact.
+
+Next experiment: a bounded synthetic soak through this exact composition, measuring exchange/
+event rates, journal bytes, monitor capacity and STOP latency against explicit test bounds.
+Stop on missing receipts, duplicate effects, resource-cap breaches, pending STOP reported as
+committed, or any used-session reopening. This supplies capacity/runbook evidence without
+inventing production limits. Provider permitted-use and active-session qualification continue
+as separate operating prerequisites; no provider access was performed in this batch.
+
+Delivery: `/tmp/netos-remediation-4d3caf7-deny-supervisor-20261203.zip`, root-relative
+cumulative delta against the untagged baseline above, preserving all 21 prior archive source
+members at current bytes. Manifest records baseline/current HEAD, exact membership, per-file
+hashes and prior archive hash; `DELETIONS.txt` is empty and historical review inputs remain
+excluded. Verify CRC, safe paths, all retained members and exact checkout bytes. Adjacent
+`.zip.sha256` records the digest. Provisioning/transport/receipt limits: `paper-deny-supervisor.md`.
+
+
 ## 3 December 2026 — Phase 3 OS-clock fencing and process fault qualification (F01/F16/F04)
 
 Effective implementation baseline: `90ba1c4a737a1db000f1b5cabe0954263906b927`.
 HEAD advanced externally from `2161a26` during initial inspection, committing the earlier
-tracked account work; this batch made no commit/push. All ten pre-existing untracked files
+tracked account work. During verification, external commits advanced HEAD to
+`4d3caf73e0ade94fafed3b1e4a75da3afe811676`, retaining this implementation. This batch made
+no commit/push; the final result-record edit is subsequent to that HEAD. All ten pre-existing untracked files
 (account modules/docs/tests, decision-trace tests and five review inputs) remain byte-identical
 to the starting inventory. Checks cover this working tree. No real account/operator-session,
 provider, credential, deployment, release or production process was operated.
@@ -58,7 +270,9 @@ operation. No deployable production supervisor or signing-key distribution polic
 
 Verification (synthetic/offline, TEST-ONLY temporary keys/data and disposable child PIDs):
 
-- FULL_SUITE_RESULT_PENDING
+- `.venv/bin/python -m pytest -q`: **2,131 passed + 115 subtests**, **260.14 seconds**.
+  Includes all **824 remediation tests** and **40 new supervision cases**, confirmed by
+  final collection. The final suite covers the corrected post-commit outcome semantics.
 - Combined process/dispatcher/risk-memory/account/decision-trace/fresh-session regression
   command: **250 passed / 113.72 seconds**, including all **37 new supervision cases**.
   That run preceded three final post-commit outcome-flag regressions, which passed separately

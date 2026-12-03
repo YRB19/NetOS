@@ -839,3 +839,76 @@ retains a TEST-ONLY operator key. Production denial transport/receipts, trusted 
 capacity and operating qualification remain open. Financial/fee policy and historic artifacts
 are unchanged. See `paper-process-supervision.md` and remediation progress for the precise
 matrix, v2 provisioning change, checks and cumulative delta.
+
+
+## ADR-53 — Operator-bound deny-only process supervision (3 December 2026)
+
+**Trigger.** ADR-52 qualified a disposable test parent, not a runtime denial channel.
+Initial acceptance collection failed on the absent monitor module. A new regression also
+reproduced direct FreshPaperSession construction omitting a signed supervision capability.
+
+**Decision.** Add a stdlib-only local POSIX monitor using an inherited anonymous pipes, public
+session/configuration binding and bounded sequence/challenge acknowledgments. Sign opt-in
+dispatch v3 with monitor source, canonical receipt root/device/inode, progress/response bounds,
+channel identity and exchange capacity. Claim one process/session/clock capability. Require
+it at direct composition and every permission boundary; keep all existing authority/risk/
+quote/account checks. BEGIN fixes an action deadline which watchdog traffic cannot extend.
+EOF, monitor death/stall, invalid/replayed progress, root/config changes and exhaustion deny
+without restart or additional writers. Preserve post-commit possible outcomes.
+
+Exclusively create/fsync a single-use start binding and terminal denial observation outside
+control/account/ledger roots. No supplied private key, broker lease or execution capability.
+Read-only inspection never confirms cleanup or grants execution. V3 risk receipts retain
+exact CHECK acknowledgments and validate binding/schema/digest/sequence during reconstruction.
+A runtime monitor retains denial while its whole owner is stopped; a killed owner yields
+only a disconnection observation. The legacy STOP-writer test now bounds a reproduced race
+where SIGSTOP also froze a shared control lock: a requested STOP remains uncommitted until
+append returns, and the owner's original budget must expire before resumption in that case.
+
+**Limits.** Local same-user processes are not privilege isolation, authenticated external
+storage, timestamp attestation or coherent rollback protection. Monitor death may leave no
+terminal receipt; EOF/timeout still denies. No production limits, real provider/operator
+session, signing-key distribution, migration/reopening, automatic restart or operating lane
+is qualified. Financial policy and historical artifacts are preserved. Exact tests/results
+are in remediation progress; provisioning, transport and evidence limits are in
+`paper-deny-supervisor.md`. Next is a bounded synthetic capacity/STOP-latency soak.
+
+
+## ADR-54 — Bounded capacity qualification and durable cancellation batch (3 December 2026)
+
+**Trigger.** A 12-cycle synthetic supervised workload reproduced excessive peak-memory growth
+and STOP cancellation exceeding its predeclared two-second limit. A test failed on identical
+settlement checkpoints consuming another record. Checkpoint reuse fixed the observed memory
+breach but the same STOP profile still failed. A two-order cancellation regression demonstrated
+one INTENT/EFFECT pair per order instead of one bounded safety operation.
+
+**Decision.** Reuse a settlement head only when ownership and durable history still validate,
+and broker head, lifecycle and portfolio are all identical. Changed broker prefixes still
+append; existing records are never removed. Add owner-only `CANCEL_ALL` with one broker
+INTENT/EFFECT pair around the existing per-order cancellations, followed by normal settlement.
+No heartbeat/expiry, fill, fee change, new-risk authorization or raised capacity is involved.
+An exception between cancellations keeps an open intent and poisons execution; read-only
+reconstruction refuses uncertain broker evidence. Complete batches replay every cancellation
+and preserve original fills/fees/cash. Keep individual cancellation and HALT semantics intact.
+
+Advance the durable broker policy to `durable-governed-paper-v2` and include broker/settlement
+source fingerprints in actual signed configuration. New code requires new artifacts; no
+historical grant or journal is rewritten, migrated or silently upgraded.
+
+Add an offline development-checkout tool with explicit numeric limits, disposable signed
+fixtures, v3 monitor, capacity metrics, duplicate conservation, unchanged idle histories,
+independent STOP writer, original-owner cancellation and read-only closed-account inspection.
+Reports preserve failures. Total wall/RSS budgets include startup through cleanup. Quota
+profiles qualify expected refusal without claiming complete accounting. TEST-ONLY private
+keys are generated outside retained output and deleted; no provider/account credentials or
+new runtime dependency are introduced. The existing atomic serializer remains unchanged.
+
+**Evidence and limits.** Same-bounds normal rerun passes: 60 actions, 27.846 seconds total,
+73,203,712 bytes owner peak-RSS growth; STOP fence 0.090 seconds, cancellation 1.045 seconds.
+Monitor-quota and actual 512-record risk-cap exhaustion refuse safely. Exact checks and failed
+runs are recorded in remediation progress and `paper-capacity-qualification.md`. This is
+short synthetic engineering evidence, not a production latency/throughput guarantee, leak
+test, full-day capacity rating or operating-lane qualification. No used-account reopening,
+automatic rollover, coherent-rollback policy, host trust or provider rights are established.
+Next: operator-bound first-session preflight and actual feed qualification under explicit
+limits. Phase 3 remains PARTIALLY COMPLETE.

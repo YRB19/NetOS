@@ -1,6 +1,39 @@
 # Cumulative slice status
 
-## Current snapshot — 3 December 2026, OS-clock fencing and process fault qualification
+## Current snapshot — 3 December 2026, bounded capacity and STOP qualification
+
+ADR-54 adds an explicit-bounds synthetic capacity tool and retains failed/final reports.
+Measured memory and STOP defects are fixed by reusing exactly identical validated settlement
+checkpoints and recording owner safety cancellation in one durable broker batch. Interrupted
+batches remain uncertain; complete histories reconstruct read-only. New signed configuration
+binds broker v2 and broker/settlement source. Existing history, caps and financial policy remain.
+
+The 12-cycle/60-action profile passes the original 128 MiB growth and two-second STOP limits:
+73,203,712 bytes growth, fence 0.090 s, confirmed cancellation 1.045 s. Duplicate conservation,
+idle byte stability, monitor/risk capacity refusal and account reopening refusal pass. Exact
+checks: `remediation-progress.md`; evidence/limits: `paper-capacity-qualification.md`.
+
+Phase 3 remains PARTIALLY COMPLETE. These short one-host engineering runs qualify no operating
+lane. Next is an operator-bound first-session preflight and actual feed permission/quality;
+trusted provisioning, independent retention and coherent rollback remain operating gates.
+
+## Snapshot — 3 December 2026, deny-only runtime supervision
+
+ADR-53 adds opt-in signed dispatch v3 with one inherited process/session/clock-bound channel,
+exact sequence/challenge acknowledgments and a separate POSIX monitor. The monitor retains
+single-use START and terminal denial observations outside control/account/ledger trees.
+Active deadlines cannot be extended by watchdog progress. Failure, timeout, replay, capacity
+or monitor death fences permission; only the owner may reconcile. Direct composition requires
+its signed capability. Read-only v3 reconstruction validates recorded CHECK acknowledgments;
+monitor observations never confirm cancellation or permit reopening.
+
+Synthetic runtime SIGSTOP/death, normal accounting, operator STOP, tampering and storage tests
+are recorded in `remediation-progress.md`; API and limits: `paper-deny-supervisor.md`.
+Phase 3 remains PARTIALLY COMPLETE. Deployment isolation/trusted provisioning/receipt retention,
+coherent rollback/recovery policy, capacity and actual provider qualification remain open.
+Next is a bounded synthetic capacity and STOP-latency soak. No operating lane is qualified.
+
+## Snapshot — 3 December 2026, OS-clock fencing and process fault qualification
 
 Effective implementation baseline is `90ba1c4`, which committed the earlier tracked account
 batch during this session's initial inspection. Prior untracked account modules/docs/tests,

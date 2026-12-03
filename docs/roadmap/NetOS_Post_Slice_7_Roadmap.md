@@ -1,6 +1,6 @@
 # NetOS Roadmap — Slice 7 Onward
 
-**Revision:** Phase 3 OS-clock fencing and process fault qualification, 3 December 2026
+**Revision:** Phase 3 bounded capacity and STOP qualification, 3 December 2026
 **Document type:** Implementation roadmap and acceptance contract  
 **Status:** 13A/13B qualification incomplete; 13C prototype under review; signed authority, exclusive ownership, durable accounting/feed recovery and current-authority startup inspection are implemented. Opt-in fresh composition, bounded dispatch and independent STOP/expiry heartbeat are implemented. Signed dispatch/feature policy, observed risk memory, physical gates and complete captured-observation decision traces support read-only reconstruction. Opt-in signed account/root mapping and external action receipts bind one account to one ledger within the pinned operator registry. Signed v2 dispatch enforces owner/heartbeat OS monotonic budgets and retains validated physical samples; independent synthetic process-stall/death tests qualify the exercised boundaries. Trusted provisioning/receipt retention, coherent rollback, clock/provider/history qualification, production external supervision, used-session reopening and operational qualification remain open. Reconciliation grants no execution permission. See `docs/remediation-progress.md` and ADR-52. No operational lane or paid-service release.
 **Scope:** Slice 7 through the eventual bounded-autonomy operating model  
@@ -1004,5 +1004,18 @@ Before each slice, the implementer must:
 6. Update implementation log, status, design docs, and ADRs; verify Notion writes by re-fetching them.
 7. Package the tested repository or record its commit/hash and explain any sandbox-reset reconstruction.
 8. Produce the mandatory test report, state the completion level, list limitations, and stop. Do not begin the following slice.
+
+**3 December 2026 update:** ADR-53 adds an opt-in runtime deny-only monitor after ADR-52
+process fault qualification. See `../paper-deny-supervisor.md`. Deployment trust/isolation,
+independent retention, capacity/STOP-latency soak and actual feed qualification remain open.
+The first paper lane remains blocked pending those operating gates.
+
+**3 December 2026 capacity update:** ADR-54 completes a bounded synthetic capacity/STOP
+experiment and its measured checkpoint/cancellation fixes. Same-bounds normal STOP confirms
+within 1.045 seconds; monitor/risk saturation refuses safely without resetting histories.
+See `../paper-capacity-qualification.md` and dated progress for evidence and limits. This does
+not qualify a full-day envelope or actual feed. Next is an operator-bound first-session
+preflight and active-session provider permission/quality; trusted provisioning, independent
+retention and coherent rollback remain open. Phase 3 is PARTIALLY COMPLETE.
 
 **Immediate next action:** continue audit remediation against the current checkout, following `docs/remediation-progress.md` and the reconciliation plan. Close evidence-integrity and execution defects before dashboard/US expansion or an unattended paper session. In parallel, resolve provider rights, source history/corporate actions and complete active-session qualification. Preserve the distinction between committed infrastructure and operational evidence; the existing after-hours capture does not satisfy an active-session gate.
