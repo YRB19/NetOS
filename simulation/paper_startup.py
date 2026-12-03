@@ -12,7 +12,11 @@ from data.live.observation import _utc
 from data.live.quality import QualityEngine, SessionHealth
 from risk_execution.broker.adapters.durable_paper import DurablePaperBroker, locked_paper_recovery
 from risk_execution.broker.paper_journal import JournalHead, PaperRecoveryError
-from risk_execution.broker.startup_authority import StartupAuthorityError, current_startup_authority
+from risk_execution.broker.startup_authority import (
+    StartupAuthorityError,
+    account_policy_artifact,
+    current_startup_authority,
+)
 from risk_execution.risk_engine import RiskConfig, RiskEngine
 from risk_execution.sizing import SizingConfig
 from shared.versioning.content_hash import hash_bytes
@@ -77,6 +81,7 @@ def bind_paper_configuration(
     max_silence,
     dispatch_policy=None,
     feature_policy=None,
+    account_policy=None,
 ):
     """Compute hashes from supplied configured components; accept no precomputed role hashes."""
     if type(risk_config) is not RiskConfig or type(sizing_config) is not SizingConfig:
@@ -110,6 +115,8 @@ def bind_paper_configuration(
     }
     if dispatch_policy is not None:
         values["data"]["dispatch_policy"] = dispatch_policy
+    if account_policy is not None:
+        values["data"]["account_binding"] = account_policy_artifact(account_policy)
     if feature_policy is not None:
         from simulation.paper_decision_trace import cap_approval
         from simulation.paper_features import CapturedFeaturePolicy
@@ -190,6 +197,7 @@ def assess_paper_startup(
     clock,
     dispatch_policy=None,
     feature_policy=None,
+    account_policy=None,
 ):
     """Snapshot current controls plus all recovered evidence. Never reopen or clear state."""
     bound, started = None, None
@@ -205,6 +213,7 @@ def assess_paper_startup(
             max_silence=max_silence,
             dispatch_policy=dispatch_policy,
             feature_policy=feature_policy,
+            account_policy=account_policy,
         )
         bound = bind_paper_configuration(config, model, **components)
         if risk_config.permitted_account_scope != identity.account_id:

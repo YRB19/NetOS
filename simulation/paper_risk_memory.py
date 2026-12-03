@@ -443,6 +443,7 @@ def inspect_risk_memory(
     risk_minimum_head,
     requests,
     feature_policy=None,
+    account_policy=None,
 ):
     """Require four externally retained minima; return immutable evidence, never execution.
 
@@ -469,6 +470,7 @@ def inspect_risk_memory(
             max_silence=max_silence,
             dispatch_policy=dispatch_policy,
             feature_policy=feature_policy,
+            account_policy=account_policy,
         )
         bound = bind_paper_configuration(config, model, **components)
         replay_components = {**components, "mapper": deepcopy(mapper)}

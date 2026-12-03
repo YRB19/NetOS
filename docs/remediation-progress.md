@@ -1,5 +1,101 @@
 # Audit remediation progress
 
+## 3 December 2026 — Phase 3 operator account/root binding and retained receipts (F01/F16)
+
+Started/finished at unchanged HEAD `2161a269987fea06931a9bc28b94683d35b72aa2`.
+The prior runtime changes recorded against `3340be0` are now committed in this checkout;
+the older entries remain historical evidence. Preserved the pre-existing untracked
+`docs/reviews/` inputs and `tests/remediation/test_paper_decision_trace.py`. This batch is
+uncommitted and checks cover the working tree. No commit/push, provider call, credential,
+real account/operator-session, deployment or release operation was performed.
+
+**Established omission.** ADR-50 protected one supplied ledger directory, but a different
+root with the same account label could start separate empty risk state. Initial new
+acceptance collection failed on the absent account-binding module.
+
+**Implemented.** ADR-51 adds concrete opt-in AccountLedgerPolicy to the signed data artifact,
+binding canonical disjoint registry/ledger paths, account/currency, operator public-key
+identity and the account implementation. Provision an already operator-signed immutable
+mapping to the exact session/configuration identity and ledger device/inode. One registry
+slot per account/currency is independent of session, key, operator or directory. Runtime
+holds only the public verification key. Removing/changing the policy cannot reuse its grant.
+
+Hold a nonblocking process/thread/inode-bound account lock before ledger/control locks.
+Require a retained AccountHead minimum and persist START before ledger acquisition; a used
+claim cannot reset or reopen, even after bootstrap failure. Record initial four-head
+BOOTSTRAP, external INTENT before each local risk action, EFFECT after its complete local
+commit and before acknowledgment, and CLOSE after final reconciliation/ledger close. Check
+account evidence during owner permission checks. Preserve independent read-only watchdog
+behavior and no-op heartbeat conservation. Strict direct fresh composition requires its
+account capability; legacy policy-free paths cannot claim account-binding qualification.
+
+Read-only account inspection verifies the signature/chain/minimum and requires a completed
+CLOSE. Independently reconstruct all four local histories and captured decision provenance
+using account-derived minima, then verify every external prefix, original action and exact
+final suffix. Keep account ownership across reconstruction and the final guarded local
+re-read. Return immutable account/risk evidence with execution reopening false. Missing,
+changed, corrupt, unsafe or incomplete histories refuse qualification. Retain uncertainty
+after a local effect without its external effect; owner safety cancellation through usable
+accounting does not repair missing account evidence. A failed final receipt is visible in
+status even when the writer exited. Bound actual encoded bytes to 2 MiB, 1,024 records and
+16 KiB/record; reserve both action records plus close before beginning. Never prune/rotate.
+
+Verification (synthetic/offline, temporary TEST-ONLY keys/data):
+
+- `.venv/bin/python -m pytest -q`: **2,091 passed + 115 subtests**, **191.38 seconds**.
+  Includes all **784 remediation tests**, **44 new account-binding cases**, with counts
+  confirmed by collection. No latest remediation-only or 44-case module-only execution is
+  claimed. Before adding the combined account/captured-feature case, the account module
+  passed **43 tests / 11.45 seconds**. Existing dispatcher/risk-memory/decision-trace/fresh-
+  session integration modules passed **169 tests / 54.96 seconds** before the final added
+  acceptance cases; the final full suite covers those modules again.
+- Second root/session and competing writer refusal, direct capability/omitted-policy gates,
+  signed configuration changes, coherent local-ledger rollback with retained account claim,
+  external-store rollback against retained receipt, semantic/rechained tampering even with
+  only genesis minimum, byte/record capacity without pruning, missing/corrupt/duplicate/
+  oversized/symlink/directory/FIFO evidence, replaced lock/registry/ledger, sticky poisoning,
+  external intent/effect/final-receipt write failures and failed bootstrap. Pending-order
+  safety cancellation remains separately checked; unusable ledger ownership cannot confirm it.
+- Actual partial fills and duplicate liquidity, STOP during partial fill, no-op heartbeat
+  conservation and combined strict captured-feature/account trace reconstruction. A separate
+  Python process is excluded from the account lock; a fresh inspector reproduces the evidence
+  hash. SIGKILL after the local decision effect and before the external account effect leaves
+  a pending account intent, blocks a fresh owner and refuses complete account inspection.
+  Historical inspection after STOP preserves all local/account file bytes.
+- Storage-replacement tests initially expected only ownership exceptions; the existing
+  broker correctly wrapped ledger replacement as ExecutionDurabilityError. Accept that
+  established refusal type without relaxing the ownership guard. Intermediate test authoring
+  runs also exposed missing test imports; corrected before the final passing suite.
+- Import checker **0 violations**. `mypy domain shared`: **46 files passed**. Scoped
+  `mypy --follow-imports=silent` on all seven changed/new runtime modules: **7 files passed**.
+  Three established Node suites: **43 passed**, no failures/skips. All eight changed/new
+  runtime/test files pass scoped Ruff lint/format. Global Ruff remains **1,723 findings
+  (1,592 E501)**; global format remains **85 files requiring formatting / 374 formatted**.
+  `git diff --check` passes. Python **3.14.6**, Node **20.20.2**; Python 3.12 and clean-wheel
+  qualification were not performed. Financial/fee policy and historic evidence are unchanged.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** Account/root binding and retained action receipts
+are implemented for the opt-in pinned operator registry. The actual account label/namespace,
+key/root/permission/clock provisioning and independent retention of current receipts remain
+operator/deployment inputs. Separate local storage is not independent timestamp attestation,
+remote verification or OS isolation. Coherent rollback of every trusted root and receipt,
+explicit account migration/recovery policy, external supervision, operating capacity and
+provider/history qualification remain open. Used-session reopening stays blocked; no
+operating lane or paid service is qualified.
+
+Next experiment: exercise an independent process supervisor against synthetic owner SIGSTOP,
+SIGKILL and delayed storage/control work. Preserve account/ledger locks and uncertainty;
+resume must recheck STOP/deadlines before new effects. Stop if supervision admits a second
+writer, invents confirmed cancellation, changes durable history or turns incomplete evidence
+into an execution permit. Choose no production limits or real-session operation from it.
+
+Delivery: `/tmp/netos-remediation-2161a26-account-binding-20261203.zip`, root-relative delta
+against the actual untagged HEAD above. Includes this batch and the preserved pre-existing
+decision-trace regression module needed to reproduce the configured suite; unchanged untracked
+historical review inputs are excluded. Manifest records exact membership/per-file hashes;
+`DELETIONS.txt` is empty. Verify CRC, safe paths and exact current file bytes. Adjacent
+`.zip.sha256` records the archive digest. API/provisioning/trust limits: `paper-account-binding.md`.
+
 ## 3 December 2026 — Phase 3 captured-observation features and complete decision traces (F01/F16/F12)
 
 Started/finished at unchanged HEAD `3340be0d1ffd4cf8eaac47c2b931ffd8bc355c97`.

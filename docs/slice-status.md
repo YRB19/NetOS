@@ -1,6 +1,28 @@
 # Cumulative slice status
 
-## Current snapshot — 3 December 2026, captured-observation features and decision traces
+## Current snapshot — 3 December 2026, operator account/root binding and retained receipts
+
+Starting HEAD is `2161a26`; the previously recorded runtime work is now committed. Existing
+untracked review inputs and decision-trace tests are preserved. ADR-51 adds opt-in signed
+AccountLedgerPolicy and a separate operator registry slot binding account/currency to one
+canonical ledger path/inode and exact session/configuration identity. Hold account ownership
+before ledger/control locks. Persist the account claim before ledger acquisition and external
+four-head INTENT/EFFECT receipts around every local risk action, then a final CLOSE.
+
+Require retained account minima; refuse second roots/writers, used claims, rollback, unsafe
+storage and evidence/capacity failures. Read-only account inspection reconstructs local
+accounting/feed/risk/decisions and verifies every receipt prefix/action/final suffix. Only
+owner safety cancellation may proceed through usable accounting after external failure;
+cleanup cannot complete missing evidence. No result permits used-session reopening.
+
+Verification: `remediation-progress.md`; API, provisioning and trust limits:
+`paper-account-binding.md`. Phase 3 remains PARTIALLY COMPLETE. Trusted registry namespace,
+account identity/permissions, keys, clocks and independent receipt retention are deployment
+inputs. Coherent rollback of every trusted root/receipt, external process supervision,
+operational capacity and provider/history qualification remain open. No operating lane or
+paid service is qualified.
+
+## Snapshot — 3 December 2026, captured-observation features and decision traces (historical)
 
 HEAD remains `3340be0`; all earlier dirty/untracked work and historical inputs are preserved.
 ADR-50 adds a signed captured-feature policy and an owner-internal decision path over the

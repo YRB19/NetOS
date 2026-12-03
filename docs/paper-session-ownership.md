@@ -65,7 +65,16 @@ the existing lifecycle/portfolio. A former owner cannot submit, consume quotes, 
 the broker clock or cancel after releasing its lease. A new signed authorization cannot
 erase a recovery requirement in the same ledger.
 
-## What remains open
+## Account binding update — 3 December 2026 (ADR-51)
+
+The opt-in dispatcher now supports a signed account/root policy and separate operator
+registry, holding account ownership before this ledger lock. Retained external receipts
+cover all four local histories and prevent a second ledger/writer within that pinned
+namespace. Used claims and incomplete evidence cannot reopen. See `paper-account-binding.md`.
+The direct lease and legacy policy-free paths retain the narrower one-directory contract
+below; trusted namespace/account provisioning and coherent rollback remain open.
+
+## What remains open (original one-directory ownership contract)
 
 This lock protects one configured ledger root, not every directory with the same label or
 grant. The deployment must supply one trusted canonical root per paper account. Choosing

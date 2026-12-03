@@ -12,7 +12,11 @@ from data.live.quality import SessionHealth
 from domain.models.enums import RiskVerdict
 from domain.models.feature_snapshot import FeatureSnapshot
 from risk_execution.broker.adapters.durable_paper import DurablePaperBroker
-from risk_execution.broker.startup_authority import StartupAuthorityError, current_startup_authority
+from risk_execution.broker.startup_authority import (
+    StartupAuthorityError,
+    current_startup_authority,
+    require_account_owner,
+)
 from risk_execution.risk_engine import KillSwitchState, RiskContext, RiskEngine
 from risk_execution.sizing import SizingInputs, size_order
 from shared.versioning.runtime_artifact import ArtifactError
@@ -52,9 +56,13 @@ class FreshPaperSession:
         max_silence,
         dispatch_policy=None,
         feature_policy=None,
+        account_policy=None,
+        account_lease=None,
     ):
         self._config, self._model = config, model
         self._authority, self._lease, self._clock = authority, lease, clock
+        self._account_lease = account_lease
+        require_account_owner(account_policy, account_lease, lease.root, lease.identity)
         self._components = dict(
             strategy=strategy,
             risk_config=risk_config,
@@ -64,6 +72,7 @@ class FreshPaperSession:
             max_silence=max_silence,
             dispatch_policy=dispatch_policy,
             feature_policy=feature_policy,
+            account_policy=account_policy,
         )
         self._bound = bind_paper_configuration(config, model, **self._components)
         if risk_config.permitted_account_scope != lease.identity.account_id:
@@ -103,6 +112,12 @@ class FreshPaperSession:
 
     @contextmanager
     def _permission(self, *, cycle_time=None):
+        require_account_owner(
+            self._components["account_policy"],
+            self._account_lease,
+            self._lease.root,
+            self._lease.identity,
+        )
         check = getattr(self._clock, "check_dispatch", None)
         if check is not None:
             check()

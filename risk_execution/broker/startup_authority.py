@@ -75,6 +75,74 @@ def authority_clock_view(authority):
     )
 
 
+def account_policy_artifact(policy):
+    from governance.config.paper_account import AccountBindingError, AccountLedgerPolicy
+    from shared.versioning.runtime_artifact import runtime_artifact
+
+    if type(policy) is not AccountLedgerPolicy:
+        raise AccountBindingError("concrete account-ledger policy required")
+    return runtime_artifact(policy, policy.configuration_payload())
+
+
+def require_account_owner(policy, account_lease, root, identity):
+    from pathlib import Path
+
+    from governance.config.paper_account import AccountBindingError, AccountLedgerLease
+
+    if policy is None and account_lease is None:
+        return
+    if (
+        type(account_lease) is not AccountLedgerLease
+        or account_lease.store.policy != policy
+        or account_lease.store.identity != identity
+        or Path(root).resolve() != policy.ledger_root
+    ):
+        raise AccountBindingError("strict account session requires its owning account capability")
+    account_lease.check()
+
+
+@contextmanager
+def owned_account_binding(policy, root, identity, authority, minimum):
+    """Account lock precedes ledger ownership and then control locks."""
+    from pathlib import Path
+
+    from governance.config.paper_account import AccountBindingError, AccountLedgerStore
+
+    if policy is None:
+        if minimum is not None:
+            raise AccountBindingError("an account receipt requires its signed policy")
+        yield None
+        return
+    account_policy_artifact(policy)
+    if (
+        Path(root).resolve() != policy.ledger_root
+        or authority.identity_payload()["operator_id"] != policy.operator_id
+        or authority.identity_payload()["operator_key_sha256"]
+        != policy.configuration_payload()["operator_key_sha256"]
+    ):
+        raise AccountBindingError("dispatcher account/root/operator mismatch")
+    with AccountLedgerStore(policy, identity).acquire(minimum) as lease:
+        yield lease
+
+
+@contextmanager
+def account_inspection(policy, root, identity, authority, minimum):
+    from pathlib import Path
+
+    from governance.config.paper_account import AccountBindingError, AccountLedgerStore
+
+    account_policy_artifact(policy)
+    if (
+        Path(root).resolve() != policy.ledger_root
+        or authority.identity_payload()["operator_id"] != policy.operator_id
+        or authority.identity_payload()["operator_key_sha256"]
+        != policy.configuration_payload()["operator_key_sha256"]
+    ):
+        raise AccountBindingError("inspection account/root/operator mismatch")
+    with AccountLedgerStore(policy, identity).inspect(minimum) as view:
+        yield view
+
+
 @contextmanager
 def verified_dispatch_windows(authority, identity, config, model, hashes):
     """Historical signed windows for inspection, including histories ending in STOP.

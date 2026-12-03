@@ -776,3 +776,35 @@ strategies can fail deterministic reconstruction. Coherent rollback, account/roo
 external supervision and operating capacity remain open. Financial/fee policies and historic
 inputs are unchanged. See `paper-decision-provenance.md` and remediation progress for the
 50 new synthetic acceptance cases and exact verification evidence.
+
+## ADR-51 — Operator account-to-ledger binding and retained action receipts (3 December 2026)
+
+**Trigger.** ADR-50 reconstructed captured features and complete local decisions, but exclusive
+ownership protected only one supplied ledger directory. Reusing an account label with another
+root could start empty risk state. Initial new acceptance collection failed on the absent
+account-binding module.
+
+**Decision.** Add an opt-in concrete AccountLedgerPolicy to the signed data artifact. The
+operator provisions an already signed immutable mapping from account/currency to canonical
+ledger path/inode and exact session/configuration identity in a separate registry namespace.
+Use one account slot independent of session/key/root, and hold its nonblocking exclusive lock
+before ledger/control locks. Runtime has only the public verification key. Persist START
+before ledger acquisition, initial four-head bootstrap, then bounded external INTENT/EFFECT
+receipts around each local risk action, and CLOSE after final reconciliation/ledger close.
+Require an externally retained account minimum. Refuse used claims, second roots/writers,
+missing/changed evidence and capacity exhaustion without reset, pruning or rotation.
+
+Read-only account inspection requires a closed history, reconstructs all four local journals
+using account-derived minima, and compares every recorded prefix, action and final suffix.
+Return immutable account/risk evidence, never execution. Disk/receipt failures fence new risk
+while allowing owner safety cancellation through intact lower accounting; cleanup cannot
+complete missing evidence. Direct strict FreshPaperSession requires its owning account
+capability. Legacy policy-free paths remain explicitly unqualified for account binding.
+
+**Limits.** Operator namespace/key/root/clock provisioning and independently retained receipts
+remain trusted. This is separate local storage, not independent time attestation or OS/process
+isolation. Coherent rollback of all trusted roots/receipts, explicit migration/recovery policy,
+external process supervision, operational capacity and provider/history qualification remain
+open. Used-session reopening stays blocked. Financial/fee policies and historical artifacts
+are unchanged. See `paper-account-binding.md` and remediation progress for APIs, exact tests,
+fresh-process inspection and SIGKILL evidence.

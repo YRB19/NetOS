@@ -1,5 +1,30 @@
 # Implementation log
 
+## 2026-12-03 — Phase 3 operator account/root binding and retained receipts
+
+Starting HEAD: `2161a269987fea06931a9bc28b94683d35b72aa2`. Prior feature/risk/dispatch runtime
+work is now committed; preserve the existing untracked review inputs and decision-trace test
+module. ADR-51 adds a concrete signed account policy, immutable operator-signed root/session
+mapping and one account/currency registry slot independent of session/key/directory. The
+owner holds the account lock before ledger/control locks. Persist START before ledger
+acquisition, initial heads, per-action external INTENT/EFFECT receipts and final CLOSE.
+Runtime holds no signing key. Direct strict fresh composition requires its account capability.
+
+Require retained account minima and refuse used claims, second roots/writers, rollback,
+unsafe files, replaced storage, write failures and capacity exhaustion without pruning.
+Independently reconstruct all four local histories and complete captured-feature decisions,
+comparing each external prefix/action/final suffix. Inspection is read-only and never reopens
+execution. Account failures preserve incomplete evidence and owner safety cancellation via
+usable lower accounting. No-op heartbeats conserve external and local receipts.
+
+Synthetic regressions include partial fills/duplicate liquidity, STOP, independent writer
+exclusion, fresh Python inspection and SIGKILL after local decision effects but before the
+external effect. Exact verification/delivery: `remediation-progress.md`; API and limits:
+`paper-account-binding.md`. Phase 3 remains PARTIALLY COMPLETE. Trusted provisioning/receipt
+retention, coherent rollback of all trusted roots, external supervision, operational capacity
+and real provider/history qualification remain open. No financial/fee policy, historical
+result, real account, provider connection, credential or release operation changed.
+
 ## 2026-12-03 — Phase 3 captured-observation features and complete decision traces
 
 HEAD remains `3340be0`; all prior dirty/untracked work and historical inputs are preserved.

@@ -5,12 +5,13 @@ from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import timedelta
 from queue import Empty, Full, Queue
-from threading import TIMEOUT_MAX, Event, Lock, Thread, local
+from threading import TIMEOUT_MAX, Event, Lock, Thread, current_thread, local
 
 from data.live.observation import _utc
 from risk_execution.broker.startup_authority import (
     authority_clock_view,
     current_startup_authority,
+    owned_account_binding,
     owned_dispatch_lease,
 )
 from shared.versioning.runtime_artifact import source_fingerprint
@@ -161,6 +162,7 @@ class PaperDispatcher:
         monotonic_clock,
         action_timeout,
         heartbeat_interval,
+        account_minimum_head=None,
         **components,
     ):
         self._timeout, self._interval = _seconds(action_timeout), _seconds(heartbeat_interval)
@@ -172,6 +174,7 @@ class PaperDispatcher:
         components = {**components, "dispatch_policy": self._dispatch_policy}
         self._config, self._model, self._authority = config, model, authority
         self._root, self._identity, self._components = root, identity, components
+        self._account_minimum, self._account = account_minimum_head, None
         self._probe_views = local()
         self._bound = bind_paper_configuration(config, model, **components)
         self._state, self._requests, self._pulse_lock = Lock(), Lock(), Lock()
@@ -228,6 +231,8 @@ class PaperDispatcher:
             return current
 
     def _check(self, now, mono):
+        if current_thread() is self._worker and self._account is not None:
+            self._account.check()
         with self._state:
             last = self._last_pulse
         if last is not None and mono - last >= self._timeout:
@@ -296,24 +301,52 @@ class PaperDispatcher:
     def _record(self, action, now, operation, *, safety=False):
         if safety and self._risk.failed:
             return operation()
+        account = self._account
+        if account is not None:
+            try:
+                account.begin(action, self._account_heads())
+            except BaseException:
+                account.failed = True
+                if not safety:
+                    raise
+                account = None
         try:
             self._risk.begin(action, now)
         except BaseException:
             self._risk.failed = True
+            if account is not None:
+                account.failed = True
             if safety:
                 return operation()
             raise
         try:
             result = operation()
             self._risk.commit()
+            if account is not None:
+                account.commit(self._account_heads())
             return result
         except BaseException:
             self._risk.failed = True
+            if account is not None:
+                account.failed = True
             raise
+
+    def _account_heads(self):
+        return {**self._risk.anchors(), "risk": asdict(self._risk.head)}
 
     def _work(self):
         try:
-            with owned_dispatch_lease(self._root, self._identity) as lease:
+            with (
+                owned_account_binding(
+                    self._components.get("account_policy"),
+                    self._root,
+                    self._identity,
+                    self._authority,
+                    self._account_minimum,
+                ) as account,
+                owned_dispatch_lease(self._root, self._identity) as lease,
+            ):
+                self._account = account
                 if self._stop.is_set():
                     return
                 with self._clock.sample():
@@ -322,11 +355,14 @@ class PaperDispatcher:
                         self._model,
                         authority=self._authority,
                         lease=lease,
+                        account_lease=account,
                         clock=self._clock,
                         **self._components,
                     )
                 self._clock.market_check = self._session.check_dispatch_quote
                 self._risk = RiskJournal(self._session, self._dispatch_policy)
+                if account is not None:
+                    account.bootstrap(self._account_heads())
                 self._session._risk_observer = self._risk.event
                 self._clock.receipt_sink = self._risk.event
                 self._ready.set()
@@ -349,6 +385,9 @@ class PaperDispatcher:
                                 box["value"] = self._session.snapshot()
                                 box["value"]["risk_head"] = self._risk.head
                                 box["value"]["risk_evidence_complete"] = not self._risk.failed
+                                if self._account is not None:
+                                    self._account.check()
+                                    box["value"]["account_head"] = self._account.head
                             else:
                                 with self._clock.sample() as (now, _):
 
@@ -376,8 +415,11 @@ class PaperDispatcher:
                             done.set()
                 finally:
                     self._drain()
+                    final_heads = self._account_heads() if account is not None else None
                     with self._clock.sample(safety=True):
                         self._session.close()
+                    if account is not None and not account.failed and not self._risk.failed:
+                        account.finish(final_heads)
         except BaseException as exc:
             self._boot_error = exc
             self._fence("WRITER_FAILED")
@@ -437,6 +479,8 @@ class PaperDispatcher:
                 "writer_alive": self._worker.is_alive(),
                 "closed": self._closed,
                 "risk_evidence_complete": hasattr(self, "_risk") and not self._risk.failed,
+                "account_binding_qualified": self._account is not None and not self._account.failed,
+                "account_head": self._account.head if self._account is not None else None,
             }
 
     def snapshot(self):
