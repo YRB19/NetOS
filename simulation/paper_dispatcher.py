@@ -6,6 +6,7 @@ from dataclasses import asdict
 from datetime import timedelta
 from queue import Empty, Full, Queue
 from threading import TIMEOUT_MAX, Event, Lock, Thread, current_thread, local
+from time import monotonic as system_monotonic
 
 from data.live.observation import _utc
 from risk_execution.broker.startup_authority import (
@@ -41,7 +42,8 @@ def dispatcher_policy(action_timeout, heartbeat_interval):
     if interval >= timeout:
         raise ValueError("heartbeat interval must be below the action timeout")
     return {
-        "policy": "paper-dispatch-policy-v1",
+        "policy": "paper-dispatch-policy-v2",
+        "system_clock": "time.monotonic",
         "action_timeout_us": action_timeout // timedelta(microseconds=1),
         "heartbeat_interval_us": heartbeat_interval // timedelta(microseconds=1),
         "implementation": source_fingerprint(PaperDispatcher),
@@ -73,11 +75,12 @@ class _SampledClock:
 
     @contextmanager
     def sample(self, *, safety=False):
+        system_start = system_monotonic()
         now, mono = self.read()
-        self.local.sample = (now, mono, safety)
+        self.local.sample = (now, mono, safety, system_start)
         if not safety:
             with self.lock:
-                self.active = now, mono
+                self.active = now, mono, system_start
         try:
             yield now, mono
         finally:
@@ -90,8 +93,19 @@ class _SampledClock:
         with self.lock:
             active = self.active
         return active is not None and (
-            mono - active[1] >= self.timeout or (now - active[0]).total_seconds() >= self.timeout
+            mono - active[1] >= self.timeout
+            or (now - active[0]).total_seconds() >= self.timeout
+            or system_monotonic() - active[2] >= self.timeout
         )
+
+    def _require_budget(self, sample, now, mono, system_now):
+        if (
+            mono - sample[1] >= self.timeout
+            or (now - sample[0]).total_seconds() >= self.timeout
+            or system_now - sample[3] >= self.timeout
+        ):
+            self.fence("ACTION_TIMEOUT")
+            raise DispatchBlocked("ACTION_TIMEOUT", outcome_may_exist=True)
 
     def __call__(self):
         sample = getattr(self.local, "sample", None)
@@ -99,32 +113,34 @@ class _SampledClock:
             raise DispatchBlocked("NO_ACTIVE_DISPATCH_SAMPLE")
         return sample[0]
 
-    def check_dispatch(self, *, instrument_id=None):
+    def check_dispatch(self, *, instrument_id=None, record_receipt=True):
         sample = getattr(self.local, "sample", None)
         if sample is None or sample[2]:
             raise DispatchBlocked("NO_RISK_DISPATCH_SAMPLE")
         if self.fenced():
             raise DispatchBlocked("DISPATCHER_FENCED")
         now, mono = self.read()
-        if mono - sample[1] >= self.timeout or (now - sample[0]).total_seconds() >= self.timeout:
-            self.fence("ACTION_TIMEOUT")
-            raise DispatchBlocked("ACTION_TIMEOUT", outcome_may_exist=True)
+        checked_system = system_monotonic()
+        self._require_budget(sample, now, mono, checked_system)
         try:
             window = self.check(now, mono)
             # Recheck after potentially slow source/control I/O, before returning permission.
             fresh, current_mono = self.read()
             if self.fenced():
                 raise DispatchBlocked("DISPATCHER_FENCED", outcome_may_exist=True)
-            if (
-                current_mono - sample[1] >= self.timeout
-                or (fresh - sample[0]).total_seconds() >= self.timeout
-            ):
-                raise DispatchBlocked("ACTION_TIMEOUT", outcome_may_exist=True)
+            self._require_budget(sample, fresh, current_mono, system_monotonic())
             if not window.valid_from <= fresh < window.expires_at:
                 raise DispatchBlocked("AUTHORITY_DENIED")
             if instrument_id is not None:
                 self.market_check(fresh, instrument_id)
-            if self.receipt_sink is not None:
+                fresh, current_mono = self.read()
+            completed_system = system_monotonic()
+            self._require_budget(sample, fresh, current_mono, completed_system)
+            if not window.valid_from <= fresh < window.expires_at:
+                raise DispatchBlocked("AUTHORITY_DENIED")
+            if self.fenced():
+                raise DispatchBlocked("DISPATCHER_FENCED", outcome_may_exist=True)
+            if record_receipt and self.receipt_sink is not None:
                 window_payload = asdict(window)
                 window_payload["instruments"] = sorted(window.instruments)
                 for key in ("valid_from", "expires_at"):
@@ -138,10 +154,21 @@ class _SampledClock:
                         "checked_monotonic": float(mono).hex(),
                         "completed_at": fresh.isoformat(),
                         "completed_monotonic": float(current_mono).hex(),
+                        "sample_system_monotonic": float(sample[3]).hex(),
+                        "checked_system_monotonic": float(checked_system).hex(),
+                        "completed_system_monotonic": float(completed_system).hex(),
                         "instrument_id": instrument_id,
                         "window": window_payload,
                     },
                 )
+            # The receipt sink is bounded by policy, but may still be descheduled.
+            # No caller/watchdog scheduling is needed for the owner's final refusal.
+            final, final_mono = self.read()
+            self._require_budget(sample, final, final_mono, system_monotonic())
+            if self.fenced():
+                raise DispatchBlocked("DISPATCHER_FENCED", outcome_may_exist=True)
+            if not window.valid_from <= final < window.expires_at:
+                raise DispatchBlocked("AUTHORITY_DENIED")
         except BaseException as exc:
             self.fence(getattr(exc, "code", "DISPATCH_CHECK_FAILED"))
             raise
@@ -184,6 +211,7 @@ class PaperDispatcher:
         self._active = False
         self._cancelled, self._cancel_error, self._cancel_attempted = False, None, False
         self._last_pulse = None
+        self._last_system_pulse = None
         self._clock = _SampledClock(
             utc_clock,
             monotonic_clock,
@@ -201,6 +229,7 @@ class PaperDispatcher:
         if self._boot_error is not None:
             raise self._boot_error
         self._last_pulse = self._clock.read()[1]
+        self._last_system_pulse = system_monotonic()
         self._watchdog = Thread(target=self._watch, name="paper-stop-watchdog", daemon=True)
         self._watchdog.start()
 
@@ -235,7 +264,10 @@ class PaperDispatcher:
             self._account.check()
         with self._state:
             last = self._last_pulse
-        if last is not None and mono - last >= self._timeout:
+            last_system = self._last_system_pulse
+        if (last is not None and mono - last >= self._timeout) or (
+            last_system is not None and system_monotonic() - last_system >= self._timeout
+        ):
             raise DispatchBlocked("HEARTBEAT_OVERDUE")
         return self._probe(now)
 
@@ -247,6 +279,7 @@ class PaperDispatcher:
         """Read controls/time independently; only the owner worker may reconcile."""
         if self._stop.is_set():
             return False
+        system_start = system_monotonic()
         acquired = (
             self._pulse_lock.acquire(timeout=self._timeout)
             if wait
@@ -263,12 +296,20 @@ class PaperDispatcher:
                     raise DispatchBlocked("ACTION_TIMEOUT", outcome_may_exist=True)
                 window = self._check(now, mono)
                 fresh, completed = self._clock.read()
-                if completed - mono >= self._timeout:
+                system_completed = system_monotonic()
+                with self._state:
+                    last_system = self._last_system_pulse
+                if (
+                    completed - mono >= self._timeout
+                    or system_completed - system_start >= self._timeout
+                    or (last_system is not None and system_completed - last_system >= self._timeout)
+                ):
                     raise DispatchBlocked("HEARTBEAT_OVERDUE")
                 if not window.valid_from <= fresh < window.expires_at:
                     raise DispatchBlocked("AUTHORITY_DENIED")
                 with self._state:
                     self._last_pulse = completed
+                    self._last_system_pulse = system_completed
             except BaseException as exc:
                 self._fence(getattr(exc, "code", "HEARTBEAT_FAILED"))
             if wait:
@@ -324,6 +365,15 @@ class PaperDispatcher:
             self._risk.commit()
             if account is not None:
                 account.commit(self._account_heads())
+            if not safety:
+                # Evidence commits can stall after execution. Keep those effects,
+                # but do not acknowledge success after the action/authority expires.
+                try:
+                    self._clock.check_dispatch(record_receipt=False)
+                except DispatchBlocked as exc:
+                    # Admission refusals default to no possible outcome. This
+                    # check follows committed action effects, so preserve doubt.
+                    raise DispatchBlocked(exc.code, outcome_may_exist=True) from exc
             return result
         except BaseException:
             self._risk.failed = True
