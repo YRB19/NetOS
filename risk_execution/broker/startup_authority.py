@@ -200,3 +200,14 @@ def verified_dispatch_windows(authority, identity, config, model, hashes):
                 window[key] = window[key].isoformat()
             windows[(body["sequence"], digest(envelope))] = (window, body["issued_at"])
         yield windows
+
+
+def paper_session_identity_payload(identity):
+    """Expose a validated public identity without exposing governance mutation APIs."""
+    from dataclasses import asdict
+
+    from governance.config.paper_session import PaperSessionIdentity
+
+    if type(identity) is not PaperSessionIdentity:
+        raise StartupAuthorityError("SESSION_IDENTITY_MISMATCH")
+    return asdict(identity)

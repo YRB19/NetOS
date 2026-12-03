@@ -28,7 +28,7 @@ from risk_execution.broker.paper_journal import (
     unpack_input,
 )
 
-DURABLE_POLICY = "durable-governed-paper-v1"
+DURABLE_POLICY = "durable-governed-paper-v2"
 
 
 class DurablePaperBroker(GovernedPaperBroker):
@@ -96,6 +96,20 @@ class DurablePaperBroker(GovernedPaperBroker):
         if check is not None:
             check(instrument_id=request.instrument_id)
         return super()._book(request, quantity, price, turnover, cost)
+
+    def cancel_all_resting(self):
+        """Owner-only safety batch; never expires orders, books fills or admits risk."""
+        self._require_owner(mutate=True)
+        session = self.authenticate()
+
+        def cancel():
+            return tuple(
+                self.cancel_order(session, status.broker_order_id)
+                for status in self.order_statuses(session).values()
+                if status.state in (OrderState.ACKNOWLEDGED, OrderState.PARTIALLY_FILLED)
+            )
+
+        return self._execution_step("CANCEL_ALL", {}, cancel)
 
     def heartbeat_due(self, now):
         self.require_execution_owner()
@@ -262,6 +276,12 @@ def _replay(paper, kind, payload):
         return paper.heartbeat(payload["now"])
     if kind == "CANCEL" and set(payload) == {"broker_order_id"}:
         return paper.cancel_order(session, payload["broker_order_id"])
+    if kind == "CANCEL_ALL" and payload == {}:
+        return tuple(
+            paper.cancel_order(session, status.broker_order_id)
+            for status in paper.order_statuses(session).values()
+            if status.state in (OrderState.ACKNOWLEDGED, OrderState.PARTIALLY_FILLED)
+        )
     if kind == "HALT" and set(payload) == {"now", "reason"}:
         expired = list(paper.heartbeat(payload["now"]))
         for status in paper.order_statuses(session).values():
