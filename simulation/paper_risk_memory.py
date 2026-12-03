@@ -156,6 +156,9 @@ def _dispatch_receipt(payload, now, policy, windows, previous):
             "checked_monotonic",
             "completed_at",
             "completed_monotonic",
+            "sample_system_monotonic",
+            "checked_system_monotonic",
+            "completed_system_monotonic",
             "instrument_id",
             "window",
         },
@@ -168,6 +171,20 @@ def _dispatch_receipt(payload, now, policy, windows, previous):
         float.fromhex(payload[k])
         for k in ("sample_monotonic", "checked_monotonic", "completed_monotonic")
     ]
+    system_fields = (
+        "sample_system_monotonic",
+        "checked_system_monotonic",
+        "completed_system_monotonic",
+    )
+    system = [float.fromhex(payload[k]) for k in system_fields]
+    _require(
+        all(
+            math.isfinite(v) and float(v).hex() == payload[k]
+            for k, v in zip(system_fields, system, strict=True)
+        )
+        and system[0] <= system[1] <= system[2],
+        "invalid system monotonic receipt",
+    )
     _require(
         all(
             math.isfinite(v) and float(v).hex() == payload[k]
@@ -187,13 +204,19 @@ def _dispatch_receipt(payload, now, policy, windows, previous):
     )
     timeout = timedelta(microseconds=policy["action_timeout_us"])
     _require(
-        completed - logical < timeout and samples[2] - samples[0] < timeout.total_seconds(),
+        completed - logical < timeout
+        and samples[2] - samples[0] < timeout.total_seconds()
+        and system[2] - system[0] < timeout.total_seconds(),
         "physical action expired",
     )
     if previous is not None:
         _require(
             samples[0] == previous[0] and samples[1] >= previous[1] and checked >= previous[2],
             "physical checks regress within action",
+        )
+        _require(
+            system[0] == previous[3] and system[1] >= previous[4],
+            "system checks regress within action",
         )
     window = payload["window"]
     expected, issued = windows[(window["control_sequence"], window["control_digest"])]
@@ -209,7 +232,7 @@ def _dispatch_receipt(payload, now, policy, windows, previous):
         instrument is None or instrument in window["instruments"],
         "physical dispatch instrument outside signed scope",
     )
-    return samples[0], samples[2], completed
+    return samples[0], samples[2], completed, system[0], system[2]
 
 
 def _reduce(document, tables, replay, risk_config, policy, windows):
@@ -296,11 +319,17 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
             heads = anchors(event["heads"])
             kind, payload = event["kind"], event["payload"]
             if kind == "DISPATCH":
+                first_check = physical is None
                 physical = _dispatch_receipt(payload, now, policy, windows, physical)
                 if last_physical is not None:
                     _require(
                         _time(payload["checked_at"]) >= last_physical[2]
-                        and float.fromhex(payload["checked_monotonic"]) >= last_physical[1],
+                        and float.fromhex(payload["checked_monotonic"]) >= last_physical[1]
+                        and float.fromhex(payload["checked_system_monotonic"]) >= last_physical[4]
+                        and (
+                            not first_check
+                            or float.fromhex(payload["sample_system_monotonic"]) >= last_physical[4]
+                        ),
                         "physical checks regress across actions",
                     )
                 sequence = payload["window"]["control_sequence"]
