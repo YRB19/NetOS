@@ -1,5 +1,8 @@
 # OS elapsed-time fencing and process supervision qualification (ADR-52)
 
+ADR-53 adds an opt-in runtime denial channel after this historical qualification batch;
+see `paper-deny-supervisor.md`. Operating qualification remains open.
+
 This batch exercises independent process supervision with disposable synthetic owners and
 adds missing owner-side OS-clock deadlines. It does not install a production supervisor,
 provision a real account/key, authorize reopening, or qualify an operating paper lane.
