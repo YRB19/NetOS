@@ -1,5 +1,268 @@
 # Implementation log
 
+## 2026-12-03 — Phase 3 captured-observation features and complete decision traces
+
+HEAD remains `3340be0`; all prior dirty/untracked work and historical inputs are preserved.
+ADR-50 adds signed CapturedFeaturePolicy and an owner-internal decision entry point. Build
+context/momentum snapshots from accepted canonical observations in the checked feed prefix,
+with explicit availability/staleness/history bounds and exact input/observation references.
+Do not derive bars from quote/candle caches. Strict sessions refuse caller snapshots and
+factories; legacy compatibility sessions cannot claim captured-feature provenance.
+
+Record complete candidate output, risk contexts/checks/verdicts, signed approval cap, sizing
+inputs/results and submission/no-trade outcomes inside the existing durable action pair.
+Independently reconstruct features/strategy/risk/sizing from verified prefixes and compare
+original request bindings, preserving vetoes and duplicate-not-resent semantics. Startup
+reconciliation now accepts actual dispatch/feature policies; no verdict permits reopening.
+
+Fifty new synthetic cases cover revisions, availability, ambiguity, multiple candidates and
+intervening reservations, veto/no-trade/empty output, momentum, partial fills, semantic
+tampering, failures/capacity, fresh Python inspection and SIGKILL. Exact configured checks
+and cumulative delta are recorded in remediation progress. API/limits:
+`paper-decision-provenance.md`.
+
+Phase 3 remains PARTIALLY COMPLETE. Source-specific provider normalization/finalization,
+actual history qualification, account/root mapping, coherent rollback and external operating
+supervision remain open. Used-session reopening stays blocked. No financial/fee policy,
+historical result, provider connection or real operator-session state was changed.
+
+## 2026-12-03 — Phase 3 durable observed risk memory and physical dispatch receipts
+
+HEAD remains `3340be0`; all prior dirty/untracked work and historical inputs are preserved.
+ADR-49 signs the actual dispatcher policy/source bindings and adds bounded owner-written
+action pairs, observed valuations, rate/universe updates and physical gate/window receipts.
+Persist intent before action/factory work and effect before acknowledgment. Failed risk
+evidence fences admission while leaving safety cancellation available through intact accounting.
+
+Read-only inspection holds ledger/control locks, reconstructs fresh accounting/feed objects
+and independently replays prefixes to derive marks, equity, peak/latch and rolling rates.
+Verify historical signed windows, physical action deadlines, external four-head minima and
+complete suffix coverage. Return immutable evidence without a lease or execution permission.
+No-op polls conserve all four journals; capacity exhaustion never prunes prior evidence.
+
+Forty-two new synthetic cases include a new inspector process, SIGKILL after effects/before
+risk commit, semantic tampering, unsafe files, disk failure and retained used-root refusal.
+The configured suite passes 1,997 tests plus 115 subtests. Exact checks/delta are recorded
+in remediation progress; design/API/provisioning change is in `paper-risk-memory.md`.
+
+Phase 3 remains PARTIALLY COMPLETE. Full feature/source/decision provenance, trusted clock
+provisioning, coherent rollback, external supervision and operating qualification remain open.
+Used-session reopening stays blocked. No financial/fee policy or historical result changed.
+
+## 2026-12-03 — Phase 3 bounded clock dispatcher and independent STOP heartbeat
+
+HEAD remains `3340be0`; all earlier dirty/untracked work and historical inputs are preserved.
+ADR-48 adds PaperDispatcher with one dedicated lease-owning writer, capacity-one queue,
+independent read-only control/time watchdog and sticky fencing. Preserve thread/fork lease
+checks; do not lend the caller's acquired lease to worker threads. Read actual controls/
+clock again after slow checks, after durable intents and before fill booking. Revalidate
+actual-time feed eligibility and support features built for the owner's exact logical sample.
+Use independent authority clock views with identical signed roots/receipts/configuration.
+
+Heartbeat checks TTL without market events and avoids durable no-op writes. Fence late or
+stalled work; retain separate cancellation confirmation/error. Only the owner cancels;
+uncertain histories remain poisoned/inspect-only. Close cannot steal a stalled owner's lease.
+Thirty-one synthetic acceptance tests and full configured checks are recorded in remediation
+progress. Design/physical-time limits: `paper-dispatcher.md`.
+
+Phase 3 remains PARTIALLY COMPLETE. Trusted clock/timing bootstrap, complete durable risk/
+actual-time/decision provenance, full feature composition, external stall supervision and
+operating qualification remain open. Used-session reopening stays blocked. No numeric/fee
+policy, real operator session, provider connection, historical result or import rule changed.
+
+## 2026-12-02 — Phase 3 fresh governed paper composition
+
+HEAD remains `3340be0`; earlier dirty/untracked work and historical inputs are preserved.
+ADR-47 adds opt-in FreshPaperSession over actual bound components and an unused acquired
+lease. Call the strategy internally, derive current signed universe/ledger/feed inputs,
+evaluate risk then sizing, and submit through existing durable settlement. Recheck current
+configuration/authority around strategy execution, for each order, after sizing and before
+captured-quote execution. Record the signed operator quantity cap in risk checks. Preserve
+pending reservations, drawdown latch and rolling submission-rate inputs without caller resets.
+
+Keep cancellation/reconciliation after denial, reject concurrent actions and latch wrapper
+failure. Used sessions cannot reopen with empty risk memory. Actual composed histories pass
+fresh read-only reconstruction. Forty-six new synthetic contracts cover these boundaries;
+full commands/counts/delta are in remediation progress. See `fresh-paper-session.md`.
+
+Phase 3 remains PARTIALLY COMPLETE. This uses the existing stable sampled UTC clock contract;
+a wall-clock dispatcher, independent STOP heartbeat, trusted bootstrap, durable complete risk/
+decision provenance, full feature composition and operational qualification remain open.
+No numeric/fee policy, real operator session or provider connection changed.
+
+## 2026-12-02 — Phase 3 actual configuration and current-authority startup reconciliation
+
+HEAD remains `3340be0`; prior dirty/untracked work and historical inputs are preserved.
+ADR-46 derives signed role hashes from actual strategy/risk/sizing/data configuration and
+bounded local source artifacts. Bind actual mapper settings and risk-rule identity. Hold
+ledger and current control locks across fresh joint recovery; check current STOP/revocation,
+expiry, unchanged configuration, healthy feed, replay-backed marks, halts and pending scope/
+risk limits. Return immutable reconciliation metadata with no write, lease or reopening.
+
+Forty new synthetic tests include two fresh inspectors and a subsequent STOP inspector,
+both-lock probes, changing configurations, expiry/clock boundaries, unsafe sources and all
+real mapper constructor settings. Full counts/commands and cumulative delta are recorded in
+`remediation-progress.md`; design/trust limits are in `paper-startup-reconciliation.md`.
+Source fingerprints are local artifact identifiers, not runtime or OS attestation.
+
+Phase 3 remains PARTIALLY COMPLETE. Next compose a fresh session with per-action bound
+configuration/current-authority/risk/sizing checks; keep used-session reopening blocked.
+Trusted provisioning, complete RiskContext, scheduling and operational qualification remain
+open. No numeric/fee policy, provider connection or actual operator session was changed.
+
+## 2026-12-02 — Phase 3 durable feed-state and consumed-event reconstruction
+
+HEAD remains `3340be0`; prior dirty/untracked support and historical artifacts are preserved.
+ADR-45 adds opt-in `PaperFeedCoordinator`, typed bounded fsynced feed INTENT/EFFECT evidence
+and fresh joint feed/accounting inspection. Preserve quality identity/revision decisions,
+transport sticky failures, per-instrument quote coverage and exact raw-frame bindings.
+Keep quote receipt age, book age, bar health and signed authority distinct. Compare exact
+broker tick/time/fill history against feed admissions and retain broker replay guards.
+
+Refuse incomplete intents, changed mappings/configurations, corrupt/foreign/regressed
+history and outside TICKs. A rehashed-result regression exposed Python `false == 0`
+comparison; canonical typed hashes now reject it. Failed writes/fsync/capacity poison feed
+processing. Return copied diagnostics plus recovered accounting, with no reset, lease,
+halt clearance or reopening. Five SIGKILL boundaries each use two fresh inspector processes.
+
+Final command/count/timing and cumulative delta evidence are in `remediation-progress.md`.
+Phase 3 remains PARTIALLY COMPLETE. Actual artifact-to-authority config derivation and a
+current-authority startup/reconciliation gate are next; trusted provisioning, scheduling,
+operational capacity and complete runner qualification remain open. No numeric/fee policy,
+historic result, provider connection or actual operator session was changed.
+
+## 2026-12-02 — Phase 3 pending paper reservation reconstruction
+
+HEAD remains `3340be0`; prior dirty/untracked work and historical artifacts are preserved.
+ADR-44 adds frozen pending-risk queries to live and recovered joint settlement views.
+Derive original-request remainders from reconciled lifecycle/broker evidence. Pending BUYs
+reserve whole-book cash/exposure; SELLs encumber settled shares and release no exposure
+or cash until booked. Require explicit fresh Decimal marks and refuse uncertain quantities,
+cash shortfalls or over-encumbered shares. Retain heads, approval bindings and halts.
+Add no mutable reservation store, checkpoint write, approval or reopening capability.
+
+Verified **1,795 pytest + 115 subtests**, **488 remediation**, **75 focused (31 new
+reservation + 44 settlement cases)**, **43 frontend**, **0 import violations**, narrow
+mypy **45 files**, scoped mypy **2 changed runtime modules**. Six SIGKILL boundaries now
+check pending quantities/notional in two fresh inspectors each. Four changed runtime/test
+files lint/format clean; global debt remains 1,723 Ruff findings / 85 format failures.
+Exact commands, timings and cumulative delta are in `remediation-progress.md`.
+
+Phase 3 remains PARTIALLY COMPLETE. Feed-state/event recovery is next; current-authority
+reopening, actual config derivation, trusted provisioning and operational qualification
+remain open. No numeric/fee policy, historic result or operator session was changed.
+
+## 2026-12-02 — Phase 3 joint lifecycle/portfolio reconstruction
+
+HEAD remains `3340be0`; preserved earlier untracked runtime support and historical work.
+Added opt-in `PaperSettlementCoordinator` (ADR-43): approval/key intent precedes broker
+submission, with strict fsynced combined lifecycle/portfolio snapshots linked to broker
+heads. Preserve consumed approvals and exact fill economics. Failed operations/checkpoints
+poison execution; construction never repairs/adopts used evidence.
+
+Offline inspection verifies both histories/receipts and original sizing requests under one
+guard, restores fresh instances, replays missing broker evidence and settles once in actual
+execution chronology. Standard order-grouped broker queries stay unchanged. Compare exact
+financial/order state, preserve halts and return read queries without resetting ownership.
+
+Verified **1,764 pytest + 115 subtests**, **457 remediation**, **156 focused (44 new
+settlement cases)**, **43 frontend**, zero import violations, narrow mypy **45 files** and
+scoped mypy **2 changed runtime modules**. Six real SIGKILL boundaries each reconstruct
+twice in fresh processes. Storage faults, approval reuse and semantic/financial mismatches
+fail closed. Three changed runtime/test files lint/format clean; global debt remains 1,723
+findings / 85 format failures. An initial forbidden hash-helper import was removed without
+changing architecture rules. Exact evidence and delta: `remediation-progress.md`.
+
+Phase 3 remains PARTIALLY COMPLETE. Next recover feed-quality/consumed-event identities and
+pending exposure before designing an explicit current-authority reopening gate. Stop on
+duplicate effects, replenished quote liquidity, lost pending-buy reservations or new risk
+admitted with incomplete recovery/current STOP. No commit/push, provider/credential action,
+deployment, actual operator session or release was performed.
+
+## 2026-12-02 — Phase 3 durable paper actions and offline reconstruction
+
+HEAD stays `3340be0`; preserved all previous authority/ownership/F13 and historical work.
+Added opt-in `DurablePaperBroker` with a separately signed config identity (ADR-42).
+Fsync exact intent before each outer broker mutation and effect before success. Preserve
+order/fill admission receipts, exact money and pre/post state, including quote-consumption
+guards, acceptance clocks and cumulative fees. Nested actions share one intent. Failures
+poison execution; uncertain errors never assert no order exists. Explicit initialization
+requires fresh unused ownership evidence; construction cannot repair/adopt used journals.
+
+Offline inspection excludes live owners, verifies bounded history against an external
+head, rejects unmatched intents and replays into a newly constructed engine. Compare every
+result/state/admission set and verify ledger accounting from fills. Return read queries;
+keep the restart gate blocked. Raw/in-memory components and numeric policies are unchanged.
+
+Verified **1,720 pytest + 115 subtests**, **413 remediation tests**, **112 focused cases
+(39 new journal tests)**, **43 frontend tests**, zero import violations, narrow mypy
+**45 files** and scoped mypy **5 runtime files**. Actual process death at four write/action
+boundaries and separate fresh-process inspection pass. Five changed runtime/test files
+lint/format clean; global debt remains 1,723 findings and 85 format failures. Initial missing
+component collection and one recovery-view metadata failure were fixed before final runs.
+Exact commands, limits and cumulative delta delivery: `remediation-progress.md`.
+
+Phase 3 remains PARTIALLY COMPLETE. Next recover lifecycle/approvals and portfolio/settlement
+against durable reports, including a crash between fill and booking; reconcile feed and
+pending risk before reopening. Stop on duplicate effects/reused approvals or new risk with
+incomplete recovery. No commit/push, provider/credential, deployment or real session action.
+
+## 2026-12-01 — Phase 3 exclusive paper ownership and restart barrier
+
+Started at unchanged HEAD `3340be0`; preserved prior authority/F13 work and historical
+inputs. Reproduced two brokers submitting under one valid grant and an empty fresh broker
+submitting after another instance's partial fill. Added `PaperSessionLease` (ADR-41): one
+lifetime exclusive lock per configured canonical ledger root, bound to one broker/process/
+execution thread. Missing, released, inherited or mismatched ownership denies actions.
+Fork-child close preserves the parent's lock; foreign threads cannot act or close it.
+
+Durably mark OPEN on acquisition and DIRTY before possible mutation. Atomic replacement
+requires directory fsync; failures poison ownership before execution. Used orderly close
+and process death require recovery; only unused orderly close restores FRESH. No reset or
+financial recovery API is provided. Governed policy v2 binds the ownership policy into
+config identity; old v1 grants do not silently authorize v2. Raw simulators and numeric
+policies stay unchanged. The configured root remains an operator trust responsibility.
+
+Verified **1,681 pytest + 115 subtests**, **374 remediation tests**, **73 focused tests
+(28 new ownership cases)**, **43 frontend tests**, zero import violations, narrow mypy
+**45 files** and scoped mypy **3 runtime files**. Actual subprocess death/concurrency,
+fork, thread and storage-failure tests pass. Four changed runtime/test files lint/format
+clean; global debt remains 1,723 Ruff findings and 85 format failures. Exact checks and
+delivery baseline: `remediation-progress.md`.
+
+Phase 3 remains PARTIALLY COMPLETE. Next experiment is durable execution-intent/effect
+journals and fresh-process broker/portfolio/feed reconstruction before reconciliation can
+permit reopening. Stop on duplicated financial effects or new risk admitted with missing/
+corrupt recovery evidence. No commit/push, provider/credential operation, deployment or
+actual operator session was performed.
+
+## 2026-12-01 — Phase 3 F01/F16 signed paper authority component
+
+Started at `3340be0`; preserved prior untracked F13 support, F04/F13 tests, cost docs and
+historical review inputs. Added an explicit governed paper adapter with signed operator
+controls (ADR-40). Grants bind session, private INR paper mode, instruments, quantity cap,
+config hashes and validity. Recheck current signed controls at each order/retry/tick;
+stop/revocation/expiry cancels resting remainders while original fills still settle once.
+Admission records bind order/fill effects to signed control heads. Keep post-acceptance
+I/O failures ambiguous. No default operator/key/grant or signing API is installed.
+
+Operator history uses locked atomic replacement with bounded capacity reserved for a stop.
+Restart uses an external minimum-head receipt and detects missing required history; a fresh
+subprocess verifies stop enforcement only. Raw research adapters remain unchanged. Actual
+schedule hashing is additive; original calculator/schedule outputs and artifacts are preserved.
+
+Verified **1,653 pytest + 115 subtests**, **346 remediation tests (45 new)**, **43 frontend
+tests**, zero import violations, narrow mypy **45 files** and the two new modules with silent
+import following. The unrestricted extended type check found seven existing errors in two
+unchanged dependency modules. New files lint/format clean; global Ruff still has 1,723
+findings / 85 format failures. Exact checks and limits: `remediation-progress.md`.
+
+Phase 3 remains PARTIALLY COMPLETE. Exclusive session ownership, durable broker/feed/
+portfolio/admission recovery, trusted clock/head/key provisioning, OS isolation, stop-delivery
+failure handling, independent scheduling and complete runtime composition remain open.
+Next experiment is exclusive session ownership plus recovery preflight. No commit/push,
+provider/credential action, deployment, actual operator grant or release was performed.
+
 ## 2026-12-01 — Phase 2 F13 cumulative order-fee booking
 
 Started at `8471928` with earlier F04/F09 work preserved; changes remain uncommitted.

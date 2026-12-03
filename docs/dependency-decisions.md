@@ -447,3 +447,332 @@ identity. The existing paper trade-type choice/default is unchanged; production 
 style, broker schedule and contract-note rounding still require qualification. The fee
 accumulator is instance-local, like the broker orders/fills. Durable broker restoration,
 ownership, independent scheduling and governed sessions remain open.
+
+## ADR-40 — Signed operator controls at an explicit paper boundary (1 December 2026)
+
+**Problem.** Governance remained empty; raw simulation adapters had no operator session
+authorization or durable stop contract. Existing lifecycle halts are not operator identity.
+
+**Decision.** Add a separate `GovernedPaperBroker` around the existing internal paper
+engine, backed by read-only `PaperSessionAuthority`. A pinned RSA public key verifies
+SHA256/PKCS#1 signed, sequenced, hash-linked `AUTHORIZE`/`STOP`/`REVOKE` commands. A grant
+binds session, private INR paper mode, instruments, explicit quantity cap, config hashes
+and validity window. No default key, grant, limit or signer is installed. The broker hash
+includes actual rate-schedule contents through `IndiaNeutralCostModel.schedule_content_hash`.
+
+Re-read controls before each placement/retry and tick. Shared permission/action locks
+serialize against exclusive operator appends. An observed stop/expiry/revocation cancels
+resting remainders on the next trusted-time call, while original fills and reconciliation
+remain available. A startup `preflight` grants no cached permission. Failed verification,
+missing/corrupt files, mismatched config or clock and exceeded signed scope block execution.
+Errors after acceptance retain uncertain-outcome semantics. Admission evidence binds actual
+orders/fills to the signed control head and is exposed separately from the underlying
+execution-model reports. Raw research adapters and their historical artifacts stay intact.
+
+Keep signed command history under atomic replacement plus POSIX advisory locks; readers
+never create/repair state. Require a trusted minimum control-head receipt on restart and
+retain observed heads in-process to detect rollback/forks. Bound control history to 256
+commands/1 MiB, reserving a final slot/8 KiB for a stop. Do not prune evidence automatically.
+
+**Limits.** This is the first F01/F16 component, not complete Phase 3. Non-broker hashes,
+current head/key provisioning, trusted clock, OS isolation and full runner composition
+remain operator/deployment responsibilities. Coherent rollback with a stale external head
+cannot be detected. A failed stop write is not an acknowledged stop. Control locks do not
+establish exclusive trading-session ownership. Broker/portfolio/feed/fee/admission state is
+not durably restored here; restart during an active grant is not a qualified session.
+No autonomy promotion, production numeric policy, provider/broker connection or paid-service
+authorization is added. Exact schemas, trust boundaries and acceptance evidence:
+`governed-paper-authority.md` and the newest `remediation-progress.md` entry.
+
+## ADR-41 — Exclusive paper ownership and conservative restart gate (1 December 2026)
+
+**Trigger.** Two guarded broker instances using the same valid grant both accepted
+orders, and a newly empty broker accepted after another instance partially filled an
+order. Both initial public-boundary regressions failed. Signed operator history alone
+did not establish session ownership or recovered financial/execution state.
+
+**Decision.** Require a matching acquired `PaperSessionLease` for every guarded mutation
+and preflight. One nonblocking exclusive POSIX lock spans the owner's lifetime in the
+operator-configured canonical paper-ledger root. Bind one broker/process/execution thread
+to the lease; reject inherited, released, mismatched and replaced-file capabilities.
+Fork-child close must not unlock its parent. Other threads cannot act or close ownership.
+
+Record `OPEN` on acquisition and `DIRTY` before any possible broker mutation (including
+quote consumption, time advancement, cancellation and rejected/duplicate attempts).
+Use atomic replacement plus mandatory directory fsync; failure poisons the capability
+before action. An unused orderly close may return to `FRESH`; used close records
+`RECOVERY_REQUIRED`. Process death releases the lock but not uncertain state. Fresh
+acquisition refuses OPEN/DIRTY/RECOVERY_REQUIRED; there is no automatic reset or recovery
+verdict. Check exact identity, marker revision/content and lock/root inode before actions.
+Bound the marker read to 16 KiB and reject duplicate fields/symlinks/nonregular files.
+
+Use `signed-private-paper-session-v2` and `exclusive-paper-session-v1` in model/config
+identity. Historical raw simulators and fee schedules remain unchanged. Authority-only
+test fixtures use explicitly separate synthetic ledgers; ownership/crash tests share a
+canonical root and use real subprocesses, process termination and fork behavior.
+
+**Limits.** This is a restart refusal, not durable broker/portfolio/feed recovery. Orders,
+fees, consumed quotes, fills, lifecycle/portfolio/admission evidence still need recoverable
+journals and reconciliation before reopening. Scope is one trusted root, with no global
+account/root registry. Coherent filesystem rollback, OS isolation, distributed-filesystem
+semantics, real power loss, complete runtime composition and independent scheduling remain
+unqualified. No actual operating session/grant/key was installed. See
+`paper-session-ownership.md` and the latest remediation progress for evidence and stop criteria.
+
+## ADR-42 — Durable paper action evidence and read-only reconstruction (2 December 2026)
+
+**Trigger.** ADR-41 blocks potentially used restarts, but orders, consumed quotes,
+cumulative costs and admission evidence had no durable reconstruction contract. Initial
+acceptance tests failed collection because the durable component did not exist. This was
+an omission, not a bypass of the restart block.
+
+**Decision.** Add opt-in `DurablePaperBroker` with its own signed config identity and a
+protected execution-step hook in the in-memory governed component. Fsync a typed,
+hash-linked INTENT before each outer action and EFFECT before success. Include exact
+input/result, pre/post state hashes and admission evidence. Nested clock/cancellation
+calls share the action. Preserve exact money, whitelist input decoding and disable
+undeclared fault hooks. Bound storage, reserve effect capacity and never prune or repair.
+Failed actions/writes poison execution; uncertain errors do not assert that no order exists.
+
+Use the canonical ledger's exclusive lock for initialization and offline inspection.
+Initialization requires FRESH and no existing stream; construction never repairs or
+attaches to used evidence. Read against an explicit externally retained head; reject
+unpaired intents. Replay complete pairs into a new engine, compare every result/state
+and derived admission set, then verify the ledger from fills. Return read-only queries.
+Keep the recovery marker blocked; no reset, execution capability or reopening verdict.
+Raw engines, in-memory APIs, numeric policies and historical results remain intact.
+
+**Limits.** Broker reconstruction is not joint lifecycle/portfolio/feed recovery.
+Historical receipts do not independently reverify operator signatures. External anchors,
+coherent rollback protection, OS/root isolation, scheduling and operational storage
+qualification remain open. Exhaustion/failure can block cleanup mutations too; original
+reports remain queryable. No operating lane is qualified. See `paper-execution-journal.md`.
+
+## ADR-43 — Joint paper lifecycle/portfolio recovery without reopening (2 December 2026)
+
+**Trigger.** ADR-42 could reconstruct a fresh broker but did not recover approval use,
+lifecycle ingestion or portfolio settlement. Existing settlement tests retained the broker
+in memory. Initial new acceptance collection failed on the absent composition component.
+
+**Decision.** Add opt-in `PaperSettlementCoordinator` in the simulation leaf, receiving
+an already governed durable broker, explicit rule version and clock. Keep research and
+execution imports separated and add no governance import or permission writer. Persist
+paired lifecycle/portfolio snapshots in bounded hash-linked atomic records with mandatory
+directory fsync. Pin each record to its broker journal head. Write approval/key intent
+before submission; preserve candidate portfolio state and fill-id application receipts
+across every subsequent crash boundary. Refuse existing/used-ledger initialization and
+observed live rollback/outside broker mutation. Failures poison the coordinator.
+
+Inspect under one exclusive recovery guard with external receipts and original sizing
+requests. Restore canonical lifecycle/portfolio snapshots, verify consumed approvals and
+all existing effects against broker evidence, replay uncertain outcomes without resending,
+and settle missing effects exactly once. Preserve actual cross-order execution chronology;
+the existing query groups fills by order and is unsuitable as a settlement sequence.
+Check final cash/positions/cost basis and lifecycle state. Return read-only evidence;
+retain halts and the normal restart block. No automatic reset or reopening API.
+
+**Limits.** This is joint broker/lifecycle/portfolio accounting recovery. Feed-quality and
+pending-risk reconstruction, actual config derivation, current-authority restart approval,
+root/receipt/clock/key trust, scheduling and complete runtime qualification remain open.
+Historical receipts are not current permissions or independent signature verification.
+No numeric policy, historical result or existing checkpoint API changed. Schema, tests,
+failure/capacity and trust limits: `paper-settlement-recovery.md`.
+
+## ADR-44 — Reconstruct pending paper reservations from reconciled evidence (2 December 2026)
+
+**Trigger.** ADR-43 restored settled accounting and original approvals, but exposed no
+reservation contract for the remaining order book. Financial agreement alone did not
+establish the pending inputs needed by the risk engine and whole-book sizer. Initial
+new acceptance collection failed on the absent reservation module; the restart block
+remained intact.
+
+**Decision.** Derive read-only reservations from jointly reconciled lifecycle records,
+original requests and replayed broker statuses. Retain both journal heads, approval/key
+bindings, remaining whole-share quantities and active halts. Match every status and
+request; refuse incomplete/unresolved quantities. Release only confirmed terminal or
+confirmed absent/rejected outcomes. Reserve BUY cash/exposure across the whole book;
+SELL encumbers settled shares and supplies no cash/exposure credit until booked.
+
+Require explicit positive finite Decimal reference marks, aware UTC evaluation/availability
+times, nonempty evidence IDs and a positive supplied maximum age. Fail on missing/stale/
+future marks, over-encumbered shares or pending BUY notional above reconciled cash. Return
+frozen records and copied inputs for existing RiskContext/SizingInputs APIs. Do not add a
+second mutable reservation store, alter numeric/fee policy, issue approval, clear a halt,
+write evidence or grant execution. Successful queries keep reopening disallowed.
+
+**Limits.** Marks are external valuation inputs, not recovered feed readiness, guaranteed
+execution prices or future cost coverage. Original full sizing requests and both external
+receipts are still mandatory for joint inspection. Feed-state recovery, actual config
+binding and a current-authority reopening gate remain open. Fresh-process crash checks
+qualify a component on the working tree; no operational lane is qualified. See
+`paper-pending-reservations.md` and current remediation progress for tests and boundaries.
+
+## ADR-45 — Durable feed decisions and consumed-event reconciliation (2 December 2026)
+
+**Trigger.** Joint accounting/pending-risk reconstruction preserved broker liquidity guards
+but did not reconstruct the feed quality engine, transport supervisor, quote coverage or
+the evidence admitting each execution tick. Initial acceptance collection failed on the
+missing feed-recovery component; the used-session restart block remained intact.
+
+**Decision.** Add opt-in India-paper `PaperFeedCoordinator` around a new settlement
+coordinator and fresh feed components. Bind explicit quality/supervisor/mapper and execution
+quote configuration. Mark ownership used before feed evidence changes. Journal exact raw
+inputs and pre/post decisions in bounded fsynced INTENT/EFFECT pairs. Keep quality health,
+transport/quote readiness and executable-book eligibility distinct. Bind mapped quotes to
+their exact captured frame; route eligible quotes through existing signed durable execution
+and settlement. Never turn metadata redelivery into another liquidity budget.
+
+Inspect broker, accounting and feed histories under one ownership guard and external head
+receipts. Replay fresh components, comparing every result/state and cross-history anchor.
+Require exact broker TICK/time/fill agreement for each feed execution and feed coverage for
+every broker TICK. Preserve broker consumed identities, aliases and book-time guards. Refuse
+incomplete intents/config mismatches/uncertain effects, retain halts, write no evidence and
+return copied diagnostics plus the read-only accounting view. Keep reopening disallowed.
+
+Compare encoded configuration/results canonically, preserving type differences such as
+JSON `false` versus `0`. A rehashed-history regression reproduced Python equality accepting
+that substitution during result comparison; canonical hashes reject it. Enforce the
+opening-header capacity on reads as well as initialization.
+
+**Limits.** This is a component, not a provider session or full governed runtime. Mapper
+fingerprints and processing time are caller-provisioned inputs. Actual artifact-to-authority
+hash derivation, current-authority startup/reopening, independent scheduling, trusted roots/
+receipts/key/clock, coherent rollback and operational storage qualification remain open.
+Incomplete feed evidence can refuse inspection while accounting alone remains inspectable;
+no repair/reset policy is introduced. Numeric/fee policies and historical artifacts remain
+intact. See `paper-feed-recovery.md` and current remediation progress for schema and checks.
+
+## ADR-46 — Actual artifact binding and read-only startup reconciliation (2 December 2026)
+
+**Trigger.** Joint recovery reconstructed durable accounting, pending risk and feed admissions,
+but accepted caller-declared role hashes and had no current-authority startup verdict.
+Initial new acceptance collection failed on the missing startup module; reopening stayed blocked.
+
+**Decision.** Derive strategy/risk/sizing/data role hashes from actual configured components,
+typed JSON and bounded local source artifacts. Add descriptors for existing baseline strategies
+and the real mapper; retain existing broker configuration and risk-rule hash policies. Hold
+ledger ownership then current control locks across all three fresh recovered histories.
+Recheck unchanged configuration and current expiry at completion; deny STOP/revocation,
+unhealthy feed, halts, unreconciled reservations and current scope/risk violations. Derive
+marks from captured execution-eligible quote evidence. Return copied immutable metadata,
+no lease/write/halt clearance, and always `execution_reopen_allowed=False`.
+
+**Limits.** Descriptors/objects, clock, keys, external receipts and roots remain trusted.
+Local source identifiers do not attest bytecode, transitive dependencies or OS isolation.
+This is point-in-time reconciliation, not fresh-order approval or complete RiskContext.
+Used-session reopening, a fresh per-action governed composition and operational qualification
+remain open. No numeric/fee policy or historical evidence is changed. Forty synthetic tests,
+fresh inspector processes and all configured checks are recorded in remediation progress.
+See `paper-startup-reconciliation.md` for contracts, bounds and explicit stop criteria.
+
+## ADR-47 — Fresh per-action governed paper composition (2 December 2026)
+
+**Trigger.** Signed artifact binding and read-only reconciliation did not compose strategy,
+risk/sizing and current feed/settlement at a fresh action boundary. Lower component APIs
+could still accept caller approvals/requests. New acceptance collection failed on the
+missing fresh-session module; used-session reopening remained blocked.
+
+**Decision.** Add opt-in FreshPaperSession over actual bound components and an already acquired
+unused lease. Invoke the strategy internally; derive signed universe, reconciled portfolio,
+captured eligible marks, whole-book pending reservations, observed peak/latch and rolling
+submission history. Evaluate actual risk then sizing; cap approval by signed quantity with
+control evidence. Recheck configuration/current permission on every action, after strategy,
+for each candidate, after sizing and even empty cycles. Hold ledger/control locks across
+bounded final actions; retain existing broker authority/replay gates. Permit safety-only
+reconciliation/cancellation after denial; latch wrapper failure and refuse concurrent work.
+
+**Limits.** This qualifies a stable sampled-clock synthetic component, not datetime.now-based
+scheduling. Peak/rate/universe memory cannot be reset through public API, but is not yet a
+durable restart contract; used-session reuse remains forbidden. Feature snapshots and Python
+objects remain trusted; no full feature/source or veto/no-trade decision journal is added.
+A bounded clock/STOP dispatcher, provisioning/isolation, coherent rollback and operational
+qualification remain open. Financial numeric/fee policies and historical results are unchanged.
+See `fresh-paper-session.md` and current remediation progress for acceptance evidence.
+
+## ADR-48 — Bounded sampled dispatch and independent STOP heartbeat (3 December 2026)
+
+**Trigger.** FreshPaperSession required a stable injected sample and an external heartbeat;
+a stalled strategy could delay STOP reconciliation and no clock dispatcher fenced late work.
+Initial new acceptance collection failed on the missing dispatcher component.
+
+**Decision.** Acquire/use/close the unchanged thread-bound lease on one dedicated worker;
+queue at most one command and reject concurrent callers. A separate read-only watchdog probes
+current controls/configuration/time and sets a sticky fence, never mutating through the lease.
+Use a fixed per-action logical sample plus actual UTC/monotonic deadline checks. Recheck after
+control I/O, durable intents and immediately before fill booking, including actual-time feed
+eligibility. Use same-trust read-only authority views for independent clock domains; preserve
+all grant/signature/anchor and backwards-clock checks. Build trusted features for the owner's
+exact sample. Drive TTL/STOP/expiry without quotes, skipping durable no-op heartbeats.
+
+A real bounded caller wait also fences frozen-time stalls. Late work must recheck before new
+risk. Only the owner confirms pending cancellation; unresolved/poisoned evidence keeps it
+unconfirmed. Close cannot steal a stalled owner's lease. Used-state restart remains refused.
+
+**Limits.** Timing bounds/clocks remain trusted bootstrap inputs; physical gate receipts and
+complete peak/latch/rate/decision provenance are not yet durable. Python cannot preempt stuck
+filesystem/critical primitives safely; already underway effects can remain uncertain. No hard
+real-time stop, complete cleanup, process/OS attestation or operational qualification is
+claimed. All financial numeric/fee policies and historic artifacts remain intact. See
+`paper-dispatcher.md` and remediation progress for 31 acceptance cases and configured checks.
+
+## ADR-49 — Durable observed risk memory and physical gate receipts (3 December 2026)
+
+**Trigger.** ADR-48 held observed peak/latch/rate/universe state only in memory. Actual
+dispatcher timing bounds were unsigned bootstrap inputs and physical checks were not
+durable. Fresh risk-memory acceptance initially failed on the missing inspector module.
+
+**Decision.** Bind the actual dispatch timing/source policy into the signed data artifact.
+The owner writes bounded risk action INTENT before action/factory work, buffers observed
+valuation/rate/universe/physical gate events with broker/settlement/feed heads, then fsyncs
+EFFECT before success acknowledgment. Capture the physical UTC/monotonic sample/checks and
+exact signed control window/key/scope. Record real TTL/cancellation actions, skipping no-op
+polls. Bound records/events/bytes and refuse exhaustion without pruning.
+
+Read-only inspection retains ledger/control locks, validates all four external minima,
+reconstructs fresh accounting/feed objects and independently replays prefixes to derive
+marks/equity. Derive peak/latch, configured rolling rates and signed universe memory; verify
+physical budgets/windows and complete cross-journal coverage. Return immutable evidence,
+never execution. Risk-evidence failure fences admission but allows owner safety cancellation
+through intact lower accounting; cleanup cannot fabricate a complete risk record.
+
+**Limits.** Observed peaks are eligible component observations, not continuous market maxima.
+Physical timestamps remain trusted-clock observations without independent time attestation.
+Full feature/source/candidate/risk/sizing/veto provenance, coherent rollback of all trusted
+roots/receipts, operating capacity and external supervision remain open. Used-session
+reopening stays blocked. This supersedes ADR-48's unsigned timing-policy/durable observed-
+memory omissions, preserving its stop/ownership contract. Financial/fee policies and
+historical inputs remain intact. See `paper-risk-memory.md` and remediation progress for
+42 synthetic cases, fresh-process/SIGKILL evidence and the full configured checks.
+
+## ADR-50 — Captured-observation features and complete decision traces (3 December 2026)
+
+**Trigger.** ADR-49 reconstructed observed risk memory, but snapshots/factories were caller
+inputs and successful cycles did not retain every candidate, risk veto and sizing/no-trade
+outcome. Initial acceptance collection failed on the absent captured-feature module.
+
+**Decision.** Add an opt-in concrete CapturedFeaturePolicy to the signed data artifact,
+binding configured context/momentum builders and their local dependencies. Build features
+inside the owner from the checked feed prefix's quality-accepted canonical observations.
+Require event/availability/ingestion/publication/processing time at or before the cycle;
+retain accepted revisions and exact source hashes, reject ambiguous sources and refuse
+history-cap exhaustion without pruning. Do not synthesize bars from mapped quotes/candles.
+Strict sessions refuse caller snapshots/factories. Startup inspection accepts actual
+dispatch/feature policy bindings without returning an execution permit.
+
+Within the existing risk action pair, capture features, complete ordered candidates, every
+risk context/check/verdict and approved sizing input/result, then final submission/no-trade
+outcomes. Record absent sizing after veto and empty candidate output explicitly. Preserve
+existing physical gates, pending reservations, signed quantity caps and settlement semantics.
+Read-only recovery independently rebuilds features/strategy output and derives risk/sizing
+inputs from verified prefixes, checking exact outputs and original submission bindings.
+Return immutable traces; legacy caller-feature sessions remain explicitly unqualified for
+captured-feature provenance. Used-session reopening remains blocked.
+
+**Limits.** This establishes local captured-observation provenance and complete successful
+decision-cycle evidence, not independent source-time/finalization attestation, operating
+market-data qualification or long-term corporate-action history. Interrupted cycles remain
+incomplete; no successful no-trade outcome is fabricated. Arbitrary stateful/external custom
+strategies can fail deterministic reconstruction. Coherent rollback, account/root mapping,
+external supervision and operating capacity remain open. Financial/fee policies and historic
+inputs are unchanged. See `paper-decision-provenance.md` and remediation progress for the
+50 new synthetic acceptance cases and exact verification evidence.

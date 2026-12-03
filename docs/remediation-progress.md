@@ -1,5 +1,957 @@
 # Audit remediation progress
 
+## 3 December 2026 — Phase 3 captured-observation features and complete decision traces (F01/F16/F12)
+
+Started/finished at unchanged HEAD `3340be0d1ffd4cf8eaac47c2b931ffd8bc355c97`.
+Preserved all earlier dirty/untracked work; all five historical review files remain byte-
+identical to the prior cumulative delta. Changes remain uncommitted and checks cover this
+working tree. No commit/push, provider, credential, deployment, release or real operator-
+session operation was performed.
+
+**Established omission.** ADR-49 reconstructed observed risk memory but accepted caller
+snapshots/factories and did not retain every candidate, risk veto, sizing input/result and
+no-trade outcome. Initial test collection failed on the absent captured-feature module.
+
+**Implemented.** ADR-50 adds concrete CapturedFeaturePolicy to the signed data artifact,
+including explicit context/momentum, staleness/history bounds and local feature/model/helper/
+decision implementation fingerprints. `decide_captured()` builds features on the owner from
+the checked feed prefix's quality-accepted canonical observations. Require event, availability,
+ingestion, publication and processing time at/before the cycle. Retain exact input/observation
+hashes, accepted revisions, selected sources, content-derived versions and snapshots; reject
+ambiguous providers for one instrument/event and capacity exhaustion without pruning.
+Late/rejected/duplicate revisions cannot enter features. Do not synthesize bars from quotes
+or provider candles. Strict sessions refuse caller snapshots/factories; legacy compatibility
+sessions cannot claim captured-feature provenance. Current startup inspection now accepts
+the actual signed dispatch/feature policies while retaining its no-reopening result.
+
+Within the existing durable risk action pair, capture FEATURES, complete ordered CANDIDATES,
+every EVALUATION (risk context/checks/verdict, signed cap, sizing inputs/result or absent sizing
+after veto) and final DECISIONS/submission links. Preserve empty candidates, HOLD, explicit
+sizing no-trade reasons and duplicate-not-resent outcomes. Record evaluation before an order
+can be submitted and commit the full action effect before acknowledgment. Existing pending,
+physical gate, STOP/TTL, consumed-liquidity and accounting behavior remains enforced.
+
+Read-only reconstruction retains ledger/control locks, verifies all histories and four
+external minima, independently rebuilds source features and actual strategy output, derives
+portfolio/marks/pending/peak/latch/rate context from verified prefixes, and re-runs risk/capping/
+sizing. Compare exact typed evidence, original request bindings and complete per-candidate
+coverage. Return immutable trace bytes and local captured-feature provenance metadata,
+never execution. Missing/forged vetoes or incomplete cycles refuse reconstruction; a crash
+after effects cannot fabricate a successful no-trade record or reopen the used root.
+
+Verification (synthetic/offline, temporary TEST-ONLY keys/data):
+
+- `.venv/bin/python -m pytest -q`: **2,047 passed + 115 subtests**, **191.64 seconds**.
+  Includes all **740 remediation tests**, with **50 new decision-provenance cases**; counts
+  confirmed by collection. Before adding the final startup-policy case, combined decision/
+  risk-memory/dispatcher/fresh-session tests: **168 passed / 60.44 seconds**. The added startup
+  case passed separately (**1 passed / 0.58 seconds**) and in the final full suite. No latest
+  remediation-only or 50-case module-only execution is claimed.
+- Accepted corrections affect only later traces; late revisions stay excluded; independent
+  source-time guards and ambiguous-provider refusal; raw snapshots/factory refusal; actual
+  risk veto and every check retained; sizing no-trade and empty candidate output; stale
+  features; missing momentum history and two synthetic observation periods; multiple
+  candidates preserve the first order's pending reservation in the next risk context;
+  partial fills, duplicate liquidity and conservative duplicate-not-resent rate memory.
+- Rechained semantic tampering with feature/candidate/evaluation/final records, source hashes,
+  snapshots, risk context/checks, quantities and veto removal is refused even with only a
+  genesis risk minimum. Trace failures before/after submission fence risk, preserve incomplete
+  evidence and permit owner safety cancellation. History capacity never prunes to authorize
+  an order. A fresh Python inspector reproduces qualified local traces. SIGKILL after decision
+  effects but before risk commit leaves inspection/reopening blocked. Historical inspection
+  after STOP preserves every ledger byte. Changed feature configuration cannot reuse a grant.
+- Synthetic fixtures initially hit existing heartbeat, lag and momentum-feature-identity
+  checks. Correct their explicit test clocks/policies and align feature/strategy configuration;
+  do not relax those guards or select production limits. Financial/fee policy is unchanged.
+- Import checker **0 violations**. `mypy domain shared`: **46 files passed**. Scoped
+  `mypy --follow-imports=silent` on six changed runtime modules: **6 files passed**. Three
+  established Node suites: **43 passed**, no failures/skips. Nine changed runtime/test files
+  pass Ruff lint/format. Global Ruff still fails: **1,723 findings (1,592 E501)**; global
+  formatting: **85 files need formatting / 371 already formatted**. `git diff --check` passes.
+  Runtime remains Python **3.14.6**; no Python 3.12 or clean-wheel qualification was performed.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** Local captured-observation feature provenance and
+complete successful-cycle decision traces are implemented for the opt-in policy. This does
+not independently attest declared source times, provider normalization/bar finalization or
+long-term corporate-action history. Stateful/external custom strategies can fail deterministic
+reconstruction. Clock provisioning, coherent rollback of every trusted root/receipt, account/
+root mapping, external process supervision and operating capacity/qualification remain open.
+Used-session reopening stays blocked; no operating lane or paid service is qualified.
+
+Next experiment: enforce an operator-owned account-to-ledger binding with externally retained
+restart receipts, keeping used-session reopening blocked. Stop if a second root can reset
+the same account's risk state, two writers can claim one binding, rollback passes retained
+receipts or incomplete evidence grants execution permission.
+
+Delivery: `/tmp/netos-remediation-3340be0-decision-traces-20261203.zip`, root-relative cumulative
+delta against the untagged HEAD above, retaining all prior delta source members. Manifest
+records baseline, exact inclusion and per-file hashes; `DELETIONS.txt` remains empty. Verify
+CRC, safe paths, prior membership and exact current file bytes. Adjacent `.zip.sha256` records
+the archive digest. API, provisioning, replay and source limits: `paper-decision-provenance.md`.
+
+## 3 December 2026 — Phase 3 durable observed risk memory and dispatch receipts (F01/F16/F08)
+
+Started/finished at unchanged HEAD `3340be0d1ffd4cf8eaac47c2b931ffd8bc355c97`.
+All earlier dirty/untracked work and historical inputs are preserved. Changes remain
+uncommitted; evidence covers this working tree. No commit/push, provider, credential,
+deployment, release or real operator-session operation was performed.
+
+**Established omission.** ADR-48 retained peak/latch/rate/universe state only in memory;
+dispatch timing policy was an unsigned bootstrap input and physical checks had no durable
+receipt. Initial acceptance collection failed because the risk-memory inspector was absent.
+
+**Implemented.** ADR-49 binds actual dispatcher timing bounds and dispatcher/session/risk-
+journal source fingerprints into the signed data artifact. Provision the derived policy
+before signing; older dispatcher grants without it cannot be silently adopted. The owner
+creates a bounded risk journal after fresh bootstrap, persists action INTENT before feature
+factory/action work and commits EFFECT before acknowledging success. Record observed equity,
+rolling submission-rate updates, signed-universe memory and successful physical gate checks
+with UTC/monotonic samples, control head/key/scope/window and cross-journal heads. No-op
+watchdog polls conserve all four journals. TTL and cancellation actions record their effects.
+
+`inspect_risk_memory` retains one exclusive recovery guard and a shared verified-control
+lock. Reconstruct fresh broker/lifecycle/portfolio/feed/quality/consumed-quote objects first;
+then independently replay broker/feed prefixes to derive eligible marks and equity for each
+recorded valuation. Derive peak/latch with the bound risk engine, rate history from configured
+window/submission events, and universe version/membership from signed scope. Check required
+valuation coverage, original action budgets, physical-clock order, exact historical signed
+windows, every broker placement, external minima and complete final cross-journal coverage.
+Current STOP/revocation does not prevent historical inspection or grant execution permission.
+
+Return immutable evidence with four heads and `execution_reopen_allowed=False`. Require
+external minimum receipts for all four histories. Open intents, corrupt/unsafe files,
+checkpoint/semantic mismatches, omitted suffixes and rollback relative to retained receipts
+refuse reconstruction. Risk write/capacity failures fence new risk while allowing the owner
+to attempt safety cancellation through intact accounting. Cleanup cannot repair missing risk
+evidence; completeness and cancellation confirmation stay separate. Bound the file to 16 MiB,
+512 records, 1 MiB/record and 256 buffered events/action; reserve both action records before
+starting. No pruning, rotation, adoption or reopening is introduced.
+
+Verification (synthetic/offline, temporary TEST-ONLY keys/data):
+
+- `.venv/bin/python -m pytest -q`: **1,997 passed + 115 subtests**, **161.76 seconds**.
+  This includes all **690 remediation tests**, **42 new risk-memory cases** and the existing
+  **31 dispatcher cases**; counts verified by collection. No separate latest remediation-
+  only or new-module-only execution is claimed. Final combined risk-memory/dispatcher run,
+  after extending capacity coverage to cancel an existing pending order and reject its
+  uncovered cleanup suffix: **73 passed / 32.30 seconds**. Earlier dispatcher integration run:
+  **31 passed / 13.49 seconds**; intermediate risk cases **40 passed / 18.52 seconds**.
+- Fresh broker/feed replay preserves a higher observed peak and a drawdown latch after price
+  recovery; immutable rate/universe evidence; owner exclusion and used-root refusal; historical
+  STOP/revocation/expiry; forged checkpoint/equity/rate/window/scope/clock/anchor/schema records;
+  removed dispatch/valuation evidence; missing files; duplicate JSON, directory/symlink/FIFO,
+  corrupt/open intent; coherent tail rollback and uncovered cleanup suffix. Intent/effect disk
+  failure fences new risk while separate accounting inspection remains possible; capacity
+  exhaustion does not prune or prevent known-order safety cancellation.
+- A new Python process reproduces the evidence digest. A separate child is SIGKILLed after
+  decision effects and before risk commit; fresh inspection refuses the open risk intent and
+  used-root acquisition stays blocked. Repeated inspection leaves all ledger bytes unchanged.
+  The peak fixture initially exceeded pending-buy cash at its repriced mark and was correctly
+  refused; it now expires the remainder using explicit synthetic TTL before repricing, with a
+  test-only drawdown threshold. No production numeric or fee policy was changed.
+- Import checker **0 violations**. `mypy domain shared`: **46 files passed**. Scoped
+  `mypy --follow-imports=silent` on the six changed runtime modules: **6 files passed**.
+  Three established Node suites: **43 passed**, no failures/skips. Eight changed runtime/test
+  files pass Ruff lint/format. Global Ruff still fails: **1,723 findings (1,592 E501)**;
+  global formatting: **85 files need formatting / 366 already formatted**. `git diff --check`
+  passes. Runtime remains Python **3.14.6**; no Python 3.12 or clean-wheel qualification.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** Durable observed risk memory and physical gate
+receipts are implemented for the opt-in dispatcher, with read-only reconstruction. This is
+not a continuous market peak, complete decision provenance or independent time attestation.
+Clock provisioning, coherent rollback of every trusted root/receipt, full feature/source/
+candidate/risk/sizing/veto trace, account/root mapping, capacity/throughput qualification,
+external process-stall supervision and operating qualification remain open. Used-session
+reopening stays blocked; no operating lane or paid service is qualified.
+
+Next experiment: bind captured-history feature/source availability to bounded complete
+candidate/risk/sizing/no-trade traces in fresh synthetic sessions. Stop if late/revised inputs
+change committed decisions, veto evidence disappears, replay creates execution effects, or
+incomplete provenance grants permission. Keep reopening and external qualification gated.
+
+Delivery: `/tmp/netos-remediation-3340be0-risk-memory-20261203.zip`, root-relative cumulative
+delta against the untagged HEAD above, retaining all prior delta source members. Manifest
+records baseline, exact inclusion and per-file hashes; `DELETIONS.txt` remains empty. Verify
+CRC, safe paths and exact current file bytes. Adjacent `.zip.sha256` records the archive
+digest. API, provisioning change, bounds and trust limits: `paper-risk-memory.md`.
+
+## 3 December 2026 — Phase 3 bounded sampled dispatch and independent STOP heartbeat (F01/F16/F04)
+
+Started/finished at unchanged HEAD `3340be0d1ffd4cf8eaac47c2b931ffd8bc355c97`.
+Preserved all earlier dirty/untracked work and historical review inputs. Changes remain
+uncommitted; checks cover this working tree, not a clean checkout or installed wheel.
+No commit/push, provider, credential, deployment, release or actual operator-session
+operation was performed. No real key/grant was installed.
+
+**Established omission.** Fresh composition required a stable injected time sample and an
+external caller to deliver STOP/expiry heartbeats. No dispatcher fenced slow/late strategy
+or control work. Initial new acceptance collection failed on the missing dispatcher module;
+used-session reopening stayed blocked.
+
+**Implemented.** ADR-48 adds opt-in PaperDispatcher over externally provisioned unused root/
+identity, actual configured components and signed authority. One dedicated worker acquires,
+uses and closes the unchanged thread/fork-bound lease. Queue capacity is one; concurrent
+caller requests are refused. All mutations/queries run on that owner. A separate watchdog
+only probes current controls/configuration/time and sets a sticky fence. It never borrows
+the lease. Explicit positive action/heartbeat bounds are required, interval below timeout,
+within platform wait capacity; no financial limit or operating interval was selected.
+
+Use a fixed logical sample for the existing broker/feed contract and fresh UTC/monotonic
+reads before permission/effects. Reject invalid/regressing clocks, missed heartbeat and
+expired active-action budgets. Regular pulses never renew the action deadline. A bounded
+real caller wait also fences frozen-injected-time stalls. Recheck the fence, budget and
+copied current grant window after control/source I/O, before/after durable INTENT and before
+each fill booking. Revalidate actual-time bar/quote/book eligibility at submission/booking.
+Allow a trusted feature factory to build snapshots for the owner's exact sampled timestamp.
+Keep the existing risk/sizing/current-authority/consumed-liquidity/settlement path intact.
+
+Independent heartbeat reads current STOP/revocation/expiry without market events. The owner
+uses a read-only exact Decimal TTL-due query and writes heartbeat evidence only when due;
+normal no-op pulses conserve broker/settlement/feed histories. On fencing, only the owner
+cancels known pending orders and confirms terminal outcomes. An active/stalled writer defers
+that confirmation. Unresolved or poisoned histories keep cancellation unconfirmed with an
+error diagnostic. Close cannot steal a stalled owner's lease; no reset, forced thread kill,
+used-root adoption or execution reopening is introduced.
+
+**Reproduced during verification.** A first worker-per-action attempt failed the existing
+owning-thread lease check; the dedicated owner now acquires the lease itself without changing
+that rule. An advancing-UTC test exposed physical watchdog checks moving the same authority
+clock ahead of the owner's logical sample, which then correctly refused a backwards clock.
+Separate read-only authority clock views now retain identical roots/keys/grants/hashes/
+minimum receipts while enforcing monotonicity within each clock domain. No signature,
+anchor, grant scope or clock-regression check was relaxed. Slow control/intent/cost and stale
+physical-time data acceptance cases exercise final-effect checks and incomplete-evidence
+refusal, rather than equating a timeout with zero effects or completed cancellation.
+
+Verification (synthetic/offline, temporary TEST-ONLY keys/data):
+
+- `.venv/bin/python -m pytest -q`: **1,955 passed + 115 subtests**, **141.87 seconds**.
+  `.venv/bin/python -m pytest -q tests/remediation`: **648 passed**, **50.79 seconds**.
+  Focused dispatcher/fresh-session/startup/feed/reservation/settlement/journal/authority/
+  ownership files: **347 passed**, **49.08 seconds**. New dispatcher module alone:
+  **31 passed**, **12.63 seconds**. Full/focused runs retain existing fresh-process and
+  SIGKILL component recovery boundaries; no new operating-session/power-loss qualification.
+- Actual sampled strategy/risk/sizing/fill and duplicate-liquidity conservation; advancing
+  UTC feature factory; idle STOP/revocation/expiry; strict TTL without a matching quote;
+  no-op journal conservation; stalled strategy and control read; real caller timeout with
+  frozen injected time; active budget despite regular pulses; missed heartbeat; bad/regressed
+  clocks; control read and artifact failures; expiry after slow probe/intent/cost; actual-time
+  feed staleness before submission and booking; cancellation failure/unconfirmed effects;
+  concurrent callers; owner-only access; close while stalled and used-root restart refusal.
+- Import checker **0 violations**. `mypy domain shared`: **46 files passed**. Scoped
+  `mypy --follow-imports=silent` on paper_dispatcher/fresh_paper_session/paper_settlement/
+  durable_paper/startup_authority: **5 files passed**. Established three Node suites:
+  **43 passed**, no failures/skips. Six changed runtime/test files pass Ruff lint/format.
+- Global Ruff still fails: **1,723 findings (1,592 E501)**. Global format still fails:
+  **85 files / 363 already formatted**. `git diff --check` passes. Python **3.14.6**.
+  Broader typing/package/mechanical debt remains open. No Python 3.12, clean-wheel, real
+  provider/session, real power-loss or distributed-filesystem qualification was performed.
+  No financial numeric/fee policy, historical result or import rule was weakened.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** The bounded sampled-clock driver/independent
+heartbeat is implemented as an opt-in component. Timing bounds/clocks are still trusted
+bootstrap inputs; their signed/attested provisioning and complete durable physical-time
+receipts remain open. Logical event stamps do not independently prove actual dispatch time.
+Python cannot preempt blocked filesystem/critical primitives safely; an effect already
+underway can remain uncertain, and a stalled owner can retain its lease. No hard real-time
+stop latency or completed cleanup is implied. Complete durable observed risk/decision memory,
+full feature/source composition, coherent rollback, account/root mapping, capacity/throughput,
+external process/operator stall supervision, used-session reopening and operating qualification
+remain open. No operating lane or paid service is qualified.
+
+Next experiment: persist/reconstruct observed peak/latch/rate and physical dispatch-policy/
+window receipts in a bounded read-only recovery contract. Keep used-session reopening blocked.
+Stop if recovered memory lowers risk constraints, a late/fenced action permits new risk,
+replay duplicates effects or incomplete evidence produces execution permission. This bounded
+slice ends here; the next needs its own acceptance checks and evidence record.
+
+Delivery: `/tmp/netos-remediation-3340be0-dispatcher-20261203.zip`, a root-relative cumulative
+delta against the exact untagged commit above, retaining previous support and historical
+inputs. Manifest records baseline/per-file hashes; `DELETIONS.txt` is empty. Includes **52
+source files**. Verify CRC, safe paths, every prior delta source member and exact current
+file hashes/bytes. Adjacent `.zip.sha256` records the archive digest. Design/API/time limits:
+`paper-dispatcher.md`.
+
+## 2 December 2026 — Phase 3 fresh per-action governed paper composition (F01/F16/F08)
+
+Started/finished at unchanged HEAD `3340be0d1ffd4cf8eaac47c2b931ffd8bc355c97`.
+Preserved all earlier dirty/untracked work and historical review inputs. Changes remain
+uncommitted; checks cover this working tree, not a clean checkout or installed wheel.
+No commit/push, provider, credential, deployment, release or actual operator-session
+operation was performed. No real key/grant was installed.
+
+**Established omission.** ADR-46 bound actual artifacts and checked read-only recovery, but
+there was no fresh per-action composition invoking the strategy and actual risk/sizing.
+Lower component APIs could accept caller approvals/requests. Initial new acceptance
+collection failed on the missing fresh-session module; used-session reopening stayed blocked.
+
+**Implemented.** ADR-47 adds opt-in FreshPaperSession over actual bound components and an
+already acquired unused lease. Check current signed permission/configuration before creating
+settlement/feed evidence and before every action. Call the actual strategy internally,
+outside the shared control lock; recheck STOP/expiry/configuration afterwards, for each
+candidate, after sizing and even after zero-candidate cycles. Hold the existing ledger lease
+and shared control lock across bounded final actions. Existing broker checks remain intact.
+
+Derive the universe from current signed instruments. Require exact unique current snapshot/
+universe bindings and strategy attribution. Caller feature snapshots remain trusted; this
+is not a full capture-to-feature availability proof. Build risk inputs from reconciled ledger,
+current eligible captured marks and whole-book pending BUY/SELL reservations. Track observed
+peak equity, latched drawdown and rolling accepted submission attempts without public caller
+resets. Apply actual RiskEngine checks before size_order; cap its approved ceiling by signed
+operator quantity and record control evidence. Only the sizer constructs submitted requests.
+Before quote execution validate pending scope/exposure and block pending BUY fills after a
+drawdown breach. Replay uses the existing consumed-liquidity and durable settlement path.
+
+Reject concurrent/reentrant action attempts. Latch wrapper failure on action exceptions;
+retain explicit safety-only heartbeat/cancellation/inspection. STOP/expiry heartbeat can
+cancel resting orders without permitting fills. No autonomous STOP watcher was added.
+Preserve broker/settlement/feed durability, all existing financial numeric/fee conventions
+and historical artifacts. Used-lease acquisition and component constructors still refuse
+restart; no reset, adoption, permission writer or reopening capability was introduced.
+
+**Time and trust limits.** The existing API uses a stable sampled UTC processing clock,
+including exact agreement with the broker clock. A changed decision sample refuses the
+cycle. This is injected logical-clock composition evidence, not a datetime.now-based driver
+or real-time permission lease. A bounded dispatcher must refresh trusted time at dispatch,
+handle slow/stalled actions and drive STOP/expiry heartbeats without waiting for feed traffic.
+Peak/latch/rate/previous-universe memory is not a durable restart contract; reopening stays
+blocked. No complete durable feature/veto/no-trade decision trace, provider qualification,
+source/bytecode/process attestation or OS/credential isolation was established.
+
+Verification (synthetic/offline, temporary TEST-ONLY keys/data):
+
+- `.venv/bin/python -m pytest -q`: **1,924 passed + 115 subtests**, **128.52 seconds**.
+  `.venv/bin/python -m pytest -q tests/remediation`: **617 passed**, **37.32 seconds**.
+  Focused fresh-session/startup/feed/reservation/settlement/journal/authority/ownership:
+  **316 passed**, **35.31 seconds**. New composition module alone: **46 passed**, **5.61 seconds**.
+- Actual baseline strategy → actual risk → sizing → durable submission → later eligible
+  quote → lifecycle/portfolio fill; duplicate quote gives zero new fills. Actual composed
+  histories reconstruct through fresh read-only startup reconciliation with reopening false.
+  Existing fresh-process/SIGKILL component recovery boundaries run in focused/full suites.
+- Every action checks STOP/revocation/expiry. Test changes to all six actual configuration
+  inputs, STOP/configuration mutation in strategy, final mutation in sizing, empty-cycle STOP,
+  clock regression/change, missing/duplicate/stale/future snapshots, wrong strategy identity,
+  feed absence, candidate price substitution, pending reservations/rate, observed drawdown
+  latch/rebound and blocked pending BUY fills. Test both locks during final submission,
+  replacement-grant denial, cancellation after config denial, concurrency and used-lease refusal.
+- Import checker **0 violations**; `mypy domain shared` **46 files passed**; scoped
+  `mypy --follow-imports=silent` on fresh_paper_session/paper_feed_recovery/paper_settlement:
+  **3 files passed**. Established three Node suites: **43 passed**, no failures/skips.
+  Four changed runtime/test files pass Ruff lint/format. Global debt remains **1,723 findings
+  (1,592 E501)** and **85 format failures / 360 formatted**. `git diff --check` passes.
+  Python **3.14.6**; no Python 3.12, clean wheel, real provider/session, real power-loss or
+  distributed-filesystem qualification. Broader typing and package/mechanical debt stays open.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** Fresh per-action composition is implemented as an
+opt-in sampled-clock component. Trusted bootstrap/time/receipts, independent STOP/expiry
+scheduling, durable complete risk/decision provenance, full feature/source composition,
+coherent rollback, account/root mapping, capacity/throughput, used-session reopening and
+operational qualification remain open. No operating lane or paid service is qualified.
+
+Next experiment: a bounded sampled-clock dispatcher with independent STOP/expiry heartbeat
+and fail-closed slow/stalled action handling, using an injected clock and no provider. Keep
+used-session reopening blocked. Stop if cached time outlives current permission, STOP delivery
+failure permits new risk, replay replenishes liquidity, effects duplicate or incomplete
+evidence grants an execution capability. This bounded slice ends here; the next needs its
+own acceptance checks and evidence record.
+
+Delivery: `/tmp/netos-remediation-3340be0-composition-20261202.zip`, a root-relative cumulative
+delta against the exact untagged commit above, retaining previous support and historical
+inputs. Manifest records the baseline and each source hash; `DELETIONS.txt` is empty. Verify
+CRC, safe paths, all prior delta source members and exact current file hashes/bytes. The
+archive includes **49 source files**. Adjacent
+`.zip.sha256` records the archive digest. Design/API/time contract: `fresh-paper-session.md`.
+
+## 2 December 2026 — Phase 3 actual configuration and current-authority startup reconciliation (F01/F16/F08)
+
+Started/finished at unchanged HEAD `3340be0d1ffd4cf8eaac47c2b931ffd8bc355c97`.
+Preserved prior dirty/untracked authority, ownership, journal, settlement, reservations,
+feed and F13 work plus historical review inputs. Changes remain uncommitted; checks cover
+this working tree, not a clean checkout or installed wheel. No commit/push, provider,
+credential, deployment, release or actual operator-session operation was performed.
+No real key/grant was installed.
+
+**Established omission.** Joint recovery reconstructed accounting, pending risk and feed
+admissions but accepted caller-declared role hashes and had no current-authority startup
+verdict. Initial new acceptance collection failed on the missing startup module. Used-session
+reopening remained blocked. This slice implements the read-only gate, not reopening.
+
+**Implemented.** ADR-46 derives strategy/risk/sizing/data hashes from actual configured
+components and bounded local source artifacts. Add baseline strategy and real Upstox mapper
+configuration descriptors; bind actual risk-rule identity, mapper fingerprint, feed quality,
+supervisor and executable-quote settings. Accept no precomputed role hashes in the binder.
+Canonical typed JSON rejects nonfinite inputs. Bound source reads to 2 MiB and configuration
+artifacts to 128 KiB; refuse missing, symlink, FIFO, oversized and changing source artifacts.
+These storage bounds select no financial numeric policy.
+
+Assess under the exclusive ledger guard then the shared current-control lock, matching
+execution lock order. Require exact role hashes/session/account binding and current signed
+permission, STOP/revocation/window and anchored controls. Reconstruct all three histories
+with original requests and external receipts. At completion reject clock regression,
+changed artifacts and expiry. Require healthy quality/usable quote coverage; derive fresh
+execution-eligible marks from replayed captured evidence. Reconstruct reservations; refuse
+halts, narrower current instrument/quantity scope and pending gross/leverage/position limits.
+Pending SELLs supply no proceeds or exposure credit. Preserve existing cash-before-future-fee
+reservation semantics and all numeric/fee policies.
+
+Return frozen metadata, heads, times and an evidence hash. Write no history, grant no lease,
+clear no halt and keep `execution_reopen_allowed=False`. A successful verdict is a point-in-time
+snapshot; it cannot authorize a later action. Source fingerprints identify local artifacts,
+not loaded bytecode, transitive dependencies, trusted descriptors or OS/process attestation.
+Trusted configuration objects, UTC clock, keys, roots and external receipts remain required.
+
+**Reproduced during verification.** Typed authority denials initially inherited ValueError,
+so the recovery wrapper obscured them as generic incomplete recovery. The new STOP/config
+acceptance cases failed; RuntimeError-based denial types now preserve the specific denial
+without weakening the recovery wrapper or exposing exception details.
+
+Verification (unit/contract and synthetic integration, temporary TEST-ONLY keys/data):
+
+- `.venv/bin/python -m pytest -q`: **1,878 passed + 115 subtests**, **124.07 seconds**.
+  `.venv/bin/python -m pytest -q tests/remediation`: **571 passed**, **33.72 seconds**.
+  Focused startup/feed/reservation/settlement/journal/authority/ownership files:
+  **270 passed**, **32.26 seconds**. Startup module alone: **40 passed**, **5.60 seconds**.
+  Full run includes the existing pipeline E2E and SIGKILL recovery boundaries.
+- New cases: matching actual artifacts, changed strategy/risk/sizing/mapper/quality/silence,
+  current STOP/revocation, expiry during replay, clock regression, mutation during replay,
+  control rollback, missing/foreign history, missing original requests, stale feed, active
+  halts, pending limits, narrower current scope and both ledger/control locks held in recovery.
+  Two fresh inspector processes return identical evidence; a subsequent fresh process rejects
+  STOP. Check no writes, immutable metadata and no ownership/reopening capability. Test all
+  eight real mapper constructor configuration axes and unsafe source artifacts.
+- `.venv/bin/python scripts/check_import_graph.py`: **0 violations**.
+  `.venv/bin/python -m mypy domain shared`: **46 files passed**. Scoped
+  `mypy --follow-imports=silent` on runtime_artifact/startup_authority/paper_startup/
+  paper_feed_recovery/paper_settlement: **5 files passed**. Broader existing typing debt
+  remains open. Established three frontend Node suites: **43 passed**, no failures/skips.
+- Ruff lint/format passes for those five runtime modules plus the new startup test module.
+  Only the added descriptor methods in the three older modules were formatted; no broad
+  mechanical cleanup. Global Ruff still fails: **1,723 findings (1,592 E501)**;
+  format check still fails: **85 files / 357 already formatted**. `git diff --check` passes.
+  Python **3.14.6**. No Python 3.12, clean-wheel, real-session, real power-loss or distributed-
+  filesystem qualification. No historical artifact or import rule was weakened.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** Actual artifact binding and current-authority
+read-only startup reconciliation are implemented for this opt-in component. Fresh per-action
+composition, complete fresh-order RiskContext (including drawdown/latch/rate/universe/promotion
+inputs), used-session reopening policy, trusted provisioning, coherent rollback, account/root
+mapping, stop-delivery failure handling, scheduling, capacity/throughput and complete runner
+qualification remain open. No operating lane or paid service is qualified.
+
+Next experiment: compose a fresh governed session from these bound components and prove
+per-action current-authority/configuration/risk/sizing checks through feed to settlement,
+while used-session reopening stays blocked. Stop if changed configuration/current STOP
+permits new risk, replay replenishes liquidity, approval/fill effects duplicate or incomplete
+evidence produces an execution capability. This bounded slice ends here; the next slice needs
+its own acceptance checks and evidence record.
+
+Delivery: `/tmp/netos-remediation-3340be0-startup-20261202.zip`, a root-relative cumulative delta
+against the exact untagged commit above, including earlier untracked support and historical
+review inputs. Manifest records baseline and per-file hashes; `DELETIONS.txt` is empty.
+Archive includes **46 source files**; verified CRC, safe root-relative paths, exact full-delta
+inclusion and every source hash/current file byte match. The adjacent `.zip.sha256` records
+the archive digest. This checkout has no baseline tag. Design/API/trust limits:
+`paper-startup-reconciliation.md`.
+
+## 2 December 2026 — Phase 3 durable feed-state/consumed-event reconstruction (F01/F16/F06)
+
+Started/finished at unchanged HEAD `3340be0d1ffd4cf8eaac47c2b931ffd8bc355c97`.
+Preserved prior dirty/untracked authority, ownership, journal, settlement, reservation and
+F13 work plus historical review inputs. Changes remain uncommitted; checks cover this
+working tree, not a clean checkout or installed wheel. No commit/push, provider, credential,
+deployment, release or actual operator-session operation was performed. No real key/grant
+was installed.
+
+**Established omission.** Joint accounting/pending-risk recovery retained broker replay
+guards without a feed quality/transport/quote-coverage reconstruction or exact tick-admission
+contract. Initial new acceptance collection failed on the missing feed-recovery module;
+the conservative restart block remained intact. This slice implements that component.
+
+**Implemented.** ADR-45 adds opt-in India/INR `PaperFeedCoordinator` around a new settlement
+coordinator, mapper and fresh quality/supervisor/pipeline instances. Bind actual quality,
+supervisor and execution-quote policies plus declared mapper type/provider/fingerprint.
+Mark ownership DIRTY before even feed-only evidence changes. Fsync typed raw input INTENT
+before mapping/assessment/execution and EFFECT before returning success. Include exact
+results, feed pre/post-state hashes, processing time and broker/settlement heads. Preserve
+quality identities/revisions/counts/feed gaps, transport events/sticky failures and quote
+coverage. Bind mapped quotes to exact frame hash/source/provider. Never infer book age
+from receipt freshness or promote a bar to an execution quote.
+
+Eligible canonical quotes pass the existing executable-book policy and signed durable
+broker/settlement path. Blocked feed eligibility never calls the broker; current STOP may
+still yield a recorded HALT even when market data is eligible. Readiness is not permission.
+Retain broker consumed content identities, packet aliases, book-time guards and counters.
+Bound feed storage to 16 MiB / 512 records (256 operations) / 1 MiB per record/header, with
+intent/effect capacity reserved before action. Require atomic replacement and directory
+fsync; observe history/state before each step and poison on failure/outside mutations.
+No reset, pruning, rollover, used-stream adoption or permission writer is introduced.
+
+Joint inspection holds one exclusive guard across fresh broker, lifecycle/portfolio and
+feed reconstruction. Require three external receipts and original sizing requests. Compare
+every mapper/quality/state result and monotonic cross-history anchor. Each eligible feed
+execution must span one exact matching broker TICK/time/fill or denial HALT; every broker
+TICK must have feed evidence. Refuse incomplete intents, foreign/regressed anchors, changed
+configuration/mapping and missing tick admissions. Return copied feed/replay diagnostics
+and the read-only accounting view, preserving pending risk and halts. Write no evidence,
+grant no lease and keep `execution_reopen_allowed=False`. Accounting inspection remains
+available separately when incomplete feed evidence refuses feed reconstruction.
+
+**Reproduced during new-component verification.** A rehashed result substituting JSON
+`false` for expected `0` passed ordinary Python equality. A new regression failed as
+expected; canonical typed configuration/result hashes now reject the substitution.
+Header capacity is enforced on reads as well as initialization. This was corrected before
+the final runs below; the earlier full pass preceded the additional regression/fix.
+
+Verification (unit/contract and synthetic integration, temporary TEST-ONLY keys):
+
+- Final `.venv/bin/python -m pytest -q`: **1,838 passed + 115 subtests**, **135.55 seconds**.
+  Final remediation suite: **531 passed**, **31.53 seconds**. Focused feed/reservation/
+  settlement/journal/authority/ownership: **230 passed**, **30.29 seconds**. New feed
+  module alone: **43 passed**, **8.58 seconds**. Full run includes existing pipeline E2E.
+- Five actual SIGKILL boundaries: after quality effect, mapped-frame effect, executable
+  intent, broker fill and feed execution effect. Two separate fresh inspector processes
+  per boundary reconstruct complete histories consistently or refuse uncertainty while
+  keeping accounting inspectable and normal ownership blocked. Check exact pending cash,
+  consumed approval use and duplicate packet diagnostics. Existing six settlement crash
+  boundaries also run in the focused/full suites.
+- Test duplicate/revised/late/invalid/nonfinite bars; disconnect/reconnect/sticky failure;
+  book versus receipt age; partial-fill STOP; duplicate/conflicting packet delivery; exact
+  raw-frame association; actual replay configuration/mapper changes; malformed/missing/
+  duplicate-field/symlink/FIFO/oversized storage; rehashed semantic/type mismatches; live
+  and anchored rollback; outside TICKs; before/after replacement failures; mandatory
+  directory fsync; capacity, clock boundaries and feed-only used-state restart refusal.
+- Import checker **0 violations**; `mypy domain shared` **45 files passed**. Scoped
+  `mypy --follow-imports=silent` on the four changed runtime modules **passed**; broader
+  existing typing debt remains open. Established frontend suites: **43 passed**, no
+  failures/skips. Five changed runtime/test files pass Ruff lint/format. Global debt:
+  **1,723 findings (1,592 E501)** and **85 format failures / 352 formatted**.
+  `git diff --check` passes. Python **3.14.6**.
+- No Python 3.12, clean-wheel, real-session, real power-loss or distributed-filesystem
+  qualification. No numeric/fee policy, historical artifact or import rule was weakened.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** Fresh feed/accounting/pending-risk inspection is
+implemented for this opt-in component. Actual strategy/risk/sizing/data artifact-to-signed-
+hash derivation, a current-authority startup/reconciliation gate and session reopening are
+still open. A caller-declared mapper fingerprint/clock is not independent artifact/time
+provenance. Trusted receipts/root/key/clock provisioning, coherent rollback, account/root
+mapping, stop-delivery failure handling, scheduling, storage throughput/capacity and complete
+runner qualification remain open. No operating lane or paid service is qualified.
+
+Next experiment: bind actual configuration artifacts to the signed authority and evaluate
+an explicit startup/reconciliation verdict against current STOP/expiry/revocation and all
+three recovered histories. Keep reopening blocked while defining that gate. Stop if changed
+configuration/current STOP permits new risk, replayed packets replenish liquidity, an
+approval/fill applies twice or incomplete recovery yields an execution capability. This
+slice ends here; the next slice needs its own acceptance checks and evidence record.
+
+Delivery: `/tmp/netos-remediation-3340be0-feed-20261202.zip`, a root-relative cumulative delta
+against the exact untagged commit above, including earlier untracked support and historical
+review inputs. Manifest records baseline and per-file hashes; `DELETIONS.txt` is empty.
+This checkout has no baseline tag. Design/API/trust limits: `paper-feed-recovery.md`.
+
+## 2 December 2026 — Phase 3 pending-risk reconstruction (F01/F16/F08)
+
+Started/finished at unchanged HEAD `3340be0d1ffd4cf8eaac47c2b931ffd8bc355c97`.
+Preserved prior uncommitted/untracked authority, ownership, journal, settlement and F13
+work plus historical review inputs. Checks cover this working tree, not a clean checkout
+or installed wheel. No commit/push, provider, credential, deployment, release or actual
+operator-session operation was performed. No real key/grant was installed.
+
+**Established omission.** Joint financial recovery exposed no reconstructed pending-risk
+inputs for the risk engine or whole-book sizer. Initial new acceptance collection failed
+on the missing reservation module; the existing restart block remained intact. This slice
+closes the pending-order portion of the previous next experiment. Feed-state recovery is
+explicitly deferred to the following bounded slice.
+
+**Implemented.** ADR-44 adds read-only `pending_reservations(...)` to the live settlement
+coordinator and recovered view. Derive remaining whole-share quantities from original
+requests, restored lifecycle fills and independently replayed broker statuses. Validate
+unique consumed approvals, exact request/order bindings, confirmed states and complete
+total/filled/remainder evidence. Preserve both journal heads and active halts. Reserve BUY
+cash/exposure across the whole book; SELL encumbers settled shares, supplies no unfilled
+proceeds and never nets BUY exposure. Cancel requests alone release nothing; confirmed
+terminal/absent outcomes may release their remainder.
+
+Require explicit positive finite Decimal marks, nonempty evidence IDs, aware UTC times
+and an explicit positive maximum age. Refuse missing/stale/future marks, over-encumbered
+shares and BUY notional above reconciled cash. Frozen results and copied sizing fields
+support the existing RiskContext/SizingInputs contracts. Use existing durable histories;
+add no independent mutable reservation ledger, write no checkpoint, clear no halt, issue
+no approval and keep `execution_reopen_allowed=False`. Live queries refuse outside broker
+changes; offline queries reflect the anchored joint-inspection snapshot. Mark failure
+does not poison valid accounting. See `paper-pending-reservations.md` for semantics/limits.
+
+Verification (unit/contract and synthetic integration, temporary TEST-ONLY keys):
+
+- `.venv/bin/python -m pytest -q`: **1,795 passed + 115 subtests**, **124.31 seconds**;
+  full run passed. `.venv/bin/python -m pytest -q tests/remediation`: **488 passed**,
+  **27.13 seconds**. Focused reservation/settlement: **75 passed**, **8.35 seconds**,
+  including **31 new reservation cases** and **44 existing settlement cases**.
+- Extend six real SIGKILL boundaries (approval intent, broker acceptance/fill, lifecycle
+  fill, portfolio checkpoint, application receipt): two separate fresh inspector processes
+  per boundary reconstruct exact pending quantities/notional, retain recovery halts and
+  keep ordinary ownership blocked. Test partial BUY/opposite SELL, multiple instruments,
+  cancel request/confirmed cancellation/STOP, freshness and invalid mark boundaries,
+  price-driven cash shortfall, inconsistent evidence, immutable queries and outside
+  broker changes. Restored inputs exercise the actual risk engine and sizer: removing a
+  BUY reservation changes the synthetic risk verdict and available cash quantity.
+- Import checker **0 violations**; `mypy domain shared` **45 files passed**; scoped
+  `mypy --follow-imports=silent` on the two changed runtime modules **passed**.
+  Existing broader typing debt remains open. Established frontend suites: **43 passed**,
+  no failures/skips. Four changed runtime/test files pass Ruff lint and format checks.
+  Global Ruff debt remains **1,723 findings (1,592 E501)**; format **85 need changes /
+  347 formatted**. `git diff --check` passes. Python **3.14.6**.
+- No Python 3.12, clean-wheel, real-session, real power-loss or distributed-filesystem
+  qualification. Marks remain externally supplied valuation evidence; timestamp/ID
+  validation does not independently prove provider validity, execution price or feed
+  readiness. Reservation cash is before future fees, matching existing sizing policy.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** Pending-reservation reconstruction is implemented;
+feed-quality/transport/consumed-event recovery, actual risk/sizing/feed config derivation
+and a current-authority reopening gate remain open. A successful accounting/reservation
+query is not current permission. Trusted receipts/key/clock/root provisioning, coherent
+rollback, account/root mapping, stop-delivery failure handling, scheduling and complete
+operational runner qualification remain open. No operating lane or paid service is qualified.
+
+Next experiment: persist/reconstruct feed-quality, transport and consumed-event identities
+with fresh instances, then reconcile them with broker replay guards and pending risk before
+designing reopening. Stop if replayed packets replenish liquidity, a pending BUY loses its
+reservation, a fill/approval applies twice, or incomplete feed evidence/current STOP permits
+new risk. This slice ends here; the next slice requires its own checks and evidence record.
+
+Delivery: `/tmp/netos-remediation-3340be0-pending-20261202.zip`, a root-relative cumulative
+delta against the exact untagged commit above, including earlier untracked support and
+historical review inputs. Manifest records baseline and per-file hashes; `DELETIONS.txt`
+is empty. This checkout has no baseline tag.
+
+## 2 December 2026 — Phase 3 joint lifecycle/portfolio reconstruction (F01/F16)
+
+Started/finished at unchanged HEAD `3340be0d1ffd4cf8eaac47c2b931ffd8bc355c97`.
+Preserved prior authority/ownership/journal/F13 work, untracked dependencies and historical
+inputs. Changes remain uncommitted; checks cover the working tree, not a clean checkout or
+installed wheel. No commit/push, provider, credential, deployment, release or actual operator
+session operation was performed. No real key/grant was installed.
+
+**Established omission.** Broker replay existed without a joint approval/lifecycle/
+portfolio reconstruction contract. Existing settlement tests retained the broker in memory.
+Initial new acceptance collection failed on missing `simulation.paper_settlement`; this
+was a component omission, not a bypass of the existing restart block.
+
+**Implemented.** `PaperSettlementCoordinator` (ADR-43) accepts a new unused durable broker,
+explicit expected risk-rule version and clock. Original requests and RiskDecision objects
+pass existing lifecycle approval checks; approval/key intent commits before the broker call.
+Persist lifecycle and portfolio snapshots together, hash-linked to the exact broker head
+and risk-rule version. Portfolio candidate financials and fill ledger commit before live
+adoption, so a lifecycle application receipt may legitimately lag. Require atomic replacement,
+file fsync and mandatory directory fsync; failure poisons the coordinator. Refuse existing
+state or outside broker mutations rather than silently adopting them live. Bound storage
+to 16 MiB / 512 state records / 1 MiB record; no pruning/reset/repair/rollover.
+
+Joint inspection holds one exclusive guard across both histories, requires external broker/
+settlement head receipts and original sizing requests, then restores fresh broker/lifecycle/
+portfolio instances. Validate canonical snapshots, consumed approval bindings, exact requests,
+fill identities and all six fee components, portfolio execution-order prefixes and backed
+application receipts. Look up uncertain submissions and replay evidence without resending;
+settle missing effects exactly once, preserving halts and refusing still-unresolved state.
+Finally compare cash, positions, cost basis and lifecycle state/quantity against the broker.
+Return copied read queries; write no source evidence, clear no halt, grant no lease and keep
+`execution_reopen_allowed=False`. See `paper-settlement-recovery.md` for APIs and limits.
+
+The standard broker fill query groups by order. New `execution_fills()` preserves actual
+buy/sell chronology, avoiding changed cost basis/realized P&L during settlement. Raw query
+semantics, numeric/fee/risk policies, calculators and historical artifacts remain intact.
+The leaf has no governance import or permission writer. An initial import check found one
+forbidden hash-helper dependency; strict local JSON encoding and shared hashing removed it
+without changing architecture rules.
+
+Verification (offline/synthetic, temporary TEST-ONLY keys):
+
+- `.venv/bin/python -m pytest -q`: **1,764 passed + 115 subtests**, **111.10 seconds**;
+  full run passed. `.venv/bin/python -m pytest -q tests/remediation`: **457 passed**,
+  **18.95 seconds**. Focused settlement/journal/authority/ownership: **156 passed**,
+  **14.31 seconds**, including **44 new settlement cases**.
+- Actual processes are SIGKILLed after approval intent, broker acceptance, broker fill,
+  lifecycle fill checkpoint, portfolio checkpoint and application receipt. Separate fresh
+  processes reconstruct each boundary twice, preserve approval use and keep restart blocked.
+  Other tests cover partial-fill STOP, approval reuse, chronological cost basis, foreign
+  orders/economics, missing originals/wrong risk version, query isolation, unchanged source
+  evidence, live/anchored rollback, malformed/symlink/FIFO/oversized storage, rehashed semantic
+  mismatches, capacity, pre/post-replacement failures and mandatory directory-fsync failure.
+- Import checker **0 violations**; `mypy domain shared` **45 files passed**. Scoped
+  `mypy --follow-imports=silent` on `simulation/paper_settlement.py` and the durable adapter:
+  **2 changed runtime modules passed**. Existing broader typing debt remains open.
+  Established frontend Node suites: **43 passed**, no failures/skips.
+- Three changed runtime/test files pass Ruff lint/format. Global debt: **1,723 findings
+  (1,592 E501)**; format **85 need changes / 344 formatted**. `git diff --check` passes.
+  Python **3.14.6**. No Python 3.12, clean-wheel, real-session, real power-loss or
+  distributed-filesystem qualification.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** Joint accounting reconstruction is implemented;
+session resumption and a complete governed runner are not. Actual risk/sizing/feed config
+derivation, feed-quality/event-state recovery and pending-risk reconciliation remain open.
+Historical approvals/receipts are not current permission. Trusted head/key/clock/root
+provisioning, account/root mapping, stop-delivery failure handling, scheduling and production
+capacity remain open. Stale external receipts plus coherent rollback remain undetectable.
+Exhaustion/failure blocks cleanup mutations too. No operating lane or paid service is qualified.
+
+Next experiment: persist/reconstruct feed-quality and consumed-event identities, and rebuild
+pending exposure from restored lifecycle orders. Reconcile those before designing an explicit
+current-authority reopening gate. Stop if quotes replenish replayed liquidity, pending buys
+lose reservations, an approval/fill applies twice, or incomplete recovery/current STOP permits
+new risk.
+
+Delivery: `/tmp/netos-remediation-3340be0-settlement-20261202.zip`, a root-relative cumulative
+delta against the exact untagged commit above, including prior untracked support and historical
+review inputs. Manifest records baseline and per-file hashes; `DELETIONS.txt` is empty.
+This checkout has no baseline tag.
+
+## 2 December 2026 — Phase 3 durable paper actions and offline reconstruction (F01/F16)
+
+Started/finished at unchanged HEAD `3340be0d1ffd4cf8eaac47c2b931ffd8bc355c97`.
+Prior authority/ownership/F13 work, untracked dependencies and historical audit inputs
+are preserved. Changes remain uncommitted; verification covers this working tree.
+No commit/push, provider, credential, deployment, release or actual operator-session
+operation was performed. No real key/grant was installed.
+
+**Established omission.** The restart marker correctly blocked potentially used sessions,
+but no broker execution journal/reconstruction contract existed. Initial acceptance
+collection failed on missing `durable_paper`; this was a missing component, not a newly
+reproduced bypass. The first combined run then found one missing recovery-view identity
+attribute, which was fixed before the expanded acceptance and full runs below.
+
+**Implemented.** Opt-in `DurablePaperBroker` (ADR-42) composes existing signed controls
+and exclusive ownership with an execution-step hook. Fsync hash-linked INTENT before
+each outer placement/retry, tick, heartbeat, cancellation or denial cleanup; fsync EFFECT
+before acknowledging success. Record exact typed inputs/results, pre/post broker state,
+actual config identity, authority receipts and accumulated order/fill admission evidence.
+Nested clock/cancel calls share the outer action. The durable config binds
+`durable-governed-paper-v1` and `paper-intent-effect-journal-v1`; old in-memory grants do
+not silently authorize it. Raw simulators and `GovernedPaperBroker` remain distinct
+in-memory components. Their numeric/fee/quote policies and historical artifacts are intact.
+
+Journal initialization takes the canonical ledger lock, requires FRESH and no existing
+stream. Execution construction cannot repair missing or adopt used evidence. Bound reads
+and writes (16 MiB / 2,048 records / 1 MiB record), reserve effect capacity, check exact
+observed history, and require atomic replacement/file fsync/mandatory directory fsync.
+No pruning/reset/repair exists. Failed actions or writes poison future mutations.
+`ExecutionDurabilityError` does not claim no order exists; post-action failure preserves
+uncertain outcomes and readable reports. Undeclared fault mutation hooks are disabled.
+
+`inspect_paper_recovery` excludes live owners, requires an external journal-head receipt,
+and rejects broken identity/chain, required-head rollback and unmatched intents. Replay
+complete pairs into a new raw engine, compare every result/state and derived admission
+set, then reconcile ledger accounting from fills. Exact state includes order bindings,
+acceptance time, lifecycle transitions, cumulative costs, quote replay guards and book
+clocks. Return only copied read queries and a state hash. It does not reset ownership,
+return an execution capability or authorize restarting. See `paper-execution-journal.md`.
+
+Verification (offline, synthetic ledgers and TEST-ONLY keys):
+
+- `.venv/bin/python -m pytest -q`: **1,720 passed + 115 subtests**, **109.15 seconds**;
+  the full run passed. `.venv/bin/python -m pytest -q tests/remediation`: **413 passed**.
+  Focused journal/authority/ownership suite: **112 passed**, **11.62 seconds**, including
+  **39 new journal cases**, existing 45 authority cases and 28 ownership cases.
+- Real child processes are SIGKILLed before intent persistence, after intent, after state
+  mutation and after effect persistence; a separate fresh inspector reconstructs complete
+  evidence or refuses uncertain state. All four leave ordinary execution restart blocked.
+  Checks also cover stop after a partial fill, cancellation/expiry, exact retry/conflict,
+  duplicate quotes, cumulative intraday brokerage cap, active-owner exclusion, config
+  mismatch, missing/corrupt/oversized/duplicate/symlink/FIFO evidence, anchored tail rollback,
+  rehashed impossible effects, record/byte exhaustion, pre/post-replace write failures,
+  mandatory directory-fsync failure and unserializable post-action effects.
+- Import checker: **0 violations**. `mypy domain shared`: **45 files passed**.
+  `mypy --follow-imports=silent` on authority, ownership, governed/durable adapters and
+  journal: **5 runtime files passed**. This scoped check does not close the previously
+  reported seven existing errors in unchanged dependencies. Frontend Node suites:
+  **43 passed**, no failures/skips.
+- Five runtime/test files changed in this batch pass Ruff lint/format. Global debt remains
+  **1,723 Ruff findings (1,592 E501)** and **85 files needing formatting / 342 formatted**.
+  `git diff --check` passes. Python **3.14.6**. No Python 3.12, clean-wheel, real-session,
+  real power-loss or distributed-filesystem qualification was performed.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** This completes durable broker-action evidence
+and read-only reconstruction, not joint lifecycle/portfolio/feed recovery or reopening.
+Historical admission receipts are reconstructed from recorded runtime permits; inspection
+does not independently reverify their past signatures or grant current permission.
+Coherent rollback with a stale external receipt remains undetectable. Trusted root/key/
+clock/head provisioning, global account/root mapping, stop-delivery failure handling,
+independent scheduling and full runtime composition remain open. Capacity/failure blocks
+cleanup mutations too, while reports stay readable. No operational lane or paid service
+is qualified.
+
+Next experiment: fresh-process lifecycle/approval and portfolio/settlement reconstruction
+against these broker reports, including a crash between broker fill and portfolio booking.
+Then reconcile pending risk and feed-quality/event identities before any reopening path.
+Stop if a fill/quote replay duplicates a financial effect, an approval can be consumed
+again, or incomplete/mismatched recovery evidence permits new risk.
+
+Delivery: `/tmp/netos-remediation-3340be0-journal-20261202.zip`, a root-relative cumulative
+working-tree delta against the exact untagged commit above. Includes prior untracked
+authority/ownership/F13 support and historical review inputs. `DELETIONS.txt` is empty;
+manifest records baseline and per-file hashes. No baseline tag exists in this checkout.
+
+## 1 December 2026 — Phase 3 exclusive session ownership and restart refusal (F01/F16)
+
+Started and finished at HEAD `3340be0d1ffd4cf8eaac47c2b931ffd8bc355c97`.
+Preserved prior authority/F13 work and historical audit inputs, including untracked
+runtime dependencies. Changes remain uncommitted. No commit/push, provider, credential,
+deployment, release or actual operator-session operation was performed. Verification
+covers this working tree, not a clean HEAD or installed wheel.
+
+**Reproduced.** Two governed brokers could submit under the same valid signed session.
+A fresh empty broker could also submit after another instance's partial fill. Both
+initial public-boundary regressions failed before the ownership gate was implemented.
+The second initial case used another instance; expanded tests now cover actual process
+death and fresh-process refusal, including death after a partial fill.
+
+**Implemented.** `PaperSessionLease` (ADR-41) holds a nonblocking exclusive POSIX lock
+for the owner's lifetime in one operator-configured canonical ledger root. One matching
+broker/process/execution thread may bind a lease. Directory aliases cannot evade that
+root's lock. Forked children cannot execute or unlock the parent's ownership; another
+thread cannot execute or close it. Released/missing/mismatched leases deny broker action.
+
+Explicit initialization creates `FRESH` evidence only when none exists. Acquisition never
+initializes or repairs storage; it durably writes `OPEN`. Before any possible broker
+mutation, including quote consumption, time advancement, cancellation and rejected/retry
+attempts, write `DIRTY` using atomic replacement and mandatory directory fsync. A write
+failure poisons ownership before action. Each admission checks marker identity/content,
+revision and lock/root inode. Bound reads reject corrupt/duplicate/symlink/nonregular
+markers. A used orderly close writes `RECOVERY_REQUIRED`; only an unused orderly owner
+may return to `FRESH`. Crash releases the lock but preserves the recovery barrier.
+There is no reset/recovery API that can silently bless an empty broker.
+
+The governed model is now `signed-private-paper-session-v2`, binding
+`exclusive-paper-session-v1` into configuration/assumptions identity. Old v1 grants do
+not silently authorize v2. Existing fee/risk/quote/expiry numeric policies, raw research
+adapters and historical artifacts remain unchanged. Authority unit tests intentionally
+use separate synthetic ledger roots; ownership tests share a canonical root. Construction
+without a lease remains possible for inspection, but grants no action permission.
+See `paper-session-ownership.md` for APIs, state transitions and trust limits.
+
+Verification (offline, synthetic ledgers and TEST-ONLY signing keys):
+
+- `.venv/bin/python -m pytest -q`: **1,681 passed + 115 subtests**, **105.72 seconds**;
+  the full run passed. `.venv/bin/python -m pytest -q tests/remediation`: **374 passed**,
+  **7.90 seconds**. Focused ownership/authority tests: **73 passed**, including **28 new
+  ownership cases** and the existing 45 authority cases.
+- Real subprocesses test concurrent valid-grant refusal and SIGKILL both before an action
+  and after a partial fill. A real fork tests inherited-capability refusal without unlocking
+  the parent. Additional checks cover threads, clean unused release, used close, new grant
+  over dirty state, identity mismatch, missing/corrupt/rolled-back markers, file replacement,
+  symlink/FIFO rejection, disk-write failure and mandatory directory-fsync failure.
+- Import checker: **0 violations**. `mypy domain shared`: **45 files passed**.
+  `mypy --follow-imports=silent` on authority, ownership and governed adapter: **3 files
+  passed**. This is scoped typing; the prior unrestricted extended check's seven existing
+  dependency errors remain open. Established frontend Node suites: **43 passed**.
+- The four ownership/authority runtime/test files changed in this batch pass Ruff
+  lint/format. Global Ruff remains **1,723 findings (1,592 E501)**; global format check
+  remains **85 need changes / 338 formatted**. `git diff --check` passes.
+  Python **3.14.6**; no Python 3.12, clean-wheel, real-provider/session, real power-loss
+  or distributed-filesystem qualification.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** This implements ownership per trusted configured
+root and conservative restart refusal, not broker/portfolio/feed reconstruction. A global
+account-to-ledger registry, OS isolation and protection against coherent filesystem rewrite
+are not supplied. Orders, consumed quotes, fee accumulators, fills, lifecycle/portfolio
+and admission evidence still need recoverable journals and reconciliation. Trusted
+clock/key/control-head provisioning, failed-STOP delivery handling, independent scheduling
+and complete runtime composition remain open. No operational paper lane or paid service
+is qualified; no actual operator key/grant was installed.
+
+Next experiment: durable execution-intent/effect journals and fresh-process reconstruction
+and reconciliation before reopening. Preserve exact order bindings, consumed event/fill
+identities and cumulative fee state across the crash boundary. Stop if a replayed fill/quote
+duplicates a financial effect or missing/corrupt recovery evidence permits new risk.
+
+Delivery: `/tmp/netos-remediation-3340be0-ownership-20261201.zip` is a root-relative
+cumulative working-tree delta against the exact untagged starting commit above. It includes
+earlier untracked authority/F13 runtime support and historical review inputs.
+`DELETIONS.txt` is empty; the manifest identifies the baseline and per-file hashes.
+
+## 1 December 2026 — Phase 3 signed operator authority/stop component (F01/F16)
+
+Started at HEAD `3340be0`. Commits for prior work became visible since the previous
+batch, but its commit messages do not fully describe the current contents. The earlier
+F13 cost-doc edit, booking helper, F04/F13 regressions and historical review inputs were
+still uncommitted/untracked and are preserved. This batch makes no commit/push, provider,
+credential, deployment or release operation. Verification covers the working tree, not a
+clean checkout; the untracked F13 booking helper remains necessary for tracked broker imports.
+
+**Established omission.** Governance was still empty. The initial acceptance-test run
+failed collection with a missing `governance.config.paper_authority` module. This was a
+missing component, not a newly reproduced defect in the raw research adapter. Three
+initial cases then passed; the expanded suite contains **45** acceptance tests.
+
+**Implemented.** Add explicit `GovernedPaperBroker` plus read-only `PaperSessionAuthority`
+(ADR-40). A supplied/pinned RSA public key verifies SHA256/PKCS#1 signed, sequenced and
+hash-linked AUTHORIZE/STOP/REVOKE commands. No private key, default operator/grant/limit,
+ambient clock or signing API is installed. Grants bind private INR paper mode, exact
+session/authorization IDs, instruments, explicit whole-order quantity cap, config hashes
+and validity. The broker hash covers its real config and actual cost schedule contents,
+not just a caller-selected version string. Non-broker hashes remain composition inputs.
+
+Every placement (including exact retry) and tick rechecks current controls and processing
+clock. A preflight is available but caches no permission. Shared permission/action locks
+serialize against exclusive operator appends. Observed stop/revocation/expiry/bad controls
+cancel resting remainders on the next trusted-time call; queries, cancellations, original
+fill settlement and reconciliation remain available. Order/fill admission records bind the
+exact signed head, grant/session, key fingerprint, clock and broker hash. Failures after
+acceptance retain uncertain-outcome semantics, instead of asserting that no order exists.
+
+Operator history uses locked atomic JSON replacement; readers cannot initialize/repair
+it. Bound history to 256 commands/1 MiB, with a final slot and 8 KiB reserved for stopping.
+No automatic pruning/reset is allowed. Restart requires an operator-retained minimum-head
+receipt; readers also remember observed heads. A fresh subprocess proves a signed stop
+blocks submission, and a required stop head detects a truncated tail. Full schemas and
+trust/recovery limits are in `governed-paper-authority.md`.
+
+Verification (synthetic/offline; only temporary TEST-ONLY signing keys):
+
+- `.venv/bin/python -m pytest -q`: **1,653 passed + 115 subtests**, 125.62 seconds;
+  first full run for this batch passed.
+- `.venv/bin/python -m pytest -q tests/remediation`: **346 passed**, including **45**
+  authority cases. Coverage includes missing/expired/revoked/mismatched authorization,
+  clock mismatch/rollback, altered signatures/history, current-head rollback detection,
+  private-mode/quantity limits, changed actual fee rates, capacity reserved for a stop,
+  writer/permission lock exclusion, fresh-process stop, pre-stop fill settlement exactly
+  once, admission evidence and ambiguous post-acceptance I/O errors. The earlier focused
+  authority/fee/expiry/idempotency/paper check passed **180 tests** before the last two
+  authority cases and final admission-evidence refinements; final full-suite counts above
+  cover the completed tree.
+- Import checker: **0 violations**. `mypy domain shared`: **45 files passed**.
+  `mypy --follow-imports=silent` on the two new runtime modules: **2 files passed**.
+  An unrestricted extended mypy invocation surfaced **7 existing errors** in unchanged
+  `broker/quote_policy.py` and `broker/adapters/paper_internal.py`; broader typing remains
+  open. Established frontend Node suites: **43 passed**, no failures/skips.
+- All three new files pass Ruff lint/format. No introduced modified-file Ruff diagnostics
+  against starting HEAD. Global Ruff still fails: **1,723 findings (1,592 E501)**; global
+  formatting **85 need changes / 334 formatted**. `git diff --check` passes.
+  Python **3.14.6**; no Python 3.12, clean-wheel, real-provider/session or operational
+  key/clock/privilege qualification.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** This is an explicit local execution boundary,
+not the complete feed/strategy/risk/sizing/settlement runner. Raw research adapters retain
+their original API. Shared control locks are not exclusive trading-session ownership.
+Broker orders, consumed quotes, fills/fees, portfolio and admission evidence remain in
+memory and are not restored by the fresh-process STOP test. A stale external head plus
+coherent history rollback is not detectable. A failed STOP write raises without acknowledgment
+and leaves the previous committed grant on disk; reliable stop delivery/failure handling
+is still an operational gate. Private-key/OS isolation, trusted clock/head distribution,
+real config derivation, independent heartbeat scheduling and full durable recovery remain open.
+No operational paper session or paid service is qualified.
+
+Next experiment: exclusive session ownership and recovery preflight. A second process
+must refuse the same paper session even with a valid grant. After the owner dies, new risk
+must remain blocked until durable execution/portfolio state and consumed event identities
+are recovered and reconciled. Stop if both processes can place orders, unknown state permits
+restart, or a replayed fill/quote duplicates a financial effect. Keep governance/stop and
+settlement paths distinct during that work.
+
+Delivery: `/tmp/netos-remediation-3340be0-authority-20261201.zip` is a root-relative
+cumulative working-tree delta against exact starting commit `3340be0`. This checkout has
+no baseline tag; the manifest identifies the untagged commit explicitly. It includes the
+prior untracked F13 helper/tests and historical review inputs. `DELETIONS.txt` is empty.
+
 ## 1 December 2026 — Phase 2 cumulative order-fee booking (F13)
 
 Started at HEAD `8471928` with the earlier F04/F09 regressions and F09 working

@@ -218,6 +218,25 @@ class UpstoxV3Mapper:
         self._earliest, self._skew = earliest_plausible, max_future_skew
         self._session = SessionPhase.UNKNOWN  # last NSE_EQ status seen on THIS mapper instance (stateful by design)
 
+    def configuration_payload(self) -> dict:
+        """Constructor configuration only; clocks and evolving session state are separate."""
+        return {
+            "schema": "upstox-v3-mapper-configuration-v1",
+            "provider_id": self.provider_id,
+            "instruments": {
+                key: {"canonical_id": value.canonical_id, "venue": value.venue}
+                for key, value in sorted(self._inst.items())
+            },
+            "provenance": self._prov.value,
+            "lane": self._lane.value,
+            "currency": self._cur,
+            "timestamp_unit": self._unit,
+            "feed_entitlement": self._ent,
+            "earliest_plausible": self._earliest.isoformat(),
+            "max_future_skew_microseconds": (self._skew.days * 86400 + self._skew.seconds) * 1000000
+            + self._skew.microseconds,
+        }
+
     def map_frame(self, frame: FeedFrame) -> MapResult:
         res = MapResult()
         sha = hashlib.sha256(frame.payload).hexdigest()

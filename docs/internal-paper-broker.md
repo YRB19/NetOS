@@ -1,4 +1,12 @@
 # Indian internal paper broker (Slice 13C)
+
+The raw adapter below remains a simulation component. Phase 3 now has a separate,
+explicit `GovernedPaperBroker` with signed operator authorization, expiry/revocation/stop
+checks and admission evidence. See [the authority contract](governed-paper-authority.md).
+It now requires exclusive ownership of the configured ledger root and blocks empty restart
+after possible state changes (ADR-41); see [the ownership contract](paper-session-ownership.md).
+The complete governed runner and broker/portfolio/feed recovery remain open.
+
 `risk_execution/broker/adapters/paper_internal.py` - virtual INR, no network, no credentials, no clock, no randomness. Extends `SimulatedBrokerAdapter`
 (same lifecycle, idempotency, cancel/reject rules) and replaces only the fill engine (ticks instead of next-bar-open). The bar-open `advance()` is disabled.
 Pipeline: 13B `QuoteObservation` -> `simulation/multi_market/paper_feed.quote_to_tick` -> `InternalPaperBroker.on_tick`.
@@ -158,3 +166,20 @@ per-fill and delivery-debit charges need separate qualified policies; contract-n
 has not been verified. Historical calculators, schedules and artifacts are preserved.
 `verify_ledger()` still checks accounting from booked reports, not an independent tariff.
 The fee state is in memory and needs durable restoration with the rest of the broker.
+
+## Opt-in durable component — 2 December 2026 (ADR-42)
+
+`DurablePaperBroker` adds signed configuration identity, mandatory ownership and fsynced
+intent/effect records. Offline replay reconstructs exact broker state, including cumulative
+fees and consumed quotes, but returns read-only queries and keeps restart blocked. The raw
+`InternalPaperBroker` and in-memory `GovernedPaperBroker` retain their API and do not become
+durable implicitly. Lifecycle/portfolio/feed recovery and reconciliation must precede any
+reopening path. See `paper-execution-journal.md` for composition, limits and crash tests.
+
+## Joint accounting recovery — 2 December 2026 (ADR-43)
+
+An opt-in settlement coordinator now checkpoints lifecycle and portfolio state together,
+linked to durable broker heads. Offline joint inspection rebuilds all three and verifies
+consumed approvals and exact financial effects, preserving actual cross-order execution
+chronology. It writes no recovery verdict into the ownership marker and cannot reopen a
+session. Feed/pending-risk recovery remains open; see `paper-settlement-recovery.md`.

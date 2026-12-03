@@ -19,6 +19,16 @@ prevented from happening.
 - `models.py` — `CostInputs`, `CostEstimate`, `TransactionSide`, `TradeType`
 - `schedule.py` — `IndiaEquityCostSchedule`, `ScheduleRegistry`, `default_registry()`
 - `calculator.py` — `CostModel.estimate()`
+- `booking.py` — incremental cumulative-order booking policy for the simulation brokers
+
+The calculator's historical single-transaction outputs remain unchanged. Since ADR-39,
+the bar and tick simulation brokers declare `india-order-cumulative-components-v1`:
+evaluate the exact cumulative executed turnover of an order and book only the increase
+in each rounded component. Brokerage and all five other components use order scope in
+this simulation policy. Equal executed turnover has equal cumulative fees regardless of
+fill fragmentation. Reported fill charges are increments, so recomputing each isolated
+fill with `estimate()` is not a valid fee-contract check. This convention does not model
+daily/per-security or delivery-debit charges or verify a production broker's rounding.
 
 It has **no** dependency on broker, intelligence, or research code, and no
 network/clock/randomness dependence. This is enforced both structurally

@@ -1,8 +1,8 @@
 # NetOS Roadmap — Slice 7 Onward
 
-**Revision:** Phase 2 cumulative order-fee booking, 1 December 2026
+**Revision:** Phase 3 captured-observation features and decision traces, 3 December 2026
 **Document type:** Implementation roadmap and acceptance contract  
-**Status:** 13A/13B qualification incomplete; 13C prototype committed and under review; holdout work committed; timestamp, reservation, quote, global expiry, request binding and cumulative order-fee components implemented. Production fee qualification, independent scheduling, real clock semantics, thresholds, timing trust and remaining execution/governance gates open. No operational lane or paid-service release.
+**Status:** 13A/13B qualification incomplete; 13C prototype under review; signed authority, exclusive ownership, durable accounting/feed recovery and current-authority startup inspection are implemented. Opt-in fresh composition, bounded dispatch and independent STOP/expiry heartbeat are implemented. Signed dispatch/feature policy, observed risk memory, physical gates and complete captured-observation decision traces support read-only reconstruction. Trusted clock/provider/history qualification, external supervision, used-session reopening, account/root mapping and operational qualification remain open. Reconciliation grants no execution permission. See `docs/remediation-progress.md` and ADR-50. No operational lane or paid-service release.
 **Scope:** Slice 7 through the eventual bounded-autonomy operating model  
 **Use:** A durable specification for implementing one slice at a time with Claude Code or another engineering agent
 
