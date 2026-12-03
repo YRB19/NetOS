@@ -12,6 +12,22 @@ unsigned bounds or absent durable risk/physical receipts describe ADR-48's histo
 boundary; they are superseded by ADR-49. Clock provisioning/attestation and complete feature/
 decision provenance remain open. Snapshot/status now also report risk evidence metadata.
 
+## ADR-52 follow-up — OS elapsed time and process fault qualification
+
+Current signed dispatch policy is `paper-dispatch-policy-v2`, binding stdlib `time.monotonic`
+and changed source. Owner gates enforce OS elapsed time through initial clock I/O, permission/
+market checks, receipt buffering and final evidence acknowledgment. Watchdog action/heartbeat
+ages and probe budgets also use OS time, so frozen injected clocks cannot hide a suspended
+process or renew stale heartbeat permission. V2 receipts add three independently verified
+local OS samples. Old policy/artifacts are not silently upgraded, re-signed or reopened.
+
+Independent synthetic parent/child tests exercise kernel-confirmed SIGSTOP/SIGCONT/SIGKILL,
+actual account/ledger exclusion, committed versus blocked STOP writers, delayed intent/
+effect/control/cost boundaries and read-only recovery. This is not a production supervisor
+or OS/clock attestation. See `paper-process-supervision.md` and remediation progress. The
+ADR-48 descriptions below of caller/watchdog-only real wait protection describe the older
+contract; ADR-52 supplies owner-side and idle-heartbeat OS bounds.
+
 ## Ownership and public entry points
 
 Provision an unused initialized session root, exact identity, signed authority and actual
