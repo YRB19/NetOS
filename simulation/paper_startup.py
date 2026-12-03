@@ -30,7 +30,7 @@ from simulation.multi_market.paper_feed import quote_to_tick
 from simulation.paper_feed_journal import FeedRecoveryError, FeedStateError, encode
 from simulation.paper_feed_recovery import _configuration, recover_feed_from_locked_broker
 from simulation.paper_reservations import ReservationError
-from simulation.paper_settlement import SettlementError, digest
+from simulation.paper_settlement import PaperSettlementCoordinator, SettlementError, digest
 
 POLICY = "paper-startup-reconciliation-v1"
 REMAINING_GATES = (
@@ -109,6 +109,8 @@ def bind_paper_configuration(
                     FeedSupervisor,
                     FeedPipeline,
                     quote_to_tick,
+                    PaperSettlementCoordinator,
+                    DurablePaperBroker,
                 )
             ],
         },

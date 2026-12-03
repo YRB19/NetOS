@@ -4,6 +4,7 @@ import math
 from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import timedelta
+from pathlib import Path
 from queue import Empty, Full, Queue
 from threading import TIMEOUT_MAX, Event, Lock, Thread, current_thread, local
 from time import monotonic as system_monotonic
@@ -19,6 +20,7 @@ from shared.versioning.runtime_artifact import source_fingerprint
 from simulation.fresh_paper_session import FreshPaperSession
 from simulation.paper_risk_journal import RiskJournal
 from simulation.paper_startup import bind_paper_configuration
+from simulation.paper_supervision import SupervisedChannel, SupervisionError, validate_policy
 
 
 class DispatchBlocked(RuntimeError):
@@ -37,11 +39,11 @@ def _seconds(value):
     return seconds
 
 
-def dispatcher_policy(action_timeout, heartbeat_interval):
+def dispatcher_policy(action_timeout, heartbeat_interval, *, supervision_policy=None):
     timeout, interval = _seconds(action_timeout), _seconds(heartbeat_interval)
     if interval >= timeout:
         raise ValueError("heartbeat interval must be below the action timeout")
-    return {
+    result = {
         "policy": "paper-dispatch-policy-v2",
         "system_clock": "time.monotonic",
         "action_timeout_us": action_timeout // timedelta(microseconds=1),
@@ -50,6 +52,16 @@ def dispatcher_policy(action_timeout, heartbeat_interval):
         "risk_memory_implementation": source_fingerprint(RiskJournal),
         "session_implementation": source_fingerprint(FreshPaperSession),
     }
+
+    if supervision_policy is not None:
+        supervised = validate_policy(supervision_policy)
+        if not (
+            interval < supervised["progress_timeout_us"] / 1000000 <= timeout
+            and supervised["response_timeout_us"] / 1000000 < timeout
+        ):
+            raise ValueError("supervision bounds must fit the dispatcher action budget")
+        result.update(policy="paper-dispatch-policy-v3", supervision=supervised)
+    return result
 
 
 class _SampledClock:
@@ -61,6 +73,7 @@ class _SampledClock:
         self.active = None
         self.market_check = None
         self.receipt_sink = None
+        self.supervision_receipt = None
 
     def read(self):
         with self.lock:
@@ -159,6 +172,11 @@ class _SampledClock:
                         "completed_system_monotonic": float(completed_system).hex(),
                         "instrument_id": instrument_id,
                         "window": window_payload,
+                        **(
+                            {"supervision": self.supervision_receipt()}
+                            if self.supervision_receipt is not None
+                            else {}
+                        ),
                     },
                 )
             # The receipt sink is bounded by policy, but may still be descheduled.
@@ -190,15 +208,35 @@ class PaperDispatcher:
         action_timeout,
         heartbeat_interval,
         account_minimum_head=None,
+        supervision=None,
         **components,
     ):
         self._timeout, self._interval = _seconds(action_timeout), _seconds(heartbeat_interval)
         if self._interval >= self._timeout:
             raise ValueError("heartbeat interval must be below the action timeout")
-        self._dispatch_policy = dispatcher_policy(action_timeout, heartbeat_interval)
+        if supervision is not None and type(supervision) is not SupervisedChannel:
+            raise ValueError("concrete inherited supervision capability required")
+        self._supervision = supervision
+        self._dispatch_policy = dispatcher_policy(
+            action_timeout,
+            heartbeat_interval,
+            supervision_policy=supervision.policy if supervision is not None else None,
+        )
         if components.get("dispatch_policy", self._dispatch_policy) != self._dispatch_policy:
             raise ValueError("dispatch policy differs from actual dispatcher bounds")
         components = {**components, "dispatch_policy": self._dispatch_policy}
+        if supervision is not None:
+            receipt_root = Path(supervision.policy["receipt_root"])
+            protected_roots = [Path(root).resolve(), authority._store.root.resolve()]
+            if components.get("account_policy") is not None:
+                protected_roots.append(components["account_policy"].registry_root)
+            if any(
+                receipt_root.is_relative_to(p) or p.is_relative_to(receipt_root)
+                for p in protected_roots
+            ):
+                raise ValueError(
+                    "supervision receipts must be separate from execution/control roots"
+                )
         self._config, self._model, self._authority = config, model, authority
         self._root, self._identity, self._components = root, identity, components
         self._account_minimum, self._account = account_minimum_head, None
@@ -220,6 +258,9 @@ class PaperDispatcher:
             self._fence,
             self._fenced.is_set,
         )
+        if supervision is not None:
+            supervision.claim(identity, clock=self._clock)
+            self._clock.supervision_receipt = lambda: dict(self._probe_views.supervision_ack)
         self._worker = Thread(target=self._work, name="paper-owner", daemon=True)
         self._worker.start()
         if not self._ready.wait(self._timeout):
@@ -241,7 +282,13 @@ class PaperDispatcher:
 
     def _probe(self, now):
         if (
-            dispatcher_policy(timedelta(seconds=self._timeout), timedelta(seconds=self._interval))
+            dispatcher_policy(
+                timedelta(seconds=self._timeout),
+                timedelta(seconds=self._interval),
+                supervision_policy=(
+                    self._supervision.policy if self._supervision is not None else None
+                ),
+            )
             != self._dispatch_policy
         ):
             raise DispatchBlocked("DISPATCH_POLICY_CHANGED")
@@ -269,11 +316,21 @@ class PaperDispatcher:
             last_system is not None and system_monotonic() - last_system >= self._timeout
         ):
             raise DispatchBlocked("HEARTBEAT_OVERDUE")
+        if self._supervision is not None:
+            self._probe_views.supervision_ack = self._supervision.exchange(
+                "CHECK" if current_thread() is self._worker else "IDLE"
+            )
         return self._probe(now)
 
     def _watch(self):
         while not self._stop.wait(self._interval):
             self.pulse(wait=False)
+            if self._supervision is not None and self._fenced.is_set():
+                try:
+                    self._supervision.exchange("DENY")
+                except SupervisionError:
+                    pass
+                return
 
     def pulse(self, *, wait=True):
         """Read controls/time independently; only the owner worker may reconcile."""
@@ -340,6 +397,8 @@ class PaperDispatcher:
                 self._cancel_error = type(exc).__name__
 
     def _record(self, action, now, operation, *, safety=False):
+        if not safety and self._supervision is not None:
+            self._supervision.exchange("BEGIN")
         if safety and self._risk.failed:
             return operation()
         account = self._account
@@ -370,7 +429,10 @@ class PaperDispatcher:
                 # but do not acknowledge success after the action/authority expires.
                 try:
                     self._clock.check_dispatch(record_receipt=False)
-                except DispatchBlocked as exc:
+                    if self._supervision is not None:
+                        self._supervision.exchange("END")
+                        self._clock.check_dispatch(record_receipt=False)
+                except (DispatchBlocked, SupervisionError) as exc:
                     # Admission refusals default to no possible outcome. This
                     # check follows committed action effects, so preserve doubt.
                     raise DispatchBlocked(exc.code, outcome_may_exist=True) from exc
@@ -474,6 +536,8 @@ class PaperDispatcher:
             self._boot_error = exc
             self._fence("WRITER_FAILED")
         finally:
+            if self._supervision is not None:
+                self._supervision.close()
             self._ready.set()
 
     def _request(self, action, args):
@@ -520,6 +584,7 @@ class PaperDispatcher:
     def status(self):
         with self._state:
             return {
+                "supervision_bound": self._supervision is not None,
                 "fenced": self._fenced.is_set(),
                 "reason": self._reason,
                 "active": self._active,

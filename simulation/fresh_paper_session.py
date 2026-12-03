@@ -25,6 +25,7 @@ from simulation.paper_features import trace_encode
 from simulation.paper_feed_recovery import PaperFeedCoordinator, _reference_marks
 from simulation.paper_settlement import PaperSettlementCoordinator
 from simulation.paper_startup import StartupCheckFailure, _check_pending, bind_paper_configuration
+from simulation.paper_supervision import SupervisionError, require_supervised_clock
 
 
 class PaperSessionBlocked(RuntimeError):
@@ -62,6 +63,7 @@ class FreshPaperSession:
         self._config, self._model = config, model
         self._authority, self._lease, self._clock = authority, lease, clock
         self._account_lease = account_lease
+        self._require_supervision(dispatch_policy)
         require_account_owner(account_policy, account_lease, lease.root, lease.identity)
         self._components = dict(
             strategy=strategy,
@@ -102,6 +104,12 @@ class FreshPaperSession:
             max_silence=max_silence,
         )
 
+    def _require_supervision(self, policy):
+        try:
+            require_supervised_clock(policy, self._clock, self._lease.identity)
+        except SupervisionError as exc:
+            raise PaperSessionBlocked("SUPERVISION_CAPABILITY_REQUIRED") from exc
+
     def _now(self):
         now = self._clock()
         _utc("session processing time", now)
@@ -112,6 +120,7 @@ class FreshPaperSession:
 
     @contextmanager
     def _permission(self, *, cycle_time=None):
+        self._require_supervision(self._components["dispatch_policy"])
         require_account_owner(
             self._components["account_policy"],
             self._account_lease,
