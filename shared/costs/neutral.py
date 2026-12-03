@@ -10,10 +10,12 @@ This module wraps the existing, unchanged India calculator: the neutral total MU
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from decimal import Decimal
 from enum import Enum
 from typing import Protocol
+
+from shared.versioning.content_hash import hash_json_stable
 
 from .calculator import CostModel
 from .models import CostEstimate, CostInputs, TradeType, TransactionSide
@@ -115,3 +117,7 @@ class IndiaNeutralCostModel:
 
     def legacy_estimate(self, side: TransactionSide, trade_type: TradeType, quantity: int, price: Decimal) -> CostEstimate:
         return self._model.estimate(CostInputs(side, trade_type, quantity, price, self.schedule_version))
+
+    def schedule_content_hash(self) -> str:
+        """Bind actual pinned rates/notes, including caller-supplied test registries."""
+        return hash_json_stable(asdict(self._model._registry.get(self.schedule_version)))

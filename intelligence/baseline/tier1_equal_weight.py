@@ -48,6 +48,9 @@ class Tier1EqualWeightBuyHold:
 
     strategy_version_id = STRATEGY_VERSION_ID
 
+    def configuration_payload(self) -> dict:
+        return {"schema": "tier1-configuration-v1", "strategy_version_id": self.strategy_version_id}
+
     def generate_candidate_trades(
         self,
         snapshots: list[FeatureSnapshot],

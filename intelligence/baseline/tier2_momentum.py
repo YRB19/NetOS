@@ -90,6 +90,17 @@ class Tier2Momentum12_1:  # noqa: N801 - name mirrors the strategy label
             version_id=self.strategy_version_id,
         )
 
+    def configuration_payload(self) -> dict:
+        errors = self.config.validate()
+        if errors:
+            raise ValueError("invalid Tier2 configuration: " + "; ".join(errors))
+        return {
+            "schema": "tier2-configuration-v1",
+            "configuration": self.config.payload(),
+            "strategy_version_id": self.strategy_version_id,
+            "expected_feature_set_id": self.expected_feature_set_id,
+        }
+
     # ------------------------------------------------------------------ API
     def generate_candidate_trades(
         self,
