@@ -146,7 +146,7 @@ class _Replay:
         return equity
 
 
-def _dispatch_receipt(payload, now, policy, windows, previous):
+def _dispatch_receipt(payload, now, policy, windows, previous, supervision_binding=None):
     _require(
         set(payload)
         == {
@@ -161,9 +161,32 @@ def _dispatch_receipt(payload, now, policy, windows, previous):
             "completed_system_monotonic",
             "instrument_id",
             "window",
-        },
+        }
+        | ({"supervision"} if "supervision" in policy else set()),
         "invalid physical dispatch receipt schema",
     )
+    if "supervision" in policy:
+        ack = payload["supervision"]
+        _require(
+            isinstance(ack, dict)
+            and set(ack)
+            == {
+                "binding_hash",
+                "sequence",
+                "nonce",
+                "kind",
+                "ack",
+            }
+            and ack["binding_hash"] == supervision_binding
+            and type(ack["sequence"]) is int
+            and 0 < ack["sequence"] <= policy["supervision"]["max_checks"]
+            and ack["kind"] == "CHECK"
+            and isinstance(ack["nonce"], str)
+            and len(ack["nonce"]) == 64
+            and all(c in "0123456789abcdef" for c in ack["nonce"])
+            and ack["ack"] == digest({k: v for k, v in ack.items() if k != "ack"}),
+            "invalid supervision acknowledgment receipt",
+        )
     logical, checked, completed = map(
         _time, (payload["logical_time"], payload["checked_at"], payload["completed_at"])
     )
@@ -247,6 +270,16 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
     engine = RiskEngine(risk_config)
     last_now, last_physical = None, None
     last_control = 0
+    last_supervision = 0
+    supervision_binding = None
+    if "supervision" in policy:
+        supervision_binding = digest(
+            {
+                "schema": policy["supervision"]["policy"],
+                "identity": document["header"]["identity"],
+                "policy": policy["supervision"],
+            }
+        )
 
     def anchors(raw):
         nonlocal previous
@@ -320,7 +353,13 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
             kind, payload = event["kind"], event["payload"]
             if kind == "DISPATCH":
                 first_check = physical is None
-                physical = _dispatch_receipt(payload, now, policy, windows, physical)
+                physical = _dispatch_receipt(
+                    payload, now, policy, windows, physical, supervision_binding
+                )
+                if "supervision" in policy:
+                    sequence = payload["supervision"]["sequence"]
+                    _require(sequence > last_supervision, "supervision receipt sequence regressed")
+                    last_supervision = sequence
                 if last_physical is not None:
                     _require(
                         _time(payload["checked_at"]) >= last_physical[2]
@@ -487,6 +526,7 @@ def inspect_risk_memory(
             == actual_policy(
                 timedelta(microseconds=dispatch_policy["action_timeout_us"]),
                 timedelta(microseconds=dispatch_policy["heartbeat_interval_us"]),
+                supervision_policy=dispatch_policy.get("supervision"),
             ),
             "dispatch timing/source policy differs",
         )

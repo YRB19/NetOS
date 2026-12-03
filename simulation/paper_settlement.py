@@ -164,6 +164,16 @@ class _Store:
 
     def write(self, lifecycle, portfolio):
         self.check()
+        # Check durable bytes/ownership first. Reuse an identical current state;
+        # broker/feed/risk journals retain the operation evidence independently.
+        if self.document["records"]:
+            previous = self.document["records"][-1]["body"]
+            if (
+                previous["broker_head"] == asdict(self.broker.journal_head)
+                and previous["lifecycle"] == lifecycle
+                and previous["portfolio"] == portfolio
+            ):
+                return
         try:
             body = {
                 "sequence": self.head.sequence + 1,
@@ -459,11 +469,11 @@ class PaperSettlementCoordinator:
         _validate(self._manager, self._portfolio, self._broker)
         if self._manager.unresolved_orders():
             raise SettlementError("unresolved orders prevent confirmed cancellation")
-        results = tuple(
-            self.cancel(r.request.idempotency_key)
+        pending = any(
+            r.order.state in (OrderState.ACKNOWLEDGED, OrderState.PARTIALLY_FILLED)
             for r in self._manager.records()
-            if r.order.state in (OrderState.ACKNOWLEDGED, OrderState.PARTIALLY_FILLED)
         )
+        results = self._run(self._broker.cancel_all_resting) if pending else ()
         _validate(self._manager, self._portfolio, self._broker)
         if any(
             r.order.state in (OrderState.ACKNOWLEDGED, OrderState.PARTIALLY_FILLED)
