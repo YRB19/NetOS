@@ -1,0 +1,453 @@
+"""Single-writer sampled-time dispatcher with independent fail-closed fencing (ADR-48)."""
+
+import math
+from contextlib import contextmanager
+from dataclasses import asdict
+from datetime import timedelta
+from queue import Empty, Full, Queue
+from threading import TIMEOUT_MAX, Event, Lock, Thread, local
+
+from data.live.observation import _utc
+from risk_execution.broker.startup_authority import (
+    authority_clock_view,
+    current_startup_authority,
+    owned_dispatch_lease,
+)
+from shared.versioning.runtime_artifact import source_fingerprint
+from simulation.fresh_paper_session import FreshPaperSession
+from simulation.paper_risk_journal import RiskJournal
+from simulation.paper_startup import bind_paper_configuration
+
+
+class DispatchBlocked(RuntimeError):
+    def __init__(self, code, *, outcome_may_exist=False):
+        super().__init__(code)
+        self.code = code
+        self.outcome_may_exist = outcome_may_exist
+
+
+def _seconds(value):
+    if not isinstance(value, timedelta) or value <= timedelta(0):
+        raise ValueError("positive explicit dispatcher time bounds are required")
+    seconds = value.total_seconds()
+    if seconds > TIMEOUT_MAX:
+        raise ValueError("dispatcher time bound exceeds the platform wait capacity")
+    return seconds
+
+
+def dispatcher_policy(action_timeout, heartbeat_interval):
+    timeout, interval = _seconds(action_timeout), _seconds(heartbeat_interval)
+    if interval >= timeout:
+        raise ValueError("heartbeat interval must be below the action timeout")
+    return {
+        "policy": "paper-dispatch-policy-v1",
+        "action_timeout_us": action_timeout // timedelta(microseconds=1),
+        "heartbeat_interval_us": heartbeat_interval // timedelta(microseconds=1),
+        "implementation": source_fingerprint(PaperDispatcher),
+        "risk_memory_implementation": source_fingerprint(RiskJournal),
+        "session_implementation": source_fingerprint(FreshPaperSession),
+    }
+
+
+class _SampledClock:
+    def __init__(self, wall, monotonic, timeout, check, fence, fenced):
+        self.wall, self.monotonic = wall, monotonic
+        self.timeout, self.check, self.fence, self.fenced = timeout, check, fence, fenced
+        self.local, self.lock = local(), Lock()
+        self.last = None
+        self.active = None
+        self.market_check = None
+        self.receipt_sink = None
+
+    def read(self):
+        with self.lock:
+            now, mono = self.wall(), self.monotonic()
+            _utc("dispatcher wall time", now)
+            if type(mono) not in (float, int) or not math.isfinite(mono):
+                raise DispatchBlocked("INVALID_MONOTONIC_CLOCK")
+            if self.last is not None and (now < self.last[0] or mono < self.last[1]):
+                raise DispatchBlocked("CLOCK_REGRESSION")
+            self.last = now, mono
+            return now, mono
+
+    @contextmanager
+    def sample(self, *, safety=False):
+        now, mono = self.read()
+        self.local.sample = (now, mono, safety)
+        if not safety:
+            with self.lock:
+                self.active = now, mono
+        try:
+            yield now, mono
+        finally:
+            if not safety:
+                with self.lock:
+                    self.active = None
+            del self.local.sample
+
+    def action_expired(self, now, mono):
+        with self.lock:
+            active = self.active
+        return active is not None and (
+            mono - active[1] >= self.timeout or (now - active[0]).total_seconds() >= self.timeout
+        )
+
+    def __call__(self):
+        sample = getattr(self.local, "sample", None)
+        if sample is None:
+            raise DispatchBlocked("NO_ACTIVE_DISPATCH_SAMPLE")
+        return sample[0]
+
+    def check_dispatch(self, *, instrument_id=None):
+        sample = getattr(self.local, "sample", None)
+        if sample is None or sample[2]:
+            raise DispatchBlocked("NO_RISK_DISPATCH_SAMPLE")
+        if self.fenced():
+            raise DispatchBlocked("DISPATCHER_FENCED")
+        now, mono = self.read()
+        if mono - sample[1] >= self.timeout or (now - sample[0]).total_seconds() >= self.timeout:
+            self.fence("ACTION_TIMEOUT")
+            raise DispatchBlocked("ACTION_TIMEOUT", outcome_may_exist=True)
+        try:
+            window = self.check(now, mono)
+            # Recheck after potentially slow source/control I/O, before returning permission.
+            fresh, current_mono = self.read()
+            if self.fenced():
+                raise DispatchBlocked("DISPATCHER_FENCED", outcome_may_exist=True)
+            if (
+                current_mono - sample[1] >= self.timeout
+                or (fresh - sample[0]).total_seconds() >= self.timeout
+            ):
+                raise DispatchBlocked("ACTION_TIMEOUT", outcome_may_exist=True)
+            if not window.valid_from <= fresh < window.expires_at:
+                raise DispatchBlocked("AUTHORITY_DENIED")
+            if instrument_id is not None:
+                self.market_check(fresh, instrument_id)
+            if self.receipt_sink is not None:
+                window_payload = asdict(window)
+                window_payload["instruments"] = sorted(window.instruments)
+                for key in ("valid_from", "expires_at"):
+                    window_payload[key] = window_payload[key].isoformat()
+                self.receipt_sink(
+                    "DISPATCH",
+                    {
+                        "logical_time": sample[0].isoformat(),
+                        "sample_monotonic": float(sample[1]).hex(),
+                        "checked_at": now.isoformat(),
+                        "checked_monotonic": float(mono).hex(),
+                        "completed_at": fresh.isoformat(),
+                        "completed_monotonic": float(current_mono).hex(),
+                        "instrument_id": instrument_id,
+                        "window": window_payload,
+                    },
+                )
+        except BaseException as exc:
+            self.fence(getattr(exc, "code", "DISPATCH_CHECK_FAILED"))
+            raise
+
+
+class PaperDispatcher:
+    ACTIONS = frozenset({"process", "assess", "decide", "execute_quote"})
+
+    def __init__(
+        self,
+        config,
+        model,
+        *,
+        authority,
+        root,
+        identity,
+        utc_clock,
+        monotonic_clock,
+        action_timeout,
+        heartbeat_interval,
+        **components,
+    ):
+        self._timeout, self._interval = _seconds(action_timeout), _seconds(heartbeat_interval)
+        if self._interval >= self._timeout:
+            raise ValueError("heartbeat interval must be below the action timeout")
+        self._dispatch_policy = dispatcher_policy(action_timeout, heartbeat_interval)
+        if components.get("dispatch_policy", self._dispatch_policy) != self._dispatch_policy:
+            raise ValueError("dispatch policy differs from actual dispatcher bounds")
+        components = {**components, "dispatch_policy": self._dispatch_policy}
+        self._config, self._model, self._authority = config, model, authority
+        self._root, self._identity, self._components = root, identity, components
+        self._probe_views = local()
+        self._bound = bind_paper_configuration(config, model, **components)
+        self._state, self._requests, self._pulse_lock = Lock(), Lock(), Lock()
+        self._fenced, self._reason, self._closed = Event(), None, False
+        self._stop, self._ready, self._boot_error = Event(), Event(), None
+        self._queue = Queue(maxsize=1)
+        self._active = False
+        self._cancelled, self._cancel_error, self._cancel_attempted = False, None, False
+        self._last_pulse = None
+        self._clock = _SampledClock(
+            utc_clock,
+            monotonic_clock,
+            self._timeout,
+            self._check,
+            self._fence,
+            self._fenced.is_set,
+        )
+        self._worker = Thread(target=self._work, name="paper-owner", daemon=True)
+        self._worker.start()
+        if not self._ready.wait(self._timeout):
+            self._fence("BOOTSTRAP_TIMEOUT")
+            self._stop.set()
+            raise DispatchBlocked("BOOTSTRAP_TIMEOUT", outcome_may_exist=True)
+        if self._boot_error is not None:
+            raise self._boot_error
+        self._last_pulse = self._clock.read()[1]
+        self._watchdog = Thread(target=self._watch, name="paper-stop-watchdog", daemon=True)
+        self._watchdog.start()
+
+    def _fence(self, reason):
+        with self._state:
+            if not self._fenced.is_set():
+                self._reason = reason
+                self._fenced.set()
+
+    def _probe(self, now):
+        if (
+            dispatcher_policy(timedelta(seconds=self._timeout), timedelta(seconds=self._interval))
+            != self._dispatch_policy
+        ):
+            raise DispatchBlocked("DISPATCH_POLICY_CHANGED")
+        if not hasattr(self._probe_views, "authority"):
+            self._probe_views.authority = authority_clock_view(self._authority)
+        if bind_paper_configuration(self._config, self._model, **self._components) != self._bound:
+            raise DispatchBlocked("CONFIGURATION_CHANGED")
+        with current_startup_authority(
+            self._probe_views.authority,
+            self._identity,
+            self._config,
+            self._model,
+            self._bound.hashes,
+            now=now,
+        ) as current:
+            return current
+
+    def _check(self, now, mono):
+        with self._state:
+            last = self._last_pulse
+        if last is not None and mono - last >= self._timeout:
+            raise DispatchBlocked("HEARTBEAT_OVERDUE")
+        return self._probe(now)
+
+    def _watch(self):
+        while not self._stop.wait(self._interval):
+            self.pulse(wait=False)
+
+    def pulse(self, *, wait=True):
+        """Read controls/time independently; only the owner worker may reconcile."""
+        if self._stop.is_set():
+            return False
+        acquired = (
+            self._pulse_lock.acquire(timeout=self._timeout)
+            if wait
+            else self._pulse_lock.acquire(blocking=False)
+        )
+        if not acquired:
+            if wait:
+                self._fence("HEARTBEAT_TIMEOUT")
+            return False
+        try:
+            try:
+                now, mono = self._clock.read()
+                if self._clock.action_expired(now, mono):
+                    raise DispatchBlocked("ACTION_TIMEOUT", outcome_may_exist=True)
+                window = self._check(now, mono)
+                fresh, completed = self._clock.read()
+                if completed - mono >= self._timeout:
+                    raise DispatchBlocked("HEARTBEAT_OVERDUE")
+                if not window.valid_from <= fresh < window.expires_at:
+                    raise DispatchBlocked("AUTHORITY_DENIED")
+                with self._state:
+                    self._last_pulse = completed
+            except BaseException as exc:
+                self._fence(getattr(exc, "code", "HEARTBEAT_FAILED"))
+            if wait:
+                try:
+                    self._request("maintenance", ())
+                except DispatchBlocked as exc:
+                    if exc.code == "CONCURRENT_DISPATCH":
+                        return not self._fenced.is_set()
+                    return False
+            return not self._fenced.is_set()
+        finally:
+            self._pulse_lock.release()
+
+    def _drain(self):
+        try:
+            with self._clock.sample(safety=True) as (now, _):
+                if self._fenced.is_set():
+                    if not self._cancel_attempted:
+                        self._cancel_attempted = True
+                        self._record("cancel_all", now, self._session.cancel_all, safety=True)
+                        with self._state:
+                            self._cancelled = True
+                elif self._session._broker.heartbeat_due(now):
+                    self._record("heartbeat", now, self._session.reconcile_if_due, safety=True)
+        except BaseException as exc:
+            self._fence("RECONCILIATION_FAILED")
+            with self._state:
+                self._cancel_error = type(exc).__name__
+
+    def _record(self, action, now, operation, *, safety=False):
+        if safety and self._risk.failed:
+            return operation()
+        try:
+            self._risk.begin(action, now)
+        except BaseException:
+            self._risk.failed = True
+            if safety:
+                return operation()
+            raise
+        try:
+            result = operation()
+            self._risk.commit()
+            return result
+        except BaseException:
+            self._risk.failed = True
+            raise
+
+    def _work(self):
+        try:
+            with owned_dispatch_lease(self._root, self._identity) as lease:
+                if self._stop.is_set():
+                    return
+                with self._clock.sample():
+                    self._session = FreshPaperSession(
+                        self._config,
+                        self._model,
+                        authority=self._authority,
+                        lease=lease,
+                        clock=self._clock,
+                        **self._components,
+                    )
+                self._clock.market_check = self._session.check_dispatch_quote
+                self._risk = RiskJournal(self._session, self._dispatch_policy)
+                self._session._risk_observer = self._risk.event
+                self._clock.receipt_sink = self._risk.event
+                self._ready.set()
+                try:
+                    while not self._stop.is_set():
+                        try:
+                            action, args, done, box = self._queue.get(timeout=self._interval)
+                        except Empty:
+                            self._drain()
+                            continue
+                        risk_action = action in self.ACTIONS or action == "decision_cycle"
+                        with self._state:
+                            self._active = risk_action
+                        try:
+                            if action == "maintenance":
+                                pass
+                            elif action == "snapshot":
+                                if not self._risk.failed:
+                                    self._risk.check()
+                                box["value"] = self._session.snapshot()
+                                box["value"]["risk_head"] = self._risk.head
+                                box["value"]["risk_evidence_complete"] = not self._risk.failed
+                            else:
+                                with self._clock.sample() as (now, _):
+
+                                    def operation(action=action, args=args):
+                                        self._clock.check_dispatch()
+                                        if action == "decision_cycle":
+                                            snapshots = args[0](self._clock())
+                                            self._clock.check_dispatch()
+                                            return self._session.decide(snapshots)
+                                        return getattr(self._session, action)(*args)
+
+                                    box["value"] = self._record(action, now, operation)
+                                # Do not return success after the watchdog fenced this action.
+                                if self._fenced.is_set():
+                                    raise DispatchBlocked(
+                                        "DISPATCHER_FENCED", outcome_may_exist=True
+                                    )
+                        except BaseException as exc:
+                            self._fence(getattr(exc, "code", "ACTION_FAILED"))
+                            box["error"] = exc
+                        finally:
+                            self._drain()
+                            with self._state:
+                                self._active = False
+                            done.set()
+                finally:
+                    self._drain()
+                    with self._clock.sample(safety=True):
+                        self._session.close()
+        except BaseException as exc:
+            self._boot_error = exc
+            self._fence("WRITER_FAILED")
+        finally:
+            self._ready.set()
+
+    def _request(self, action, args):
+        if not self._requests.acquire(blocking=False):
+            raise DispatchBlocked("CONCURRENT_DISPATCH")
+        try:
+            done, box = Event(), {}
+            try:
+                self._queue.put_nowait((action, args, done, box))
+            except Full as exc:
+                raise DispatchBlocked("WRITER_BUSY") from exc
+            if not done.wait(self._timeout):
+                self._fence("ACTION_TIMEOUT")
+                raise DispatchBlocked("ACTION_TIMEOUT", outcome_may_exist=True)
+            if "error" in box:
+                raise box["error"]
+            return box.get("value")
+        finally:
+            self._requests.release()
+
+    def dispatch(self, action, *args):
+        if action not in self.ACTIONS:
+            raise DispatchBlocked("UNKNOWN_ACTION")
+        if self._fenced.is_set() or self._closed or not self._watchdog.is_alive():
+            raise DispatchBlocked("DISPATCHER_FENCED")
+        return self._request(action, args)
+
+    def decide(self, snapshot_factory):
+        """Build trusted features for the owner's exact sample, then invoke the bound strategy."""
+        if self._components.get("feature_policy") is not None:
+            raise DispatchBlocked("CALLER_FEATURES_FORBIDDEN")
+        if not callable(snapshot_factory):
+            raise DispatchBlocked("INVALID_SNAPSHOT_FACTORY")
+        if self._fenced.is_set() or self._closed or not self._watchdog.is_alive():
+            raise DispatchBlocked("DISPATCHER_FENCED")
+        return self._request("decision_cycle", (snapshot_factory,))
+
+    def decide_captured(self):
+        """Build features internally from the checked captured-observation prefix."""
+        if self._components.get("feature_policy") is None:
+            raise DispatchBlocked("CAPTURED_FEATURE_POLICY_REQUIRED")
+        return self.dispatch("decide")
+
+    def status(self):
+        with self._state:
+            return {
+                "fenced": self._fenced.is_set(),
+                "reason": self._reason,
+                "active": self._active,
+                "cancellation_confirmed": self._cancelled,
+                "cancellation_error": self._cancel_error,
+                "watchdog_alive": self._watchdog.is_alive(),
+                "writer_alive": self._worker.is_alive(),
+                "closed": self._closed,
+                "risk_evidence_complete": hasattr(self, "_risk") and not self._risk.failed,
+            }
+
+    def snapshot(self):
+        if self._closed or not self._worker.is_alive():
+            raise DispatchBlocked("WRITER_UNAVAILABLE")
+        return self._request("snapshot", ())
+
+    def close(self):
+        self._closed = True
+        self._fence("DISPATCHER_CLOSED")
+        self._stop.set()
+        self._watchdog.join(timeout=self._timeout)
+        self._worker.join(timeout=self._timeout)
+        return not self._worker.is_alive()
