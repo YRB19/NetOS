@@ -1,0 +1,127 @@
+{
+  "local_checks_passed": true,
+  "blocking_reasons": [],
+  "evidence": {
+    "account_head": {
+      "digest": "a097b1200dccdd79c5257d6febefde40d974f92a86b6a60d098202c3dc0e037c",
+      "sequence": 0
+    },
+    "broker_hash": "3aa915fe722ccdfd415586731d5344f7927f63a663328e8b3cb634a4b9c2c058",
+    "completed_at": "2026-11-16T05:00:00+00:00",
+    "configuration_hashes": {
+      "data": "77c9f7b8e7d606b97759a9bd8ff3dad925e75f34799fe03afc6ab4fea0f5f4cb",
+      "risk": "a1af46acf58a0ba271c0d223619fcddc38bfecde0b32703d848f5ef718dcc173",
+      "sizing": "f6df49669c2cbd27868f938b900a9e1afcc49036d4d5ac60322a14a6208cdd43",
+      "strategy": "36920482c8169745cd185eb3fdcc779c13d33c1e9a54572c24d761708d3f6e44"
+    },
+    "control_receipt": [
+      1,
+      "bf078617a95de6642dab0c47631bccfa36f7e308db7bcd157b3c9ba55c3ea165"
+    ],
+    "grant_expires_at": "2026-11-16T05:01:40+00:00",
+    "instruments": [
+      "RELIANCE"
+    ],
+    "max_order_quantity": 100,
+    "operating_policy": {
+      "fresh_evidence_implementation": {
+        "module": "risk_execution.broker.startup_authority",
+        "source_sha256": "2c4931a0339730339f47bdda310d1ca406bb30023175dc31fc466e931c303eaf"
+      },
+      "implementation": {
+        "module": "simulation.paper_operating_limits",
+        "source_sha256": "66c85dea90ec9392eaeaeaa003c31a968c78d68e3606fe38f790940de9554702"
+      },
+      "max_actions": 20,
+      "max_duration_us": 30000000,
+      "max_stop_latency_us": 2000000,
+      "min_free_bytes": 1048576,
+      "policy": "paper-operating-limits-v1",
+      "reserve_bytes": 1024,
+      "reserve_records": 4,
+      "roots": {
+        "account": {
+          "device": 16777230,
+          "inode": 990180321,
+          "path": "/private/tmp/netos-operator-preflight-20261204/test_strict_first_start_partia0/0/accounts",
+          "uid": 502
+        },
+        "controls": {
+          "device": 16777230,
+          "inode": 990180317,
+          "path": "/private/tmp/netos-operator-preflight-20261204/test_strict_first_start_partia0/0/controls",
+          "uid": 502
+        },
+        "ledger": {
+          "device": 16777230,
+          "inode": 990180320,
+          "path": "/private/tmp/netos-operator-preflight-20261204/test_strict_first_start_partia0/0/durable-ledger",
+          "uid": 502
+        },
+        "monitor": {
+          "device": 16777230,
+          "inode": 990180322,
+          "path": "/private/tmp/netos-operator-preflight-20261204/test_strict_first_start_partia0/0/monitor",
+          "uid": 502
+        }
+      }
+    },
+    "operator_key_sha256": "847c42f18ea1741e45e47a155272d0a78cb77d158f2c7584dbb2aa0d43d2145b",
+    "schema": "paper-operator-preflight-v1",
+    "started_at": "2026-11-16T05:00:00+00:00",
+    "storage": {
+      "free_bytes": {
+        "account": 28251340800,
+        "controls": 28251340800,
+        "ledger": 28251340800,
+        "monitor": 28251340800
+      },
+      "journals": {
+        "account": {
+          "bytes": 1213,
+          "max_bytes": 2097152,
+          "max_records": 1024,
+          "records": 0
+        },
+        "broker": {
+          "bytes": 257,
+          "max_bytes": 16777216,
+          "max_records": 2048,
+          "records": 0
+        },
+        "controls": {
+          "bytes": 1481,
+          "max_bytes": 1048576,
+          "max_records": 256,
+          "records": 1
+        },
+        "feed": {
+          "bytes": 0,
+          "max_bytes": 16777216,
+          "max_records": 512,
+          "records": 0
+        },
+        "risk": {
+          "bytes": 0,
+          "max_bytes": 16777216,
+          "max_records": 512,
+          "records": 0
+        },
+        "settlement": {
+          "bytes": 0,
+          "max_bytes": 16777216,
+          "max_records": 512,
+          "records": 0
+        }
+      },
+      "monitor_checks_remaining": 10000
+    }
+  },
+  "execution_allowed": false,
+  "operating_lane_qualified": false,
+  "remaining_gates": [
+    "OPERATOR_DEPLOYMENT_AND_RETENTION_UNVERIFIED",
+    "PROVIDER_PERMISSION_UNVERIFIED",
+    "ACTIVE_SESSION_CAPTURE_UNVERIFIED"
+  ]
+}

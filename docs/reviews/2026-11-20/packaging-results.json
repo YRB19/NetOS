@@ -1,0 +1,15 @@
+{
+  "wheel": "trading_system-0.1.0-py3-none-any.whl",
+  "sha256": "d0e7a80e131d3deb7ff328008931d06b7815934988a89e64e8a52b80ebf32514",
+  "missing_runtime_files": [
+    "data/live/quote.py",
+    "markets/lane.py",
+    "prediction_ledger/models.py",
+    "model_providers/anthropic_provider.py",
+    "console_api/server.py",
+    "frontend/public/index.html",
+    "research/ai_eval/decision.py",
+    "simulation/multi_market/shadow.py",
+    "risk_execution/external_paper/mirror.py"
+  ]
+}

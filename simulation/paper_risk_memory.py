@@ -162,7 +162,8 @@ def _dispatch_receipt(payload, now, policy, windows, previous, supervision_bindi
             "instrument_id",
             "window",
         }
-        | ({"supervision"} if "supervision" in policy else set()),
+        | ({"supervision"} if "supervision" in policy else set())
+        | ({"operating"} if "operating" in policy else set()),
         "invalid physical dispatch receipt schema",
     )
     if "supervision" in policy:
@@ -271,6 +272,7 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
     last_now, last_physical = None, None
     last_control = 0
     last_supervision = 0
+    operating_start, operating_actions = None, 0
     supervision_binding = None
     if "supervision" in policy:
         supervision_binding = digest(
@@ -318,6 +320,12 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
             },
             "unknown risk action",
         )
+        if "operating" in policy and intent["action"] not in {"heartbeat", "cancel_all"}:
+            operating_actions += 1
+            _require(
+                operating_actions <= policy["operating"]["max_actions"],
+                "operating action limit exceeded",
+            )
         now = _time(intent["logical_time"])
         _require(last_now is None or now >= last_now, "risk action clock regressed")
         last_now = now
@@ -356,6 +364,35 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
                 physical = _dispatch_receipt(
                     payload, now, policy, windows, physical, supervision_binding
                 )
+                if "operating" in policy:
+                    observation = payload["operating"]
+                    _require(
+                        type(observation) is dict
+                        and set(observation) == {"started_system_monotonic", "action_index"},
+                        "invalid operating receipt",
+                    )
+                    started = float.fromhex(observation["started_system_monotonic"])
+                    _require(
+                        math.isfinite(started)
+                        and started >= 0
+                        and float(started).hex() == observation["started_system_monotonic"],
+                        "invalid operating start",
+                    )
+                    if operating_start is None:
+                        operating_start = started
+                    _require(
+                        started == operating_start
+                        and type(observation["action_index"]) is int
+                        and observation["action_index"] == operating_actions
+                        and operating_actions > 0,
+                        "operating receipt continuity mismatch",
+                    )
+                    _require(
+                        started <= physical[3] <= physical[4]
+                        and physical[4] - started
+                        < policy["operating"]["max_duration_us"] / 1000000,
+                        "operating duration exceeded",
+                    )
                 if "supervision" in policy:
                     sequence = payload["supervision"]["sequence"]
                     _require(sequence > last_supervision, "supervision receipt sequence regressed")
@@ -527,6 +564,7 @@ def inspect_risk_memory(
                 timedelta(microseconds=dispatch_policy["action_timeout_us"]),
                 timedelta(microseconds=dispatch_policy["heartbeat_interval_us"]),
                 supervision_policy=dispatch_policy.get("supervision"),
+                operating_policy=dispatch_policy.get("operating"),
             ),
             "dispatch timing/source policy differs",
         )

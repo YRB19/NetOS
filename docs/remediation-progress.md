@@ -1,5 +1,179 @@
 # Audit remediation progress
 
+## 4 December 2026 — ₹10,000 intraday research feasibility (ADR-56)
+
+Starting/verification HEAD: `749edd578f98a769a086ab1e832395432c4e80c7`. Snapshot all
+**35** starting dirty/untracked files. Preserve all **24** starting untracked files and
+the five starting changed Python sources byte-for-byte; intentionally extend six existing
+dirty documentation files and the previously clean product-direction record. No prior
+runtime implementation, fee schedule, worksheet, research result or review is rewritten.
+
+**Owner decisions.** This Mac, NetOS internal broker, **₹10,000 virtual capital**, and
+**intraday strategy research**. “Semi risky but profitable” is a desired outcome, not
+numerical risk approval or an economic result. Record those choices separately from the
+proposed ORB-15 rules in `operator-paper-session-proposal.json`. Actual instrument,
+operator risk/sizing/operating policies, fee approval, trust, keys and grants remain open.
+The owner previously confirmed Upstox permission and active-market capture both pending.
+
+**Bounded experiment.** The current research harness explicitly rejects INTRADAY because
+daily square-off is unmodelled. Do not bypass it or reuse monthly momentum for this horizon.
+Add `research/intraday_screen.py` and the offline `tools.research_intraday_candidate.py`:
+one 15-minute opening-range candidate, canonical data and existing availability-ledger
+selection, each minute frozen at its own close plus explicit lag, strict required-minute
+validation and no use of ingestion time as source availability. Missing/late/unknown,
+premature, wrong-source, adjusted, zero-volume and off-tick required bars block the screen.
+Future/revised observations cannot rewrite a consumed prefix or past signal.
+
+Use the unchanged shared intraday CostModel for hypothetical reference-close sizing and
+stop/target scenarios. Proposed ₹5,000 exposure, ₹100 modelled trade-loss budget, ₹200
+cash reserve and 10-bps sizing stress are research assumptions only. No CandidateTrade,
+order, fill, portfolio, P&L run or executable strategy is produced. Declared real inputs
+stay unverified. Reports retain input/selected-source hashes, preserve failed inputs and
+refuse overwrite. No dependency, packaging or architecture-rule change.
+
+**Result.** Manufactured 49-share example: modelled stop change **−₹88.5345** at 10-bps
+adverse slippage per side, **−₹103.27125** at 25 bps, including fees. The larger stress
+breaches the proposed ₹100 budget. This is scenario arithmetic, not observed returns or
+profitability evidence. Dated report and provenance: `qualification/2026-12-04-intraday-research/`.
+The protocol specifies a single candidate, data/split/trial requirements, baselines,
+uncertainty, negative outcomes and stop criteria; it is an unattested exploratory draft.
+Read-only host observations are recorded; no actual roots, settings or authority are provisioned.
+
+**Verification.** Initial collection failed on a decorator syntax error, then corrected;
+initial lint identified closure binding/formatting issues, fixed without suppressions.
+
+- Baseline configured suite: **2,235 passed + 115 subtests / 349.35 seconds**.
+- Final configured suite: **2,274 passed + 115 subtests / 330.53 seconds**; no reported
+  skips/xfails/errors. Includes **967** remediation tests (separate collection) and
+  **39 new cases**. Final focused run: **39 passed / 2.80 seconds**.
+- Import checker: **0 violations**. New three Python files pass scoped Ruff lint/format.
+  `mypy domain shared`: **46 files passed**. Two new runtime/tool files pass scoped mypy
+  with `--follow-imports=silent`; an unrestricted run reports **five imported legacy
+  errors** in unchanged `jsonio.py` / `point_in_time.py`, not a clean research typing result.
+- Established frontend suites: **43 passed**. Global Ruff still fails with **1,723
+  findings / 1,592 E501**; global format check still fails: **86 need formatting /
+  394 formatted** in this runtime. No global cleanup or configuration changes.
+- Python **3.14.6**, Node **20.20.2**. Synthetic report source hashes, proposal/report JSON,
+  local documentation links, preservation checks and `git diff --check` pass. No Python
+  3.12, clean-wheel install, actual history/feed, sleep/reboot or operating qualification.
+
+**Next experiment and stop point.** Add a bounded, explicit intraday execution/square-off
+contract to the existing offline harness and test its actual public run path: observed
+availability before execution, subsequent-price repricing/sizing, stop gaps, adverse
+same-bar ambiguity, partial fills, fee/cash/risk accounting, calendar/session boundaries,
+forced exits and refusal of overnight/unknown positions. Then evaluate the frozen candidate
+on qualified permitted history. Stop on unverifiable/missing data, unqualified price/time/
+fee/session semantics, unknown exit/account state, budget failure or exposed holdout.
+Full protocol and operator distinction: `intraday-research-proposal.md`.
+
+**Status: exploratory feasibility complete; paper lane remains unqualified.** No strategy
+profitability, intraday execution support, operator approval or paid release is established.
+No provider/credential/account operation, message, commit/push or deployment is performed.
+
+**Delivery.** Root-relative cumulative delta against `4d3caf7`:
+`/tmp/netos-remediation-4d3caf7-intraday-research-20261204.zip`, with SHA-256 manifest and
+empty `DELETIONS.txt`. The prior `/tmp` archive is unavailable in this runtime; membership
+is rederived from the current tracked baseline delta plus explicit relevant untracked
+source/report files. Existing review inputs are preserved in place and excluded from this
+delivery. Archive CRC, exact membership, current bytes and manifest hashes are verified;
+the adjacent `.zip.sha256` records its digest. No private keys, credentials or caches.
+
+## 4 December 2026 — Operator first-start preflight and operating bounds (F01/F16)
+
+Effective starting HEAD: `749edd578f98a769a086ab1e832395432c4e80c7`. Earlier remediation
+was committed externally during initial inspection; this batch makes no commit/push. Preserve
+all **14** starting untracked source/report/review inputs. No real provider/account, secret,
+operator signing key, deployment or external document is operated. The owner confirms that
+**Upstox intended-use permission and an active-market capture are both still pending**.
+Evidence class is **SYNTHETIC_ENGINEERING** throughout.
+
+**Implemented (ADR-55).** Add opt-in signed v3 operating policy: explicit session duration,
+started-action count, local-fence-to-cancellation latency, journal/monitor reserves, filesystem
+free space and four canonical path/device/inode/UID pins. Require current account binding,
+captured features and independent supervision. Omission/change cannot reuse the signed
+configuration. Extract the sampled clock into an acyclic leaf and bind its source as well.
+
+Add read-only first-start inspection of actual components/dispatch policy, signed authority,
+unused account mapping, retained minima, fresh marker/empty broker evidence and local storage
+under account -> ledger -> controls guards. Busy writers refuse promptly. Recheck completion;
+never claim, repair, initialize or reset evidence. Exclusively create/fsync advisory reports,
+with execution/operating qualification fixed false and external gates explicitly unverified.
+Repeat critical freshness/authority/storage checks on the runtime owner before claiming it;
+a timed-out bootstrap must not later consume the account.
+
+Owner and watchdog enforce OS duration despite frozen injected time; the owner rechecks after
+slow permission I/O. Admit at most the declared action count before any new risk intent.
+Measure broker/settlement/feed/risk/account/control byte/record headroom, control STOP reserve,
+remaining monitor exchanges and root filesystem free space before/after admitted work. Keep
+original caps and financial/fee policy. Post-commit denial keeps possible effects and marks
+evidence incomplete. Safety cancellation/maintenance never resets or consumes the risk budget.
+Keep cancellation confirmation and within-latency status distinct. Record canonical budget
+start/action index per DISPATCH; read-only reconstruction checks shape/types/count/elapsed
+bound and continuity. Neither monitor receipts nor advisory reports authorize execution.
+
+**Diagnostics and qualification.** Initial collection failed on the missing module. First
+preflight run had a test-fixture directory reuse error (14 passed, one failed), corrected by
+unique fixture roots. The checker caught an import cycle in direct clock-type validation;
+extracting the clock fixed it, with no rule exception. An intermediate combined run failed
+six tests that deliberately bypass the dispatcher constructor via `object.__new__`; their
+four fixture setups now explicitly select `_budget=None`, retaining every original deadline/
+possible-outcome assertion. Subsequent process/preflight run: **69 passed / 45.76 seconds**.
+
+Final new module: **38 passed / 14.18 seconds**, including eight rechained budget-receipt
+mutations; missing/changed policy, minima, unsafe roots/files, busy writers and used-account
+refusal; duration/action limits; owner-only slow permission checks; pre/post-commit headroom
+loss; truthful late cancellation; bootstrap timeout without later account consumption; and
+first-start/partial-fill/duplicate/STOP/close with fresh-process read-only reconstruction.
+
+Standalone six-action first-start rehearsal: **1 passed / 1.44 seconds**, with STOP
+request-to-observed-cancellation **0.111 seconds**, local-fence-to-cancellation **0.060 seconds**,
+unchanged cash/fills/fees and zero duplicate financial effects. Closed account/risk evidence
+is complete; a separately launched Python inspector returns reopening false and changes no
+journal bytes. These are test bounds/one-host observations, not operating defaults or a
+full-day/real-time guarantee. Reports/provenance: `qualification/2026-12-04-operator-preflight/`.
+
+Verification:
+
+- Baseline configured suite: **2,197 passed + 115 subtests / 353.71 seconds**; import
+  checker **0 violations**.
+- Final configured full suite: **2,235 passed + 115 subtests / 338.65 seconds**, unassisted.
+  Includes **928 remediation tests**, confirmed by separate collection, and **38 new cases**.
+  No skips, xfails or errors were reported.
+- Final import checker **0 violations**. `mypy domain shared`: **46 files passed**; scoped
+  mypy on seven runtime modules: **7 files passed**. Nine changed/new Python files pass
+  scoped Ruff lint/format. Established frontend tests: **43 passed**, no skips/failures.
+- Global Ruff remains **1,723 findings / 1,592 E501**; global format **85 requiring
+  formatting / 390 formatted**. Those baseline-wide checks still exit nonzero.
+- Python **3.14.6**, Node **20.20.2**. No Python 3.12, wheel-install, actual provider session,
+  host reboot/sleep, physical blocked-fsync/power loss or independent retention is qualified.
+  Notion is not updated or claimed verified. `git diff --check` passes. All **14** starting
+  untracked inputs and **9** snapshotted changed/new Python sources remain byte-identical
+  through final verification. Report/source/raw-public-file hashes, documentation links
+  and the deliberately incomplete non-executable worksheet validate.
+
+**Status: PARTIALLY COMPLETE — Phase 3.** The local operator-preflight/budget implementation
+and bounded synthetic rehearsal are complete. Actual operator inputs/provisioning, host/ACL/
+key/retention trust, coherent rollback and the confirmed-pending permission/active-market
+feed capture remain open. No operating lane, used-session reopening or paid release is qualified.
+
+**Smallest next experiment and stop point.** Complete the non-executable operator worksheet
+with actual host/roots/public-key/minima, instrument/risk/virtual-capital and numeric operating
+bounds. Provision/sign outside runtime, then repeat local first-start/STOP/close/read-only
+inspection on that host. Resolve Upstox use permission and active-session capture semantics
+before connecting it; no provider call or message is made here. Stop on missing/unsafe
+evidence, duration/action/headroom exhaustion, invalid required data, unknown state, duplicate
+financial effects, financial mismatch or unconfirmed/late cancellation. Preserve evidence and
+inspect read-only; never reopen a used account to clear failure. This batch stops before
+actual operator/provider qualification. Contract and worksheet: `paper-operator-preflight.md`.
+
+**Cumulative delivery.** `/tmp/netos-remediation-4d3caf7-operator-preflight-20261204.zip`
+builds against `4d3caf7`, records starting/verification HEAD `749edd5`, and retains all 37
+previous capacity-delta members at their current tested bytes. New operator code, docs,
+worksheet and dated JSON evidence are included. Root-relative paths, per-file SHA-256
+`MANIFEST.json` and empty `DELETIONS.txt`; no keys, credentials, test context pickle,
+caches or historical-review inputs. Final CRC, exact membership, current-byte and manifest-
+hash verification passed. The adjacent `.zip.sha256` records the archive hash. No commit/push.
+
 ## 3 December 2026 — Phase 3 bounded capacity and STOP qualification (F01/F16)
 
 Starting HEAD: `4d3caf73e0ade94fafed3b1e4a75da3afe811676`, with the prior ADR-53 dirty

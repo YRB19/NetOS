@@ -1,5 +1,33 @@
 # Cumulative dependency decisions
 
+## ADR-56 — Intraday exploratory feasibility screen (4 December 2026)
+
+**Trigger.** Owner selected ₹10,000 virtual capital, this Mac, the internal broker and
+intraday research. Monthly momentum does not satisfy that horizon; `ResearchConfig`
+explicitly rejects INTRADAY because square-off is unmodelled.
+
+**Decision.** Define one exploratory ORB-15 candidate and a pure advisory screen in
+`research/intraday_screen.py`, composed by `tools/research_intraday_candidate.py`.
+Reuse canonical `MarketData`, `VersionedObservation`, `AvailabilityLedger` and shared
+`CostModel`. Freeze each usable minute at its own close plus explicit lag; fail required
+gaps and never substitute ingestion time or final revised history. Estimate fee-inclusive
+integer affordability and hypothetical stop/target scenarios at a reference close. The
+screen emits no CandidateTrade, order, fill, account P&L, risk configuration or grant.
+Reports cannot establish profitability, verify declared real input or authorize execution.
+No dependency, packaging, fee schedule, live strategy or architecture rule changes.
+
+**Alternatives.** Relabel the monthly strategy as intraday, bypass the harness refusal,
+or create an independent optimistic backtester: rejected. An explicit intraday extension
+through the existing harness needs its own execution/calendar/exit contract and regressions.
+No parameter search or live integration is justified by this feasibility experiment.
+
+**Evidence/limits.** Timing/revision poisoning, gaps, unknown availability, invalid bars,
+fee-inclusive capital/loss bounds and immutable reproducible CLI reports are tested.
+The synthetic 49-share example exceeds the proposed ₹100 budget under 25-bps stress.
+This is arithmetic, not returns. Proposed limits remain unapproved; original blank worksheet
+is preserved. See `intraday-research-proposal.md` for the next experiment and stop criteria.
+This decision must be revisited before any trading influence or execution support is added.
+
 Runtime remains standard-library-only. No unrelated dependency upgrades or new
 runtime libraries were introduced. The existing development extras are pytest,
 ruff and mypy; setuptools remains the existing build backend. Newly introduced
@@ -912,3 +940,57 @@ test, full-day capacity rating or operating-lane qualification. No used-account 
 automatic rollover, coherent-rollback policy, host trust or provider rights are established.
 Next: operator-bound first-session preflight and actual feed qualification under explicit
 limits. Phase 3 remains PARTIALLY COMPLETE.
+
+
+## ADR-55 — Operator preflight and signed session operating bounds (4 December 2026)
+
+**Gap.** ADR-54 qualified a short synthetic capacity profile. There was no explicit bound
+on total dispatch count/session elapsed time or reserved operational headroom. Existing
+signed instruments, risk/sizing, grant expiry and account ownership remain authoritative;
+none of those supplies the missing operating envelope. Initial acceptance collection failed
+on the absent operating/preflight module. The owner confirms Upstox intended-use permission
+and an active-market capture are both still pending.
+
+**Decision.** Add opt-in operating policy to signed v3 dispatch: OS-monotonic session duration,
+started-action count, local-fence-to-cancellation budget, history/monitor reserves, minimum
+filesystem free bytes and separate canonical root/device/inode/UID pins. Require account,
+features and supervision. Repeat fresh account/ledger/current-authority inspection on the
+owner before claims. Refuse busy control locks nonblockingly and preserve unused evidence
+after a failed bootstrap wait. No advisory report is an execution capability.
+
+Read-only preflight rederives the actual dispatcher/component policy, verifies signed
+account mapping and retained minima under account -> ledger -> controls guards, requires
+fresh evidence and measures permissions/headroom without mutation. Report execution and
+operating qualification fields are fixed false, with external trust/permission/capture gates
+explicit. Exclusively create/fsync reports; never overwrite an existing one.
+
+Enforce duration on owner permission checks, including after slow I/O, and independently on
+the watchdog. Refuse the next action beyond the count before another risk intent. Check
+existing storage caps/reserves and monitor headroom before/after actions without increasing
+limits. Post-commit loss preserves effects/possible outcomes and incomplete evidence. Owner
+safety maintenance/cancellation never resets the budget. Distinguish confirmed cancellation
+from within-budget confirmation; record late confirmation truthfully. No process/IO preemption
+or hard real-time guarantee is claimed.
+
+Retain canonical budget-start/action-index observations in risk dispatch receipts and check
+shape, types, elapsed bound and contiguous count during read-only reconstruction. Extract
+the sampled clock to an acyclic leaf module and bind that source too; dispatcher aliases
+preserve existing API imports. A checker-detected import cycle was fixed without weakening
+architecture rules. Four tests using `object.__new__` explicitly set the legacy no-budget
+field after six failures; production never falls back to an absent field. Financial/fee
+policies and historical records stay intact; new code needs new bound artifacts.
+
+**Evidence and limits.** Synthetic first-start/partial-fill/duplicate/STOP/close and a fresh
+Python read-only inspection pass. Standalone request-to-cancellation 0.111 seconds,
+local-fence-to-cancellation 0.060 seconds; six admitted actions, conserved finances, complete
+receipts and reopening false. Tests cover actual policy omission/change, permissions/root
+replacement, symlinks, minima, locks, expiry, action/time limits, slow permission I/O,
+headroom losses before/after commit, late cancellation, eight rechained budget mutations
+and delayed bootstrap. Exact checks: remediation progress and `paper-operator-preflight.md`.
+
+Phase 3 remains PARTIALLY COMPLETE. Local UID/mode/inode/hash checks do not establish ACLs,
+isolation, key custody, independent retention or coherent rollback. Reserves are observations,
+not guaranteed disk allocation or growth forecasts. The planning worksheet has unknown
+operator fields and is not executable configuration. No real provider/operator session,
+credential, private-key distribution, deployment or paid-service release is performed.
+Next: actual operator inputs/host preflight and the confirmed-pending feed permission/capture.

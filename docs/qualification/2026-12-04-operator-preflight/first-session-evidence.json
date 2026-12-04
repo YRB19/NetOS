@@ -1,0 +1,33 @@
+{
+  "evidence_class": "SYNTHETIC_ENGINEERING",
+  "operating_lane_qualified": false,
+  "local_preflight_passed": true,
+  "partial_fill_exercised": true,
+  "duplicate_financial_effects": 0,
+  "stop_financial_state_unchanged": true,
+  "stop_request_to_observed_cancellation_seconds": 0.11072091700043529,
+  "status_after_close": {
+    "supervision_bound": true,
+    "operating_limits_bound": true,
+    "operating_actions_started": 6,
+    "fenced": true,
+    "reason": "AUTHORITY_DENIED",
+    "active": false,
+    "cancellation_confirmed": true,
+    "cancellation_elapsed_seconds": 0.05986029200721532,
+    "cancellation_within_budget": true,
+    "cancellation_error": null,
+    "watchdog_alive": false,
+    "writer_alive": false,
+    "closed": true,
+    "risk_evidence_complete": true,
+    "account_binding_qualified": true,
+    "account_head": {
+      "sequence": 17,
+      "digest": "050141d9f186fa64147fb2035807286a96e1e6ef9f10c9192e85458966da1f7d"
+    }
+  },
+  "fresh_process_inspection": "READ_ONLY_COMPLETE",
+  "raw_bytes_unchanged_by_inspection": true,
+  "used_session_reopen_allowed": false
+}

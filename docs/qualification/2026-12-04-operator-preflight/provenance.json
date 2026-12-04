@@ -1,0 +1,44 @@
+{
+  "evidence_date": "2026-12-04",
+  "baseline_commit": "749edd578f98a769a086ab1e832395432c4e80c7",
+  "evidence_class": "SYNTHETIC_ENGINEERING",
+  "operating_lane_qualified": false,
+  "user_confirmed_pending": [
+    "Upstox intended-use permission",
+    "Active-market feed capture"
+  ],
+  "raw_public_evidence_root": "/tmp/netos-operator-preflight-20261204/test_strict_first_start_partia0/0",
+  "reports": {
+    "first-start-preflight.json": "991ee7d5decd7a3d516f4d2c53d5ecb26251054598681cb77bdee9ee8a468a64",
+    "first-session-evidence.json": "c98137b2d1993f84de4e2f0db995bacadff715cc16fa1e222da6a146346b3cb2"
+  },
+  "source_sha256": {
+    "risk_execution/broker/startup_authority.py": "2c4931a0339730339f47bdda310d1ca406bb30023175dc31fc466e931c303eaf",
+    "simulation/fresh_paper_session.py": "f541c5309b23301c1f85a92ba531f5e6bb201d4626228e962a3fa204bf88ed68",
+    "simulation/paper_dispatch_clock.py": "ecf05e8c7a13b04d24194a77f8d3ff494ef93582bd973e520ef12f744c9424e1",
+    "simulation/paper_dispatcher.py": "ceddf30130dd83f1f0b1e71242d9047436d8fb61ab2dda7162e94d8049c4a5d5",
+    "simulation/paper_operating_limits.py": "66c85dea90ec9392eaeaeaa003c31a968c78d68e3606fe38f790940de9554702",
+    "simulation/paper_preflight.py": "edfef8d308eba3b506223f3a7ef5204c21f4b58dbb16321625d94f56eba5eaa8",
+    "simulation/paper_risk_memory.py": "b2bbc10b7d50d18a31de22dfc633c4f31b66e2c05ddfa4618d9033053f6a1485",
+    "tests/remediation/test_paper_operator_preflight.py": "438a8e90ec99171ae3d4b0a4f2a187948a94f137752f7e159296960c3f542380",
+    "tests/remediation/test_paper_process_supervision.py": "97aa8e62bff2a77fb4002318be6d84e902d85a369b307cd32bf07d6c4efaf6aa"
+  },
+  "raw_public_evidence_sha256": {
+    "accounts/account-f0241eea7276223a1f39009bbf46cc8c52f839428f5813f37f86c3683a443afa.json": "2d6612b6037d580ca79f8d9ea7ee38a783777aaa7f71c8cf7e1f09ef5e7e4c18",
+    "accounts/account-f0241eea7276223a1f39009bbf46cc8c52f839428f5813f37f86c3683a443afa.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "controls/operator-controls.json": "fd6dc922ff807f2be0817fae28ff5061f48bc87ac86a67612052ecf862754b4c",
+    "controls/operator-controls.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "durable-ledger/paper-execution.json": "06b99db5e39b1a6922cac48e4682ff1e7e8adf7f86902615fb4b2a575271e73d",
+    "durable-ledger/paper-feed.json": "fb7f6374ddffa1b691fe4f7eec557e42dfdbc8f309a7eb11d7ffff58c4c51a10",
+    "durable-ledger/paper-risk-memory.json": "e954dc7f6c9d156fa09d8299cb660e571d7fbb71d22911e9f4ce62964b1ecfd2",
+    "durable-ledger/paper-settlement.json": "8ae7fe0afcd1a7ae0f4fec2f049d19c4321288157895c0f7aa727adb4300bc12",
+    "durable-ledger/session-owner.json": "c850dc783a15b517088f238b0c89598e556382f90f4e15d99895c8b955cc8030",
+    "durable-ledger/session-owner.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "monitor/denial.json": "2a67c07a296a80a6adc6972efb23e1606e2eba4eb090a3b80d3d5cc481486dd0",
+    "monitor/start.json": "355e0d4d8370d2348e70fd9383875b893dad629d3d2157bab7c0139431373bda"
+  },
+  "operator_public_key": {
+    "local_path": "/tmp/netos-operator-preflight-20261204/test_strict_first_start_partia0/operator.pub",
+    "sha256": "847c42f18ea1741e45e47a155272d0a78cb77d158f2c7584dbb2aa0d43d2145b"
+  }
+}

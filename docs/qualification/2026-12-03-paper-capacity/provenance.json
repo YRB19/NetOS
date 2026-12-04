@@ -1,0 +1,61 @@
+{
+  "evidence_date": "2026-12-03",
+  "baseline_commit": "4d3caf73e0ade94fafed3b1e4a75da3afe811676",
+  "evidence_class": "SYNTHETIC_ENGINEERING",
+  "operating_lane_qualified": false,
+  "reports": {
+    "normal-before.json": {
+      "sha256": "5dbbdd347d51fa2e0e2fde29efbae0548c7feb02a093093cbd8b1c6a1325ebe4",
+      "raw_public_evidence_root": "/tmp/netos-paper-soak-20261203-normal12",
+      "status": "FAIL",
+      "implementation": {
+        "module": "__main__",
+        "source_sha256": "d29cfbfc6638b3a729a4f63b842b00236dbde8381164c11b2e8a2afaa78d77d8"
+      }
+    },
+    "normal-checkpoint-only.json": {
+      "sha256": "9e4d8e249302bbcec973abf22273301e98c70e7d53891ca36c026790f74d9bd5",
+      "raw_public_evidence_root": "/tmp/netos-paper-soak-20261203-normal12-checkpoint-reuse",
+      "status": "FAIL",
+      "implementation": {
+        "module": "__main__",
+        "source_sha256": "d29cfbfc6638b3a729a4f63b842b00236dbde8381164c11b2e8a2afaa78d77d8"
+      }
+    },
+    "normal-final.json": {
+      "sha256": "318ab6337fd8353b54f9952831716d6c780829d6f0bad271247fa324174cd884",
+      "raw_public_evidence_root": "/tmp/netos-paper-soak-20261203-normal12-batch",
+      "status": "PASS",
+      "implementation": {
+        "module": "__main__",
+        "source_sha256": "d29cfbfc6638b3a729a4f63b842b00236dbde8381164c11b2e8a2afaa78d77d8"
+      }
+    },
+    "monitor-capacity.json": {
+      "sha256": "d094549620a30ff1b71dbc8b5acd077e00c980c98e5b6417a2fee3bc41afa8a5",
+      "raw_public_evidence_root": "/tmp/netos-paper-soak-20261203-monitor40",
+      "status": "PASS",
+      "implementation": {
+        "module": "__main__",
+        "source_sha256": "d29cfbfc6638b3a729a4f63b842b00236dbde8381164c11b2e8a2afaa78d77d8"
+      }
+    },
+    "risk-capacity.json": {
+      "sha256": "f53e660867e2fae2c0a7dd65f705eea97802f300006bcefda988b4699c6fb809",
+      "raw_public_evidence_root": "/tmp/netos-paper-soak-20261203-risk512",
+      "status": "PASS",
+      "implementation": {
+        "module": "__main__",
+        "source_sha256": "d29cfbfc6638b3a729a4f63b842b00236dbde8381164c11b2e8a2afaa78d77d8"
+      }
+    }
+  },
+  "final_changed_source_sha256": {
+    "simulation/paper_settlement.py": "28aee6d0754425190cd261014c48593b947175d443f3c69721ee932e9763c546",
+    "simulation/paper_startup.py": "71af94b8a68368919bd78ff0775b5c004a7dc6a2816fe6d27a78d8e4d7fe740b",
+    "risk_execution/broker/adapters/durable_paper.py": "47bb6be4602aee6e68d77ec0c6f2372cfbdc355e27e0f0e30c6e787962081f9a",
+    "tools/paper_capacity_soak.py": "d29cfbfc6638b3a729a4f63b842b00236dbde8381164c11b2e8a2afaa78d77d8",
+    "tests/remediation/test_paper_capacity_soak.py": "9442c53568659aaa0b47742bf736b94e77dff0ba2191b9d575a842ce79cde0c4",
+    "tests/remediation/test_paper_storage_capacity.py": "8952af53c29fa73232d7419d25baef185c2d337268668ddb4d45bee49e713940"
+  }
+}

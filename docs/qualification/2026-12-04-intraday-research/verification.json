@@ -1,0 +1,84 @@
+{
+  "schema": "intraday-feasibility-verification-v1",
+  "date": "2026-12-04",
+  "starting_and_verification_HEAD": "749edd578f98a769a086ab1e832395432c4e80c7",
+  "evidence_class": "SYNTHETIC_ENGINEERING",
+  "execution_authorized": false,
+  "profitability_established": false,
+  "intraday_backtest_performed": false,
+  "checks": {
+    "baseline_pytest": {
+      "passed": 2235,
+      "subtests": 115,
+      "seconds": "349.35"
+    },
+    "final_pytest": {
+      "passed": 2274,
+      "subtests": 115,
+      "seconds": "330.53"
+    },
+    "new_focused_pytest": {
+      "passed": 39,
+      "seconds": "2.80"
+    },
+    "remediation_tests_collected": 967,
+    "import_graph_violations": 0,
+    "frontend_tests_passed": 43,
+    "scoped_ruff_lint_and_format": "PASS: 3 files",
+    "mypy_domain_shared": "PASS: 46 files",
+    "mypy_new_modules_follow_imports_silent": "PASS: 2 files",
+    "unrestricted_scoped_mypy": "FAIL: 5 imported legacy errors in unchanged research jsonio/PIT modules",
+    "global_ruff": {
+      "exit_nonzero": true,
+      "findings": 1723,
+      "E501": 1592
+    },
+    "global_format": {
+      "exit_nonzero": true,
+      "need_formatting": 86,
+      "formatted": 394
+    }
+  },
+  "preservation": {
+    "starting_files_snapshotted": 35,
+    "starting_untracked_byte_identical": 24,
+    "starting_changed_python_sources_byte_identical": 5,
+    "intentional_starting_doc_extensions": [
+      "README.md",
+      "docs/dependency-decisions.md",
+      "docs/implementation-log.md",
+      "docs/remediation-progress.md",
+      "docs/roadmap/NetOS_Post_Slice_7_Roadmap.md",
+      "docs/slice-status.md"
+    ],
+    "new_runtime_and_test_source_hashes": {
+      "research/intraday_screen.py": "31e2d3f6dcc4d8d50613d26c8756d556e3227850601cc1972975600957588629",
+      "tools/research_intraday_candidate.py": "5161b570fd9b94d6c89e682b9870115ee6cda98b25a75dc51df943543edcb9cd",
+      "tests/remediation/test_intraday_research_screen.py": "de6a772e06dc284e2f0c6587061f077df274b1563e4d9d8bd1ed2df29ff46c6c"
+    }
+  },
+  "runtime": {
+    "Python": "3.14.6",
+    "Node": "20.20.2"
+  },
+  "open": [
+    "intraday execution and square-off",
+    "qualified history and evaluation",
+    "actual instrument/risk policies",
+    "operator provisioning and host/retention trust",
+    "provider intended-use permission",
+    "active-market capture"
+  ],
+  "not_performed": [
+    "Python 3.12",
+    "clean wheel install",
+    "actual provider/history session",
+    "host sleep/reboot",
+    "profitability backtest",
+    "operator signing or provisioning",
+    "commit/push",
+    "deployment"
+  ],
+  "cumulative_delivery": "/tmp/netos-remediation-4d3caf7-intraday-research-20261204.zip",
+  "previous_tmp_archive": "unavailable; current baseline delta rederived"
+}

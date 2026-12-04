@@ -1,0 +1,65 @@
+{
+  "schema": "operator-paper-session-inputs-planning-v1",
+  "executable_configuration": false,
+  "status": "INCOMPLETE",
+  "mode": "INTERNAL_PAPER",
+  "market": "IN_EQUITIES",
+  "venue": "NetOS internal simulated broker",
+  "provider": "Upstox provisional; not connected",
+  "provider_permission_status": "PENDING_OWNER_CONFIRMED_2026-12-04",
+  "active_market_capture_status": "PENDING_OWNER_CONFIRMED_2026-12-04",
+  "operator_id": null,
+  "paper_account_id": null,
+  "host_and_runtime_user": null,
+  "public_verification_key_path": null,
+  "independent_retained_control_minimum": null,
+  "independent_retained_account_minimum": null,
+  "canonical_roots": {
+    "controls": null,
+    "account_registry": null,
+    "ledger": null,
+    "monitor_receipts": null
+  },
+  "approved_inputs": {
+    "instruments": null,
+    "strategy_configuration": null,
+    "risk_configuration": null,
+    "sizing_configuration": null,
+    "initial_virtual_cash_INR": null,
+    "fee_policy_version": null,
+    "max_order_quantity": null,
+    "valid_from_UTC": null,
+    "expires_at_UTC": null,
+    "max_duration_seconds": null,
+    "max_actions": null,
+    "max_fence_to_cancel_seconds": null,
+    "action_timeout_seconds": null,
+    "heartbeat_interval_seconds": null,
+    "monitor_progress_timeout_seconds": null,
+    "monitor_response_timeout_seconds": null,
+    "monitor_max_checks": null,
+    "reserve_records_per_history_and_monitor_checks": null,
+    "reserve_bytes_per_history": null,
+    "minimum_free_bytes_per_root_filesystem": null
+  },
+  "deployment_evidence": {
+    "host_permissions_and_ACL_review": null,
+    "signing_key_custody_outside_runtime": null,
+    "independent_receipt_retention": null,
+    "coherent_rollback_policy": null
+  },
+  "stop_criteria": [
+    "missing or unsafe required evidence",
+    "headroom or duration/action limit reached",
+    "invalid required feed data",
+    "unknown state or financial mismatch",
+    "duplicate financial effects",
+    "cancellation unconfirmed or over its latency budget"
+  ],
+  "notes": [
+    "Planning worksheet only; no runtime loader consumes this file. Nulls are unknown, never defaults.",
+    "Never put a token, private key, credential or private receipt material in this worksheet.",
+    "Provision and sign the actual bound component artifacts outside runtime after operator inputs are established.",
+    "A successful local preflight report never grants execution or verifies provider rights."
+  ]
+}

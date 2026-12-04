@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NetOS · Market observation</title><link rel="stylesheet" href="live.css"></head>
+<body><main>
+<header><a href="/">NETOS / RESEARCH</a><span id="connection">Connecting…</span></header>
+<p class="eyebrow">INDIA EQUITIES · REAL PROVIDER DATA</p>
+<h1>Market observation<span class="dot">.</span></h1>
+<p class="intro">Live Upstox quotes and today's intraday candles. ₹10,000 virtual research budget.</p>
+<section class="quotes"><div><label>RELIANCE · NSE</label><strong id="price">—</strong><p id="change">Waiting for a provider observation</p></div>
+<div><label>BEST BID / ASK</label><strong id="book">—</strong><p id="spread">—</p></div>
+<div><label>PROVIDER DAY AVERAGE</label><strong id="average">—</strong><p id="deviation">—</p></div></section>
+<section class="chart"><div class="section-title"><h2>Today's price path</h2><span>1-minute closes · retrieved history</span></div>
+<svg id="chart" viewBox="0 0 1000 240" role="img" aria-label="Today's observed one-minute closing prices"></svg>
+<p id="history-note">Loading actual intraday candles…</p></section>
+<div class="panels"><section><p class="eyebrow">MARKET STATE</p><h2 id="phase">—</h2><dl id="times"></dl>
+<p class="muted">Exchange status and closing-auction phase are separate. A current quote is not evidence of an executable continuous-market price.</p></section>
+<section><p class="eyebrow">HYPOTHESIS / ORB-15</p><h2 id="orb">—</h2><p id="trigger">—</p>
+<p class="muted">Historical availability is unknown. This is a hindsight description of today's retrieved bars, with no simulated fills or performance claim.</p></section></div>
+<section class="paper"><div><p class="eyebrow">PAPER EXECUTION</p><h2>No orders submitted</h2><p id="paper-status">Checking session readiness…</p></div><span class="blocked">BLOCKED</span></section>
+<footer>Read-only local console · Credentials stay in the collector process · <span id="refresh">—</span></footer>
+</main><script type="module" src="live.js"></script></body></html>

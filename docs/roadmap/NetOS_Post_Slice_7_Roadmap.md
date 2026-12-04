@@ -1,6 +1,15 @@
 # NetOS Roadmap — Slice 7 Onward
 
-**Revision:** Phase 3 bounded capacity and STOP qualification, 3 December 2026
+**Revision:** Phase 3 operator preflight and operating bounds, 4 December 2026
+
+**Owner research steering, 4 December 2026:** First private session targets this Mac,
+internal broker and ₹10,000 virtual capital, with intraday strategy research. ADR-56's
+ORB-15 screen is advisory feasibility only. The existing research harness refuses
+intraday square-off; qualifying that execution contract is the next engineering batch,
+followed by evaluation on permitted history. Proposed risk values are not approved
+operator policy. Permission/capture and actual host/provisioning remain open. See
+`docs/intraday-research-proposal.md`; no phase or operating gate is closed by this change.
+
 **Document type:** Implementation roadmap and acceptance contract  
 **Status:** 13A/13B qualification incomplete; 13C prototype under review; signed authority, exclusive ownership, durable accounting/feed recovery and current-authority startup inspection are implemented. Opt-in fresh composition, bounded dispatch and independent STOP/expiry heartbeat are implemented. Signed dispatch/feature policy, observed risk memory, physical gates and complete captured-observation decision traces support read-only reconstruction. Opt-in signed account/root mapping and external action receipts bind one account to one ledger within the pinned operator registry. Signed v2 dispatch enforces owner/heartbeat OS monotonic budgets and retains validated physical samples; independent synthetic process-stall/death tests qualify the exercised boundaries. Trusted provisioning/receipt retention, coherent rollback, clock/provider/history qualification, production external supervision, used-session reopening and operational qualification remain open. Reconciliation grants no execution permission. See `docs/remediation-progress.md` and ADR-52. No operational lane or paid-service release.
 **Scope:** Slice 7 through the eventual bounded-autonomy operating model  
@@ -1017,5 +1026,13 @@ See `../paper-capacity-qualification.md` and dated progress for evidence and lim
 not qualify a full-day envelope or actual feed. Next is an operator-bound first-session
 preflight and active-session provider permission/quality; trusted provisioning, independent
 retention and coherent rollback remain open. Phase 3 is PARTIALLY COMPLETE.
+
+**4 December 2026 operator-preflight update:** ADR-55 implements read-only first-start
+inspection and opt-in signed duration/action/cancellation/storage/monitor bounds. The bounded
+synthetic first-start/STOP/close/fresh-process read-only rehearsal passes. See
+`../paper-operator-preflight.md`. The owner confirms Upstox permission and active-market
+capture are both pending. Complete actual operator inputs/host provisioning and retention,
+then repeat the bounded preflight; resolve permission/capture before connecting data.
+Phase 3 remains PARTIALLY COMPLETE; no operating lane or paid release is qualified.
 
 **Immediate next action:** continue audit remediation against the current checkout, following `docs/remediation-progress.md` and the reconciliation plan. Close evidence-integrity and execution defects before dashboard/US expansion or an unattended paper session. In parallel, resolve provider rights, source history/corporate actions and complete active-session qualification. Preserve the distinction between committed infrastructure and operational evidence; the existing after-hours capture does not satisfy an active-session gate.

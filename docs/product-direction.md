@@ -27,6 +27,15 @@ This record does not remove them or make a legal classification. A signal-servic
 baseline must be approved separately before release. Private autonomous trading is not the
 critical commercial path established by the owner's answer.
 
+## First private paper-session direction — 4 December 2026
+
+The owner selected this Mac, the NetOS internal broker, ₹10,000 virtual capital and
+intraday strategy research. The requested “semi risky but profitable” outcome does not
+approve numerical risk limits or establish profitability. The first ORB-15 candidate and
+its explicit proposed limits are in [intraday-research-proposal.md](intraday-research-proposal.md).
+It is a research-only feasibility screen; intraday execution/square-off and qualified data
+remain open. This decision does not settle the paid service's horizon or signal policy.
+
 ## Decisions still open
 
 Target customers, instrument universe, delivery versus intraday horizon, entry/exit and expiry

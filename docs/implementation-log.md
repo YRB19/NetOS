@@ -1,5 +1,41 @@
 # Implementation log
 
+## 2026-12-04 — ₹10,000 intraday research feasibility (ADR-56)
+
+Starting HEAD `749edd578f98a769a086ab1e832395432c4e80c7`; preserve all prior dirty work.
+Record the owner's Mac/internal-broker/₹10,000/intraday choices separately from unapproved
+numeric proposals. Add one ORB-15 research-only signal/cost screen using canonical data,
+the existing point-in-time ledger and unchanged shared intraday cost model. Freeze each
+minute by its own close/lag; block required missing/late/invalid bars and calculate only
+hypothetical reference-price quantity and slippage scenarios. Add immutable local reports,
+input/source hashes, a concrete study protocol and host observations. No active strategy,
+execution contract, account/authority or private roots are created or modified.
+
+Thirty-nine new cases pass. Full checks and synthetic evidence: `remediation-progress.md`
+and `qualification/2026-12-04-intraday-research/`. The existing execution harness still
+refuses unmodelled intraday square-off. Next is a bounded extension through that run path,
+then evaluation on permitted history. Provider permission/capture remain confirmed pending.
+No profitability, paper readiness, provider operation or release is claimed.
+
+## 2026-12-04 — Operator first-start preflight and signed operating bounds (ADR-55)
+
+Baseline `749edd578f98a769a086ab1e832395432c4e80c7`; preserve 14 starting untracked inputs.
+Add read-only fresh account/ledger/current-authority preflight, nonblocking writer refusal,
+exclusive advisory reports and an explicit operator planning worksheet. Sign opt-in v3
+session duration/action/cancellation/storage/monitor bounds and local root identity pins.
+Repeat fresh checks on owner before claims; failed bootstrap cannot claim later. Enforce
+OS time on owner/watchdog and across slow permission work, refuse excess action admission,
+preserve post-commit possible outcomes and distinguish late cancellation. Retain/check budget
+receipts. Extract/bind the clock source without changing financial policy or historic records.
+
+New synthetic module passes 38 cases; the standalone first-start/partial-fill/duplicate/STOP/
+close/fresh-Python inspection passes with 0.111 seconds request-to-cancellation and unchanged
+finances. Configured final checks and diagnostics: `remediation-progress.md`; operating
+contract: `paper-operator-preflight.md`. Phase 3 remains PARTIALLY COMPLETE. The owner confirms
+Upstox use permission and active-market capture are both pending. Actual operator/host trust,
+independent retention and coherent rollback remain open. No provider, real account, credential,
+deployment, commit/push or external message is operated. Stop before actual qualification.
+
 ## 2026-12-03 — Bounded synthetic paper capacity and STOP qualification (ADR-54)
 
 Baseline `4d3caf73e0ade94fafed3b1e4a75da3afe811676` plus prior dirty remediation. A bounded

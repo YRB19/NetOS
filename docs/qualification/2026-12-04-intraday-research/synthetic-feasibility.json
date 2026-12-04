@@ -1,0 +1,803 @@
+{
+  "as_of": "2026-12-04T04:01:02+00:00",
+  "backtest_performed": false,
+  "consumed_observations": [
+    {
+      "available_at": "2026-12-04T03:46:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "100.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "100.5",
+        "ingestion_time": "2026-12-04T03:46:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T03:45:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    },
+    {
+      "available_at": "2026-12-04T03:47:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "100.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "100.5",
+        "ingestion_time": "2026-12-04T03:47:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T03:46:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    },
+    {
+      "available_at": "2026-12-04T03:48:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "100.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "100.5",
+        "ingestion_time": "2026-12-04T03:48:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T03:47:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    },
+    {
+      "available_at": "2026-12-04T03:49:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "100.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "100.5",
+        "ingestion_time": "2026-12-04T03:49:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T03:48:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    },
+    {
+      "available_at": "2026-12-04T03:50:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "100.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "100.5",
+        "ingestion_time": "2026-12-04T03:50:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T03:49:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    },
+    {
+      "available_at": "2026-12-04T03:51:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "100.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "100.5",
+        "ingestion_time": "2026-12-04T03:51:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T03:50:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    },
+    {
+      "available_at": "2026-12-04T03:52:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "100.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "100.5",
+        "ingestion_time": "2026-12-04T03:52:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T03:51:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    },
+    {
+      "available_at": "2026-12-04T03:53:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "100.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "100.5",
+        "ingestion_time": "2026-12-04T03:53:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T03:52:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    },
+    {
+      "available_at": "2026-12-04T03:54:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "100.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "100.5",
+        "ingestion_time": "2026-12-04T03:54:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T03:53:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    },
+    {
+      "available_at": "2026-12-04T03:55:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "100.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "100.5",
+        "ingestion_time": "2026-12-04T03:55:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T03:54:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    },
+    {
+      "available_at": "2026-12-04T03:56:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "100.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "100.5",
+        "ingestion_time": "2026-12-04T03:56:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T03:55:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    },
+    {
+      "available_at": "2026-12-04T03:57:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "100.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "100.5",
+        "ingestion_time": "2026-12-04T03:57:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T03:56:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    },
+    {
+      "available_at": "2026-12-04T03:58:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "100.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "100.5",
+        "ingestion_time": "2026-12-04T03:58:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T03:57:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    },
+    {
+      "available_at": "2026-12-04T03:59:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "100.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "100.5",
+        "ingestion_time": "2026-12-04T03:59:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T03:58:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    },
+    {
+      "available_at": "2026-12-04T04:00:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "100.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "100.5",
+        "ingestion_time": "2026-12-04T04:00:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T03:59:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    },
+    {
+      "available_at": "2026-12-04T04:01:00+00:00",
+      "basis": "SYNTHETIC_DECLARED",
+      "market_data": {
+        "adjusted": false,
+        "close": "101.0",
+        "data_snapshot_version": "synthetic-orb15-v1",
+        "high": "101.0",
+        "ingestion_time": "2026-12-04T04:01:00+00:00",
+        "instrument_id": "SYNTHETIC_ONLY",
+        "low": "99.5",
+        "open": "100.0",
+        "raw_ref": null,
+        "source": "synthetic",
+        "timestamp": "2026-12-04T04:00:00+00:00",
+        "volume": 10000
+      },
+      "revision": 0
+    }
+  ],
+  "consumed_prefix_sha256": "5ef0642ca9faf48e7934c32453274cbac37c1456ca20764efaf58e6fd7e43120",
+  "evidence_class": "SYNTHETIC_ENGINEERING",
+  "execution_authorized": false,
+  "instrument_id": "SYNTHETIC_ONLY",
+  "last_signal_close": "2026-12-04T04:01:00+00:00",
+  "plan": {
+    "capital": "10000",
+    "cash_reserve": "200",
+    "cost_schedule_version": "india-equity-v2-2026-03-verified",
+    "delivery_lag_seconds": 2,
+    "modelled_loss_budget": "100",
+    "position_fraction": "0.5",
+    "scenario_slippage_bps": [
+      "0",
+      "5",
+      "10",
+      "25"
+    ],
+    "sizing_slippage_bps": "10",
+    "target_multiple": "2",
+    "tick_size": "0.05"
+  },
+  "profitability_established": false,
+  "provenance": {
+    "input_sha256": "dd8bd8509887aab794113a407cb79321cdc3245699622450edab395ae5f76670",
+    "sources_sha256": {
+      "research/contamination/point_in_time.py": "4fd708748db95d203be6862a6bca657b013b740e010ab865f79423944896564c",
+      "research/intraday_screen.py": "31e2d3f6dcc4d8d50613d26c8756d556e3227850601cc1972975600957588629",
+      "shared/costs/calculator.py": "21a97c5f2ae5a47695666604391e8acaf5c68772b6b163dca2a4e2dae7666771",
+      "shared/costs/schedule.py": "a496165fafa0211d4044af45590a5f7286204e2922c2495121471acb41bf4541",
+      "tools/research_intraday_candidate.py": "5161b570fd9b94d6c89e682b9870115ee6cda98b25a75dc51df943543edcb9cd"
+    }
+  },
+  "reason": "first breakout; reference-price feasibility only; next-price sizing required",
+  "research_only": true,
+  "schema": "orb15-feasibility-v1",
+  "session_open": "2026-12-04T03:45:00+00:00",
+  "signal": {
+    "decision_at": "2026-12-04T04:01:02+00:00",
+    "hypothetical_quantity": 49,
+    "is_order_or_fill": false,
+    "range_high": "100.5",
+    "range_low": "99.5",
+    "reference_close": "101.0",
+    "stop_reference": "99.5",
+    "stop_scenarios": [
+      {
+        "buy_cost": {
+          "brokerage": "1.48",
+          "exchange_txn_charges": "0.15",
+          "gross_turnover": "4949.0",
+          "gst": "0.29",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.00",
+          "side": "BUY",
+          "stamp_duty": "0.15",
+          "stt": "0.00",
+          "total_cost": "2.07",
+          "trade_type": "INTRADAY"
+        },
+        "fees": "5.19",
+        "hypothetical_buy_price": "101.0",
+        "hypothetical_net_change_INR": "-78.69",
+        "hypothetical_sell_price": "99.5",
+        "sell_cost": {
+          "brokerage": "1.46",
+          "exchange_txn_charges": "0.15",
+          "gross_turnover": "4875.5",
+          "gst": "0.29",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.00",
+          "side": "SELL",
+          "stamp_duty": "0.00",
+          "stt": "1.22",
+          "total_cost": "3.12",
+          "trade_type": "INTRADAY"
+        },
+        "slippage_bps_per_side": "0"
+      },
+      {
+        "buy_cost": {
+          "brokerage": "1.49",
+          "exchange_txn_charges": "0.15",
+          "gross_turnover": "4951.47450",
+          "gst": "0.30",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.00",
+          "side": "BUY",
+          "stamp_duty": "0.15",
+          "stt": "0.00",
+          "total_cost": "2.09",
+          "trade_type": "INTRADAY"
+        },
+        "fees": "5.21",
+        "hypothetical_buy_price": "101.05050",
+        "hypothetical_net_change_INR": "-83.62225",
+        "hypothetical_sell_price": "99.45025",
+        "sell_cost": {
+          "brokerage": "1.46",
+          "exchange_txn_charges": "0.15",
+          "gross_turnover": "4873.06225",
+          "gst": "0.29",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.00",
+          "side": "SELL",
+          "stamp_duty": "0.00",
+          "stt": "1.22",
+          "total_cost": "3.12",
+          "trade_type": "INTRADAY"
+        },
+        "slippage_bps_per_side": "5"
+      },
+      {
+        "buy_cost": {
+          "brokerage": "1.49",
+          "exchange_txn_charges": "0.15",
+          "gross_turnover": "4953.9490",
+          "gst": "0.30",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.00",
+          "side": "BUY",
+          "stamp_duty": "0.15",
+          "stt": "0.00",
+          "total_cost": "2.09",
+          "trade_type": "INTRADAY"
+        },
+        "fees": "5.21",
+        "hypothetical_buy_price": "101.1010",
+        "hypothetical_net_change_INR": "-88.5345",
+        "hypothetical_sell_price": "99.4005",
+        "sell_cost": {
+          "brokerage": "1.46",
+          "exchange_txn_charges": "0.15",
+          "gross_turnover": "4870.6245",
+          "gst": "0.29",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.00",
+          "side": "SELL",
+          "stamp_duty": "0.00",
+          "stt": "1.22",
+          "total_cost": "3.12",
+          "trade_type": "INTRADAY"
+        },
+        "slippage_bps_per_side": "10"
+      },
+      {
+        "buy_cost": {
+          "brokerage": "1.49",
+          "exchange_txn_charges": "0.15",
+          "gross_turnover": "4961.37250",
+          "gst": "0.30",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.00",
+          "side": "BUY",
+          "stamp_duty": "0.15",
+          "stt": "0.00",
+          "total_cost": "2.09",
+          "trade_type": "INTRADAY"
+        },
+        "fees": "5.21",
+        "hypothetical_buy_price": "101.25250",
+        "hypothetical_net_change_INR": "-103.27125",
+        "hypothetical_sell_price": "99.25125",
+        "sell_cost": {
+          "brokerage": "1.46",
+          "exchange_txn_charges": "0.15",
+          "gross_turnover": "4863.31125",
+          "gst": "0.29",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.00",
+          "side": "SELL",
+          "stamp_duty": "0.00",
+          "stt": "1.22",
+          "total_cost": "3.12",
+          "trade_type": "INTRADAY"
+        },
+        "slippage_bps_per_side": "25"
+      }
+    ],
+    "target_reference": "104.0",
+    "target_scenarios": [
+      {
+        "buy_cost": {
+          "brokerage": "1.48",
+          "exchange_txn_charges": "0.15",
+          "gross_turnover": "4949.0",
+          "gst": "0.29",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.00",
+          "side": "BUY",
+          "stamp_duty": "0.15",
+          "stt": "0.00",
+          "total_cost": "2.07",
+          "trade_type": "INTRADAY"
+        },
+        "fees": "5.35",
+        "hypothetical_buy_price": "101.0",
+        "hypothetical_net_change_INR": "141.65",
+        "hypothetical_sell_price": "104.0",
+        "sell_cost": {
+          "brokerage": "1.53",
+          "exchange_txn_charges": "0.16",
+          "gross_turnover": "5096.0",
+          "gst": "0.31",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.01",
+          "side": "SELL",
+          "stamp_duty": "0.00",
+          "stt": "1.27",
+          "total_cost": "3.28",
+          "trade_type": "INTRADAY"
+        },
+        "slippage_bps_per_side": "0"
+      },
+      {
+        "buy_cost": {
+          "brokerage": "1.49",
+          "exchange_txn_charges": "0.15",
+          "gross_turnover": "4951.47450",
+          "gst": "0.30",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.00",
+          "side": "BUY",
+          "stamp_duty": "0.15",
+          "stt": "0.00",
+          "total_cost": "2.09",
+          "trade_type": "INTRADAY"
+        },
+        "fees": "5.37",
+        "hypothetical_buy_price": "101.05050",
+        "hypothetical_net_change_INR": "136.60750",
+        "hypothetical_sell_price": "103.94800",
+        "sell_cost": {
+          "brokerage": "1.53",
+          "exchange_txn_charges": "0.16",
+          "gross_turnover": "5093.45200",
+          "gst": "0.31",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.01",
+          "side": "SELL",
+          "stamp_duty": "0.00",
+          "stt": "1.27",
+          "total_cost": "3.28",
+          "trade_type": "INTRADAY"
+        },
+        "slippage_bps_per_side": "5"
+      },
+      {
+        "buy_cost": {
+          "brokerage": "1.49",
+          "exchange_txn_charges": "0.15",
+          "gross_turnover": "4953.9490",
+          "gst": "0.30",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.00",
+          "side": "BUY",
+          "stamp_duty": "0.15",
+          "stt": "0.00",
+          "total_cost": "2.09",
+          "trade_type": "INTRADAY"
+        },
+        "fees": "5.37",
+        "hypothetical_buy_price": "101.1010",
+        "hypothetical_net_change_INR": "131.5850",
+        "hypothetical_sell_price": "103.8960",
+        "sell_cost": {
+          "brokerage": "1.53",
+          "exchange_txn_charges": "0.16",
+          "gross_turnover": "5090.9040",
+          "gst": "0.31",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.01",
+          "side": "SELL",
+          "stamp_duty": "0.00",
+          "stt": "1.27",
+          "total_cost": "3.28",
+          "trade_type": "INTRADAY"
+        },
+        "slippage_bps_per_side": "10"
+      },
+      {
+        "buy_cost": {
+          "brokerage": "1.49",
+          "exchange_txn_charges": "0.15",
+          "gross_turnover": "4961.37250",
+          "gst": "0.30",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.00",
+          "side": "BUY",
+          "stamp_duty": "0.15",
+          "stt": "0.00",
+          "total_cost": "2.09",
+          "trade_type": "INTRADAY"
+        },
+        "fees": "5.35",
+        "hypothetical_buy_price": "101.25250",
+        "hypothetical_net_change_INR": "116.53750",
+        "hypothetical_sell_price": "103.74000",
+        "sell_cost": {
+          "brokerage": "1.52",
+          "exchange_txn_charges": "0.16",
+          "gross_turnover": "5083.26000",
+          "gst": "0.30",
+          "schedule_notes": {
+            "brokerage": "ASSUMPTION, NOT VERIFIED: a generic discount-broker-style fee structure (delivery free; intraday whichever-is-lower of a flat fee or a percentage of turnover). Not tied to any one named broker's dated, official rate card.",
+            "brokerage_intraday": "min(flat_fee, pct_of_turnover) -- the common 'whichever is lower' model.",
+            "exchange_txn": "VERIFIED, NSE-specific (NSE/FA/73061, effective 2026-03-01): Rs 307 per crore of traded value each side, being the total outflow of transaction charge (Rs 306.99) plus NSE IPFT contribution (Rs 0.01). BSE's cash-market rate is separately published and may differ.",
+            "gst_base": "CONFIGURABLE-BUT-STANDARD: applies to (brokerage + exchange_txn_charges + sebi_charges) only, per universal contract-note practice; STT and stamp duty are non-supply statutory levies outside GST's scope, so excluded.",
+            "gst_rate": "VERIFIED (NSE, updated 17/04/2026): 18% on stock-broker/MII services.",
+            "sebi_charges": "VERIFIED (NSE, updated 17/04/2026): Rs 10 per crore = 0.0001%.",
+            "stamp_duty": "VERIFIED (NSE, updated 03/10/2023; rates unchanged since the 1 July 2020 uniform-stamp-duty reform). Buy leg only.",
+            "stt": "VERIFIED (NSE, updated 17/04/2026). Delivery: STT on both buy and sell legs. Intraday: sell leg only; buy leg zero.",
+            "verification_status": "Statutory/regulatory/exchange components VERIFIED against primary sources 2026-09-29; brokerage remains an unverified configuration assumption. See docs/cost-rate-verification.md."
+          },
+          "schedule_version": "india-equity-v2-2026-03-verified",
+          "sebi_charges": "0.01",
+          "side": "SELL",
+          "stamp_duty": "0.00",
+          "stt": "1.27",
+          "total_cost": "3.26",
+          "trade_type": "INTRADAY"
+        },
+        "slippage_bps_per_side": "25"
+      }
+    ]
+  },
+  "source": "synthetic",
+  "status": "CANDIDATE"
+}

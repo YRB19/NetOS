@@ -1,0 +1,547 @@
+{
+  "schema": "paper-capacity-soak-v1",
+  "evidence_class": "SYNTHETIC_ENGINEERING",
+  "plan": {
+    "scenario": "normal",
+    "cycles": 12,
+    "idle_seconds": 1.0,
+    "stop_budget_seconds": 2.0,
+    "max_wall_seconds": 180.0,
+    "max_peak_rss_growth_bytes": 134217728,
+    "supervision_checks": 10000
+  },
+  "status": "FAIL",
+  "operating_lane_qualified": false,
+  "completed_cycles": 12,
+  "completed_actions": 60,
+  "duplicate_effects": 0,
+  "samples": [
+    {
+      "elapsed_seconds": 0.18636179200257175,
+      "journals": {
+        "broker": {
+          "bytes": 257,
+          "records": 0,
+          "max_bytes": 16777216,
+          "max_records": 2048
+        },
+        "settlement": {
+          "bytes": 1602,
+          "records": 1,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "feed": {
+          "bytes": 2429,
+          "records": 0,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "risk": {
+          "bytes": 1917,
+          "records": 0,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "account": {
+          "bytes": 2211,
+          "records": 2,
+          "max_bytes": 2097152,
+          "max_records": 1024
+        }
+      },
+      "owner_process_peak_rss_bytes": 46563328,
+      "peak_rss_increase_bytes": 704512,
+      "supervision_requests": 2
+    },
+    {
+      "elapsed_seconds": 0.6402885419956874,
+      "journals": {
+        "broker": {
+          "bytes": 12040,
+          "records": 6,
+          "max_bytes": 16777216,
+          "max_records": 2048
+        },
+        "settlement": {
+          "bytes": 15576,
+          "records": 6,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "feed": {
+          "bytes": 12476,
+          "records": 8,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "risk": {
+          "bytes": 96960,
+          "records": 10,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "account": {
+          "bytes": 10905,
+          "records": 12,
+          "max_bytes": 2097152,
+          "max_records": 1024
+        }
+      },
+      "owner_process_peak_rss_bytes": 48070656,
+      "peak_rss_increase_bytes": 2129920,
+      "supervision_requests": 49
+    },
+    {
+      "elapsed_seconds": 1.2930372919945512,
+      "journals": {
+        "broker": {
+          "bytes": 31574,
+          "records": 12,
+          "max_bytes": 16777216,
+          "max_records": 2048
+        },
+        "settlement": {
+          "bytes": 63945,
+          "records": 14,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "feed": {
+          "bytes": 27181,
+          "records": 16,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "risk": {
+          "bytes": 196583,
+          "records": 20,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "account": {
+          "bytes": 19630,
+          "records": 22,
+          "max_bytes": 2097152,
+          "max_records": 1024
+        }
+      },
+      "owner_process_peak_rss_bytes": 49217536,
+      "peak_rss_increase_bytes": 3260416,
+      "supervision_requests": 100
+    },
+    {
+      "elapsed_seconds": 2.1209795829927316,
+      "journals": {
+        "broker": {
+          "bytes": 55134,
+          "records": 18,
+          "max_bytes": 16777216,
+          "max_records": 2048
+        },
+        "settlement": {
+          "bytes": 145669,
+          "records": 22,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "feed": {
+          "bytes": 41897,
+          "records": 24,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "risk": {
+          "bytes": 298332,
+          "records": 30,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "account": {
+          "bytes": 28370,
+          "records": 32,
+          "max_bytes": 2097152,
+          "max_records": 1024
+        }
+      },
+      "owner_process_peak_rss_bytes": 50348032,
+      "peak_rss_increase_bytes": 4358144,
+      "supervision_requests": 153
+    },
+    {
+      "elapsed_seconds": 3.215783791994909,
+      "journals": {
+        "broker": {
+          "bytes": 82718,
+          "records": 24,
+          "max_bytes": 16777216,
+          "max_records": 2048
+        },
+        "settlement": {
+          "bytes": 259722,
+          "records": 30,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "feed": {
+          "bytes": 56614,
+          "records": 32,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "risk": {
+          "bytes": 401162,
+          "records": 40,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "account": {
+          "bytes": 37110,
+          "records": 42,
+          "max_bytes": 2097152,
+          "max_records": 1024
+        }
+      },
+      "owner_process_peak_rss_bytes": 51642368,
+      "peak_rss_increase_bytes": 5586944,
+      "supervision_requests": 210
+    },
+    {
+      "elapsed_seconds": 4.614652249991195,
+      "journals": {
+        "broker": {
+          "bytes": 114325,
+          "records": 30,
+          "max_bytes": 16777216,
+          "max_records": 2048
+        },
+        "settlement": {
+          "bytes": 406099,
+          "records": 38,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "feed": {
+          "bytes": 71331,
+          "records": 40,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "risk": {
+          "bytes": 505083,
+          "records": 50,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "account": {
+          "bytes": 45850,
+          "records": 52,
+          "max_bytes": 2097152,
+          "max_records": 1024
+        }
+      },
+      "owner_process_peak_rss_bytes": 52822016,
+      "peak_rss_increase_bytes": 6750208,
+      "supervision_requests": 269
+    },
+    {
+      "elapsed_seconds": 6.393050832994049,
+      "journals": {
+        "broker": {
+          "bytes": 149955,
+          "records": 36,
+          "max_bytes": 16777216,
+          "max_records": 2048
+        },
+        "settlement": {
+          "bytes": 584796,
+          "records": 46,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "feed": {
+          "bytes": 86048,
+          "records": 48,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "risk": {
+          "bytes": 610075,
+          "records": 60,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "account": {
+          "bytes": 54590,
+          "records": 62,
+          "max_bytes": 2097152,
+          "max_records": 1024
+        }
+      },
+      "owner_process_peak_rss_bytes": 54771712,
+      "peak_rss_increase_bytes": 8683520,
+      "supervision_requests": 331
+    },
+    {
+      "elapsed_seconds": 8.664155457998277,
+      "journals": {
+        "broker": {
+          "bytes": 189608,
+          "records": 42,
+          "max_bytes": 16777216,
+          "max_records": 2048
+        },
+        "settlement": {
+          "bytes": 795821,
+          "records": 54,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "feed": {
+          "bytes": 100765,
+          "records": 56,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "risk": {
+          "bytes": 716154,
+          "records": 70,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "account": {
+          "bytes": 63330,
+          "records": 72,
+          "max_bytes": 2097152,
+          "max_records": 1024
+        }
+      },
+      "owner_process_peak_rss_bytes": 55918592,
+      "peak_rss_increase_bytes": 10059776,
+      "supervision_requests": 399
+    },
+    {
+      "elapsed_seconds": 11.362125457992079,
+      "journals": {
+        "broker": {
+          "bytes": 233284,
+          "records": 48,
+          "max_bytes": 16777216,
+          "max_records": 2048
+        },
+        "settlement": {
+          "bytes": 1039166,
+          "records": 62,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "feed": {
+          "bytes": 115482,
+          "records": 64,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "risk": {
+          "bytes": 823314,
+          "records": 80,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "account": {
+          "bytes": 72070,
+          "records": 82,
+          "max_bytes": 2097152,
+          "max_records": 1024
+        }
+      },
+      "owner_process_peak_rss_bytes": 55918592,
+      "peak_rss_increase_bytes": 10059776,
+      "supervision_requests": 471
+    },
+    {
+      "elapsed_seconds": 14.672185082992655,
+      "journals": {
+        "broker": {
+          "bytes": 280983,
+          "records": 54,
+          "max_bytes": 16777216,
+          "max_records": 2048
+        },
+        "settlement": {
+          "bytes": 1314823,
+          "records": 70,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "feed": {
+          "bytes": 130199,
+          "records": 72,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "risk": {
+          "bytes": 931555,
+          "records": 90,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "account": {
+          "bytes": 80810,
+          "records": 92,
+          "max_bytes": 2097152,
+          "max_records": 1024
+        }
+      },
+      "owner_process_peak_rss_bytes": 58769408,
+      "peak_rss_increase_bytes": 12402688,
+      "supervision_requests": 551
+    },
+    {
+      "elapsed_seconds": 18.529926207993412,
+      "journals": {
+        "broker": {
+          "bytes": 332707,
+          "records": 60,
+          "max_bytes": 16777216,
+          "max_records": 2048
+        },
+        "settlement": {
+          "bytes": 1622800,
+          "records": 78,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "feed": {
+          "bytes": 144922,
+          "records": 80,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "risk": {
+          "bytes": 1040872,
+          "records": 100,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "account": {
+          "bytes": 89554,
+          "records": 102,
+          "max_bytes": 2097152,
+          "max_records": 1024
+        }
+      },
+      "owner_process_peak_rss_bytes": 61865984,
+      "peak_rss_increase_bytes": 15417344,
+      "supervision_requests": 634
+    },
+    {
+      "elapsed_seconds": 22.869956541995634,
+      "journals": {
+        "broker": {
+          "bytes": 388454,
+          "records": 66,
+          "max_bytes": 16777216,
+          "max_records": 2048
+        },
+        "settlement": {
+          "bytes": 1963119,
+          "records": 86,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "feed": {
+          "bytes": 159645,
+          "records": 88,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "risk": {
+          "bytes": 1151293,
+          "records": 110,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "account": {
+          "bytes": 98314,
+          "records": 112,
+          "max_bytes": 2097152,
+          "max_records": 1024
+        }
+      },
+      "owner_process_peak_rss_bytes": 66387968,
+      "peak_rss_increase_bytes": 19890176,
+      "supervision_requests": 722
+    },
+    {
+      "elapsed_seconds": 27.995050792000256,
+      "journals": {
+        "broker": {
+          "bytes": 448224,
+          "records": 72,
+          "max_bytes": 16777216,
+          "max_records": 2048
+        },
+        "settlement": {
+          "bytes": 2335773,
+          "records": 94,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "feed": {
+          "bytes": 174368,
+          "records": 96,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "risk": {
+          "bytes": 1262797,
+          "records": 120,
+          "max_bytes": 16777216,
+          "max_records": 512
+        },
+        "account": {
+          "bytes": 107074,
+          "records": 122,
+          "max_bytes": 2097152,
+          "max_records": 1024
+        }
+      },
+      "owner_process_peak_rss_bytes": 142573568,
+      "peak_rss_increase_bytes": 96714752,
+      "supervision_requests": 818
+    }
+  ],
+  "stop": {
+    "committed": true,
+    "cancellation_confirmed": false,
+    "writer_pending_at_deadline": false,
+    "writer_error": null,
+    "new_risk_refused": true,
+    "within_budget": false,
+    "request_to_commit_seconds": 0.034472917002858594,
+    "request_to_fence_seconds": 0.08294379200378899,
+    "request_to_cancellation_seconds": null,
+    "commit_to_fence_observed_seconds": 0.04847087500093039,
+    "observation_poll_seconds": 0.005
+  },
+  "runtime": {
+    "python": "3.14.6",
+    "platform": "darwin"
+  },
+  "implementation": {
+    "module": "__main__",
+    "source_sha256": "d29cfbfc6638b3a729a4f63b842b00236dbde8381164c11b2e8a2afaa78d77d8"
+  },
+  "rate_denominator": "wall_time_including_startup_stop_reconstruction_cleanup",
+  "memory_measurement": "process_ru_maxrss_high_water_increase_not_current_rss_or_leak_test",
+  "idle_journals_unchanged": true,
+  "error": {
+    "type": "RuntimeError",
+    "message": "STOP exceeded the explicit test budget"
+  },
+  "elapsed_seconds": 31.736314249996212,
+  "observed_actions_per_second": 1.890578708269728,
+  "owner_process_peak_rss_bytes": 219627520,
+  "peak_rss_increase_bytes": 173768704,
+  "final_budget_failure": true
+}

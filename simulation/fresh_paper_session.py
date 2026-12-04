@@ -23,6 +23,7 @@ from shared.versioning.runtime_artifact import ArtifactError
 from simulation.paper_decision_trace import cap_approval, decisions_payload
 from simulation.paper_features import trace_encode
 from simulation.paper_feed_recovery import PaperFeedCoordinator, _reference_marks
+from simulation.paper_operating_limits import require_operating_clock
 from simulation.paper_settlement import PaperSettlementCoordinator
 from simulation.paper_startup import StartupCheckFailure, _check_pending, bind_paper_configuration
 from simulation.paper_supervision import SupervisionError, require_supervised_clock
@@ -105,6 +106,7 @@ class FreshPaperSession:
         )
 
     def _require_supervision(self, policy):
+        require_operating_clock(policy, self._clock)
         try:
             require_supervised_clock(policy, self._clock, self._lease.identity)
         except SupervisionError as exc:

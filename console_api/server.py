@@ -41,6 +41,11 @@ def route(store: ArtifactStore, path: str, q: dict):
     n = len(seg)
     if seg == ["health"]:
         return "json", R.health(store)
+    if seg == ["market-observation"]:
+        observation = store.read_json(store._safe("market-observation.json"))
+        if not observation or observation.get("schema") != "netos-market-observation-v1":
+            raise ApiError(404, "NO_MARKET_OBSERVATION", "no current provider observation recorded")
+        return "json", {**observation, "execution_authorized": False}
     if seg == ["runs"]:
         lim, off = page_args(q)
         return "json", R.list_runs(store, q, lim, off)

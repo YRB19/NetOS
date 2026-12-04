@@ -111,6 +111,7 @@ def test_late_local_commit_cannot_acknowledge_success_without_other_threads():
     clock, _ = sampled_clock()
     driver = object.__new__(PaperDispatcher)
     driver._supervision = None
+    driver._budget = None
     driver._clock, driver._account = clock, None
     driver._risk = SimpleNamespace(
         failed=False,
@@ -500,6 +501,7 @@ def test_late_account_commit_cannot_acknowledge_success_without_other_threads():
     clock, _ = sampled_clock()
     driver = object.__new__(PaperDispatcher)
     driver._supervision = None
+    driver._budget = None
     driver._clock = clock
     driver._account_heads = lambda: {}
     driver._risk = SimpleNamespace(failed=False, begin=lambda *_: None, commit=lambda: None)
@@ -523,6 +525,7 @@ def test_slow_idle_heartbeat_cannot_renew_frozen_injected_time():
 
     driver = object.__new__(PaperDispatcher)
     driver._supervision = None
+    driver._budget = None
     driver._clock, _ = sampled_clock()
     driver._state, driver._pulse_lock = Lock(), Lock()
     driver._stop, driver._fenced = Event(), Event()
@@ -545,6 +548,7 @@ def test_post_commit_denial_never_reports_a_definite_zero_outcome(denial):
     clock, _ = sampled_clock()
     driver = object.__new__(PaperDispatcher)
     driver._supervision = None
+    driver._budget = None
     driver._clock, driver._account = clock, None
 
     def commit():

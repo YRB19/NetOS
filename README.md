@@ -16,12 +16,17 @@ Development follows staged requirements, architecture, design and slice-by-slice
 |---|---|
 | Stages 0–3 (research, requirements, architecture, design) | Complete (`docs/00`–`05`) |
 | Implementation | Slices 0–12 infrastructure delivered; 13A/13B qualification open; 13C prototype under review; holdout commits complete; timestamp, reservation and quote gates implemented; production trust and execution qualification open |
-| Execution | Bar/tick simulators, signed authority, exclusive ownership and durable broker evidence. Joint recovery reconstructs accounting, pending reservations and opt-in feed-state/admission history. Actual artifact binding and a current-authority read-only startup verdict are implemented. Opt-in fresh composition, bounded dispatch and independent STOP/expiry heartbeat are implemented. Signed dispatch/feature policy, durable observed risk memory, physical gates and captured-observation decision traces support read-only reconstruction. An opt-in signed account-to-ledger mapping and external four-history action receipts prevent a second root or writer within the pinned operator registry. Signed v2 dispatch also enforces OS monotonic owner/heartbeat deadlines, with independent synthetic SIGSTOP/SIGKILL qualification. Opt-in signed v3 dispatch adds a separate deny-only process monitor, bounded challenge/response and retained terminal denial observations. Bounded synthetic capacity/STOP qualification now passes after checkpoint reuse and durable cancellation batching. Trusted provisioning/isolation/receipt retention, coherent rollback, reopening and an actual operating envelope remain open. Raw mapper output remains ineligible |
+| Execution | Bar/tick simulators, signed authority, exclusive ownership and durable broker evidence. Joint recovery reconstructs accounting, pending reservations and opt-in feed-state/admission history. Actual artifact binding and a current-authority read-only startup verdict are implemented. Opt-in fresh composition, bounded dispatch and independent STOP/expiry heartbeat are implemented. Signed dispatch/feature policy, durable observed risk memory, physical gates and captured-observation decision traces support read-only reconstruction. An opt-in signed account-to-ledger mapping and external four-history action receipts prevent a second root or writer within the pinned operator registry. Signed v2 dispatch also enforces OS monotonic owner/heartbeat deadlines, with independent synthetic SIGSTOP/SIGKILL qualification. Opt-in signed v3 dispatch adds a separate deny-only process monitor, bounded challenge/response and retained terminal denial observations. Bounded synthetic capacity/STOP qualification now passes after checkpoint reuse and durable cancellation batching. Read-only operator preflight and opt-in signed session time/action/storage bounds are implemented. Actual operator provisioning/isolation/receipt retention, coherent rollback, reopening and operating qualification remain open. Raw mapper output remains ineligible |
 | AI component | Bounded confidence-only overlay on deterministic Tier-2; no demonstrated economic contribution; Slice 12 synthetic evaluation = Inconclusive |
 | Operator console | Local-only (127.0.0.1), read-only, no trading authority |
 | Verification | See [remediation progress](docs/remediation-progress.md) for dated commands, counts and remaining gates |
 
 ## How to run it
+
+The owner has selected ₹10,000 virtual capital and intraday research for the first private
+paper-session path. The [ORB-15 research proposal](docs/intraday-research-proposal.md)
+includes an offline signal/cost feasibility tool. It performs no backtest or execution;
+the existing research harness still rejects unmodelled intraday square-off.
 
 See **README-DEV.md**. Short version:
 
@@ -77,6 +82,7 @@ See `docs/paper-account-binding.md` for signed account/root mapping and retained
 See `docs/paper-process-supervision.md` for OS-clock fencing and the synthetic process fault matrix.
 See `docs/paper-deny-supervisor.md` for the opt-in runtime denial channel and provisioning contract.
 See `docs/paper-capacity-qualification.md` for bounded capacity/STOP evidence and first-session gates.
+See `docs/paper-operator-preflight.md` for first-start checks, signed operating bounds and required inputs.
 
 ## Disclaimer
 

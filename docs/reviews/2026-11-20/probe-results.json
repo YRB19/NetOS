@@ -1,0 +1,137 @@
+{
+  "evidence": "SYNTHETIC_OFFLINE_DIAGNOSTIC",
+  "note": "Reproduced means a defect was observed, not a safety gate passed.",
+  "findings": [
+    {
+      "id": "F02",
+      "expected_invariant": "Replaying the identical market tick must not replenish liquidity",
+      "observed": [
+        [
+          10.0
+        ],
+        [
+          10.0
+        ]
+      ],
+      "finding_reproduced": true
+    },
+    {
+      "id": "F03",
+      "expected_invariant": "A one-day-old market tick cannot execute a new paper order",
+      "observed": {
+        "fill_count": 1,
+        "event_age_seconds": 86402
+      },
+      "finding_reproduced": true
+    },
+    {
+      "id": "F04",
+      "expected_invariant": "TTL is enforced even if this instrument stops producing ticks",
+      "observed": {
+        "elapsed_seconds": 100,
+        "ttl_seconds": 10,
+        "state": "ACKNOWLEDGED"
+      },
+      "finding_reproduced": true
+    },
+    {
+      "id": "F05",
+      "expected_invariant": "A higher revision must not bypass the maximum delivery-lag rule",
+      "observed": {
+        "original": "LATE",
+        "revision": "CORRECTION_ACCEPTED",
+        "revision_usable": true
+      },
+      "finding_reproduced": true
+    },
+    {
+      "id": "F06",
+      "expected_invariant": "Malformed bytes alone cannot establish usable market data",
+      "observed": {
+        "rejections": [
+          "DECODE_ERROR"
+        ],
+        "usable": true
+      },
+      "finding_reproduced": true
+    },
+    {
+      "id": "F07",
+      "expected_invariant": "Redeclaring a holdout cannot erase its exposure history",
+      "observed": {
+        "blocked_before": true,
+        "blocked_after": false
+      },
+      "finding_reproduced": true
+    },
+    {
+      "id": "F08",
+      "expected_invariant": "Unfilled sells must not release exposure headroom for independent buys",
+      "observed": {
+        "verdict": "APPROVE",
+        "held_notional": "800000",
+        "new_buy_target": "200000",
+        "gross_limit": "800000"
+      },
+      "finding_reproduced": true
+    },
+    {
+      "id": "F09",
+      "expected_invariant": "An idempotency key reused with a different order payload is rejected",
+      "observed": {
+        "duplicate": true,
+        "returned_quantity": 10,
+        "requested_quantity": 20
+      },
+      "finding_reproduced": true
+    },
+    {
+      "id": "F10",
+      "expected_invariant": "A correction cannot be recorded before its own creation and inputs",
+      "observed": {
+        "scoreable": true,
+        "created_after_window_end": true
+      },
+      "finding_reproduced": true
+    },
+    {
+      "id": "F11",
+      "expected_invariant": "Installable distribution includes the implemented runtime packages",
+      "observed": {
+        "missing_explicit_packages": [
+          "console_api",
+          "data.disclosures",
+          "data.live",
+          "feed_transports",
+          "markets",
+          "model_providers",
+          "prediction_ledger",
+          "research.ai_eval",
+          "research.confirmatory",
+          "risk_execution.external_paper",
+          "simulation.multi_market"
+        ]
+      },
+      "finding_reproduced": true
+    },
+    {
+      "id": "F12",
+      "expected_invariant": "The execution harness must respect its supplied availability ledger",
+      "observed": {
+        "status": "COMPLETED",
+        "orders_submitted": 6,
+        "available_records_during_window": 0
+      },
+      "finding_reproduced": true
+    },
+    {
+      "id": "F13",
+      "expected_invariant": "An intraday per-order brokerage cap does not reset on every partial fill",
+      "observed": {
+        "booked_brokerage": "40.00",
+        "same_order_cap": "20.00"
+      },
+      "finding_reproduced": true
+    }
+  ]
+}

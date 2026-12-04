@@ -1,6 +1,38 @@
 # Cumulative slice status
 
-## Current snapshot — 3 December 2026, bounded capacity and STOP qualification
+## Current research direction — 4 December 2026, ₹10,000 intraday candidate
+
+Owner decisions: this Mac, internal broker, ₹10,000 virtual capital and intraday research.
+ADR-56 adds an isolated ORB-15 completed-bar signal and shared-cost feasibility screen,
+explicit proposals and reproducible advisory reports. No orders, fills, backtest or
+profitability result. Original operator worksheet, risk settings and monthly momentum
+remain unchanged. See `intraday-research-proposal.md` and `remediation-progress.md`.
+
+Next: qualify intraday execution/square-off through the existing offline harness, then
+evaluate permitted history. Upstox permission/capture are still pending. Actual instrument,
+numeric operator policies, provisioning and host/retention qualification remain open.
+Phase 3 remains PARTIALLY COMPLETE; no operating lane or paid release is qualified.
+
+## Current snapshot — 4 December 2026, operator preflight and operating bounds
+
+ADR-55 adds read-only first-start preflight and opt-in signed session duration/action,
+cancellation latency and storage/monitor headroom bounds. Require fresh signed account and
+ledger evidence, actual components/current authority and separate pinned local roots. Busy
+writers refuse; reports cannot grant execution. Owner/watchdog enforce OS duration and the
+owner refuses excess actions before risk intents. Preserve effects after late commit and
+truthfully distinguish late versus within-budget cancellation. Recorded budget observations
+are checked during read-only reconstruction. No resets, cap increases or financial changes.
+
+The synthetic six-action first-start/partial-fill/duplicate/STOP/close/fresh-process inspection
+passes; request-to-cancellation 0.111 seconds. Exact checks: `remediation-progress.md`; API,
+limits and actual-input worksheet: `paper-operator-preflight.md`.
+
+Phase 3 remains PARTIALLY COMPLETE. The owner confirms Upstox permission and active-market
+capture are both pending. Actual operator/host/retention inputs and coherent rollback also
+remain unqualified. Next is to complete those inputs and repeat the bounded preflight on
+the intended host before connecting data. No operating lane or paid release is qualified.
+
+## Snapshot — 3 December 2026, bounded capacity and STOP qualification
 
 ADR-54 adds an explicit-bounds synthetic capacity tool and retains failed/final reports.
 Measured memory and STOP defects are fixed by reusing exactly identical validated settlement

@@ -1,0 +1,46 @@
+{
+  "schema": "operator-paper-session-proposal-v1",
+  "executable_configuration": false,
+  "execution_authorized": false,
+  "recorded_on": "2026-12-04",
+  "owner_confirmed": {
+    "host": "This Mac",
+    "broker": "NetOS internal broker",
+    "initial_virtual_cash_INR": "10000",
+    "holding_period": "INTRADAY_RESEARCH",
+    "desired_risk_and_outcome": "semi risky but profitable"
+  },
+  "provider_permission_status": "PENDING_OWNER_CONFIRMED_2026-12-04",
+  "active_market_capture_status": "PENDING_OWNER_CONFIRMED_2026-12-04",
+  "proposed_research_only": {
+    "candidate": "ORB15_LONG_ONLY_V1",
+    "instrument_id": null,
+    "maximum_position_notional_INR": "5000",
+    "modelled_trade_loss_budget_INR": "100",
+    "cash_reserve_INR": "200",
+    "maximum_entries_per_session": 1,
+    "daily_loss_stop_INR": "200",
+    "drawdown_review_INR": "500",
+    "target_risk_multiple": "2",
+    "sizing_adverse_slippage_bps_per_side": "10",
+    "sensitivity_bps_per_side": ["0", "5", "10", "25"],
+    "last_signal_close_IST": "11:00",
+    "start_forced_liquidation_IST": "15:15",
+    "confirm_flat_before_IST": "15:20",
+    "cost_schedule_for_feasibility_only": "india-equity-v2-2026-03-verified",
+    "storage_parent": "/Users/yoboxo/Library/Application Support/NetOS",
+    "storage_children": ["controls", "account-registry", "ledger", "monitor-receipts"]
+  },
+  "actual_operator_risk_configuration": null,
+  "actual_operator_sizing_configuration": null,
+  "actual_instrument_and_tick_metadata": null,
+  "actual_fee_policy": null,
+  "signed_session_and_operating_limits": null,
+  "retention_minima_and_trust": null,
+  "notes": [
+    "Only owner_confirmed fields record user decisions. Proposed numeric limits are not approved operator settings.",
+    "No runtime loader consumes this proposal. No keys, roots, grants or executable strategy have been provisioned.",
+    "The screen does not implement daily stops, drawdown stops, fills or square-off; no profitability result exists.",
+    "The existing monthly momentum strategy is preserved and is not selected for this intraday research track."
+  ]
+}

@@ -1,7 +1,5 @@
 """Single-writer sampled-time dispatcher with independent fail-closed fencing (ADR-48)."""
 
-import math
-from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import timedelta
 from pathlib import Path
@@ -9,25 +7,28 @@ from queue import Empty, Full, Queue
 from threading import TIMEOUT_MAX, Event, Lock, Thread, current_thread, local
 from time import monotonic as system_monotonic
 
-from data.live.observation import _utc
 from risk_execution.broker.startup_authority import (
     authority_clock_view,
+    current_preflight_authority,
     current_startup_authority,
+    fresh_paper_evidence,
     owned_account_binding,
     owned_dispatch_lease,
+    paper_operating_layout,
 )
 from shared.versioning.runtime_artifact import source_fingerprint
 from simulation.fresh_paper_session import FreshPaperSession
+from simulation.paper_dispatch_clock import DispatchBlocked as DispatchBlocked
+from simulation.paper_dispatch_clock import _SampledClock as _SampledClock
+from simulation.paper_operating_limits import (
+    OperatingBudget,
+    OperatingLimitError,
+    storage_headroom,
+    validate_operating_policy,
+)
 from simulation.paper_risk_journal import RiskJournal
 from simulation.paper_startup import bind_paper_configuration
 from simulation.paper_supervision import SupervisedChannel, SupervisionError, validate_policy
-
-
-class DispatchBlocked(RuntimeError):
-    def __init__(self, code, *, outcome_may_exist=False):
-        super().__init__(code)
-        self.code = code
-        self.outcome_may_exist = outcome_may_exist
 
 
 def _seconds(value):
@@ -39,13 +40,16 @@ def _seconds(value):
     return seconds
 
 
-def dispatcher_policy(action_timeout, heartbeat_interval, *, supervision_policy=None):
+def dispatcher_policy(
+    action_timeout, heartbeat_interval, *, supervision_policy=None, operating_policy=None
+):
     timeout, interval = _seconds(action_timeout), _seconds(heartbeat_interval)
     if interval >= timeout:
         raise ValueError("heartbeat interval must be below the action timeout")
     result = {
         "policy": "paper-dispatch-policy-v2",
         "system_clock": "time.monotonic",
+        "clock_implementation": source_fingerprint(_SampledClock),
         "action_timeout_us": action_timeout // timedelta(microseconds=1),
         "heartbeat_interval_us": heartbeat_interval // timedelta(microseconds=1),
         "implementation": source_fingerprint(PaperDispatcher),
@@ -61,135 +65,11 @@ def dispatcher_policy(action_timeout, heartbeat_interval, *, supervision_policy=
         ):
             raise ValueError("supervision bounds must fit the dispatcher action budget")
         result.update(policy="paper-dispatch-policy-v3", supervision=supervised)
+    if operating_policy is not None:
+        if supervision_policy is None:
+            raise ValueError("operating limits require independent supervision")
+        result["operating"] = validate_operating_policy(operating_policy)
     return result
-
-
-class _SampledClock:
-    def __init__(self, wall, monotonic, timeout, check, fence, fenced):
-        self.wall, self.monotonic = wall, monotonic
-        self.timeout, self.check, self.fence, self.fenced = timeout, check, fence, fenced
-        self.local, self.lock = local(), Lock()
-        self.last = None
-        self.active = None
-        self.market_check = None
-        self.receipt_sink = None
-        self.supervision_receipt = None
-
-    def read(self):
-        with self.lock:
-            now, mono = self.wall(), self.monotonic()
-            _utc("dispatcher wall time", now)
-            if type(mono) not in (float, int) or not math.isfinite(mono):
-                raise DispatchBlocked("INVALID_MONOTONIC_CLOCK")
-            if self.last is not None and (now < self.last[0] or mono < self.last[1]):
-                raise DispatchBlocked("CLOCK_REGRESSION")
-            self.last = now, mono
-            return now, mono
-
-    @contextmanager
-    def sample(self, *, safety=False):
-        system_start = system_monotonic()
-        now, mono = self.read()
-        self.local.sample = (now, mono, safety, system_start)
-        if not safety:
-            with self.lock:
-                self.active = now, mono, system_start
-        try:
-            yield now, mono
-        finally:
-            if not safety:
-                with self.lock:
-                    self.active = None
-            del self.local.sample
-
-    def action_expired(self, now, mono):
-        with self.lock:
-            active = self.active
-        return active is not None and (
-            mono - active[1] >= self.timeout
-            or (now - active[0]).total_seconds() >= self.timeout
-            or system_monotonic() - active[2] >= self.timeout
-        )
-
-    def _require_budget(self, sample, now, mono, system_now):
-        if (
-            mono - sample[1] >= self.timeout
-            or (now - sample[0]).total_seconds() >= self.timeout
-            or system_now - sample[3] >= self.timeout
-        ):
-            self.fence("ACTION_TIMEOUT")
-            raise DispatchBlocked("ACTION_TIMEOUT", outcome_may_exist=True)
-
-    def __call__(self):
-        sample = getattr(self.local, "sample", None)
-        if sample is None:
-            raise DispatchBlocked("NO_ACTIVE_DISPATCH_SAMPLE")
-        return sample[0]
-
-    def check_dispatch(self, *, instrument_id=None, record_receipt=True):
-        sample = getattr(self.local, "sample", None)
-        if sample is None or sample[2]:
-            raise DispatchBlocked("NO_RISK_DISPATCH_SAMPLE")
-        if self.fenced():
-            raise DispatchBlocked("DISPATCHER_FENCED")
-        now, mono = self.read()
-        checked_system = system_monotonic()
-        self._require_budget(sample, now, mono, checked_system)
-        try:
-            window = self.check(now, mono)
-            # Recheck after potentially slow source/control I/O, before returning permission.
-            fresh, current_mono = self.read()
-            if self.fenced():
-                raise DispatchBlocked("DISPATCHER_FENCED", outcome_may_exist=True)
-            self._require_budget(sample, fresh, current_mono, system_monotonic())
-            if not window.valid_from <= fresh < window.expires_at:
-                raise DispatchBlocked("AUTHORITY_DENIED")
-            if instrument_id is not None:
-                self.market_check(fresh, instrument_id)
-                fresh, current_mono = self.read()
-            completed_system = system_monotonic()
-            self._require_budget(sample, fresh, current_mono, completed_system)
-            if not window.valid_from <= fresh < window.expires_at:
-                raise DispatchBlocked("AUTHORITY_DENIED")
-            if self.fenced():
-                raise DispatchBlocked("DISPATCHER_FENCED", outcome_may_exist=True)
-            if record_receipt and self.receipt_sink is not None:
-                window_payload = asdict(window)
-                window_payload["instruments"] = sorted(window.instruments)
-                for key in ("valid_from", "expires_at"):
-                    window_payload[key] = window_payload[key].isoformat()
-                self.receipt_sink(
-                    "DISPATCH",
-                    {
-                        "logical_time": sample[0].isoformat(),
-                        "sample_monotonic": float(sample[1]).hex(),
-                        "checked_at": now.isoformat(),
-                        "checked_monotonic": float(mono).hex(),
-                        "completed_at": fresh.isoformat(),
-                        "completed_monotonic": float(current_mono).hex(),
-                        "sample_system_monotonic": float(sample[3]).hex(),
-                        "checked_system_monotonic": float(checked_system).hex(),
-                        "completed_system_monotonic": float(completed_system).hex(),
-                        "instrument_id": instrument_id,
-                        "window": window_payload,
-                        **(
-                            {"supervision": self.supervision_receipt()}
-                            if self.supervision_receipt is not None
-                            else {}
-                        ),
-                    },
-                )
-            # The receipt sink is bounded by policy, but may still be descheduled.
-            # No caller/watchdog scheduling is needed for the owner's final refusal.
-            final, final_mono = self.read()
-            self._require_budget(sample, final, final_mono, system_monotonic())
-            if self.fenced():
-                raise DispatchBlocked("DISPATCHER_FENCED", outcome_may_exist=True)
-            if not window.valid_from <= final < window.expires_at:
-                raise DispatchBlocked("AUTHORITY_DENIED")
-        except BaseException as exc:
-            self.fence(getattr(exc, "code", "DISPATCH_CHECK_FAILED"))
-            raise
 
 
 class PaperDispatcher:
@@ -209,6 +89,7 @@ class PaperDispatcher:
         heartbeat_interval,
         account_minimum_head=None,
         supervision=None,
+        operating_policy=None,
         **components,
     ):
         self._timeout, self._interval = _seconds(action_timeout), _seconds(heartbeat_interval)
@@ -221,6 +102,7 @@ class PaperDispatcher:
             action_timeout,
             heartbeat_interval,
             supervision_policy=supervision.policy if supervision is not None else None,
+            operating_policy=operating_policy,
         )
         if components.get("dispatch_policy", self._dispatch_policy) != self._dispatch_policy:
             raise ValueError("dispatch policy differs from actual dispatcher bounds")
@@ -244,6 +126,7 @@ class PaperDispatcher:
         self._bound = bind_paper_configuration(config, model, **components)
         self._state, self._requests, self._pulse_lock = Lock(), Lock(), Lock()
         self._fenced, self._reason, self._closed = Event(), None, False
+        self._fenced_at, self._cancel_elapsed = None, None
         self._stop, self._ready, self._boot_error = Event(), Event(), None
         self._queue = Queue(maxsize=1)
         self._active = False
@@ -258,6 +141,15 @@ class PaperDispatcher:
             self._fence,
             self._fenced.is_set,
         )
+        self._budget = None
+        if operating_policy is not None:
+            if components.get("account_policy") is None or components.get("feature_policy") is None:
+                raise ValueError("operating limits require bound account and captured features")
+            layout = paper_operating_layout(components["account_policy"], root, identity, authority)
+            layout["roots"]["monitor"] = supervision.policy["receipt_root"]
+            layout["monitor_max_checks"] = supervision.policy["max_checks"]
+            self._budget = OperatingBudget(operating_policy, layout, supervision)
+            self._clock.operating_budget = self._budget
         if supervision is not None:
             supervision.claim(identity, clock=self._clock)
             self._clock.supervision_receipt = lambda: dict(self._probe_views.supervision_ack)
@@ -278,6 +170,7 @@ class PaperDispatcher:
         with self._state:
             if not self._fenced.is_set():
                 self._reason = reason
+                self._fenced_at = system_monotonic()
                 self._fenced.set()
 
     def _probe(self, now):
@@ -288,6 +181,7 @@ class PaperDispatcher:
                 supervision_policy=(
                     self._supervision.policy if self._supervision is not None else None
                 ),
+                operating_policy=self._budget.policy if self._budget is not None else None,
             )
             != self._dispatch_policy
         ):
@@ -307,6 +201,8 @@ class PaperDispatcher:
             return current
 
     def _check(self, now, mono):
+        if self._budget is not None:
+            self._budget.check_time()
         if current_thread() is self._worker and self._account is not None:
             self._account.check()
         with self._state:
@@ -389,6 +285,13 @@ class PaperDispatcher:
                         self._record("cancel_all", now, self._session.cancel_all, safety=True)
                         with self._state:
                             self._cancelled = True
+                            self._cancel_elapsed = system_monotonic() - self._fenced_at
+                            if (
+                                self._budget is not None
+                                and self._cancel_elapsed
+                                >= self._budget.policy["max_stop_latency_us"] / 1000000
+                            ):
+                                self._cancel_error = "STOP_LATENCY_EXCEEDED"
                 elif self._session._broker.heartbeat_due(now):
                     self._record("heartbeat", now, self._session.reconcile_if_due, safety=True)
         except BaseException as exc:
@@ -397,6 +300,8 @@ class PaperDispatcher:
                 self._cancel_error = type(exc).__name__
 
     def _record(self, action, now, operation, *, safety=False):
+        if not safety and self._budget is not None:
+            self._budget.begin()
         if not safety and self._supervision is not None:
             self._supervision.exchange("BEGIN")
         if safety and self._risk.failed:
@@ -428,11 +333,13 @@ class PaperDispatcher:
                 # Evidence commits can stall after execution. Keep those effects,
                 # but do not acknowledge success after the action/authority expires.
                 try:
+                    if self._budget is not None:
+                        self._budget.resources()
                     self._clock.check_dispatch(record_receipt=False)
                     if self._supervision is not None:
                         self._supervision.exchange("END")
                         self._clock.check_dispatch(record_receipt=False)
-                except (DispatchBlocked, SupervisionError) as exc:
+                except (DispatchBlocked, SupervisionError, OperatingLimitError) as exc:
                     # Admission refusals default to no possible outcome. This
                     # check follows committed action effects, so preserve doubt.
                     raise DispatchBlocked(exc.code, outcome_may_exist=True) from exc
@@ -448,6 +355,28 @@ class PaperDispatcher:
 
     def _work(self):
         try:
+            if self._budget is not None:
+                self._budget.claim(self._clock)
+                storage_headroom(self._budget.policy, self._budget.layout, fresh=True)
+                with fresh_paper_evidence(
+                    self._components["account_policy"],
+                    self._root,
+                    self._identity,
+                    self._authority,
+                    self._account_minimum,
+                ):
+                    with current_preflight_authority(
+                        self._authority,
+                        self._identity,
+                        self._config,
+                        self._model,
+                        self._bound.hashes,
+                        now=self._clock.wall(),
+                    ):
+                        storage_headroom(self._budget.policy, self._budget.layout, fresh=True)
+                self._budget.check_time()
+                if self._stop.is_set() or self._fenced.is_set():
+                    return
             with (
                 owned_account_binding(
                     self._components.get("account_policy"),
@@ -585,10 +514,18 @@ class PaperDispatcher:
         with self._state:
             return {
                 "supervision_bound": self._supervision is not None,
+                "operating_limits_bound": self._budget is not None,
+                "operating_actions_started": self._budget.actions
+                if self._budget is not None
+                else None,
                 "fenced": self._fenced.is_set(),
                 "reason": self._reason,
                 "active": self._active,
                 "cancellation_confirmed": self._cancelled,
+                "cancellation_elapsed_seconds": self._cancel_elapsed,
+                "cancellation_within_budget": (self._cancelled and self._cancel_error is None)
+                if self._budget is not None
+                else None,
                 "cancellation_error": self._cancel_error,
                 "watchdog_alive": self._watchdog.is_alive(),
                 "writer_alive": self._worker.is_alive(),

@@ -211,3 +211,96 @@ def paper_session_identity_payload(identity):
     if type(identity) is not PaperSessionIdentity:
         raise StartupAuthorityError("SESSION_IDENTITY_MISMATCH")
     return asdict(identity)
+
+
+def paper_operating_layout(policy, root, identity, authority):
+    """Public storage locations/caps only; no account claim or mutation capability."""
+    from pathlib import Path
+
+    from governance.config import paper_account, paper_authority
+
+    account_policy_artifact(policy)
+    if (
+        Path(root).resolve() != policy.ledger_root
+        or authority.identity_payload()["operator_id"] != policy.operator_id
+        or authority.identity_payload()["operator_key_sha256"]
+        != policy.configuration_payload()["operator_key_sha256"]
+    ):
+        raise StartupAuthorityError("OPERATING_ACCOUNT_MISMATCH")
+    store = paper_account.AccountLedgerStore(policy, identity)
+    controls = authority._store
+    return {
+        "roots": {
+            "ledger": str(policy.ledger_root),
+            "account": str(policy.registry_root),
+            "controls": str(controls.root.resolve()),
+        },
+        "account_path": str(store.path),
+        "account_max_records": paper_account.MAX_RECORDS,
+        "account_max_bytes": paper_account.MAX_BYTES,
+        "control_path": str(controls.path),
+        "control_max_bytes": paper_authority.MAX_BYTES,
+        "control_max_events": paper_authority.MAX_EVENTS,
+        "control_stop_reserve_bytes": paper_authority.STOP_RESERVE_BYTES,
+        "protected_files": [
+            str(store.path),
+            str(store.lock_path),
+            str(controls.path),
+            str(controls.lock_path),
+            str(policy.ledger_root / "session-owner.json"),
+            str(policy.ledger_root / "session-owner.lock"),
+        ],
+    }
+
+
+@contextmanager
+def fresh_paper_evidence(policy, root, identity, authority, minimum):
+    """Exclude account/ledger writers, inspect unused evidence, and leave every byte intact."""
+    from governance.config.paper_account import AccountLedgerStore, _AccountLock
+    from governance.config.paper_session import PaperSessionLease
+    from risk_execution.broker.paper_journal import read_execution_journal
+
+    paper_operating_layout(policy, root, identity, authority)
+    store = AccountLedgerStore(policy, identity)
+    with _AccountLock(store) as lock:
+        document, head, phase, _ = store._read(minimum)
+        if phase != "UNUSED":
+            raise StartupAuthorityError("ACCOUNT_ALREADY_USED")
+        with PaperSessionLease.recovery_guard(root, identity) as marker:
+            if marker["phase"] != "FRESH":
+                raise StartupAuthorityError("LEDGER_ALREADY_USED")
+            broker, broker_head = read_execution_journal(root, identity)
+            if broker_head.sequence != 0 or broker["records"]:
+                raise StartupAuthorityError("PRIOR_BROKER_EVIDENCE_PRESENT")
+            yield {"sequence": head.sequence, "digest": head.digest}
+            lock.check()
+            if store._read(head)[:2] != (document, head):
+                raise StartupAuthorityError("PREFLIGHT_ACCOUNT_CHANGED")
+
+
+@contextmanager
+def current_preflight_authority(authority, identity, config, model, hashes, *, now):
+    """Fail promptly on a busy control writer; keep lock order account -> ledger -> controls."""
+    import fcntl
+    import os
+    import stat
+
+    if not isinstance(authority, PaperSessionAuthority):
+        raise StartupAuthorityError("AUTHORITY_DENIED")
+    path = authority._store.lock_path
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        with os.fdopen(fd, "rb") as handle:
+            opened = os.fstat(handle.fileno())
+            if not stat.S_ISREG(opened.st_mode):
+                raise StartupAuthorityError("UNSAFE_CONTROL_LOCK")
+            fcntl.flock(handle.fileno(), fcntl.LOCK_SH | fcntl.LOCK_NB)
+            with current_startup_authority(
+                authority, identity, config, model, hashes, now=now
+            ) as current:
+                yield current
+            final = path.stat(follow_symlinks=False)
+            if (opened.st_dev, opened.st_ino) != (final.st_dev, final.st_ino):
+                raise StartupAuthorityError("CONTROL_LOCK_CHANGED")
+    except OSError as exc:
+        raise StartupAuthorityError("CONTROL_BUSY_OR_UNAVAILABLE") from exc
