@@ -12,6 +12,13 @@ Development follows staged requirements, architecture, design and slice-by-slice
 
 ## Status
 
+The [audit remediation plan](docs/audit-reconciliation-and-plan.md#current-increment--6-december-2026)
+is **not complete**. Its current matrix tracks remaining operating, data, mechanical and
+economic gates. [Session-extension decoding](docs/upstox-session-extensions.md) improves
+actual-feed evidence while retaining deny-only admission. [Opt-in intraday execution](docs/intraday-execution.md)
+now works offline in both existing harnesses; actual-feed paper composition and AI/MCP
+remain open. No paper session has run.
+
 | Area | State |
 |---|---|
 | Stages 0–3 (research, requirements, architecture, design) | Complete (`docs/00`–`05`) |
@@ -23,10 +30,17 @@ Development follows staged requirements, architecture, design and slice-by-slice
 
 ## How to run it
 
+Actual Upstox observations now appear inside the **existing Command Centre**, with the
+original navigation, role tiles and workflow ring. Existing recorded runs remain available.
+See [actual market observation](docs/live-market-observation.md) for bounded collector/server
+commands, the Groww authentication result and remaining paper-execution gates.
+
 The owner has selected ₹10,000 virtual capital and intraday research for the first private
 paper-session path. The [ORB-15 research proposal](docs/intraday-research-proposal.md)
 includes an offline signal/cost feasibility tool. It performs no backtest or execution;
-the existing research harness still rejects unmodelled intraday square-off.
+the existing harnesses now implement an explicit opt-in intraday book-execution model
+with partial fills and a daily flat deadline. ORB-15 strategy/stop composition, qualified
+actual data and the governed paper-session setup remain open.
 
 See **README-DEV.md**. Short version:
 

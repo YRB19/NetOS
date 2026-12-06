@@ -46,6 +46,7 @@ from research.harness.config import (
     window_bounds,
 )
 from research.harness.failures import FailureCategory, ResearchRunFailure, RunStatus
+from research.harness.intraday import IntradayReplay
 from research.harness.jsonio import jsonable
 from research.harness.metrics import compute_metrics
 from research.harness.portfolio import ResearchPortfolio
@@ -70,11 +71,12 @@ from risk_execution.reconciliation import LedgerView, reconcile_execution
 from risk_execution.risk_engine.context import PendingIntent, RiskContext
 from risk_execution.risk_engine.engine import RiskEngine
 from risk_execution.sizing.sizer import SizingDecision, SizingInputs, SizingOutcome, size_order
+from shared.costs.models import TradeType
 from shared.time.clock import utc_now
 from shared.versioning.content_hash import hash_json_stable
 from simulation.config import PipelineConfig, capital_matches
-from simulation.reconcile import reconcile
 from simulation.journaling import RunJournal, portfolio_payload
+from simulation.reconcile import reconcile
 from simulation.result import PipelineRunResult
 
 PIPELINE_VERSION = "simulation-pipeline-v3"
@@ -148,9 +150,12 @@ class PipelineHarness(ResearchHarness):
             p_payload = pipeline.payload()
         except Exception as e:  # noqa: BLE001
             p_payload = {"unidentifiable_pipeline": f"{type(e).__name__}: {e}"}
-        payload["pipeline"] = {"version": PIPELINE_VERSION, **p_payload}
+        version = PIPELINE_VERSION + (
+            "-intraday-v1" if config.trade_type is TradeType.INTRADAY else ""
+        )
+        payload["pipeline"] = {"version": version, **p_payload}
         experiment_id = experiment_id_for(payload)
-        run_id = run_id_for(experiment_id, PIPELINE_VERSION)
+        run_id = run_id_for(experiment_id, version)
         created = created_at or utc_now()
 
         st = _PState()
@@ -175,7 +180,7 @@ class PipelineHarness(ResearchHarness):
             comparison_fingerprint=hash_json_stable(
                 {"base": comparison_fingerprint(payload), "pipeline": payload["pipeline"]}
             ),
-            harness_version=PIPELINE_VERSION,
+            harness_version=version,
         )
         summary = {
             "risk_vetoes": st.risk_vetoes,
@@ -229,6 +234,8 @@ class PipelineHarness(ResearchHarness):
         errors = validate_config(config, set(self._registry._schedules))
         errors += pc.validate()
         if not errors:
+            if pc.broker.trade_type is not config.trade_type:
+                errors.append("broker.trade_type must equal config.trade_type")
             if not capital_matches(resolved_capital(config), pc.broker):
                 errors.append("broker.initial_cash must equal the research initial_capital")
             if pc.broker.cost_schedule_version != config.cost_schedule_version:
@@ -269,7 +276,8 @@ class PipelineHarness(ResearchHarness):
         report["checks_passed"].append("cost_schedule_not_from_future")
 
         timeline = UniverseTimeline(list(universes))
-        replay = self._make_replay(market_data, report)
+        st.intraday_timeline = timeline
+        replay = self._make_replay(market_data, report, config)
         replay.require_instruments(timeline.all_instrument_ids())
         cycles = replay.decision_timestamps(w_start, w_end)
         if not cycles:
@@ -279,12 +287,20 @@ class PipelineHarness(ResearchHarness):
         portfolio = ResearchPortfolio(capital)
         st.portfolio = portfolio
         engine = RiskEngine(pc.risk)
+        st.pipeline_config = pc
+        st.intraday_order_timestamps = []
+        st.intraday_halt = False
+        st.intraday_peak = capital
         risk_version_id = engine.risk_rule_version_id
-        cfg_id = "cfg_" + hash_json_stable({"run_config": jsonable(config.__dict__ if hasattr(config, "__dict__") else str(config)),
+        legacy_fields = {k: v for k, v in config.__dict__.items()
+                         if k != "intraday" or v is not None}
+        cfg_id = "cfg_" + hash_json_stable({"run_config": jsonable(legacy_fields),
                                             "pipeline": pc.payload()})[:24]  # fmt: skip
         broker = SimulatedBrokerAdapter(pc.broker, cost_model=self._cost_model)
         session = broker.authenticate()
         staleness = timedelta(days=config.max_staleness_days)
+        if config.trade_type is TradeType.INTRADAY:
+            staleness = timedelta(seconds=config.intraday.max_signal_age_seconds)
         live: dict[str, _Live] = {}
         clock = {"t": cycles[0]}
         mgr = OrderLifecycleManager(
@@ -304,12 +320,15 @@ class PipelineHarness(ResearchHarness):
             raise ResearchRunFailure(FailureCategory.JOURNAL_FAILURE, f"journal could not be opened: {e}",
                                      journal_error_code=e.code.value) from e  # fmt: skip
         st.journal_obj = jr
-        rj = RunJournal(JournalRecorder(jr, PIPELINE_VERSION, PIPELINE_VERSION),
+        version = PIPELINE_VERSION + (
+            "-intraday-v1" if config.trade_type is TradeType.INTRADAY else ""
+        )
+        rj = RunJournal(JournalRecorder(jr, version, version),
                         {"run_id": run_id, "config_version_id": cfg_id, "risk_rule_version_id": risk_version_id,
-                         "evidence_class": evidence_class, "pipeline_version": PIPELINE_VERSION,
+                         "evidence_class": evidence_class, "pipeline_version": version,
                          "cost_schedule_version": config.cost_schedule_version,
                          "sizing_config_label": pc.sizing.label, "broker_config_label": pc.broker.label},
-                        PIPELINE_VERSION)  # fmt: skip
+                        version)  # fmt: skip
         st.rj = rj
         opening = LedgerView(capital, {}, {})
         order_ts: list[datetime] = []
@@ -323,8 +342,23 @@ class PipelineHarness(ResearchHarness):
             st.cycles += 1
             broker.set_simulated_time(t)
             clock["t"] = t
+            if isinstance(replay, IntradayReplay):
+                replay.observe(t)
+                cancellations = replay.entry_cancellations(portfolio, t)
+                if cancellations:
+                    for lv in live.values():
+                        if (
+                            lv.request.side is Action.BUY
+                            and lv.request.instrument_id in cancellations
+                        ):
+                            replay.report["entry_cancellations"].append({
+                                "at": t, "instrument": lv.request.instrument_id,
+                                "remaining": lv.remaining, "order_id": lv.order_id})
+                    broker.stop_intraday_entries(t, cancellations)
             self._settle_pipeline(t, replay, broker, session, live, portfolio, config, cfg_id,
                                   risk_version_id, st, injector, mgr, opening)  # fmt: skip
+            if isinstance(replay, IntradayReplay):
+                replay.check_deadline(portfolio, t)
 
             visible = replay.visible(t)
             guards.check_observations_not_from_future(visible, t, w_end)
@@ -342,6 +376,10 @@ class PipelineHarness(ResearchHarness):
             guards.check_snapshots_not_from_future(snapshots, t)
             st.feature_set_versions.add(pc.feature_builder.feature_set_id)
             candidates = self._invoke(strategy, snapshots, universe_t, prev_universe)
+            if isinstance(replay, IntradayReplay):
+                self._validate_candidates(candidates, snapshots, universe_t, t, sv)
+                candidates = replay.candidates(candidates, snapshots, portfolio, t, sv,
+                    {lv.request.instrument_id for lv in live.values()})
             st.incomplete_snapshots += sum(
                 1 for s_ in snapshots if getattr(s_, "incomplete", False)
             )
@@ -356,6 +394,9 @@ class PipelineHarness(ResearchHarness):
             last_marks = marks
             equity = portfolio.equity(marks)
             peak = max(peak, equity)
+            if isinstance(replay, IntradayReplay):
+                peak = max(peak, st.intraday_peak)
+                latched = latched or st.intraday_halt
             if not latched and engine.drawdown_breached(equity, peak):
                 latched = True
 
@@ -366,6 +407,11 @@ class PipelineHarness(ResearchHarness):
                 if s.reference_price is not None
             }
             prices.update(marks)
+            if isinstance(replay, IntradayReplay):
+                for cand in candidates:
+                    executable = replay.price(cand.instrument_id, cand.action, t)
+                    if executable is not None:
+                        prices[cand.instrument_id] = executable
             snap_ids = {s.instrument_id: s.snapshot_id for s in snapshots}
             pf_state = self._portfolio_state(portfolio, marks, t)
             pf_before = portfolio_payload(portfolio, marks, t, "pre_decision")
@@ -376,6 +422,7 @@ class PipelineHarness(ResearchHarness):
             ):
                 snap = by_inst[cand.instrument_id]
                 trace = self._new_trace(cand, snap, t, equity)
+                trace["execution_assumption"] = config.execution_assumption
                 st.decisions.append(trace)
                 did = rj.start(
                     run_id, t, cand.instrument_id, cand.candidate_id, snap, pf_before, sv, uv
@@ -516,6 +563,7 @@ class PipelineHarness(ResearchHarness):
                 status = broker.get_order_status(session, sub.record.order.broker_order_id)
                 st.orders_submitted += 1
                 order_ts.append(t)
+                st.intraday_order_timestamps.append(t)
                 lv = _Live(status.broker_order_id, status.order_id, sd.order_request, cand, snap,
                            trace, rd, sd, t, decision_id=did)  # fmt: skip
                 trace.update(outcome="PENDING", order_id=status.order_id, side=sd.side.value if sd.side else None,
@@ -591,7 +639,12 @@ class PipelineHarness(ResearchHarness):
                 opens[lv.request.instrument_id] = _dec(bar.open)
         rj = st.rj
         touched = {lv.decision_id for lv in live.values() if lv.decision_id}
-        reports = broker.advance(t, opens)
+        caps = None
+        if isinstance(replay, IntradayReplay):
+            caps = self._intraday_fill_caps(t, replay, live, portfolio, config, cfg_id,
+                                             risk_version_id, st)
+        reports = (broker.advance(t, opens) if caps is None
+                   else broker.advance(t, opens, execution=replay, caps=caps))
         if injector is not None:
             injector(broker, t)
         for rep in reports:
@@ -639,7 +692,8 @@ class PipelineHarness(ResearchHarness):
                 "strategy_version_id": lv.candidate.strategy_version_id, "risk_decision_id": rep.risk_decision_id,
                 "rationale": lv.candidate.rationale, "fill_timestamp": t, "fill_price": price, "quantity": qty,
                 "side": lv.request.side.value, "fill_type": rep.fill.fill_type.value,
-                "execution_assumption": "NEXT_BAR_OPEN", "cost_estimate": rep.charges, "portfolio_change": change,
+                "execution_assumption": config.execution_assumption,
+                "cost_estimate": rep.charges, "portfolio_change": change,
                 "adapter": f"{rep.adapter_id}/{rep.adapter_version}", "order_state_after": rep.state_after.value,
             }  # fmt: skip
             st.trades.append(row)
@@ -747,6 +801,69 @@ class PipelineHarness(ResearchHarness):
         if config.order_rejection_policy is OrderRejectionPolicy.FAIL_RUN:
             raise ResearchRunFailure(FailureCategory.BROKER_REJECTED, status.last_response,
                                      order_id=lv.order_id, instrument_id=lv.request.instrument_id)  # fmt: skip
+
+    def _intraday_fill_caps(self, t, replay, live, portfolio, config, cfg_id, risk_version_id, st):
+        """Re-evaluate risk and sizing against the exact current book before each fill."""
+        pc = st.pipeline_config
+        engine = RiskEngine(pc.risk)
+        marks = self._marks(portfolio, replay, t, False, st)
+        equity = portfolio.equity(marks)
+        st.intraday_peak = max(st.intraday_peak, equity)
+        st.intraday_halt |= engine.drawdown_breached(equity, st.intraday_peak)
+        caps = {}
+        for lv in live.values():
+            price = replay.price(lv.request.instrument_id, lv.request.side, t)
+            if price is None or lv.decision_ts >= t:
+                continue
+            candidate = replace(lv.candidate, timestamp=t)
+            prices = dict(marks) | {candidate.instrument_id: price}
+            others = [x for x in live.values() if x is not lv and x.remaining > 0]
+            pf = self._portfolio_state(portfolio, marks, t)
+            current_universe = st.intraday_timeline.at(t)
+            if current_universe is None:
+                raise ResearchRunFailure(
+                    FailureCategory.MISSING_DATA, "no current intraday universe"
+                )
+            prior_submissions = list(st.intraday_order_timestamps)
+            prior_submissions.remove(lv.decision_ts)  # fill recheck is not a new submission
+            context = RiskContext(
+                evaluated_at=t,
+                portfolio=pf,
+                equity=equity,
+                peak_equity=st.intraday_peak,
+                reference_prices=prices,
+                pending_intents=tuple(
+                    PendingIntent(x.request.instrument_id, x.request.side, x.remaining)
+                    for x in others
+                ),
+                permitted_instrument_ids=frozenset(current_universe.instrument_ids),
+                universe_version=current_universe.version,
+                account_scope=pc.account_scope,
+                kill_switch=pc.kill_switch,
+                drawdown_halt_latched=st.intraday_halt,
+                recent_order_timestamps=tuple(prior_submissions),
+                snapshot_ids={candidate.instrument_id: candidate.input_snapshot_id},
+                research_run_id=st.run_id,
+                config_version_id=cfg_id,
+                expected_risk_rule_version_id=risk_version_id,
+            )
+            rd = engine.evaluate(candidate, context)
+            recheck_key = "intraday-recheck:" + t.isoformat()
+            st.rj.risk(lv.decision_id, rd, t, key=recheck_key)
+            row = self._risk_row(t, candidate, rd)
+            row["intraday_fill_recheck"] = True
+            st.risk_rows.append(row)
+            if rd.final_verdict is not RiskVerdict.APPROVE:
+                continue
+            inputs = SizingInputs(portfolio=pf, equity=equity, reference_price=price,
+                pending_buy_qty=0, pending_sell_qty=0, research_run_id=st.run_id,
+                pending_buy_notional=sum((Decimal(x.remaining) * prices[x.request.instrument_id]
+                    for x in others if x.request.side is Action.BUY), Decimal(0)))
+            sd = size_order(candidate, rd, inputs, pc.sizing)
+            st.rj.sizing(lv.decision_id, sd, inputs, pc.sizing, rd.approved_qty, t, key=recheck_key)
+            if sd.outcome is SizingOutcome.ORDER:
+                caps[lv.broker_order_id] = min(lv.remaining, sd.quantity)
+        return caps
 
     # ------------------------------------------------------------- records
     def _finalize(self, lv: _Live, status: OrderStatus, t, cfg_id, risk_version_id, st) -> None:  # noqa: ANN001

@@ -1,5 +1,44 @@
 # Cumulative slice status
 
+## Current intraday execution — 6 December 2026 (ADR-59)
+
+Opt-in offline intraday replay now works through **both existing public harnesses**:
+known completed-bar availability, strictly later book fills, adverse gaps/tick rounding,
+participation-limited partial fills, fresh pipeline risk/sizing, shared cumulative intraday
+fees, ordered stop/target decisions, entry cutoff and daily flat-deadline failure. Default
+delivery behavior/identities and INTRADAY refusal without explicit policy remain intact.
+The existing frontend and 66 original artifacts are preserved. See `intraday-execution.md`.
+
+This closes the bounded offline execution-model implementation step only. Actual-feed
+composition with the governed internal broker, ORB-15 strategy/stop integration, source
+rights/time/calendar qualification, operator provisioning and AI/MCP remain open. No paper
+session or economic evidence. Phase 3 and the full audit are **PARTIALLY COMPLETE**.
+
+## Current session decoding — 5 December 2026 (ADR-58)
+
+The existing mapper now decodes CAS/pre-open scope, transition times, auction fields and
+provider eligibility. Strict wire/duplicate validation blocks erased auction markers;
+connection changes discard segment state. Known extensions and indicative-only updates
+retain the lifetime UNKNOWN fence. The original real capture replays as ten UNKNOWN quotes
+with zero unknown fields and no rejections. No order or operating qualification is gained.
+The [audit plan](audit-reconciliation-and-plan.md) now has a current completion matrix:
+**not complete**. Governed operations, intraday execution/square-off, AI/MCP access,
+real source/rights qualification and mechanical/economic/paid-service gates remain open.
+See [session-extension contract](upstox-session-extensions.md) and dated remediation progress.
+
+## Current observation status — 4 December 2026, actual data in original frontend
+
+ADR-57 connects actual Upstox observations to the existing Command Centre and preserves
+recorded runs, navigation and the original eight-stage visualization. The temporary separate
+live page is removed after owner correction. Entry HTML/stylesheet and 66 original artifact
+files are unchanged. Real HTTP/WebSocket checks succeed; Groww auth returns 403.
+
+The actual auction capture reproduces unsafe REGULAR classification in the old mapper.
+Unmodelled MarketInfo extensions now latch UNKNOWN under mapper configuration v2; all ten
+captured quotes replay as UNKNOWN. Source rights, regular-market/auction/eligibility
+qualification, intraday execution/square-off, operator composition and AI/MCP integration
+remain open. No paper order or profit result. Details: `live-market-observation.md`.
+
 ## Current research direction — 4 December 2026, ₹10,000 intraday candidate
 
 Owner decisions: this Mac, internal broker, ₹10,000 virtual capital and intraday research.

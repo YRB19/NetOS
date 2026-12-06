@@ -1,7 +1,7 @@
 // NetOS command centre: pure view functions (data) => HTML string. No DOM, no network, no timers, no randomness.
 // Everything shown is derived from persisted artifacts returned by the read-only API. Where a fact is not recorded it
 // is shown as Unknown / Unavailable / NOT CONNECTED, never as zero and never as invented activity.
-import { esc, val, ts, badge, evidenceBadge, statusBadge, warnings, buildHash, unknown, toNum, num, fmtNum, dir } from "./format.js";
+import { esc, val, ts, badge, evidenceBadge, statusBadge, warnings, buildHash, unknown, toNum, num, fmtNum, dir, kv } from "./format.js";
 import { overviewDetail, factsHtml, STAGE_TITLE, short, link } from "./views.js";
 
 // ------------------------------------------------------------------ stage model
@@ -389,6 +389,56 @@ export function aiPanel(ai) {
 <ul class="chips">${sc}</ul>
 <table class="grid"><thead><tr><th>Instrument</th><th>Status</th><th>Sentiment</th><th>Materiality</th><th>Confidence</th></tr></thead><tbody>${rows}</tbody></table>
 <p class="state">The AI may adjust only the confidence field. It cannot change BUY/SELL/HOLD, size, risk or orders.</p></section>`;
+}
+
+/** Actual provider observations in the original command-centre layout and workflow. */
+export function marketCommandCentre({ observation: o, selectedStage = null, now }) {
+  const q = o.quote || {}, research = o.research || {}, market = o.market || {};
+  const age = (now - Date.parse(o.received_at)) / 1000;
+  const receiving = o.connection === "CONNECTED" && o.observer_running === true && age >= 0 && age <= 25;
+  const sourceStatus = receiving ? "RECORDED" : "FAILED";
+  const bid = q.depth?.buy?.[0]?.price, ask = q.depth?.sell?.[0]?.price;
+  const validBook = Number.isFinite(bid) && Number.isFinite(ask) && bid > 0 && ask >= bid;
+  const rupees = (n) => typeof n === "number" && Number.isFinite(n) ? `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Unavailable";
+  const timeIST = (t) => Number.isFinite(new Date(t).getTime()) ? new Date(t).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour12: false }) + " IST" : "Unavailable";
+  const descriptions = {
+    data: { status: sourceStatus, summary: receiving ? "Actual Upstox market observations are being received." : "Provider observations are stale, stopped or unavailable.", rows: [["Provider", esc(o.provider)], ["Received", esc(timeIST(o.received_at))], ["Provider quote time", esc(timeIST(q.timestamp))], ["Last trade", esc(timeIST(Number(q.last_trade_time)))], ["Book", validBook ? "Displayed prices only; execution quality unqualified" : "CROSSED / INVALID — not executable"]] },
+    context: { status: research.bar_count ? "METADATA_ONLY" : "UNAVAILABLE", summary: "Today's retrieved candles support descriptive research. Historical availability and timestamp semantics remain unqualified.", rows: [["One-minute bars", esc(research.bar_count || 0)], ["Opening range", research.opening_range_complete ? esc(`${rupees(research.range_low)} – ${rupees(research.range_high)}`) : "Unavailable"], ["Backtest", "Not performed"]] },
+    analysis: { status: "NOT_CONNECTED", summary: "No AI model or MCP research agent is running in this session. Market data access is connected separately.", rows: [] },
+    proposal: { status: "METADATA_ONLY", summary: "ORB-15 is an exploratory hypothesis, not an executable trade proposal.", rows: [["First historical breakout", research.first_breakout ? esc(`${timeIST(research.first_breakout.timestamp)} bar / ${rupees(research.first_breakout.close)}`) : "None in retrieved data before 11:00 IST"], ["Evidence", "Hindsight description; no past fill or performance inferred"]] },
+    risk: { status: "FAILED", summary: o.paper_status || "Signed operator session is not configured.", rows: [["Market segment", esc(market.status || "UNKNOWN")], ["CAS phase", esc(market.cas_eligible_status?.status || "UNKNOWN")], ["Policy", "No execution permission from this console"]] },
+    allocation: { status: "UNAVAILABLE", summary: "₹10,000 is the approved virtual starting budget. No live sizing decision has been produced.", rows: [] },
+    execution: { status: "NOT_RECORDED", summary: "No paper order has been submitted. No auction or crossed-book fill is assumed.", rows: [] },
+    settlement: { status: "NOT_RECORDED", summary: "No fills or settlement records exist for this observation session.", rows: [] },
+  };
+  const stages = AGENT_STAGES.map(s => ({ ...s, ...descriptions[s.key] }));
+  const selected = stages.some(s => s.key === selectedStage) ? selectedStage : "data";
+  const roles = [
+    { name: "Orchestrator", status: "NOT_CONNECTED", line: "Research-agent orchestration not started", note: "Observation only; no trading loop." },
+    { name: "Data Reader", status: sourceStatus, line: receiving ? "UPSTOX · RECEIVING REAL DATA" : "STALE / STOPPED / ERROR", note: "REST quotes and today's retrieved candles." },
+    { name: "Researcher", status: "METADATA_ONLY", line: "ORB-15 descriptive hypothesis check", note: "One observed session does not establish an edge." },
+    { name: "Investment Analyst", status: "NOT_CONNECTED", line: "AI provider not connected to this session", note: "No generated strategy or confidence invented." },
+    { name: "Deterministic Risk Engine", status: "FAILED", line: "Paper-session gate not satisfied", note: "Auction/session semantics and operator setup remain open." },
+    { name: "Execution Adapter", status: "NOT_RECORDED", line: "No paper orders submitted", note: "No broker execution permission." },
+    { name: "Portfolio Monitor", status: "NOT_RECORDED", line: "No settled portfolio exists yet", note: "Virtual budget is not a booked account balance." },
+  ];
+  const facts = [["Provider response", o.connection || "UNKNOWN"], ["Successful polls", o.successful_polls || 0], ["Market status", market.status || "UNKNOWN"], ["Closing auction", market.cas_eligible_status?.status || "UNKNOWN"], ["Local receipt", timeIST(o.received_at)], ["Execution", "BLOCKED — no orders submitted"]];
+  const prices = (research.chart || []).filter(x => Number.isFinite(x.close));
+  const lo = Math.min(...prices.map(x=>x.close)), hi = Math.max(...prices.map(x=>x.close));
+  const points = prices.map((x,i)=>`${20+i*560/Math.max(1,prices.length-1)},${180-(x.close-lo)*160/Math.max(.01,hi-lo)}`).join(" ");
+  const chart = prices.length ? `<svg viewBox="0 0 600 200" role="img" aria-label="RELIANCE actual one-minute closing prices; retrieved history"><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><p class="foot">${esc(timeIST(prices[0].time))} – ${esc(timeIST(prices.at(-1).time))} · ${prices.length} retrieved bars · ${esc(rupees(lo))} to ${esc(rupees(hi))}</p>` : `<p class="empty">Actual candle history unavailable.</p>`;
+  const kpi = (label, value, note="") => `<li class="kpi"><span class="kpi-l">${esc(label)}</span><strong class="kpi-v">${esc(value)}</strong><small>${esc(note)}</small></li>`;
+  return `<div data-market-observation="1"><h2 class="cc-title">Command centre <small>Actual market observation · ${esc(o.symbol || "RELIANCE")}</small></h2>
+${!receiving ? '<div class="banner banner-bad" role="alert">Market observations are stale, stopped or unavailable. Last recorded values are not current prices.</div>' : ""}
+${market.status !== "NORMAL_OPEN" ? `<div class="banner" role="status">Provider market state: ${esc(market.status || "UNKNOWN")}. Displayed quotes may be last or indicative prices; no continuous-market execution is assumed.</div>` : market.cas_eligible_status?.status && market.cas_eligible_status.status !== "NORMAL_OPEN" ? `<div class="banner" role="status">Closing-auction phase: ${esc(market.cas_eligible_status.status)}. These observations are not continuous-market fills.</div>` : ""}
+<ul class="kpis">${kpi("DATA SOURCE", "UPSTOX", receiving ? "receiving actual data" : "not current")}${kpi("LAST / INDICATIVE", rupees(q.last_price), "auction interpretation may apply")}${kpi("DAY AVERAGE", rupees(q.average_price), "provider average")}${kpi("BEST BID", rupees(bid), validBook ? "observation only" : "crossed / invalid book")}${kpi("BEST ASK", rupees(ask), "not an executable fill")}${kpi("VIRTUAL BUDGET", "₹10,000", "planned; no booked account")}${kpi("PAPER ORDERS", "NONE", "session not started")}${kpi("OBSERVATION AGE", Number.isFinite(age) ? Math.max(0,Math.floor(age))+"s" : "Unknown", timeIST(o.received_at))}</ul>
+<ul class="tiles" aria-label="Agent roles (actual session state)">${roles.map(tileHtml).join("")}</ul>
+<div class="cc-grid"><div class="cc-left"><section class="panel intake" aria-labelledby="h-in"><header class="panel-h"><h3 id="h-in">DATA / INPUTS</h3><span class="panel-sub">REAL PROVIDER DATA</span></header>${kv(facts.map(([a,b])=>[a,esc(b)]))}<p class="foot">Credentials remain in the local collector. Upstox connectivity does not establish intended-use permission or execution readiness.</p></section>
+<section class="panel" aria-labelledby="h-term"><header class="panel-h"><h3 id="h-term">OBSERVATION / ACTIVITY</h3><span class="panel-sub">actual data; no fabricated trading events</span></header>${kv([["Last trade timestamp",esc(timeIST(Number(q.last_trade_time)))],["Provider quote timestamp",esc(timeIST(q.timestamp))],["Quote count / polls",esc(o.successful_polls || 0)],["Book quality",validBook ? "Displayed prices only; unqualified for execution" : "CROSSED / INVALID — continuous-market execution refused"]])}<p class="foot">The collector updates this observation every ten seconds. Strategy, risk, order and settlement events appear only when their actual run artifacts exist.</p></section></div>
+<div class="cc-right"><section class="panel core" aria-labelledby="h-core"><header class="panel-h"><h3 id="h-core">THE AGENT CORE</h3><span class="panel-sub">actual stage readiness · no AI run in progress</span></header>${ring({stages, selected, hash: key=>buildHash("/",{stage:key}),hub:["NETOS", "REAL DATA", "OBSERVING", "PAPER EXECUTION BLOCKED"]})}
+${stages.map(s=>`<section data-stage-panel="${esc(s.key)}"${s.key===selected ? "" : " hidden"}><h4>${esc(s.label)} · ${esc(STATUS_TEXT[s.status] || s.status)}</h4><p>${esc(s.summary)}</p>${kv(s.rows)}</section>`).join("")}</section>
+<section class="panel capital" aria-labelledby="h-cap"><header class="panel-h"><h3 id="h-cap">MARKET / PORTFOLIO</h3><span class="panel-sub">actual price history · account not started</span></header><div class="chartbox"><h4>RELIANCE · price history</h4>${chart}</div><p class="foot">No portfolio equity or P&amp;L curve is fabricated from quotes. Approved starting virtual budget: ₹10,000.</p></section></div></div>
+<section class="panel summary" aria-labelledby="h-sum"><header class="panel-h"><h3 id="h-sum">SESSION SUMMARY</h3><span class="panel-sub">read-only market observation</span></header><p>${esc(o.paper_status || "Paper session not configured")}</p><p>Next: qualify auction/session handling, intraday execution and daily square-off; bind the operator-approved session. AI/MCP research orchestration remains to be connected.</p></section></div>`;
 }
 
 export function commandCentre({ ov, runs, health, aux = {}, selectedStage = null }) {

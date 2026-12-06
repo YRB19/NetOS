@@ -12,6 +12,10 @@ SIMULATION ASSUMPTIONS (explicit; NOT realistic market microstructure):
     pipeline can reconcile against it.
   * Time is injected (`set_simulated_time`); no wall clock, no randomness, no network.
 
+Opt-in INTRADAY mode (ADR-59) replaces supplied opens with strictly later observed
+bid/ask books, explicit participation and adverse tick-rounded slippage. Fill caps
+come from fresh pipeline risk/sizing checks. Default DELIVERY behavior is unchanged.
+
 Lifecycle uses the existing domain Order state machine (no second lifecycle):
 CANDIDATE -> APPROVED -> SUBMITTED -> ACKNOWLEDGED -> PARTIALLY_FILLED/FILLED, with
 PARTIALLY_FILLED -> CANCELLED, REJECTED, and RECONCILIATION_REQUIRED. The existing
@@ -58,9 +62,12 @@ class SimulatedBrokerConfig:
     initial_cash: Decimal
     cost_schedule_version: str
     max_fill_fraction_per_bar: Decimal = Decimal(1)
+    trade_type: TradeType = TradeType.DELIVERY
 
     def validate(self) -> list[str]:
         e: list[str] = []
+        if not isinstance(self.trade_type, TradeType):
+            e.append("trade_type must be an explicit TradeType")
         if not isinstance(self.label, str) or not self.label.strip():
             e.append("label must be non-empty")
         try:
@@ -79,11 +86,15 @@ class SimulatedBrokerConfig:
         return e
 
     def payload(self) -> dict:
-        return {"label": self.label, "initial_cash": str(Decimal(self.initial_cash)),
+        payload = {"label": self.label, "initial_cash": str(Decimal(self.initial_cash)),
                 "cost_schedule_version": self.cost_schedule_version,
                 "max_fill_fraction_per_bar": str(Decimal(self.max_fill_fraction_per_bar)),
                 "fill_assumption": FILL_ASSUMPTION, "adapter_version": ADAPTER_VERSION,
                 "order_cost_booking_policy": ORDER_COST_BOOKING_POLICY}  # fmt: skip
+        if self.trade_type is TradeType.INTRADAY:
+            payload.update(trade_type=self.trade_type.value,
+                           fill_assumption="NEXT_OBSERVED_BOOK_INTRADAY_V1")
+        return payload
 
 
 @dataclass
@@ -287,9 +298,11 @@ class SimulatedBrokerAdapter:
 
     # ------------------------------------------------------------- execution
     def advance(
-        self, timestamp: datetime, open_prices: Mapping[str, Decimal]
+        self, timestamp: datetime, open_prices: Mapping[str, Decimal], *, execution=None, caps=None
     ) -> tuple[BrokerFillReport, ...]:
         """Execute resting orders accepted strictly before `timestamp` at the supplied opens."""
+        if (self.config.trade_type is TradeType.INTRADAY) != (execution is not None):
+            raise BrokerRequestError("intraday requires its explicit execution-book path")
         self.set_simulated_time(timestamp)
         out: list[BrokerFillReport] = []
         live = [
@@ -301,16 +314,38 @@ class SimulatedBrokerAdapter:
         frac = Decimal(self.config.max_fill_fraction_per_bar)
         for bo in live:
             r = bo.request
-            price = Decimal(open_prices[r.instrument_id])
+            price = (execution.price(r.instrument_id, r.side, timestamp) if execution is not None
+                     else Decimal(open_prices[r.instrument_id]))
+            if price is None:
+                continue
             remaining = bo.quantity - bo.filled
             q = remaining if frac == 1 else min(remaining, max(1, int(Decimal(bo.quantity) * frac)))
+            if execution is not None:
+                q = min(q, execution.capacity(r.instrument_id, r.side, timestamp),
+                        (caps or {}).get(bo.order.broker_order_id, 0))
+                if q <= 0:
+                    continue
             side = TransactionSide.BUY if r.side is Action.BUY else TransactionSide.SELL
             est, cumulative = order_cost_accrual(
                 self._cost.estimate,
-                CostInputs(side, TradeType.DELIVERY, q, price, self.config.cost_schedule_version),
+                CostInputs(
+                    side, self.config.trade_type, q, price, self.config.cost_schedule_version
+                ),
                 bo.booked_cost,
             )
             turnover = Decimal(q) * price
+            if execution is not None and r.side is Action.BUY:
+                while q > 0 and turnover + est.total_cost > self._cash:
+                    q -= 1
+                    if q == 0:
+                        break
+                    est, cumulative = order_cost_accrual(self._cost.estimate,
+                        CostInputs(side, self.config.trade_type, q, price,
+                                   self.config.cost_schedule_version), bo.booked_cost)
+                    turnover = Decimal(q) * price
+                if q == 0:
+                    self._stop(bo, timestamp, "insufficient fee-inclusive intraday cash")
+                    continue
             if r.side is Action.BUY and turnover + est.total_cost > self._cash:
                 self._stop(bo, timestamp, "insufficient cash at fill")
                 continue
@@ -318,6 +353,8 @@ class SimulatedBrokerAdapter:
                 self._stop(bo, timestamp, "insufficient position at fill")
                 continue
             self._book(r, q, price, turnover, est.total_cost)
+            if execution is not None:
+                execution.consume(r.instrument_id, r.side, timestamp, q)
             bo.booked_cost = cumulative
             bo.filled += q
             done = bo.filled >= bo.quantity
@@ -341,6 +378,18 @@ class SimulatedBrokerAdapter:
             bo.fills.append(rep)
             out.append(rep)
         return tuple(out)
+
+    def stop_intraday_entries(self, timestamp, instruments):
+        if self.config.trade_type is not TradeType.INTRADAY:
+            raise BrokerRequestError("intraday entry cutoff requires intraday mode")
+        self.set_simulated_time(timestamp)
+        for bo in self._orders.values():
+            if (bo.request.instrument_id in instruments and bo.request.side is Action.BUY
+                    and bo.order.state in (
+                    OrderState.ACKNOWLEDGED, OrderState.PARTIALLY_FILLED)):
+                self._stop(
+                    bo, timestamp, "intraday entry cutoff or bracket exit; remainder refused"
+                )
 
     def _stop(self, bo: _BrokerOrder, ts: datetime, why: str) -> None:
         bo.order.last_broker_response = why

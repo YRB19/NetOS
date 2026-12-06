@@ -1,5 +1,13 @@
 # Research harness (Slice 5)
 
+## Intraday extension — 6 December 2026 (ADR-59)
+
+The delivery contract below remains the default. A separately versioned, explicit opt-in
+now supports one instrument/session through both public harnesses, with a known-availability
+ledger, subsequent canonical book quotes, partial-order INTRADAY fees and a flat deadline.
+See [intraday execution](intraday-execution.md) for required policy, fill/risk rules and
+limitations. INTRADAY without that contract is still rejected. No actual-paper qualification.
+
 > **Status of this document:** describes infrastructure. A completed research run is **not**
 > evidence that any strategy is profitable; a profitable backtest is **not** evidence of live
 > profitability. All test fixtures are synthetic.

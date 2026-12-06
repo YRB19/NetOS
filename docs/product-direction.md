@@ -29,6 +29,13 @@ critical commercial path established by the owner's answer.
 
 ## First private paper-session direction — 4 December 2026
 
+The owner further clarifies NetOS as an AI-accessible research harness: expose the existing
+market/research tools through an MCP or equivalent interface so AI can investigate and
+propose strategies, while preserving deterministic risk/execution boundaries. Use the
+existing frontend to visualize actual data and stage readiness; do not replace it with a
+new standalone website. Actual observations are now integrated into that Command Centre;
+no AI/MCP research session or paper execution was connected by this observation batch.
+
 The owner selected this Mac, the NetOS internal broker, ₹10,000 virtual capital and
 intraday strategy research. The requested “semi risky but profitable” outcome does not
 approve numerical risk limits or establish profitability. The first ORB-15 candidate and
@@ -51,3 +58,11 @@ Obtain the relevant compliance assessment for paid signals. Claude's reconciliat
 reports credentials in a previously shared archive: rotate them through the providers and
 review exports. This change set does not inspect, print, rotate or delete credentials, and
 does not claim that external work is complete.
+
+## Offline execution increment — 6 December 2026
+
+Both existing harnesses now offer an explicit, separately versioned intraday book-execution
+model with daily flat-deadline enforcement. This advances the selected research path;
+it does not connect AI/MCP, implement the ORB-15 strategy/stop adapter, qualify actual source
+inputs or start a governed paper session. See `intraday-execution.md`. Financial values in
+engineering fixtures approve no actual session policy. Product scope remains unchanged.

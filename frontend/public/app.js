@@ -24,6 +24,14 @@ export function createApp({ root, api, setTitle = () => {} }) {
     const page_ = { limit: 50, offset: Number(params.offset || 0) };
     switch (path === "/" ? "/" : "/" + (segments[0] || "")) {
       case "/": {
+        if (!params.run) {
+          let observation = null;
+          try { observation = await api.get("/market-observation"); } catch { /* Existing replay remains available. */ }
+          if (observation?.schema === "netos-market-observation-v1") {
+            return { title: "Command centre", cur: "/", mode: "REAL DATA OBSERVATION",
+              content: CC.marketCommandCentre({ observation, selectedStage: params.stage, now: Date.now() }) };
+          }
+        }
         const runs = (await api.get("/runs", { limit: 500 })).items;
         if (!runs.length) return { title: "Overview", cur: "/", content: noRuns() };
         const run = params.run || runs[0].run_id; state.run = run;
@@ -83,10 +91,10 @@ export function createApp({ root, api, setTitle = () => {} }) {
   }
 
   /** Navigate to a hash route; resolves after the DOM string has been written. Stale responses are dropped. */
-  async function go(hash) {
+  async function go(hash, { background = false } = {}) {
     const my = ++seq;
     const { path, segments, params } = parseHash(hash);
-    root.innerHTML = V.shell({ health: healthCache, current: path === "/" ? "/" : "/" + (segments[0] || ""), run: state.run, content: V.loading("page") });
+    if (!background) root.innerHTML = V.shell({ health: healthCache, current: path === "/" ? "/" : "/" + (segments[0] || ""), run: state.run, content: V.loading("page") });
     let out, h;
     try {
       h = await health();
@@ -98,7 +106,7 @@ export function createApp({ root, api, setTitle = () => {} }) {
       return { error: f };
     }
     if (my !== seq) return;
-    root.innerHTML = V.shell({ health: h, current: out.cur, run: out.run || state.run, content: out.content, env: out.env || "" });
+    root.innerHTML = V.shell({ health: h, current: out.cur, run: out.mode ? null : out.run || state.run, content: out.content, env: out.env || "", mode: out.mode });
     setTitle(`${out.title} \u2014 NetOS Operator Console`);
     return { ok: true, title: out.title };
   }

@@ -1,5 +1,208 @@
 # Audit remediation progress
 
+## 6 December 2026 — Offline intraday execution and flat deadline (ADR-59)
+
+Starting/verification HEAD: `b310e8e907169320b2d552d60a0e51d01bdb8586`. Resume the
+recorded next step in the existing project; preserve the 25 starting dirty/untracked
+files except deliberate status/observer wording updates, the original frontend and all
+66 original artifacts. No agent git commit/push, API/account/credential operation,
+dependency, fee schedule or approved financial/authority change.
+
+**Implemented.** Both `ResearchHarness` and `PipelineHarness` accept an explicit opt-in
+intraday policy, availability ledger and separate canonical execution quotes. Require
+known completed-bar availability, one instrument/India-local session and declared clocks,
+tick, book-age/basis, participation, slippage and bracket settings. Fill only on a strictly
+later eligible book; replayed packets do not create liquidity. Reprice/reduce quantities
+at execution with fee-inclusive cash. Pipeline fills recheck existing risk/sizing, current
+universe and other reservations; forced exits bypass no veto. Use shared cumulative
+per-order INTRADAY charges and attributable partial-fill evidence.
+
+Ordered observed bids trigger percentage stop/target decisions; adverse gaps fill at the
+later book, not the trigger. Cancel/refuse entry remainders at cutoff or bracket trigger.
+Daily square-off must actually finish before the flat deadline or the run fails with
+remaining positions. No invented closing fill. Marks age from book time, not receipt.
+If fees make the last share unaffordable, refuse it without zero-quantity fee accrual or
+cash/liquidity mutation. Keep default delivery behavior and identities compatible and
+INTRADAY refused without the explicit contract. New intraday version labels distinguish
+this model. Actual-feed UNKNOWN denial remains; observer wording now names the still-open
+actual-feed composition. Historical journals and original frontend are unchanged.
+
+**Evidence.** Initial public-path module: **10 failed, one passed** before implementation.
+Two compatibility failures expose the optional-field identity and broker-call regressions;
+restore the original delivery contract. Additional failing regressions catch book-age
+mark expiry and last-share fee-budget handling. Record fixture corrections separately.
+Final focused suites: **186 passed / 7.23 seconds**;
+new intraday module: **65 cases**. Full configured suite:
+**2,392 passed + 115 subtests / 339.67 seconds**.
+One superseded full attempt is interrupted and not claimed as passed. Frontend **47**,
+import isolation **zero violations**, mypy domain/shared **46 files**. New module/test and
+observer pass scoped Ruff lint/format. Existing modified sources retain lint debt; zero
+findings on added source lines. Global lint/format, clean-wheel and Python 3.12 remain open.
+Hashes and preservation: `qualification/2026-12-06-intraday-execution/verification.json`.
+
+**Remaining and next.** This closes only bounded offline execution-model implementation.
+The audit/Phase 3 remain **PARTIALLY COMPLETE**. No actual operator session, paper trade,
+AI/MCP connection or profitability claim. The percentage bracket does not implement the
+ORB-15 range-low stop or compose its advisory signal as an active strategy. Next compose
+that exact signal/stop policy through the existing interface and evaluate qualified,
+permitted inputs against declared cash and simple-session baselines. Actual-feed/governed
+internal-broker composition, provider rights/time/calendar/session/finalization evidence,
+operator limits/provisioning/retention and operating qualification remain open. Stop on
+unknown evidence, stale held marks, risk/budget failure or an unfilled exit.
+See `intraday-execution.md`; synthetic policy numbers approve no actual session.
+
+**Delivery.** Cumulative root-relative delta against `4d3caf7`:
+`/tmp/netos-remediation-4d3caf7-intraday-execution-20261206.zip`. Retain all preceding
+70 source/report members at current bytes, manifest, adjacent SHA-256 and three existing
+standalone-page deletions. Verify CRC, exact membership, current bytes and per-file hashes.
+Exclude secrets, raw market records, original local artifacts, caches and reviews.
+
+
+## 5 December 2026 — Session-extension decoding and current audit status (ADR-58)
+
+Starting HEAD: `b310e8e907169320b2d552d60a0e51d01bdb8586`, with the original-frontend
+restoration and ADR-57 changes retained. Snapshot the 18 existing dirty/untracked files
+before this batch. Preserve unrelated starting sources, original frontend entry/style,
+the prior qualification record and all 66 original stored artifacts. No agent git commit,
+push, dependency change, risk/fee/authority change, market/account API or credential operation.
+
+**Owner request and audit answer.** Resume the next paper-harness work and state whether
+`audit-reconciliation-and-plan.md` is complete. **It is not complete.** Add a dated phase
+matrix to that original document. Evidence-integrity and execution components have fixes;
+independent source/time trust, complete governed operations, data/rights qualification,
+intraday execution, mechanical work, strategy evidence and paid-service gates remain open.
+The AI/MCP research connection is also unimplemented. Preserve the original November plan.
+
+**Implemented through the existing feed path.** Re-check official public Upstox docs/proto
+and decode StatusInfo, separate CAS/pre-open maps, wrapped indicative price, signed auction
+quantities and provider eligibility. Strictly validate known wire types. Preserve unknown
+nested/map-entry bytes. Reject duplicate singular fields/map keys/key-value fields so later
+bytes cannot erase an auction marker. Session events retain the neutral scope, raw label,
+provider transition timestamp, receipt time and capture reference separately. Missing or
+invalid provider time stays unknown; absent proto3 eligibility is not asserted false.
+
+Mapper configuration v3 preserves the lifetime UNKNOWN fence for recognized or unknown
+session extensions and indicative-only updates. Malformed frames immediately invalidate
+cached readiness. The existing FeedPipeline forwards transport changes; reconnect requires
+a new segment status and never clears a lifetime denial fence. No default threshold,
+automatic qualification/reset, calendar or executable liquidity is inferred. Old journals
+are not rewritten/relabelled for the new mapping contract.
+
+**Evidence.** Initial 31-test regression module: **28 failed, 3 passed** before the fix.
+Three further tests reproduce duplicate-field erasure. Correct a test fixture whose second
+LTPC was rejected by the new strict rule; production rejection is retained. Interrupted full
+test attempts are not claimed as passes. Final focused feed/mapper/readiness/recovery/startup
+checks: **198 passed + 4 subtests / 16.05 seconds**. Final full checks/source hashes are in
+`qualification/2026-12-05-session-extensions/verification.json`.
+The completed full configured suite passes **2,327 tests + 115 subtests / 371.93 seconds**.
+
+The unchanged private 4 December capture remaps through FeedPipeline: **11 frames,
+10 quotes, zero rejections, zero unknown fields** (previously 74). Four CAS_LM_START
+events retain their separate transition times. **All ten quotes remain UNKNOWN**; no
+order is emitted. Capture SHA-256 and counts only are shipped, not raw market records.
+This qualifies the exercised decoding boundary, not regular-market execution or a strategy.
+
+Import isolation passes with zero violations; mypy domain/shared passes 46 files; existing
+frontend suites pass 47 cases. Three scoped test/pipeline files pass Ruff lint/format;
+mapper/contract retain 44 existing E501 findings, with zero findings on added lines.
+Global lint/format, clean-wheel, Python 3.12 and operating qualification are not gained.
+Python remains 3.14.6. Original UI and existing stored history are unchanged in this batch.
+
+**Next and stop criteria.** Implement the opt-in intraday contract through the existing
+public harness: known availability before entry, subsequent-price repricing/resizing,
+adverse gaps/ambiguous exits, partial fills, joint fee-inclusive budgets and daily square-off.
+Retain the default INTRADAY refusal until those tests pass. Independently qualify CAS/pre-open
+eligibility, transition and calendar/source/book-time semantics before releasing the deny-only
+mapper policy. Stop on unknown session, authority, availability, liquidity, budget or exit
+state. No actual operator session, paper trade, AI orchestration or profitability is claimed.
+See `upstox-session-extensions.md`; Phase 3 and the full audit remain **PARTIALLY COMPLETE**.
+
+**Delivery.** Cumulative root-relative delta against `4d3caf7`:
+`/tmp/netos-remediation-4d3caf7-session-extensions-20261205.zip`. Retain the preceding
+63 source/report members at current bytes; include a manifest, adjacent SHA-256 and the
+three existing standalone-page deletions in DELETIONS.txt. Verify CRC, exact membership,
+current file bytes and per-file hashes. Exclude credentials, original local artifacts,
+raw market records, caches, reviews and prior archives.
+
+## 4 December 2026 — Actual provider data in the original NetOS frontend (ADR-57)
+
+The owner requests checking configured providers, actual market data, the existing frontend
+and eventual AI/MCP research access. Starting HEAD `749edd5` advances externally to
+`b310e8e` during this work; no agent git commit/push occurs. The original frontend exists;
+its controller was reading recorded runs, not live observations or an AI trading loop.
+
+**Actual checks.** At 15:20 IST, existing Upstox credentials successfully retrieve market
+status/full quote (HTTP 200). NSE segment NORMAL_OPEN coexists with CAS_LM_START for eligible
+securities. A private V3 capture at 15:20:49–15:21:44 yields **11 frames, 10 quotes, zero
+mapping rejections, 74 unknown fields and zero LTP changes**. Groww key/secret configuration
+is present, but the existing token-authentication request returns **HTTP 403**, with no
+usable token retained. Breeze configuration is absent and is not queried. No additional
+working paper service is established. No real order or account operation occurs.
+
+**Frontend correction.** A separate live HTML page was initially added/opened. The owner
+correctly rejects that choice. Delete its three files and reuse the original NetOS entry,
+application controller, navigation, command-centre panels, seven role tiles and eight-stage
+workflow visualization. Entry HTML and stylesheet remain identical to pre-change 749edd5.
+Reconnect the backend to the existing `.demo-artifacts` root; all **66** original files,
+four full run/four journal directories and five run-list entries are preserved. Recorded
+views retain synthetic/replay labels. Actual observations use their own provenance and
+never fabricate orders, equity, P&L or AI activity. A missing `kv` import caused the first
+integration render to fail; corrected and covered by a controller-level regression.
+
+Use a bounded, read-only tools-layer collector and a fixed local snapshot GET endpoint.
+Tokens stay outside the console; the endpoint forces execution authorization false.
+Refresh the original Command Centre, preserve selected stages, escape provider fields,
+flag stale/stopped/error observations and distinguish closed/auction market state.
+The current finite observation has finished. The provider now reports NORMAL_CLOSE.
+
+**Reproduced execution defect.** Real MarketInfo field 2 carries CAS status beside the
+old segment status. The old mapper preserves it as unknown but still labels quotes REGULAR.
+Three regressions fail before the fix. Configuration v2 latches UNKNOWN after any unmodelled
+MarketInfo field; extension-only updates fence cached readiness immediately and later
+segment-only NORMAL_OPEN cannot clear the state. Unknown raw fields remain preserved.
+Same real capture replay now yields **10 UNKNOWN-session quotes**. This conservative fence
+can block non-CAS instruments; proper CAS/pre-open, eligibility and transition handling
+remain open. Restarting or dropping fields is not qualification. No financial policy,
+threshold, dependency or architecture rule is weakened.
+
+**Research observation.** Today's retrieved candles give a descriptive ORB-15 range
+₹1,324.00–₹1,336.70 and a first later close above it in the 10:41 IST bar at ₹1,338.20.
+Historical availability is UNKNOWN and BAR_START semantics remain unqualified. This is
+final-vintage descriptive data, not a point-in-time backtest, past fill or return result.
+Active auction capture now exists; regular-market/executable-book qualification and the
+previously pending intended-use permission remain open. No paper order was submitted.
+
+Verification:
+
+- Initial new regressions: **3 failed, 4 passed**. Final focused mapper/feed/console/recovery
+  batch: **132 passed + 4 subtests / 15.62 seconds**.
+- Final configured full suite: **2,281 passed + 115 subtests / 373.48 seconds**.
+  Existing three frontend suites plus four new actual-mode cases: **47 passed**.
+- Import checker **0 violations**; `mypy domain shared` **46 files passed**. Scoped observer/
+  new-test lint/format passes (two files). Existing mapper/server lint retains **35 E501 +
+  one I001** with **zero added findings** compared to b310e8e. Global lint/format not rerun;
+  baseline debt remains open. Python **3.14.6**, Node **20.20.2**.
+- Original frontend style/entry and 66 local artifact hashes pass. Browser verifies original
+  command-centre rendering and stage interaction; actual snapshot rendering is regression
+  tested. Source hashes and `git diff --check` pass. No Python 3.12, clean-wheel, full-day,
+  independent-retention, actual paper execution or operating qualification is established.
+
+**Status and next experiment.** Actual provider observation is working in the original UI.
+Paper execution and AI/MCP orchestration are not connected. Qualify CAS/pre-open status and
+instrument eligibility, then intraday execution/square-off through the existing harness and
+the operator-approved session. Stop on unknown session/eligibility, invalid/stale/crossed
+books, missing availability/exit/authority, budget failure or unknown financial effects.
+Full contract: `live-market-observation.md`; evidence: `qualification/2026-12-04-live-market-observation/`.
+No provider-support message, credential rotation, deployment or paid release is performed.
+
+**Delivery.** Cumulative root-relative source delta against `4d3caf7`:
+`/tmp/netos-remediation-4d3caf7-original-frontend-live-data-20261204.zip`. Retain prior
+cumulative source/report members at their current bytes, include actual-data count/hash
+evidence, and explicitly delete the three temporary standalone live-page files through
+`DELETIONS.txt`. Exclude credentials, raw provider data, caches and original local demo
+artifacts. Verify CRC, exact membership, current bytes and per-file manifest hashes;
+the adjacent `.zip.sha256` records the digest. Actual frontend/source history remains intact.
+
 ## 4 December 2026 — ₹10,000 intraday research feasibility (ADR-56)
 
 Starting/verification HEAD: `749edd578f98a769a086ab1e832395432c4e80c7`. Snapshot all

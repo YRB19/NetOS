@@ -1,5 +1,66 @@
 # Cumulative dependency decisions
 
+## ADR-59 — Explicit offline intraday execution in both public harnesses
+
+**6 December 2026.** Add an opt-in single-session/single-instrument arrival-clock replay
+through `ResearchHarness` and `PipelineHarness`, with known completed-bar availability
+and separate subsequent canonical book quotes. Require explicit calendar/session/tick,
+book-age, participation, slippage and bracket policy. Reject unknown evidence; replayed
+books cannot replenish liquidity. Reprice and reduce entry quantities at execution;
+pipeline risk/sizing rechecks retain existing vetoes and reservations. Shared INTRADAY
+costs accrue per order across partial fills. Stop/target decisions use ordered observed
+bids; execution still requires a later book. Refuse remaining entries at cutoff/trigger;
+fail if square-off is not flat by the explicit deadline. Book-time age governs marks.
+
+Keep default delivery identities and broker calls compatible, default INTRADAY refusal
+without the explicit contract, the actual-feed UNKNOWN fence, original frontend and
+historical artifacts. Intraday runs receive separate version labels. No dependency,
+fee schedule, approved risk policy, operator grant or live broker change. This is an
+offline simulated adapter, not the governed internal-paper composition. ORB-15 strategy
+integration/stop geometry, qualified real data, actual session setup and AI/MCP remain open.
+See [intraday execution contract](intraday-execution.md) and dated qualification record.
+
+## ADR-58 — Decode session extensions with deny-only admission and reconnect reset
+
+**5 December 2026.** Extend the existing Upstox decoder to the current official StatusInfo,
+CAS/pre-open maps, wrapped indicative price, indicative quantities and eligibility fields.
+Validate known wire types, preserve nested/map-entry unknown bytes and reject duplicate
+singular/map fields rather than allow later bytes to erase an auction marker. Record a
+neutral status scope and provider transition time separately from local receipt time.
+
+Retain ADR-57's lifetime UNKNOWN fence even for recognized extensions and indicative-only
+quote updates. Decoding does not qualify instrument membership, status expiry, transitions,
+calendar, source rights or executable liquidity. Missing proto3 eligibility is not false.
+Malformed frames deny cached readiness immediately. Reconnect discards segment state but
+does not clear any denial fence. Mapper configuration v3 binds the new semantics; old
+journals are not rewritten. No dependency, risk, fee, authority or frontend change.
+See [session-extension contract](upstox-session-extensions.md). Intraday square-off and
+AI/MCP research orchestration remain separate implementation/qualification work.
+
+## ADR-57 — Actual observations in the existing frontend; unknown auction-session fence
+
+**4 December 2026.** The owner requests actual provider data in the existing NetOS UI,
+and explicitly rejects a separate new webpage. Reuse the original command-centre controller,
+views, ring, navigation and stylesheet. Remove the temporary standalone live page. A fixed,
+read-only artifact endpoint supplies actual observations; a bounded tools-layer collector
+holds credentials and only performs provider market-data GET requests. Existing recorded
+runs keep their replay/evidence labels. No order endpoint or AI activity is invented.
+
+Actual Upstox HTTP 200 and WebSocket traffic establish connectivity only. Groww's token
+request returns 403. Source permission remains open. The real closing-auction capture
+reproduces a boundary defect: old mapping treats segment NORMAL_OPEN as REGULAR despite
+unmodelled CAS MarketInfo fields. Configuration v2 latches UNKNOWN after any unmodelled
+session extension for that mapper lifetime, including extension-only and later segment-only
+updates. Preserve raw unknown fields and immediately emit a deny-session event. No rule
+exception, automatic qualification, new dependency or financial-policy change.
+
+Conservative limitation: all configured India quotes can be blocked even where CAS is not
+applicable. Proper status/eligibility/transition support needs a separate qualified contract;
+do not erase unknown fields, restart to regain permission or assume auction fills. Full
+intraday execution/square-off and signed operator-session composition remain open. See
+`live-market-observation.md` and the dated qualification report. Revisit before trading
+influence, AI/MCP execution access or wider deployment.
+
 ## ADR-56 — Intraday exploratory feasibility screen (4 December 2026)
 
 **Trigger.** Owner selected ₹10,000 virtual capital, this Mac, the internal broker and

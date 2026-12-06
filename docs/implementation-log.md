@@ -1,5 +1,55 @@
 # Implementation log
 
+## 6 December 2026 — Offline intraday execution in existing harnesses (ADR-59)
+
+Resume the recorded next step without replacing the frontend. Add explicit intraday policy
+and canonical-book replay to both public run paths. Test later-price repricing, stop/target
+gaps, entry refusal, limited/replayed liquidity, partial fees and missed daily square-off.
+Pipeline fills reuse risk/sizing; forced exits bypass no veto. Fix legacy config identity
+and broker-call compatibility caught by integration regressions. A further regression
+catches marks aging from receipt rather than book time; correct the age basis. A last-share fee-budget regression also catches zero-quantity
+accrual; refuse that fill without spending cash or liquidity. New versions
+identify intraday behavior; no historical journal migration or default policy activation.
+
+Update the read-only observer's blocker wording to actual-feed composition, still blocked.
+No provider/account API, credentials, actual operator grant, trade or git commit/push.
+Exact counts, source hashes and preservation evidence: dated qualification record and
+remediation progress. Next is ORB-15 strategy/stop composition on qualified permitted data;
+actual paper and AI/MCP remain unconnected.
+
+## 5 December 2026 — Session-extension decoder and audit completion matrix (ADR-58)
+
+Owner authorizes the next paper-harness work and asks whether the audit plan is complete.
+It is not: add a dated phase matrix without rewriting the original November findings.
+Extend the existing decoder/feed path to retain auction/pre-open status/time and auction
+quote fields, validate wire types, reject duplicate-field erasure and reset segment state
+on connection changes. Keep the lifetime denial fence and original UI/risk/fee behavior.
+Actual private-capture remapping yields ten UNKNOWN quotes with zero unknown fields;
+this is decoding evidence, not execution or economic qualification. Initial regressions
+reproduce 28 failures plus three later duplicate erasures; the final verification report
+records passing checks and the corrected single-LTPC fixture. No agent commit/push or
+market/account API. Next remains intraday entry/exit/daily square-off in the existing harness.
+See `upstox-session-extensions.md`, `audit-reconciliation-and-plan.md` and dated progress.
+
+## 2026-12-04 — Actual provider observations in the original frontend (ADR-57)
+
+The owner authorizes checking existing providers and requests the original frontend with
+actual data. Upstox quote/status GETs and a bounded V3 capture work; Groww auth returns 403.
+Initially a separate live page was added and opened; the owner correctly rejects that UI
+choice. Remove it and integrate actual observations into the existing Command Centre,
+role tiles, workflow ring, navigation and backend. Preserve the original entry HTML,
+stylesheet and all 66 original local artifact files; recorded histories remain available
+with synthetic labels. Reconnect the server to the existing artifact root. No AI loop,
+orders or portfolio are fabricated. The actual market has closed before final inspection.
+
+The real capture also exposes old mapper classification of NORMAL_OPEN plus undecoded CAS
+as REGULAR. Three regressions fail, then pass after a versioned unknown-session latch;
+extension-only packets fence immediately and later segment-only packets cannot restore
+regular permission. Real capture replay: ten UNKNOWN quotes. Full qualified CAS support
+and intraday execution remain open. Starting HEAD 749edd5 advances externally to b310e8e
+during this task; no agent git commit/push is performed. Exact checks: remediation progress
+and `qualification/2026-12-04-live-market-observation/`.
+
 ## 2026-12-04 — ₹10,000 intraday research feasibility (ADR-56)
 
 Starting HEAD `749edd578f98a769a086ab1e832395432c4e80c7`; preserve all prior dirty work.

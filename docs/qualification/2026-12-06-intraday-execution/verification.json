@@ -1,0 +1,156 @@
+{
+  "schema": "netos-intraday-execution-engineering-verification-v1",
+  "date": "2026-12-06",
+  "starting_and_verification_HEAD": "b310e8e907169320b2d552d60a0e51d01bdb8586",
+  "evidence": "SYNTHETIC_OFFLINE_ENGINEERING_ONLY",
+  "audit_plan_complete": false,
+  "default_intraday_policy_activated": false,
+  "actual_paper_session": false,
+  "actual_paper_orders": 0,
+  "operating_qualification": false,
+  "profitability_established": false,
+  "execution_assumption": "NEXT_OBSERVED_BOOK_INTRADAY_V1",
+  "scope": {
+    "instruments": 1,
+    "sessions": 1,
+    "lane": "IN_EQUITIES",
+    "harnesses": [
+      "ResearchHarness",
+      "PipelineHarness"
+    ],
+    "governed_internal_broker_composition": false,
+    "orb15_strategy_stop_composed": false,
+    "ai_mcp_connected": false
+  },
+  "initial_regressions": {
+    "failed": 10,
+    "passed_controls": 1
+  },
+  "additional_regressions": {
+    "legacy_identity_and_broker_hook_failed_before_fix": 2,
+    "book_age_mark_failed_before_fix": 1,
+    "last_share_fee_budget_failed_before_fix": 1,
+    "fixture_corrections": [
+      "Candidate fixture/import and invalid empty availability-ledger fixture corrected; production rejection retained",
+      "Fee assertions compare financial components rather than cumulative-booking notes",
+      "Universe transition factory requires a nonempty universe; test now verifies declared single-instrument refusal, not removal coverage"
+    ]
+  },
+  "superseded_full_attempt": "Interrupted after the final fee-budget regression was added; not counted as passed",
+  "verification": {
+    "focused_pytest": {
+      "passed": 186,
+      "seconds": "7.23"
+    },
+    "new_intraday_cases": 65,
+    "full_pytest": {
+      "passed": 2392,
+      "subtests": 115,
+      "seconds": "339.67"
+    },
+    "frontend_node": {
+      "passed": 47,
+      "failed": 0
+    },
+    "import_graph_violations": 0,
+    "mypy_domain_shared_files_passed": 46,
+    "scoped_lint_format": "PASS: new intraday module, new tests and observer",
+    "modified_source_lint": {
+      "research/harness/intraday.py": {
+        "all": {},
+        "on_added_lines": {}
+      },
+      "research/harness/config.py": {
+        "all": {
+          "E501": 1
+        },
+        "on_added_lines": {}
+      },
+      "research/harness/runner.py": {
+        "all": {
+          "E501": 2
+        },
+        "on_added_lines": {}
+      },
+      "simulation/runner.py": {
+        "all": {
+          "E501": 83,
+          "B023": 2
+        },
+        "on_added_lines": {}
+      },
+      "simulation/journaling.py": {
+        "all": {
+          "E501": 51
+        },
+        "on_added_lines": {}
+      },
+      "risk_execution/broker/adapters/simulated.py": {
+        "all": {
+          "E501": 6
+        },
+        "on_added_lines": {}
+      },
+      "tools/live_market_observer.py": {
+        "all": {},
+        "on_added_lines": {}
+      },
+      "tests/remediation/test_intraday_execution.py": {
+        "all": {},
+        "on_added_lines": {}
+      }
+    },
+    "lint_findings_on_added_source_lines": 0,
+    "global_lint_format": "Not rerun; existing debt remains open",
+    "git_diff_check": "PASS"
+  },
+  "preservation": {
+    "starting_dirty_files_snapshotted": 25,
+    "changed_starting_files": [
+      "README.md",
+      "docs/audit-reconciliation-and-plan.md",
+      "docs/dependency-decisions.md",
+      "docs/implementation-log.md",
+      "docs/product-direction.md",
+      "docs/remediation-progress.md",
+      "docs/roadmap/NetOS_Post_Slice_7_Roadmap.md",
+      "docs/slice-status.md",
+      "tools/live_market_observer.py"
+    ],
+    "other_starting_files_unchanged": true,
+    "original_artifacts_byte_identical": 66,
+    "original_frontend_files_unchanged_this_batch": true,
+    "original_entry_stylesheet_unchanged": true,
+    "prior_qualification_reports_unchanged": true,
+    "historical_journals_migrated": false,
+    "delivery_identity_and_broker_call_compatibility": "Regression-tested"
+  },
+  "sources_sha256": {
+    "research/harness/intraday.py": "851af2a0a105625b764ec9150f58ab7c2fb8ef6c52e98eca6ec34d16120f1c0f",
+    "research/harness/config.py": "b857a1ba3c60f6098ef0bcab3363240a512349ac7e7fab36c200d515a62c1afd",
+    "research/harness/runner.py": "5bfd6e54197ae03855c9141e196ff1ac797b0e3c4c24e4fc58b976e23da8cca5",
+    "simulation/runner.py": "66a31e64e7fa30076ee678067226dc7a4c14a0d22fb820ca639a54489028466b",
+    "simulation/journaling.py": "dbdc428f35a27091b62a059e6bdd57ec43dd3c5909e1b8c11f01fabffd5cc6ed",
+    "risk_execution/broker/adapters/simulated.py": "3249e1d43ef18bcfa0f6a07c4b13e3b4f3fd337a010220b26dbeb7e66376cf21",
+    "tools/live_market_observer.py": "b7a898f6d70333c2ed02f098d0d2cc5653b580767a71f9f96888d92e68e3f900",
+    "tests/remediation/test_intraday_execution.py": "3181b68310d6a5c556240af76ce6ea629d737f5dc12c023b7d39c7b585e1d6c2"
+  },
+  "runtime": {
+    "python": "Python 3.14.6",
+    "node": "v20.20.2"
+  },
+  "limitations": [
+    "Explicit source/clock/calendar/book-time labels are declared inputs, not independent qualification",
+    "One instrument/session; no multi-asset dynamic-universe coverage",
+    "Ordered observed quotes only; events between observations and OHLC stop ordering are not inferred",
+    "Generic percentage bracket is not the proposed ORB-15 range-low stop strategy",
+    "Feature-bar age policy does not independently qualify an accepted-order TTL",
+    "Actual provider session/eligibility/book-time/finalization/rights remain unqualified; mapper deny-only policy retained",
+    "No actual operator provisioning, governed internal-paper composition or intraday operating/recovery qualification",
+    "AI/MCP orchestration remains unconnected",
+    "No clean-wheel, Python 3.12 or economic qualification"
+  ],
+  "no_provider_account_api": true,
+  "no_credentials_operation": true,
+  "no_agent_commit_push": true
+}

@@ -128,7 +128,7 @@ class RunJournal:
             "signal": sig or None,
         }, did=did, key="ai", at=t)  # fmt: skip
 
-    def risk(self, did: str, rd, t: datetime) -> None:  # noqa: ANN001
+    def risk(self, did: str, rd, t: datetime, *, key="") -> None:  # noqa: ANN001
         checks = [{"check_id": k.check_id, "passed": k.passed, "evaluable": k.evaluable, "detail": k.detail,
                    "evidence": dict(k.evidence), "outcome": "PASS" if k.passed else ("FAIL" if k.evaluable else "NOT_EVALUABLE")}
                   for k in rd.checks_evaluated]  # fmt: skip
@@ -136,9 +136,9 @@ class RunJournal:
             "risk_decision_id": rd.risk_decision_id, "candidate_id": rd.candidate_trade_id, "verdict": rd.final_verdict,
             "approved_qty_ceiling": rd.approved_qty, "risk_rule_version_id": rd.risk_rule_version_id,
             "config_version_id": self.ctx["config_version_id"], "reasons": list(rd.reasons), "checks": checks,
-        }, did=did, at=t)  # fmt: skip
+        }, did=did, at=t, key=key)  # fmt: skip
 
-    def sizing(self, did: str, sd, inputs, cfg, ceiling, t: datetime) -> None:  # noqa: ANN001
+    def sizing(self, did: str, sd, inputs, cfg, ceiling, t: datetime, *, key="") -> None:  # noqa: ANN001
         pf = inputs.portfolio
         self._e(EventType.SIZING_EVALUATED, {
             "candidate_id": sd.candidate_id, "risk_decision_id": sd.risk_decision_id, "outcome": sd.outcome,
@@ -151,7 +151,7 @@ class RunJournal:
                        "cash_balance": pf.cash_balance if pf else None,
                        "positions": [{"instrument_id": p.instrument_id, "quantity": p.quantity} for p in pf.positions] if pf else [],
                        "sizing_config": {"label": cfg.label, "cash_buffer": cfg.cash_buffer, "min_trade_notional": cfg.min_trade_notional}},
-        }, did=did, at=t)  # fmt: skip
+        }, did=did, at=t, key=key)  # fmt: skip
 
     def intent(self, did: str, req, t: datetime) -> None:  # noqa: ANN001
         self._e(EventType.ORDER_INTENT, {

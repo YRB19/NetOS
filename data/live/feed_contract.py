@@ -63,6 +63,8 @@ class SessionStatusEvent:
     session: str  # SessionPhase value
     at: datetime
     source_ref: str = ""
+    status_kind: str = "SEGMENT"  # SEGMENT, CLOSING_AUCTION or PRE_OPEN; no order authority
+    provider_updated_at: datetime | None = None  # source transition time, distinct from receipt
 
 
 @dataclass(frozen=True)

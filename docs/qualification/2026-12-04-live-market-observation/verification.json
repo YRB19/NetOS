@@ -1,0 +1,100 @@
+{
+  "schema": "netos-actual-market-observation-qualification-v1",
+  "date": "2026-12-04",
+  "starting_HEAD": "749edd578f98a769a086ab1e832395432c4e80c7",
+  "externally_advanced_and_verification_HEAD": "b310e8e907169320b2d552d60a0e51d01bdb8586",
+  "evidence": "REAL_PROVIDER_CONNECTIVITY_AND_BOUNDED_ENGINEERING_CHECKS",
+  "execution_authorized": false,
+  "paper_orders_submitted": 0,
+  "profitability_established": false,
+  "provider_checks": {
+    "upstox": {
+      "market_status_http": 200,
+      "full_quote_http": 200,
+      "checked_at_IST": "2026-12-04T15:20:04+05:30",
+      "segment_status_at_check": "NORMAL_OPEN",
+      "cas_status_at_check": "CAS_LM_START",
+      "status_at_final_inspection": "NORMAL_CLOSE"
+    },
+    "groww": {
+      "provider": "GROWW",
+      "auth_http": 403,
+      "token_obtained": false,
+      "checked_at_UTC": "2026-12-04T09:54:16.084820+00:00"
+    },
+    "breeze": "known configuration credentials absent; not queried"
+  },
+  "websocket_capture": {
+    "frames": 11,
+    "mapped_quotes": 10,
+    "rejections": 0,
+    "unknown_fields": 74,
+    "ltp_changes": 0,
+    "first_receive_UTC": "2026-12-04T09:50:49.903555+00:00",
+    "last_receive_UTC": "2026-12-04T09:51:44.393667+00:00",
+    "quote_sessions_after_fix": {
+      "UNKNOWN": 10
+    },
+    "raw_capture_sha256": "0cc103a17cbd0c66c8ee2afeb5981fbcc9fece47681949a79a48d6511d0504f8",
+    "raw_capture_in_source_delivery": false
+  },
+  "frontend": {
+    "existing_entry_and_stylesheet_unchanged": true,
+    "original_artifact_files_byte_identical": 66,
+    "full_run_directories": 4,
+    "journal_directories": 4,
+    "API_run_entries": 5,
+    "original_command_centre_used": true,
+    "standalone_live_page_removed": true,
+    "real_and_replay_evidence_labels_separate": true
+  },
+  "verification": {
+    "initial_new_regressions_failed": 3,
+    "initial_new_controls_passed": 4,
+    "focused_pytest": {
+      "passed": 132,
+      "subtests": 4,
+      "seconds": "15.62"
+    },
+    "full_pytest": {
+      "passed": 2281,
+      "subtests": 115,
+      "seconds": "373.48"
+    },
+    "frontend_node": {
+      "passed": 47
+    },
+    "import_graph_violations": 0,
+    "mypy_domain_shared_files_passed": 46,
+    "new_python_scoped_lint_format": "PASS: 2 files",
+    "new_lint_findings_in_existing_mapper_and_server": 0,
+    "existing_mapper_and_server_lint": {
+      "E501": 35,
+      "I001": 1
+    },
+    "global_lint_format": "Not rerun this batch; prior global debt remains open"
+  },
+  "sources_sha256": {
+    "data/live/upstox_v3.py": "9d8c023f33282f5354ef894e08c0545ede61426ca5ebfcb97c643a5d90707745",
+    "console_api/server.py": "88d66febec4fb0771b46d83cad0856d786a7d9565d1f7c0b6e72deae36448c1e",
+    "tools/live_market_observer.py": "0c22a446fd1e67a9a327611d8390b843bc01b3c305b9086a68545a9fa46758e8",
+    "frontend/public/app.js": "006be09407304ddbc41475cf79994dae93fc7c9a5ed0b1a282a0cd149094816c",
+    "frontend/public/views.js": "2b5daf01e6327eddcc7ba40ad692a54584fca54367f1f33da6765c303ddf055e",
+    "frontend/public/command.js": "d5c342039f705224cd3c25471e7ecdd267f060fc3a58baf992cda54a9f235555",
+    "frontend/public/main.js": "dc20a3c08efc6451aa368bdae9b2c46a33697ba242a4454b390e089e95d2488a",
+    "frontend/tests/market-observation.test.mjs": "f2bfc472a2e289e680d3716c9b48d9e795ca3456ad1ae50130a0be0c1a88915c",
+    "tests/remediation/test_live_market_observation.py": "57c0277402d422f87737ada00bb073fe6fc1e1e4c7bcc66606d94aebb3ba9e80"
+  },
+  "limitations": [
+    "provider intended-use permission remains open",
+    "continuous-market/auction/pre-open and per-instrument eligibility not qualified",
+    "historical bar availability UNKNOWN; retrieved final-vintage description only",
+    "intraday execution/square-off not implemented",
+    "signed operator paper session not configured",
+    "AI/MCP research session not connected",
+    "no independent financial record or profitability result",
+    "no Python 3.12 or clean-wheel qualification",
+    "conservative mapper fence can block non-CAS instruments"
+  ],
+  "no_agent_git_commit_push": true
+}

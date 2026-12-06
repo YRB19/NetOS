@@ -44,6 +44,11 @@ class FeedPipeline:
                 TransportEventKind.FAILED,
             ):
                 self._quotes.clear()  # every instrument must be observed after reconnect
+                # Stateful mappers must also discard the old connection's segment status.
+                # Optional for provider-neutral/stateless implementations.
+                on_transport = getattr(self.mapper, "on_transport_event", None)
+                if on_transport is not None:
+                    on_transport(item)
             if self.quality:
                 fe = to_quality_feed_event(item, self.quality.policy.lane, self.mapper.provider_id)
                 if fe:

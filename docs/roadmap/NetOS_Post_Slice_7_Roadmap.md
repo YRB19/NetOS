@@ -1,5 +1,29 @@
 # NetOS Roadmap — Slice 7 Onward
 
+**Intraday execution update, 6 December 2026 (ADR-59):** Opt-in offline execution and
+flat-deadline enforcement are implemented through both existing harnesses, with explicit
+input contracts, subsequent book fills, fresh pipeline risk/sizing and partial-order fees.
+Default delivery compatibility and actual-feed denial remain. Next: ORB-15 signal/stop
+composition and permitted source qualification, then governed actual-feed paper composition.
+No live paper session, AI/MCP connection or economic qualification. See `docs/intraday-execution.md`.
+
+**Session-decoding update, 5 December 2026 (ADR-58):** Known CAS/pre-open and indicative
+fields are decoded through the original mapper with strict wire/duplicate checks and
+connection-specific segment reset. Actual capture unknown-field count falls from 74 to
+zero; all ten quotes remain UNKNOWN. This is deny-only engineering evidence. Next remains
+intraday entry/exit/square-off through the existing public harness and independent session/
+eligibility/source/operator qualification. The audit plan is not complete; its current
+matrix distinguishes implementation, operational qualification and economic evidence.
+
+**Actual-data update, 4 December 2026 (ADR-57):** The original Command Centre now reads
+actual Upstox observations alongside explicitly selected historical recorded views. No
+replacement frontend or trading control. Actual closing-auction traffic exposes unmodelled
+session extensions, now fenced UNKNOWN conservatively. Next is qualified CAS/pre-open and
+instrument eligibility, then the existing harness's intraday execution/square-off contract
+and approved operator composition. AI/MCP research access remains to be connected. Provider
+connectivity does not close usage rights or operational qualification; no paper trade or edge
+is established. See `docs/live-market-observation.md`.
+
 **Revision:** Phase 3 operator preflight and operating bounds, 4 December 2026
 
 **Owner research steering, 4 December 2026:** First private session targets this Mac,

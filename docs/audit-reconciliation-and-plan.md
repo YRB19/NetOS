@@ -1,8 +1,47 @@
 # NetOS — Audit reconciliation and remediation plan
 
+## Current increment — 6 December 2026
+
+**Still NOT COMPLETE.** ADR-59 implements the bounded **offline** intraday execution and
+daily flat-deadline model in both existing public harnesses. This supersedes the open
+implementation item in the dated 5 December matrix below; preserve that matrix and the
+November baseline as historical records. Phase 3 remains partially complete: composition
+with the governed internal paper broker, actual operator provisioning/retention and full
+operating qualification remain open. Phase 5 still needs ORB-15 strategy/stop integration,
+qualified permitted evaluation data, independent commitment and economic evidence.
+AI/MCP access, provider/time/calendar/rights, mechanical and paid-service gates are open.
+See [execution contract](intraday-execution.md) and
+[verification](qualification/2026-12-06-intraday-execution/README.md).
+
 Date: 20 November 2026 · Baseline: commit `ee7a796` plus uncommitted Slice 13C work
 Inputs: `NetOS-project-review.md` (external audit), the repository archive, an independent read of the code.
 Status: proposal for owner approval. Nothing here changes trading behaviour, limits or history.
+
+## Current completion status — 5 December 2026
+
+**NOT COMPLETE.** The November baseline and findings below are retained as the original
+plan; they are not a current description of every module. The owner has authorized
+remediation, selected a private ₹10,000 intraday paper path, and separately retained the
+paid-signal product direction. Detailed dated implementation and verification are in
+[remediation progress](remediation-progress.md); passing engineering tests do not close
+operating, source-rights or strategy-evidence gates.
+
+| Track | Current status | Remaining exit evidence |
+| --- | --- | --- |
+| Phase 0: baseline/product/security/external setup | Partial | Product direction and status reconciliation recorded; provider credential rotation and external rights/assessment are not evidenced complete. No agent commit/tag or credential rotation is claimed |
+| Phase 1: research/data integrity | Core defect fixes implemented; operational evidence open | Availability poisoning, monotonic holdouts, chronology, feed readiness and timestamp-proof components have regressions. Real independent commitment-time authority and trusted source evidence remain unqualified |
+| Phase 2: execution integrity | Core components implemented; qualification open | Reservation, replay liquidity, quote admission, TTL, retry binding and cumulative fee booking fixes exist. Actual clock/book/session/liquidity assumptions and complete operating coverage remain open |
+| Phase 3: governed paper session | Partially complete | Signed authority, STOP, ownership, journalling, recovery, dispatch and operating bounds exist. Actual operator provisioning, independent retention, rollback/reopening and intraday execution/square-off remain open; no actual paper session has run |
+| Mechanical track | Incomplete | Package/assets clean-wheel test, Python support/dependency locking, global lint/format, wider typing/CI, checker consolidation and secret/export hygiene remain open |
+| Phase 4: data qualification | Connectivity demonstrated; qualification incomplete | Upstox HTTP/WebSocket and a closing-auction capture exist. Intended-use rights, continuous-market/auction/pre-open/eligibility transitions, source history, instrument master, corporate actions/calendar and benchmark evidence remain open |
+| Phase 5: strategy evidence | Exploratory work only | ORB-15 feasibility and a descriptive actual-day observation exist. Intraday harness execution, qualified evaluation, independent holdout commitment, prospective paper operations and sufficient economic evidence remain open |
+| Phase 6: paid signals | Not released; gates open | Signal lifecycle/delivery scoring, qualified compliance/data licensing and release evidence remain required before customer service |
+
+The next batch decodes known Upstox auction/pre-open fields without granting execution;
+full intraday execution remains a separate acceptance step through the existing harness.
+AI/MCP research orchestration is also unconnected. No percentage or completion date is
+inferred from the test count. This addendum changes status reporting, not historical
+results, financial limits, provider permissions or operator authority.
 
 ## 1. What I verified myself, and what I did not
 

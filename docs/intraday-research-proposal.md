@@ -1,5 +1,16 @@
 # ₹10,000 intraday research proposal — 4 December 2026
 
+## Execution update — 6 December 2026
+
+ADR-59 now implements the bounded offline execution model through both existing public
+harnesses; see [intraday execution](intraday-execution.md). This supersedes the proposal's
+4 December statement that all INTRADAY execution is refused. Activation still requires an
+explicit policy and qualified canonical inputs; the default refusal remains. The generic
+percentage bracket does not implement this proposal's ORB-15 range-low stop geometry or
+compose its advisory signal into a production strategy. That is the next research step.
+Actual paper composition, approved numeric operator policy and economic evidence remain
+open. Preserve the original proposal, its examples and prior reports below.
+
 Status: **exploratory candidate; no profitable strategy established; no execution approval**.
 The owner selected this Mac, the NetOS internal broker, ₹10,000 virtual starting capital
 and intraday strategy research. “Semi risky but profitable” is the desired outcome, not a

@@ -1,0 +1,123 @@
+{
+  "schema": "netos-session-extension-engineering-verification-v1",
+  "date": "2026-12-05",
+  "starting_and_verification_HEAD": "b310e8e907169320b2d552d60a0e51d01bdb8586",
+  "evidence": "ACTUAL_CAPTURE_OFFLINE_REMAP_AND_SYNTHETIC_BOUNDARY_REGRESSIONS",
+  "audit_plan_complete": false,
+  "execution_authorized": false,
+  "paper_orders": 0,
+  "profitability_established": false,
+  "mapper_configuration_version": 3,
+  "policy": "DECODE_WITH_LIFETIME_UNKNOWN_DENIAL",
+  "official_public_proto": {
+    "url": "https://assets.upstox.com/feed/market-data-feed/v3/MarketDataFeed.proto",
+    "bytes": 2259,
+    "sha256": "3e1c939dce2c83a3fef91405c5ca268dfa089aae973319f56685f12a5afcf612"
+  },
+  "initial_regressions": {
+    "failed": 28,
+    "passed_controls": 3
+  },
+  "additional_duplicate_regressions": {
+    "failed_before_fix": 3
+  },
+  "fixture_correction": "Remove unintended duplicate LTPC from valid empty-wrapper test; strict production rejection retained",
+  "interrupted_full_attempts": "Two stopped before final verification; neither counted as passed",
+  "verification": {
+    "focused_pytest": {
+      "passed": 198,
+      "subtests": 4,
+      "seconds": "16.05"
+    },
+    "full_pytest": {
+      "passed": 2327,
+      "subtests": 115,
+      "seconds": "371.93"
+    },
+    "frontend_node": {
+      "passed": 47,
+      "failed": 0
+    },
+    "import_graph_violations": 0,
+    "mypy_domain_shared_files_passed": 46,
+    "scoped_lint_format": "PASS: three test/pipeline files",
+    "existing_mapper_contract_lint": {
+      "E501": 44
+    },
+    "lint_findings_on_added_source_lines": 0,
+    "global_lint_format": "Not rerun; existing debt open",
+    "git_diff_check": "PASS"
+  },
+  "preservation": {
+    "starting_dirty_files_snapshotted": 18,
+    "changed_starting_files": [
+      "README.md",
+      "data/live/upstox_v3.py",
+      "docs/dependency-decisions.md",
+      "docs/implementation-log.md",
+      "docs/remediation-progress.md",
+      "docs/roadmap/NetOS_Post_Slice_7_Roadmap.md",
+      "docs/slice-status.md",
+      "tests/remediation/test_live_market_observation.py"
+    ],
+    "other_starting_files_unchanged": true,
+    "original_artifacts_byte_identical": 66,
+    "original_entry_stylesheet_unchanged": true,
+    "prior_qualification_report_unchanged": true,
+    "historical_journals_migrated": false
+  },
+  "actual_capture_replay": {
+    "raw_capture_sha256": "0cc103a17cbd0c66c8ee2afeb5981fbcc9fece47681949a79a48d6511d0504f8",
+    "frames": 11,
+    "quotes": 10,
+    "rejections": 0,
+    "unknown_fields": 0,
+    "sessions": {
+      "UNKNOWN": 10
+    },
+    "status_scopes": {
+      "SEGMENT": 22,
+      "CLOSING_AUCTION": 4
+    },
+    "decoded_statuses": [
+      [
+        "CLOSING_AUCTION",
+        "CAS_LM_START"
+      ],
+      [
+        "SEGMENT",
+        "NORMAL_CLOSE"
+      ],
+      [
+        "SEGMENT",
+        "NORMAL_OPEN"
+      ],
+      [
+        "SEGMENT",
+        "UNMODELLED_MARKET_INFO"
+      ]
+    ],
+    "orders": 0,
+    "raw_data_in_source_delivery": false
+  },
+  "sources_sha256": {
+    "data/live/upstox_v3.py": "9481b6e86f2fe5b1ec63b76108b9be8634990f5ba8dd9555de3cdbf6eb6559d6",
+    "data/live/feed_contract.py": "c43d5c8965d077b6cd93e2fda283b7d364b5ea6cc43919d559e3a823cd688602",
+    "data/live/feed_pipeline.py": "3bb3f41a8e8f1df992afb0cfcfa2e9dac335e41a59d362cd99dc759eb66927b0",
+    "tests/remediation/test_live_market_observation.py": "53f1156270f985b7bf0a8b4d48f3be82afc74dc2b6c8171222f73d6d9e7510d3",
+    "tests/remediation/test_upstox_session_extensions.py": "4a714006561b0c7b2b7ec64b35098ab7893c5ad2e712b0b4bf6256a5e9a276b1"
+  },
+  "runtime": {
+    "python": "Python 3.14.6",
+    "node": "v20.20.2"
+  },
+  "limitations": [
+    "Deny-only policy still blocks known/unknown auction and pre-open extensions",
+    "No eligibility, transition, calendar, source/book-time/finalization or rights qualification",
+    "Default intraday refusal remains; intraday execution and daily square-off not implemented",
+    "Actual signed operator session and independent retention remain unconfigured",
+    "AI/MCP orchestration unconnected",
+    "No clean-wheel, Python 3.12 or operating/economic qualification"
+  ],
+  "no_agent_commit_push": true
+}

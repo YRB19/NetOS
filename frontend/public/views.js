@@ -18,8 +18,9 @@ const NEEDS_RUN = ["/decisions", "/risk", "/orders", "/health", "/"];
 
 const chip = (text, kind = "dim", title = "") => `<li class="chip chip-${esc(kind)}"${title ? ` title="${esc(title)}"` : ""}>${esc(text)}</li>`;
 
-export function shell({ health, current, run, content, env = "" }) {
-  const demo = health && health.demo
+export function shell({ health, current, run, content, env = "", mode = "RECORDED REPLAY" }) {
+  // The marker describes recorded runs; actual observations have independent provenance.
+  const demo = health && health.demo && mode === "RECORDED REPLAY"
     ? `<div class="banner banner-demo" role="status"><strong>DEMO MODE \u2014 SYNTHETIC DATA.</strong> ${esc(health.demo_warning || "Not market evidence.")}</div>` : "";
   const apiKind = !health ? "warn" : health.status === "ok" ? "ok" : "bad";
   const apiText = !health ? "CONSOLE API: STATUS UNKNOWN" : health.status === "ok" ? "CONSOLE API: OK" : "CONSOLE API: FAULT";
@@ -36,7 +37,7 @@ export function shell({ health, current, run, content, env = "" }) {
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="brand-block"><svg class="logo" viewBox="0 0 32 32" role="img" aria-label="NetOS"><polygon class="logo-hex" points="16,2 28,9 28,23 16,30 4,23 4,9" fill="none" stroke-width="1.5"/><circle class="logo-core" cx="16" cy="16" r="4.2"/><path class="logo-arm" d="M16 2v6M28 9l-5.2 3M28 23l-5.2-3M16 30v-6M4 23l5.2-3M4 9l5.2 3" fill="none" stroke-width="1.2"/></svg>
 <h1 class="brand">NETOS <span class="brand-sub">Operator Console</span></h1></div>
-<ul class="sysbar" aria-label="System status">${chip(apiText, apiKind)}${chip("MODE: RECORDED REPLAY", "cyan", "This console only replays persisted artifacts. No live workflow is running.")}${run ? chip("RUN " + short(run, 22), "dim", run) : ""}${env}${chip("INTELLIGENCE PROVIDER: " + prov, prov === "NOT CONNECTED" ? "violet-off" : "violet")}${chip("EXECUTION: NONE FROM THIS CONSOLE", "dim", "This console cannot submit, modify or cancel orders.")}
+<ul class="sysbar" aria-label="System status">${chip(apiText, apiKind)}${chip("MODE: " + mode, "cyan", mode === "RECORDED REPLAY" ? "This view replays persisted artifacts." : "Actual provider observations; no trading workflow is running.")}${run ? chip("RUN " + short(run, 22), "dim", run) : ""}${env}${chip("INTELLIGENCE PROVIDER: " + prov, prov === "NOT CONNECTED" ? "violet-off" : "violet")}${chip("EXECUTION: NONE FROM THIS CONSOLE", "dim", "This console cannot submit, modify or cancel orders.")}
 <li class="chip chip-readonly" title="No order, risk, strategy or broker controls exist in this application">READ-ONLY \u2014 no trading authority</li></ul></header>
 ${demo}<nav aria-label="Primary"><ul class="nav">${nav}</ul></nav>${sub}
 <main id="main" tabindex="-1">${content}</main>

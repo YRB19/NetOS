@@ -19,6 +19,7 @@ Orders still pending when the window ends are recorded as UNEXECUTED_END_OF_WIND
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timedelta
 from decimal import Decimal
 
@@ -58,6 +59,7 @@ from research.harness.failures import (
     ResearchRunFailure,
     RunStatus,
 )
+from research.harness.intraday import IntradayReplay
 from research.harness.jsonio import jsonable
 from research.harness.metrics import compute_metrics
 from research.harness.portfolio import ResearchPortfolio
@@ -140,10 +142,12 @@ class ResearchHarness:
         self,
         cost_registry: ScheduleRegistry | None = None,
         availability: AvailabilityLedger | None = None,
+        execution_quotes=None,
     ) -> None:
         # Slice 9 (ADR-16): optional point-in-time availability ledger. When supplied, every
         # read of market data is gated by evidenced availability time, not just event time.
         self._availability = availability
+        self._execution_quotes = tuple(execution_quotes) if execution_quotes is not None else None
         self._registry = cost_registry if cost_registry is not None else default_registry()
         self._cost_model = CostModel(self._registry)
 
@@ -153,15 +157,25 @@ class ResearchHarness:
         version = compute_market_data_snapshot_version(list(market_data))
         if self._availability is not None:
             version = "pit_" + hash_json_stable([version, self._availability.fingerprint()])[:32]
+        if self._execution_quotes is not None:
+            version = "intraday_" + hash_json_stable(
+                [version, [q.to_dict() for q in self._execution_quotes]])[:32]
         return version
 
     def _make_replay(
-        self, market_data: list[MarketData], report: dict
-    ) -> HistoricalReplay | PointInTimeReplay:
+        self, market_data: list[MarketData], report: dict, config=None
+    ) -> HistoricalReplay | PointInTimeReplay | IntradayReplay:
         """Every read (features, fills, marks and cycles) uses the same availability policy."""
         if self._availability is not None:
             report["point_in_time"] = self._availability.report()
+            if config is not None and config.trade_type is TradeType.INTRADAY:
+                return IntradayReplay(
+                    self._availability, self._execution_quotes, config.intraday, report
+                )
             return PointInTimeReplay(self._availability)
+        if config is not None and config.trade_type is TradeType.INTRADAY:
+            raise ResearchRunFailure(FailureCategory.INVALID_CONFIGURATION,
+                                     "intraday requires an explicit availability ledger")
         report["point_in_time"] = {
             "status": "UNVERIFIABLE",
             "reason": "no source-availability provenance supplied; event time only is enforced",
@@ -193,7 +207,10 @@ class ResearchHarness:
             universe_schedule=uni_sched,
         )
         experiment_id = experiment_id_for(payload)
-        run_id = run_id_for(experiment_id)
+        version = HARNESS_VERSION + (
+            "-intraday-v1" if config.trade_type is TradeType.INTRADAY else ""
+        )
+        run_id = run_id_for(experiment_id, version)
         created = created_at or utc_now()
 
         state = _RunState()
@@ -287,7 +304,8 @@ class ResearchHarness:
 
         # ---- data & universe ----------------------------------------------
         timeline = UniverseTimeline(list(universes))
-        replay = self._make_replay(market_data, report)
+        st.intraday_timeline = timeline
+        replay = self._make_replay(market_data, report, config)
         replay.require_instruments(timeline.all_instrument_ids())
         cycles = replay.decision_timestamps(w_start, w_end)
         if not cycles:
@@ -300,6 +318,8 @@ class ResearchHarness:
         portfolio = ResearchPortfolio(capital)
         st.portfolio = portfolio
         staleness = timedelta(days=config.max_staleness_days)
+        if config.trade_type is TradeType.INTRADAY:
+            staleness = timedelta(seconds=config.intraday.max_signal_age_seconds)
         prev_universe: PermittedUniverse | None = None
         pending: list[PendingOrder] = []
         seq = 0
@@ -310,7 +330,24 @@ class ResearchHarness:
             st.cycles += 1
 
             # 0. settle pending orders at the open of the bar at t
-            self._settle(pending, t, replay, portfolio, config, strategy_version_id, st)
+            if isinstance(replay, IntradayReplay):
+                replay.observe(t)
+                cancellations = replay.entry_cancellations(portfolio, t)
+                for p in list(pending):
+                    if p.side is Action.BUY and p.instrument_id in cancellations:
+                        pending.remove(p)
+                        p.decision_trace["outcome"] = "CANCELLED_INTRADAY_ENTRY_REMAINDER"
+                        replay.report["entry_cancellations"].append({
+                            "at": t, "instrument": p.instrument_id,
+                            "remaining": p.quantity, "order_id": p.order_id,
+                            "reason": "ENTRY_CUTOFF" if t >= config.intraday.entry_cutoff
+                                      else replay.exit_reason(p.instrument_id, portfolio, t)})
+                self._settle_intraday(
+                    pending, t, replay, portfolio, config, strategy_version_id, st
+                )
+                replay.check_deadline(portfolio, t)
+            else:
+                self._settle(pending, t, replay, portfolio, config, strategy_version_id, st)
 
             # 1-2. observations available at t, temporally validated
             visible = replay.visible(t)
@@ -342,6 +379,10 @@ class ResearchHarness:
             # 4-5. strategy + candidate validation
             candidates = self._invoke(strategy, snapshots, universe_t, prev_universe)
             self._validate_candidates(candidates, snapshots, universe_t, t, strategy_version_id)
+            if isinstance(replay, IntradayReplay):
+                candidates = replay.candidates(candidates, snapshots, portfolio, t,
+                    strategy_version_id, {p.instrument_id for p in pending})
+                self._validate_candidates(candidates, snapshots, universe_t, t, strategy_version_id)
 
             # 6. mark to market at close of t
             marks = self._marks(portfolio, replay, t, config.carry_forward_marks, st)
@@ -356,6 +397,7 @@ class ResearchHarness:
             ):
                 snap = by_inst[cand.instrument_id]
                 trace = self._new_trace(cand, snap, t, equity)
+                trace["execution_assumption"] = config.execution_assumption
                 st.decisions.append(trace)
                 if cand.action is not Action.HOLD and cand.instrument_id in pending_instruments:
                     self._reject(
@@ -557,6 +599,90 @@ class ResearchHarness:
                 category, reason, rejection_kind=kind, instrument_id=trace["instrument_id"]
             )
 
+    def _settle_intraday(self, pending, t, replay, portfolio, config, strategy_version_id, st):
+        from shared.costs.booking import order_cost_accrual
+
+        for p in sorted(list(pending), key=lambda p: (p.side is not Action.SELL, p.seq)):
+            if p.decision_ts >= t:
+                continue
+            current_universe = st.intraday_timeline.at(t)
+            if current_universe is None:
+                raise ResearchRunFailure(
+                    FailureCategory.MISSING_DATA, "no current intraday universe"
+                )
+            if p.side is Action.BUY and not current_universe.contains(p.instrument_id):
+                pending.remove(p)
+                p.decision_trace["outcome"] = "CANCELLED_UNIVERSE_REMOVAL"
+                replay.report["entry_cancellations"].append({
+                    "at": t, "order_id": p.order_id, "reason": "UNIVERSE_REMOVAL"})
+                continue
+            price = replay.price(p.instrument_id, p.side, t)
+            if price is None:
+                continue
+            quantity = min(p.quantity, replay.capacity(p.instrument_id, p.side, t))
+            if p.side is Action.BUY:
+                marks = self._marks(portfolio, replay, t, False, st)
+                target = (
+                    portfolio.equity(marks)
+                    * Decimal(str(p.candidate.size_hint))
+                    * (1 - resolved_buffer(config))
+                )
+                quantity = min(
+                    quantity, max(0, int(target / price) - portfolio.quantity(p.instrument_id))
+                )
+            else:
+                quantity = min(quantity, portfolio.quantity(p.instrument_id))
+            side = TransactionSide.BUY if p.side is Action.BUY else TransactionSide.SELL
+            previous = getattr(p, "booked_cost", None)
+            while quantity > 0:
+                estimate, cumulative = order_cost_accrual(
+                    self._cost_model.estimate,
+                    CostInputs(
+                        side, TradeType.INTRADAY, quantity, price, config.cost_schedule_version
+                    ),
+                    previous,
+                )
+                if (
+                    p.side is Action.SELL
+                    or quantity * price + estimate.total_cost <= portfolio.cash
+                ):
+                    break
+                quantity -= 1
+            if quantity <= 0:
+                continue
+            change = (portfolio.buy if p.side is Action.BUY else portfolio.sell)(
+                p.instrument_id, quantity, price, estimate.total_cost)
+            replay.consume(p.instrument_id, p.side, t, quantity)
+            p.booked_cost = cumulative
+            p.quantity -= quantity
+            p.decision_trace["outcome"] = "FILLED" if p.quantity == 0 else "PARTIALLY_FILLED"
+            st.trades.append(
+                {
+                    "order_id": p.order_id,
+                    "decision_timestamp": p.decision_ts,
+                    "instrument_id": p.instrument_id,
+                    "candidate_id": p.candidate.candidate_id,
+                    "snapshot_id": p.snapshot.snapshot_id,
+                    "feature_set_version": p.snapshot.feature_set_version,
+                    "strategy_version_id": strategy_version_id,
+                    "rationale": p.candidate.rationale,
+                    "fill_timestamp": t,
+                    "fill_price": price,
+                    "quantity": quantity,
+                    "side": p.side.value,
+                    "execution_assumption": config.execution_assumption,
+                    "cost_estimate": estimate,
+                    "portfolio_change": change,
+                }
+            )
+            # Preserve each partial fill as its own attributable decision evidence.
+            recorded = replace(p, quantity=quantity)
+            st.decision_records.append(
+                self._decision_record(recorded, t, price, estimate, change, config, st)
+            )
+            if p.quantity == 0:
+                pending.remove(p)
+
     def _settle(self, pending, t, replay, portfolio, config, strategy_version_id, st) -> None:
         ready = [p for p in pending if p.decision_ts < t and replay.bar_at(p.instrument_id, t)]
         ready.sort(key=lambda p: (p.side is not Action.SELL, p.seq))
@@ -620,7 +746,8 @@ class ResearchHarness:
             quantity=float(p.quantity),
             price=float(price),
             timestamp=fill_ts,
-            fill_type=FillType.FULL,
+            fill_type=(FillType.PARTIAL if config.trade_type is TradeType.INTRADAY
+                       and p.decision_trace["outcome"] == "PARTIALLY_FILLED" else FillType.FULL),
             fill_id="fill_" + hash_json_stable({"o": p.order_id, "t": fill_ts.isoformat()})[:24],
         )
         return DecisionRecord(
@@ -632,10 +759,25 @@ class ResearchHarness:
                 DataSourceRef(r.source, snap.data_snapshot_version or "UNKNOWN", r.timestamp)
                 for r in snap.source_refs
             ),
-            terminal_state=TerminalState.FILLED,
+            terminal_state=(
+                TerminalState.PARTIALLY_FILLED
+                if fill.fill_type is FillType.PARTIAL
+                else TerminalState.FILLED
+            ),
             risk_rule_version_id=NOT_APPLICABLE_RISK,
             config_version_id=cfg_id,
-            decision_id="dec_" + hash_json_stable({"run": st.run_id, "order": p.order_id})[:24],
+            decision_id="dec_"
+            + hash_json_stable(
+                {
+                    "run": st.run_id,
+                    "order": p.order_id,
+                    **(
+                        {"fill_at": fill_ts.isoformat()}
+                        if config.trade_type is TradeType.INTRADAY
+                        else {}
+                    ),
+                }
+            )[:24],
             candidate_trade_id=cand.candidate_id,
             rationale=cand.rationale,
             strategy_version_id=cand.strategy_version_id,
@@ -708,7 +850,8 @@ class ResearchHarness:
             universe_schedule=tuple(uni_sched),
             config=payload["config"],
             comparison_fingerprint=comparison_fingerprint(payload),
-            harness_version=HARNESS_VERSION,
+            harness_version=HARNESS_VERSION + (
+                "-intraday-v1" if config.trade_type is TradeType.INTRADAY else ""),
             window_start=w[0].isoformat() if w else None,
             window_end=w[1].isoformat() if w else None,
             initial_capital=cap,

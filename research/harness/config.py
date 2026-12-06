@@ -18,6 +18,7 @@ from enum import Enum
 
 from data.features.feature_sets import TIER1_CONTEXT_FEATURE_SET_ID
 from domain.models.research_artifacts import SplitSpec
+from research.harness.intraday import ASSUMPTION, IntradayPolicy
 from shared.costs.models import TradeType
 from shared.versioning.content_hash import hash_json_stable
 
@@ -63,6 +64,7 @@ class ResearchConfig:
     strategy_configured_through: datetime | None = None
     acknowledge_future_cost_schedule: bool = False
     feature_set_id: str = TIER1_CONTEXT_FEATURE_SET_ID
+    intraday: IntradayPolicy | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -101,7 +103,7 @@ def _canon(value: object) -> object:
 
 def config_payload(config: ResearchConfig) -> dict:
     """The canonical, JSON-safe, order-independent view of a configuration."""
-    return {
+    payload = {
         "hypothesis": _canon(config.hypothesis),
         "pre_registered_criteria": _canon(config.pre_registered_criteria),
         "initial_capital": _canon(config.initial_capital),
@@ -119,6 +121,11 @@ def config_payload(config: ResearchConfig) -> dict:
         "acknowledge_future_cost_schedule": _canon(config.acknowledge_future_cost_schedule),
         "feature_set_id": _canon(config.feature_set_id),
     }
+    if config.intraday is not None:
+        payload["intraday"] = ({k: _canon(v) for k, v in config.intraday.payload().items()}
+                               if isinstance(config.intraday, IntradayPolicy)
+                               else _canon(config.intraday))
+    return payload
 
 
 def experiment_payload(
@@ -178,6 +185,8 @@ def comparison_fingerprint(payload: dict) -> str:
         "data_snapshot_version": payload["data_snapshot_version"],
         "universe_schedule": payload["universe_schedule"],
     }
+    if "intraday" in payload["config"]:
+        shared["config"]["intraday"] = payload["config"]["intraday"]
     return hash_json_stable(shared)
 
 
@@ -251,15 +260,25 @@ def validate_config(config: ResearchConfig, known_schedule_versions: set[str]) -
         errors.append("split must be a SplitSpec (ER-2: a declared split is mandatory)")
     if not isinstance(config.evaluation_period, EvaluationPeriod):
         errors.append("evaluation_period must be an EvaluationPeriod")
-    if config.trade_type is not TradeType.DELIVERY:
+    if config.trade_type is TradeType.INTRADAY and isinstance(config.intraday, IntradayPolicy):
+        errors.extend(config.intraday.errors())
+        if config.execution_assumption != ASSUMPTION or config.carry_forward_marks:
+            errors.append(
+                "intraday requires its explicit execution assumption and no carried marks"
+            )
+    elif config.trade_type is not TradeType.DELIVERY:
         errors.append(
             "only TradeType.DELIVERY is supported in Slice 5 (intraday square-off is not modeled)"
         )
-    if config.execution_assumption not in SUPPORTED_EXECUTION_ASSUMPTIONS:
+    if config.intraday is not None and config.trade_type is not TradeType.INTRADAY:
+        errors.append("intraday policy cannot be attached to a delivery run")
+    if config.execution_assumption not in (*SUPPORTED_EXECUTION_ASSUMPTIONS, ASSUMPTION):
         errors.append(
             f"unsupported execution_assumption {config.execution_assumption!r}; "
             f"supported: {SUPPORTED_EXECUTION_ASSUMPTIONS}"
         )
+    if config.execution_assumption == ASSUMPTION and config.trade_type is not TradeType.INTRADAY:
+        errors.append("intraday execution assumption requires INTRADAY trade type")
 
     buf = parse_money(config.allocation_cash_buffer, "allocation_cash_buffer", errors)
     if buf is not None and not (Decimal(0) <= buf < Decimal(1)):

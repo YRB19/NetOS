@@ -51,3 +51,17 @@ document.addEventListener("click", (e) => {
   }
 });
 render(false);
+
+// Refresh actual market observations inside the existing command centre only.
+// Recorded-run pages retain their original navigation and replay behavior.
+let refreshingMarket = false;
+setInterval(async () => {
+  if (refreshingMarket || document.visibilityState !== "visible" || !document.querySelector("[data-market-observation]")) return;
+  refreshingMarket = true;
+  try {
+    const { path, params } = parseHash(location.hash || "#/");
+    if (path !== "/" || params.run) return;
+    const stage = document.querySelector("[data-stage].is-selected")?.dataset.stage;
+    await app.go(buildHash("/", { ...params, ...(stage ? { stage } : {}) }), { background: true });
+  } finally { refreshingMarket = false; }
+}, 3000);

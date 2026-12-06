@@ -100,7 +100,10 @@ def describe_candles(rows: list, received_at: datetime) -> dict:
             else None
         ),
         "chart": [{"time": b.timestamp.isoformat(), "close": b.close} for b in bars],
-        "note": "Today's retrieved candles; hindsight description only. No past fill or strategy return inferred.",
+        "note": (
+            "Today's retrieved candles; hindsight description only. "
+            "No past fill or strategy return inferred."
+        ),
     }
 
 
@@ -141,7 +144,10 @@ def main() -> int:
             "execution_authorized": False,
             "paper_trades": [],
             "virtual_budget_INR": "10000",
-            "paper_status": "BLOCKED: intraday execution/square-off and signed operator session not configured",
+            "paper_status": (
+                "BLOCKED: actual-feed intraday composition "
+                "and signed operator session not configured"
+            ),
             "requested_at": started.isoformat(),
             "poll_interval_seconds": 10,
         }
