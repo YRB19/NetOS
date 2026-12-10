@@ -46,7 +46,7 @@ from research.harness.config import (
     window_bounds,
 )
 from research.harness.failures import FailureCategory, ResearchRunFailure, RunStatus
-from research.harness.intraday import IntradayReplay
+from research.harness.intraday import IntradayReplay, version_suffix
 from research.harness.jsonio import jsonable
 from research.harness.metrics import compute_metrics
 from research.harness.portfolio import ResearchPortfolio
@@ -151,7 +151,7 @@ class PipelineHarness(ResearchHarness):
         except Exception as e:  # noqa: BLE001
             p_payload = {"unidentifiable_pipeline": f"{type(e).__name__}: {e}"}
         version = PIPELINE_VERSION + (
-            "-intraday-v1" if config.trade_type is TradeType.INTRADAY else ""
+            version_suffix(config.intraday) if config.trade_type is TradeType.INTRADAY else ""
         )
         payload["pipeline"] = {"version": version, **p_payload}
         experiment_id = experiment_id_for(payload)
@@ -294,6 +294,10 @@ class PipelineHarness(ResearchHarness):
         risk_version_id = engine.risk_rule_version_id
         legacy_fields = {k: v for k, v in config.__dict__.items()
                          if k != "intraday" or v is not None}
+        if config.intraday is not None:
+            legacy_fields["intraday"] = {
+                "__type__": type(config.intraday).__qualname__, **config.intraday.payload()
+            }
         cfg_id = "cfg_" + hash_json_stable({"run_config": jsonable(legacy_fields),
                                             "pipeline": pc.payload()})[:24]  # fmt: skip
         broker = SimulatedBrokerAdapter(pc.broker, cost_model=self._cost_model)
@@ -321,7 +325,7 @@ class PipelineHarness(ResearchHarness):
                                      journal_error_code=e.code.value) from e  # fmt: skip
         st.journal_obj = jr
         version = PIPELINE_VERSION + (
-            "-intraday-v1" if config.trade_type is TradeType.INTRADAY else ""
+            version_suffix(config.intraday) if config.trade_type is TradeType.INTRADAY else ""
         )
         rj = RunJournal(JournalRecorder(jr, version, version),
                         {"run_id": run_id, "config_version_id": cfg_id, "risk_rule_version_id": risk_version_id,
@@ -353,7 +357,9 @@ class PipelineHarness(ResearchHarness):
                         ):
                             replay.report["entry_cancellations"].append({
                                 "at": t, "instrument": lv.request.instrument_id,
-                                "remaining": lv.remaining, "order_id": lv.order_id})
+                                "remaining": lv.remaining, "order_id": lv.order_id,
+                                "reason": replay.entry_cancel_reason(
+                                    lv.request.instrument_id, portfolio, t)})
                     broker.stop_intraday_entries(t, cancellations)
             self._settle_pipeline(t, replay, broker, session, live, portfolio, config, cfg_id,
                                   risk_version_id, st, injector, mgr, opening)  # fmt: skip

@@ -1,0 +1,36 @@
+name: Installed distribution
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  distribution:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install build and test tools
+        run: python -m pip install build pytest
+      - name: Build source distribution
+        run: python -m build --sdist --outdir "$RUNNER_TEMP/sdist"
+      - name: Build wheel from source distribution
+        run: python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" "$RUNNER_TEMP"/sdist/*.tar.gz
+      - name: Install wheel in a separate environment
+        run: |
+          python -m venv "$RUNNER_TEMP/installed"
+          "$RUNNER_TEMP/installed/bin/python" -m pip install "$RUNNER_TEMP"/wheels/*.whl
+          "$RUNNER_TEMP/installed/bin/python" -m pip check
+      - name: Verify installed imports, entry point, contents and console assets
+        run: |
+          export NETOS_WHEEL="$RUNNER_TEMP/wheels/trading_system-0.1.0-py3-none-any.whl"
+          export NETOS_SDIST="$RUNNER_TEMP/sdist/trading_system-0.1.0.tar.gz"
+          export NETOS_INSTALLED_PYTHON="$RUNNER_TEMP/installed/bin/python"
+          python -m pytest -q tests/packaging

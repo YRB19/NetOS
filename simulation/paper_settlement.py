@@ -447,8 +447,9 @@ class PaperSettlementCoordinator:
 
         return self._run(operation)
 
-    def on_tick(self, tick, *, now):
-        return self._run(lambda: self._broker.on_tick(tick, now=now))
+    def on_tick(self, tick, *, now, fill_limits=None):
+        kwargs = {} if fill_limits is None else {"fill_limits": fill_limits}
+        return self._run(lambda: self._broker.on_tick(tick, now=now, **kwargs))
 
     def heartbeat(self, now):
         return self._run(lambda: self._broker.heartbeat(now))

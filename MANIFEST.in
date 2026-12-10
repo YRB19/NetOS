@@ -1,0 +1,14 @@
+# Source distributions contain application packages and explicit console assets.
+# Development tools/tests remain checkout-only; never collect local observations.
+prune tests
+prune tools
+prune scripts
+prune docs
+prune indian_market_api_probe
+prune .demo-artifacts
+prune data/live/captures
+prune .venv
+prune build
+prune dist
+global-exclude .env .env.* *.py[cod] *.zip
+recursive-include frontend/public *.html *.css *.js

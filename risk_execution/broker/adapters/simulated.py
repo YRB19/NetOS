@@ -321,8 +321,17 @@ class SimulatedBrokerAdapter:
             remaining = bo.quantity - bo.filled
             q = remaining if frac == 1 else min(remaining, max(1, int(Decimal(bo.quantity) * frac)))
             if execution is not None:
-                q = min(q, execution.capacity(r.instrument_id, r.side, timestamp),
-                        (caps or {}).get(bo.order.broker_order_id, 0))
+                q = min(q, (caps or {}).get(bo.order.broker_order_id, 0))
+                if execution.capacity(r.instrument_id, r.side, timestamp) <= 0:
+                    continue
+                if q <= 0:
+                    continue
+            if execution is not None and r.side is Action.BUY:
+                q = execution.entry_quantity(
+                    r.instrument_id, timestamp, q, self._qty.get(r.instrument_id, 0),
+                    self._cost_basis.get(r.instrument_id, Decimal(0)), self._cash, bo.booked_cost)
+            if execution is not None:
+                q = min(q, execution.capacity(r.instrument_id, r.side, timestamp))
                 if q <= 0:
                     continue
             side = TransactionSide.BUY if r.side is Action.BUY else TransactionSide.SELL

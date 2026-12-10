@@ -50,6 +50,7 @@ def assess_operator_preflight(
             timedelta(microseconds=dispatch["heartbeat_interval_us"]),
             supervision_policy=dispatch["supervision"],
             operating_policy=dispatch["operating"],
+            intraday_policy=dispatch.get("intraday"),
         )
         if actual_dispatch != dispatch:
             raise OperatingLimitError("DISPATCH_POLICY_MISMATCH")

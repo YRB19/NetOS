@@ -9,7 +9,7 @@ from threading import Lock
 from data.features.universe import make_permitted_universe
 from data.live.observation import _utc
 from data.live.quality import SessionHealth
-from domain.models.enums import RiskVerdict
+from domain.models.enums import Action, OrderState, RiskVerdict
 from domain.models.feature_snapshot import FeatureSnapshot
 from risk_execution.broker.adapters.durable_paper import DurablePaperBroker
 from risk_execution.broker.startup_authority import (
@@ -23,6 +23,12 @@ from shared.versioning.runtime_artifact import ArtifactError
 from simulation.paper_decision_trace import cap_approval, decisions_payload
 from simulation.paper_features import trace_encode
 from simulation.paper_feed_recovery import PaperFeedCoordinator, _reference_marks
+from simulation.paper_intraday import (
+    closeout_outcome,
+    deadline,
+    intraday_candidates,
+    require_intraday_clock,
+)
 from simulation.paper_operating_limits import require_operating_clock
 from simulation.paper_settlement import PaperSettlementCoordinator
 from simulation.paper_startup import StartupCheckFailure, _check_pending, bind_paper_configuration
@@ -65,6 +71,10 @@ class FreshPaperSession:
         self._authority, self._lease, self._clock = authority, lease, clock
         self._account_lease = account_lease
         self._require_supervision(dispatch_policy)
+        if getattr(feature_policy, "execution", False) and not getattr(
+            clock, "fill_limits_required", False
+        ):
+            raise PaperSessionBlocked("ORB_EXECUTION_CLOCK_REQUIRED")
         require_account_owner(account_policy, account_lease, lease.root, lease.identity)
         self._components = dict(
             strategy=strategy,
@@ -106,6 +116,7 @@ class FreshPaperSession:
         )
 
     def _require_supervision(self, policy):
+        require_intraday_clock(policy, self._clock)
         require_operating_clock(policy, self._clock)
         try:
             require_supervised_clock(policy, self._clock, self._lease.identity)
@@ -259,10 +270,21 @@ class FreshPaperSession:
                 ):
                     raise PaperSessionBlocked("INVALID_CYCLE_SNAPSHOTS")
                 # Do not hold the operator lock while arbitrary strategy code runs.
-            candidates = tuple(
-                self._components["strategy"].generate_candidate_trades(
-                    list(snapshots), universe, self._previous_universe
-                )
+            execution_state = self.orb_execution_state()
+            if execution_state["trigger"] is not None:
+                for key in self.pending_entries():
+                    self._settlement.cancel(key)
+            candidates = intraday_candidates(
+                (self._components["dispatch_policy"] or {}).get("intraday"),
+                now,
+                snapshots,
+                universe,
+                self._previous_universe,
+                self._components["strategy"],
+                self._settlement.portfolio_snapshot(),
+                self._settlement.lifecycle_snapshot(),
+                feature_policy=feature_policy,
+                execution_state=execution_state,
             )
             if len(candidates) > len(snapshots) or len(
                 {c.instrument_id for c in candidates}
@@ -379,6 +401,10 @@ class FreshPaperSession:
     def execute_quote(self, instrument_id):
         with self._action():
             with self._permission() as (now, current):
+                intraday = (self._components["dispatch_policy"] or {}).get("intraday")
+                if intraday is not None and now >= deadline(intraday, "entry_cutoff"):
+                    for key in self.pending_entries():
+                        self._settlement.cancel(key)
                 if self._settlement.exposure_instruments() - current.instruments:
                     raise PaperSessionBlocked("CURRENT_SCOPE_MISMATCH")
                 if instrument_id not in current.instruments:
@@ -392,7 +418,22 @@ class FreshPaperSession:
                     for r in pending.instruments
                 ):
                     raise PaperSessionBlocked("DRAWDOWN_HALT")
-                result = self._feed.execute_quote(instrument_id, now=now)
+                limits = None
+                fp = self._components["feature_policy"]
+                if getattr(fp, "execution", False):
+                    from simulation.paper_feed_recovery import _eligible
+                    from simulation.paper_orb_execution import entry_limits
+
+                    if self.orb_execution_state()["trigger"] is not None:
+                        for key in self.pending_entries():
+                            self._settlement.cancel(key)
+                    tick, _ = _eligible(
+                        self._feed._pipeline, instrument_id, now, self._config.quote_policy
+                    )
+                    if tick is None:
+                        raise PaperSessionBlocked("ORB_CURRENT_BOOK_REQUIRED")
+                    limits = entry_limits(fp, self._broker, self._feed._journal.document, tick, now)
+                result = self._feed.execute_quote(instrument_id, now=now, fill_limits=limits)
                 self._valuation(now, (instrument_id,))
                 return result
 
@@ -401,6 +442,25 @@ class FreshPaperSession:
         with self._action(safety_only=True):
             self._now()
             return self._settlement.cancel(key)
+
+    def orb_execution_state(self, now=None):
+        fp = self._components["feature_policy"]
+        if not getattr(fp, "execution", False):
+            return {"trigger": None, "bracket": None}
+        from simulation.paper_orb_execution import execution_state
+
+        self._feed._check()
+        token = (self._feed._journal.head, self._broker._journal.head)
+        if getattr(self, "_orb_token", None) != token:
+            self._orb_state = execution_state(
+                fp,
+                self._broker,
+                self._broker._journal._document,
+                self._feed._journal.document,
+                self._now() if now is None else now,
+            )
+            self._orb_token = token
+        return self._orb_state
 
     def check_dispatch_quote(self, now, instrument_id):
         """Owner-thread read of captured eligibility during an in-progress broker transaction."""
@@ -417,6 +477,30 @@ class FreshPaperSession:
         with self._action(safety_only=True):
             self._now()
             return self._settlement.cancel_all()
+
+    def pending_entries(self):
+        return tuple(
+            r.key
+            for r in self._settlement._manager.records()
+            if r.request.side is Action.BUY
+            and r.order.state in (OrderState.ACKNOWLEDGED, OrderState.PARTIALLY_FILLED)
+        )
+
+    def cancel_entries(self):
+        with self._action(safety_only=True):
+            self._now()
+            return tuple(self._settlement.cancel(key) for key in self.pending_entries())
+
+    def intraday_close(self):
+        with self._action(safety_only=True):
+            result = closeout_outcome(
+                self._components["dispatch_policy"]["intraday"],
+                self._now(),
+                self._settlement.portfolio_snapshot(),
+                self._settlement.lifecycle_snapshot(),
+            )
+            self._risk_event("INTRADAY_CLOSE", result)
+            return result
 
     def reconcile_if_due(self):
         """Avoid durable no-op heartbeat traffic while checking TTL independently of quotes."""

@@ -1,14 +1,12 @@
 [project]
 name = "trading-system"
 version = "0.1.0"
-description = "AI Trading Agent Research & Engineering Project — Cumulative Slices 1–4"
+description = "NetOS private trading research and governed paper-testing infrastructure"
 requires-python = ">=3.11"
 readme = "README.md"
 
-# No runtime dependencies for Slice 0/1: domain models are pure stdlib
-# (dataclasses, enum, uuid, datetime). This is deliberate — see
-# docs/dependency-decisions.md for the rationale (Technology discipline
-# section of the implementation prompt).
+# The domain remains stdlib-only. Provider adapters use these runtime dependencies;
+# version support and dependency locking remain separate remediation work.
 dependencies = ["requests","websockets"]
 
 [project.optional-dependencies]
@@ -23,23 +21,26 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-# Flat layout: each top-level plane directory (governance/, data/, domain/, ...)
-# is a first-class Python package rooted at the repo root, matching the
-# directory structure mandated by Stage 3 §1 exactly (no src/ indirection).
-packages = [
-    "governance", "governance.config", "governance.autonomy", "governance.killswitch",
-    "data", "data.adapters", "data.validation", "data.normalization", "data.features", "data.schemas",
-    "domain", "domain.models",
-    "intelligence", "intelligence.baseline", "intelligence.llm_component", "intelligence.interface",
-    "risk_execution", "risk_execution.cost_model", "risk_execution.risk_engine",
-    "risk_execution.sizing", "risk_execution.order_state_machine", "risk_execution.broker",
-    "risk_execution.order_lifecycle", "risk_execution.reconciliation",
-    "observability", "observability.decision_log", "observability.reconciliation", "observability.reporting",
-    "research", "research.harness", "research.contamination", "research.stats",
-    "research.experiments", "research.promotion",
-    "shared", "shared.versioning", "shared.time", "shared.config_loader", "shared.arch_lint", "shared.costs", "risk_execution.broker.adapters",
-    "simulation",
+# Only explicit public assets below may accompany Python source in the wheel.
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["."]
+# Discover subpackages within the application families, never arbitrary root
+# directories (especially the independent credential-bearing probe project).
+namespaces = false
+include = [
+    "governance", "governance.*", "data", "data.*", "domain", "domain.*",
+    "intelligence", "intelligence.*", "risk_execution", "risk_execution.*",
+    "observability", "observability.*", "research", "research.*", "shared", "shared.*",
+    "simulation", "simulation.*", "markets", "markets.*",
+    "prediction_ledger", "prediction_ledger.*", "console_api", "console_api.*",
+    "model_providers", "model_providers.*", "feed_transports", "feed_transports.*",
+    "frontend",
 ]
+
+[tool.setuptools.package-data]
+frontend = ["public/*.html", "public/*.css", "public/*.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

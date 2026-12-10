@@ -32,6 +32,8 @@ ACTIONS = {
     "execute_quote",
     "heartbeat",
     "cancel_all",
+    "intraday_cancel_entries",
+    "intraday_close",
 }
 
 

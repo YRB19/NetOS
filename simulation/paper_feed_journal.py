@@ -11,6 +11,7 @@ from enum import Enum
 from pathlib import Path
 
 from data.live.feed_contract import FeedFrame, TransportEvent, TransportEventKind
+from data.live.finalized_bar import FinalizedMinuteBar
 from data.live.observation import LiveObservation, _utc
 from markets.lane import DataProvenance, MarketLane, SessionPhase
 from risk_execution.broker.paper_journal import JournalHead
@@ -77,6 +78,13 @@ def decode_input(value):
         return value
     if not isinstance(value, dict) or not value:
         raise FeedRecoveryError("invalid feed input")
+    if set(value) == {"decimal"}:
+        from decimal import Decimal
+
+        result = Decimal(value["decimal"])
+        if not result.is_finite():
+            raise FeedRecoveryError("nonfinite feed decimal")
+        return result
     if set(value) == {"datetime"}:
         result = datetime.fromisoformat(value["datetime"])
         _utc("feed time", result)
@@ -108,6 +116,7 @@ def decode_input(value):
             "FeedFrame": FeedFrame,
             "TransportEvent": TransportEvent,
             "LiveObservation": LiveObservation,
+            "FinalizedMinuteBar": FinalizedMinuteBar,
         }[value["dataclass"]]
         if set(value["fields"]) != {f.name for f in fields(cls)}:
             raise FeedRecoveryError("feed input schema mismatch")

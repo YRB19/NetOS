@@ -1,0 +1,188 @@
+{
+  "schema": "netos-orb15-paired-evaluation-engineering-verification-v1",
+  "date": "2026-12-10",
+  "starting_and_verification_HEAD": "1b00b9caeb2f26a8c684094d8e2070d5099f9192",
+  "starting_checkout_clean": false,
+  "preceding_composition_batch_preserved": true,
+  "evidence": "MANUFACTURED_OFFLINE_ENGINEERING_ONLY",
+  "audit_plan_complete": false,
+  "actual_input_status": "PENDING__OWNER_CONFIRMED",
+  "actual_data_comparisons": 0,
+  "actual_paper_session": false,
+  "actual_paper_orders": 0,
+  "promoted_strategy": false,
+  "operating_qualification": false,
+  "profitability_established": false,
+  "ai_mcp_connected": false,
+  "scope": {
+    "instruments": 1,
+    "sessions": 1,
+    "arms": [
+      "orb15",
+      "cash",
+      "first_close"
+    ],
+    "harnesses": [
+      "ResearchHarness",
+      "PipelineHarness"
+    ],
+    "cli_mode": "RESEARCH_ACCOUNTING_ONLY",
+    "pipeline_journal_success_fixture": "TEST_ONLY_IN_MEMORY_DOUBLE",
+    "missing_pipeline_journal_refused": true,
+    "general_comparator_unchanged": true,
+    "new_dependencies": false
+  },
+  "before_implementation": {
+    "failed_contract_cases": 14,
+    "cause": "Comparison module absent; not 14 independent defects"
+  },
+  "cli_regressions": {
+    "observed_failures": 4,
+    "implementation_behaviors": [
+      "Empty ledger escapes failure-report boundary",
+      "Boolean bar prices converted to numbers",
+      "Boolean depth prices converted to numbers"
+    ],
+    "fixture_correction": "Replace nonexistent read_run import with existing read_run_summary"
+  },
+  "command_correction": "python not found; use existing .venv/bin/python, without dependency installation",
+  "verification": {
+    "new_pytest": {
+      "command": ".venv/bin/python -m pytest tests/remediation/test_orb15_evaluation.py -q",
+      "passed": 29,
+      "seconds": "2.45"
+    },
+    "full_pytest": {
+      "command": ".venv/bin/python -m pytest -q",
+      "status": "PASS",
+      "passed": 2472,
+      "subtests_passed": 115,
+      "seconds": "371.26"
+    },
+    "frontend": {
+      "commands": [
+        "npm test (cwd frontend)",
+        "node --test frontend/tests/market-observation.test.mjs"
+      ],
+      "package_passed": 43,
+      "observation_passed": 4,
+      "failed": 0
+    },
+    "import_graph": {
+      "command": ".venv/bin/python -m shared.arch_lint.cli",
+      "violations": 0
+    },
+    "mypy": {
+      "command": ".venv/bin/mypy domain shared",
+      "source_files_passed": 46
+    },
+    "scoped_ruff": {
+      "lint": "PASS",
+      "format": "PASS",
+      "files": [
+        "research/orb15.py",
+        "research/orb15_evaluation.py",
+        "research/intraday_screen.py",
+        "research/harness/intraday.py",
+        "tools/research_orb15_comparison.py",
+        "tests/remediation/test_orb15_evaluation.py"
+      ]
+    },
+    "default_screen_vs_HEAD": {
+      "breakout": true,
+      "no_breakout": true,
+      "late": true
+    },
+    "git_diff_check": "PASS",
+    "unperformed": [
+      "Global Ruff lint/format (legacy debt remains)",
+      "Clean-wheel distribution verification",
+      "Python 3.12 support",
+      "Provider/account/network check",
+      "Actual data evaluation",
+      "Operating qualification"
+    ]
+  },
+  "preservation": {
+    "starting_files_snapshotted": 547,
+    "changed_starting_files": [
+      "README.md",
+      "docs/audit-reconciliation-and-plan.md",
+      "docs/dependency-decisions.md",
+      "docs/implementation-log.md",
+      "docs/intraday-execution.md",
+      "docs/intraday-research-proposal.md",
+      "docs/orb15-composition.md",
+      "docs/product-direction.md",
+      "docs/remediation-progress.md",
+      "docs/research-harness.md",
+      "docs/roadmap/NetOS_Post_Slice_7_Roadmap.md",
+      "docs/slice-status.md",
+      "research/harness/intraday.py",
+      "research/intraday_screen.py",
+      "research/orb15.py"
+    ],
+    "other_starting_files_unchanged": true,
+    "missing_starting_files": [],
+    "all_starting_frontend_sources_unchanged": true,
+    "original_entry_stylesheet_match_749edd5": true,
+    "local_artifact_checkpoint_files": 68,
+    "checkpoint_map_sha256": "df7d834c0803b0656c993fe915853a1905b34db0d111712c9dddfb14db0cb6fc",
+    "local_artifacts_unchanged_since_checkpoint": true,
+    "prior_66_file_tmp_manifest_available": false,
+    "comparison_against_missing_prior_manifest_performed": false,
+    "prior_qualification_records_unchanged": true,
+    "risk_defaults_fee_schedule_and_authority_unchanged": true,
+    "historical_journals_migrated": false
+  },
+  "sources_sha256": {
+    "research/orb15.py": "3d645ce9daf73c0d5beed4e2f2f3327cc3347213921fc807cd4bad09709f2c44",
+    "research/orb15_evaluation.py": "c000c43b450e822a4e0673333e54ce7f958fb9e5ff3c0335d689498c7759b4bd",
+    "research/intraday_screen.py": "d4badf717ab70c483e72dc8b17a32ffa156aa87323eca4a1e64f599a8979edc6",
+    "research/harness/intraday.py": "fc2d53194adb6d870d80029fb5832b90b22310993cefd28fbd77aa78bae832fa",
+    "tools/research_orb15_comparison.py": "fbea99aefa3d085641d0c1e78da1ad077fb23ea1e1db2b6ad35ea091f4d5f517",
+    "tests/remediation/test_orb15_evaluation.py": "2a09aac0dc40f3da335c6bc0664037d34b250fc10f4f63cca43dd613ff057c96"
+  },
+  "delivery": {
+    "baseline": "4d3caf73e0ade94fafed3b1e4a75da3afe811676",
+    "new_archive": "/tmp/netos-remediation-4d3caf7-orb15-evaluation-20261210.zip",
+    "previous_archive_available": false,
+    "prior_zip_byte_retention_comparison_performed": false,
+    "reconstruction": "Current tracked baseline diff plus current untracked source/report files, excluding reviews; verify starting cumulative payload paths retained",
+    "required_deletions": [
+      "frontend/public/live.html",
+      "frontend/public/live.css",
+      "frontend/public/live.js"
+    ],
+    "archive_validation": {
+      "payload_files": 93,
+      "total_members": 94,
+      "starting_payload_paths_retained": 86,
+      "manifest": "DELTA-MANIFEST.json",
+      "crc": "PASS",
+      "exact_membership": "PASS",
+      "per_file_hashes_and_current_bytes": "PASS",
+      "required_deletions": [
+        "frontend/public/live.css",
+        "frontend/public/live.html",
+        "frontend/public/live.js"
+      ]
+    }
+  },
+  "runtime": {
+    "python": "Python 3.14.6",
+    "node": "v20.20.2"
+  },
+  "limitations": [
+    "No qualified actual data, economic result or profitable strategy",
+    "One-session structural and exploratory accounting comparison only",
+    "Declared clocks, source labels and calendar do not independently establish validity or rights",
+    "Scenario budgets do not guarantee losses through gaps",
+    "No actual-feed/governed internal-broker composition, operator provisioning or recovery qualification",
+    "AI/MCP access remains unconnected",
+    "Broader mechanical, operating, economic and paid-service gates remain open"
+  ],
+  "no_provider_account_api": true,
+  "no_credentials_operation": true,
+  "no_agent_commit_push": true
+}

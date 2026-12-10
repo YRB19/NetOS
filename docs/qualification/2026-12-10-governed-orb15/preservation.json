@@ -1,0 +1,163 @@
+{
+  "all_68_starting_artifacts_unchanged": true,
+  "all_starting_frontend_files_unchanged": true,
+  "date": "2026-12-10",
+  "deliberate_changed_starting_files": {
+    "README.md": {
+      "after": "8cd1d16dda79050cb564694c261e7c6cc391568a16c716b67100efc6fa05ed71",
+      "before": "f0a4212cb06c96092664802c3ef0936f0ad10662fd2cfd9cfe5773b381af0294"
+    },
+    "docs/audit-reconciliation-and-plan.md": {
+      "after": "fdf33b4d229a7b982fc51918f5dd3e4ce79cbf7e527111abe57f8d1bb0007f08",
+      "before": "a5239721ada1a6efcc57f737dd2e56ae74e862f35019ee83041b299023cdf927"
+    },
+    "docs/dependency-decisions.md": {
+      "after": "d40a49279b1bcebcf15afa271d5d54444f713aa0a85733064583cbe28ec26fca",
+      "before": "d560a71d5b24201a498fa5a83256c597abea4d63ee5a93b33e000d7b2f4b2f3d"
+    },
+    "docs/governed-intraday-closeout.md": {
+      "after": "872550fd86fd2a928e6307f2bd78b83607acb93551f47710c81d2bc1e7836746",
+      "before": "9497c29041783a38139ce825a52a75e4417cf0070f76d6c60238e6a38193342e"
+    },
+    "docs/implementation-log.md": {
+      "after": "694ca4c7fa3e0c59e2d98509a6fb16210b15d145c7cb3ac8971306f61290537c",
+      "before": "ab0c5ab754cd1f63fe64bcee3480b1d1e65cfb87000279e2d7343f862465f4ea"
+    },
+    "docs/orb15-composition.md": {
+      "after": "4b14270b668a9ad1d81cebbbbb63c735cc451e5edd6e3b39952a47d505aa1ae5",
+      "before": "1461f7063685b1614085e81eefcfb681f8bfa16a5fee492bf63d6b9eb9667ac5"
+    },
+    "docs/remediation-progress.md": {
+      "after": "dde8d37afeaef46775497fc846c8cbcb2bc6642c8269e9d750096c72493eeb28",
+      "before": "ac3a9fa8cc4a8a2670b84e86c2f62d8aba8a8ca61dffd25889a0cdde87ff4b8a"
+    },
+    "docs/roadmap/NetOS_Post_Slice_7_Roadmap.md": {
+      "after": "9a61f25260b4a527a25e9ee6af7c283bab9a1fb596b8dcf839856ae1260cf6b4",
+      "before": "d41569a8af315e4dcb4e574d40704eb802084792171b787582e335e953fe5cae"
+    },
+    "docs/slice-status.md": {
+      "after": "cd4deb3c8ef4005c3863d234a9a7ea27f94847008607b2c3d6ae1387cb4e0406",
+      "before": "bd536c89072d774d3c4ec45e63643ed1d7456ad0a87a691d5ac4a5641463927b"
+    },
+    "simulation/fresh_paper_session.py": {
+      "after": "d93eaf4f8240067e304feaa5c66a230797a9556c4f5ca97b849d03b665e7a3a8",
+      "before": "4b73b2dff7ca385a60b04da6b37ce74759cb4313b03129d3b6b4d8421f3e0e1c"
+    },
+    "simulation/paper_decision_trace.py": {
+      "after": "9e47f398bf82609545a02257b68291f6ae2b82e188e808e39ffda196c70b195c",
+      "before": "76eee9d80f0b266008e5ad8598c5d1498d12f580dca39f9b9973e8706f323fbe"
+    },
+    "simulation/paper_feed_journal.py": {
+      "after": "dacf2e657782f0a67da709467c97af1e3a3c005f5acb56fc72c4dbc9deed9014",
+      "before": "a20bb18110e5ebfcd868d4ef1e878e1c072ff5f75000c4f5e97d3df39db54db0"
+    },
+    "simulation/paper_intraday.py": {
+      "after": "6547730b1135a843bf49a193d2cf49f4e732ada3710b61a93191db743f6eca9d",
+      "before": "b002c1b6af64803175bfc4395b94aac8ea58c9e94efef9a74c50e6bd353dc796"
+    },
+    "simulation/paper_startup.py": {
+      "after": "dadaa100974d78c12f01f2e70536476cf77027dd6cb1496863c0393c0b4c5b1d",
+      "before": "7e700f271d3ebf995dee57ee6a7f481f197a556a324e227db8798ca0705da64a"
+    }
+  },
+  "excluded_from_checkpoint": [
+    "docs/reviews/"
+  ],
+  "financial_and_authority_defaults_preserved": true,
+  "no_git_commit_or_push": true,
+  "previous_qualification_records_unchanged": true,
+  "prior_research_and_distribution_sources_preserved": true,
+  "schema": "netos-governed-orb15-preservation-v1",
+  "starting_HEAD": "1b00b9caeb2f26a8c684094d8e2070d5099f9192",
+  "starting_file_count": 568,
+  "starting_frontend_sha256": {
+    "frontend/__init__.py": "b6a7ce906bf4cad71eaf3801569894517713bc5b08a5fc1c693c9dd7805d334f",
+    "frontend/package.json": "4f94e3eb9f37b318d3f4c0e2c188553e7e95f4c6acb9e24b7908db799257de22",
+    "frontend/public/api.js": "6c9d501b2f010939c87d3b6a9c8356eeb304885aea850aa9447b4ac39bd84472",
+    "frontend/public/app.js": "006be09407304ddbc41475cf79994dae93fc7c9a5ed0b1a282a0cd149094816c",
+    "frontend/public/command.js": "d5c342039f705224cd3c25471e7ecdd267f060fc3a58baf992cda54a9f235555",
+    "frontend/public/format.js": "3aacfe7543eba9ed7ed2d90606565c9325c743018ac775f841dbe214dc90e11d",
+    "frontend/public/index.html": "c361ec849c0f3f65dde4ef4773826ad1b48e6f369844234631214b8481665be1",
+    "frontend/public/main.js": "dc20a3c08efc6451aa368bdae9b2c46a33697ba242a4454b390e089e95d2488a",
+    "frontend/public/styles.css": "08aa9e5b42740971432d29688b7795021cea7fa959b9fc50d89f5a8c82ec3b9e",
+    "frontend/public/views.js": "2b5daf01e6327eddcc7ba40ad692a54584fca54367f1f33da6765c303ddf055e",
+    "frontend/tests/ai-panel.test.mjs": "9b2f42c0803e20243de99e333ce0d0fb5a9a94e10e4a1138eefa01fdb04368d7",
+    "frontend/tests/browser-check.mjs": "b76e1806aba003d80567f52b0a166f8b933093673ec0abf6a187584aea7c84bb",
+    "frontend/tests/command-centre.test.mjs": "15237f0e5245978f2e3db0740a35f1916864c139c45306b381db9dd0b4cd66ef",
+    "frontend/tests/console.test.mjs": "50b816fc7f8fe5f7af12ff4a78a62d0559d99762a8030f7880667823d3741aca",
+    "frontend/tests/fixtures/snapshot.json": "732c5a0c8a5f3c4893f1d8737543f76263c29018ff2f93fe77c27b4dcffbc7e7",
+    "frontend/tests/harness.mjs": "ff9c4d39a2b71f1996e901a96df70cb1c1fac4954e53e7c1214aba0f26b13130",
+    "frontend/tests/market-observation.test.mjs": "f2bfc472a2e289e680d3716c9b48d9e795ca3456ad1ae50130a0be0c1a88915c"
+  },
+  "starting_local_artifact_sha256": {
+    ".demo-artifacts/DEMO_MARKER.json": "10c5ee79ef6071e886998dcb7fb604b2c147399a843fe7d3db649bb13395f633",
+    ".demo-artifacts/holdouts/holdout_fb51d5ef691a6f446c7913bf99e81f55.jsonl": "1cf47a9ccc24364c165681b7158281366251d28bd46ec385d5be08a6a0372855",
+    ".demo-artifacts/journals/run_290221cf9830d60995601a0675641062/journal.jsonl": "f281adef97a1c978617f1c58241f0d241fcfe330fd794f02a55018ad5a20b80d",
+    ".demo-artifacts/journals/run_714e7adc5722a62485967d5c56110ea7/journal.jsonl": "862323f96e671cd4c0a34e0d743cf7f5340e402f20b72f6f54145fc5585d02ab",
+    ".demo-artifacts/journals/run_a067d18453dd2dd1a1dcbee41a3f2075/journal.jsonl": "e56d90ef21f7d8706326494229f95f993853383412ea5f7afdb6bb8e1687f16c",
+    ".demo-artifacts/journals/run_demo_incomplete_blocked/journal.jsonl": "8ff9fe562a31fd9818f2ae3339924b20a2e3177df0e8bf30e837f28b755b3a8a",
+    ".demo-artifacts/market-observation.json": "a199fb4068e753d44960ea0405edd89512c7c6171792716f7c04ac673bddad88",
+    ".demo-artifacts/observations.ndjson": "ef67b4eb1e28395323989e149214e68de6243789dc8a84fc03d30ef4f74518a6",
+    ".demo-artifacts/protocols/syn-proto/v1.json": "558739dec87780f2b7a20717564d7597c4200ca3ad035a0208dfdd339daa13d8",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/decision_records.jsonl": "1c93e477817ce84279d042b79b4a3e54979e3d806f43fb322520866e9bf362b4",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/decisions.jsonl": "e76280f39e508970ac2c2cd6ff373eecc3bdf1f0b9225d94ccaf167fc12f2b40",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/equity_curve.jsonl": "99da42894138751767876eca8a2a22edc71e6c2f049ded729152863a077d3800",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/evaluation_run.json": "67a83b9c747cfa9cf61fa13179b2ee9ba4862322eb3b2c6bd981d69ed9d70e5b",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/experiment.json": "8dc699046c103385c72569bd2f102b2d1e0a93b0e3defd98159a34205aaf04a8",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/meta.json": "5ff6f8e630ecf97cb7d1c51ea47aea28783a1665cfe3d6cb2e385f20aacc8562",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/pipeline/broker_fills.jsonl": "8add324ecfae46fe892d91e02c18bbb374a3d34db67c47e7b2dbc5c2eb0706a1",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/pipeline/journal_ref.json": "77917e371f81225eaf78d5a755c8d4fd14e7c9b823d157249a586593b83805f2",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/pipeline/orders.jsonl": "4c1eeff875f5e7716104d8fcb67e2a0f3f70cfeabea9d6932153880795667f40",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/pipeline/pipeline.json": "71a7f349f4ce5516eda278114fdefc10c977f3ebf30909473cd9730933e1302a",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/pipeline/reconciliation.jsonl": "d0d54b51ec80a5367b398d9046020409924629217bc643aae9609d35e7c243a6",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/pipeline/risk_decisions.jsonl": "2ac5c1bd25785beaac70d58374d18c9acffcc47925a9b387ec5e66d2f5b85916",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/pipeline/sizing_decisions.jsonl": "6f2857d3afbcc56d11878fdff42033ce7ecf7aadea09b202e99772ad631c63b5",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/rejections.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/result.json": "ec4b8c5b9b19391aa168a3fdf4c634ab54caa3d7d44f97683cf25cb146971a11",
+    ".demo-artifacts/runs/run_290221cf9830d60995601a0675641062/trades.jsonl": "8add324ecfae46fe892d91e02c18bbb374a3d34db67c47e7b2dbc5c2eb0706a1",
+    ".demo-artifacts/runs/run_7007cb5e36665854126fc6b90797f8dc/decision_records.jsonl": "81249b73130ec625b72b81fb3da2e37a2588e6b6ec70e5c676418e53f8846637",
+    ".demo-artifacts/runs/run_7007cb5e36665854126fc6b90797f8dc/decisions.jsonl": "3fbb303abe34f9512c10c4f65d4cde4425f92639ed719d64134d0e9f7bf81776",
+    ".demo-artifacts/runs/run_7007cb5e36665854126fc6b90797f8dc/equity_curve.jsonl": "dbc4b8b7fe95ec53cbe4d61d92497e19a31295ad07af22b6389f5f3f49f1d36e",
+    ".demo-artifacts/runs/run_7007cb5e36665854126fc6b90797f8dc/evaluation_run.json": "47c228bedf900cbaf4583fc75307ee80092f368c9a59e3bbad4efa64b6670543",
+    ".demo-artifacts/runs/run_7007cb5e36665854126fc6b90797f8dc/experiment.json": "2a672509c2f17cea6332f35dc60327c08e0ee2258b24d7de41f19bcf180d1096",
+    ".demo-artifacts/runs/run_7007cb5e36665854126fc6b90797f8dc/meta.json": "6dfb4b063c781d8043f9647c245d2432e351c0ca1efdafa71e42b9b13f9adc9b",
+    ".demo-artifacts/runs/run_7007cb5e36665854126fc6b90797f8dc/rejections.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".demo-artifacts/runs/run_7007cb5e36665854126fc6b90797f8dc/result.json": "3005a02301c74710e1685d499d8d1042d328224489798fdc71755aa991ae0083",
+    ".demo-artifacts/runs/run_7007cb5e36665854126fc6b90797f8dc/trades.jsonl": "ab1619a9e95a603673189610936f941ac2bba4c60059efafd024e214c7fcefeb",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/decision_records.jsonl": "5e3b461b174b6f7b836285099d9bd58a60d236392ce541659eaf695bdede4cd7",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/decisions.jsonl": "90a68a574af0258f2c4626e824449ea5d2d10775082eac40ff7430583ebccbf4",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/equity_curve.jsonl": "dbc1731abb1b7559cf5d8374df1cd30b2bc017b891c51a46f89f2f77373b8791",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/evaluation_run.json": "c1481a4569aead91b04d274456ead3e53193e9b780127101309e1ce1b870c525",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/experiment.json": "e08740a5292a49aaaba2106a3ec914f08469dc6cd38ff80b43e195de1b145c8b",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/meta.json": "77d2fd51faf513d69f58dbc1a4193143488c543ca2bf6e2736ca3e16d7d77587",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/pipeline/broker_fills.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/pipeline/journal_ref.json": "b60641c69c5ff9b60c4399cbaff63fd97509671593f52d1d16aed7286a90ef60",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/pipeline/orders.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/pipeline/pipeline.json": "60b2a64ca3727d96191f345854f1cd9c1d18570dbd8362d7dff5ddf387dc2fc6",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/pipeline/reconciliation.jsonl": "9adc0ef52c3f5cfa6bba8f0283250b9c9656c68706cad13585f2e0becb3a381c",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/pipeline/risk_decisions.jsonl": "cba06294994f7699d5b091ad7d6baed3ced7076254ebd15f2130f6184b180f43",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/pipeline/sizing_decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/rejections.jsonl": "cfea914238c3669e10efb6eb03813d2cb029e016db578cfb40939d90f238bfbb",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/result.json": "d1a629f905cf09f97899074689780aa4f83e65b8fce54f97dce3e42191689434",
+    ".demo-artifacts/runs/run_714e7adc5722a62485967d5c56110ea7/trades.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/decision_records.jsonl": "3c8b24400d10870a3a58c415985e7ecf2914347705a30b93869f8b227ea8edf3",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/decisions.jsonl": "50fb4a0e67a31dd60774cfbfef573016cfa4accecfdd44c05f6057d45ac0c3d9",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/equity_curve.jsonl": "14af3fb863b3b75e74c2dc8807f0eb6f88248d6167055bd5032654671888057a",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/evaluation_run.json": "5d8f7e694c6e1641b17d02f575fdc6e27f216b14ecec329d364f546ae265f2ca",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/experiment.json": "7c1b6b78a179ac5a90b9dc6121416e74817769b283b648db5d2f4de675441641",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/meta.json": "fa5fc6a442cf931a3edbff540b10c8d1928cba533a16dcbb6d176592b44a5269",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/pipeline/broker_fills.jsonl": "e5d3eacffcd43ca33f0ccdb0b5ea0fc61067fa9e616aa3e441a4831444665195",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/pipeline/journal_ref.json": "179609f33a07e8508c05f97d8dcdcb70e6a0426c63ae668701146c25dd53a343",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/pipeline/orders.jsonl": "97de13cc7b0369108a245af94ce1ff8722c3493b77e646a77a9c163eb6d3c344",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/pipeline/pipeline.json": "eaca0968aaf93f7c3075cdb0a1cbc6b860a6cc4df1df6d208484385614a8ba57",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/pipeline/reconciliation.jsonl": "54e198fcee3abc9fa388dff3b74f108a1ce1433f89e3031d700c7175b0cb8727",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/pipeline/risk_decisions.jsonl": "7d11f8007a783c425464877b1fd20b926c1ac948e15d65fa36de4ba02494e335",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/pipeline/sizing_decisions.jsonl": "7b6ab3c0dd3f84318ed6eebdcf873ca836ee521c3de3d15bd99ff7503583f725",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/rejections.jsonl": "d3127d809502895dd706a445b1a68a4fbc068045178fb2ad44d1f9ed89092e03",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/result.json": "5d7ebc16bd79c97dfe4a3fe5ba9e211292537405ea00a39081f11dd9b65c9530",
+    ".demo-artifacts/runs/run_a067d18453dd2dd1a1dcbee41a3f2075/trades.jsonl": "e5d3eacffcd43ca33f0ccdb0b5ea0fc61067fa9e616aa3e441a4831444665195",
+    ".demo-artifacts/trials/ledger.jsonl": "9fec07ae7f86092d9c51cd400097209cb5d2f385d8eccfa66f8dbb2818980437",
+    ".demo-artifacts/validity/run_7007cb5e36665854126fc6b90797f8dc/report-attempt_31480fc526cdc7c9805740d3.json": "f5f5c7bd1927e985a49c686bf3474ebbe3f839036b416de5421746912fd3f9f1"
+  },
+  "unchanged_starting_files": 554
+}

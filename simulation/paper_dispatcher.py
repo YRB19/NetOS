@@ -1,7 +1,9 @@
 """Single-writer sampled-time dispatcher with independent fail-closed fencing (ADR-48)."""
 
+from copy import deepcopy
 from dataclasses import asdict
 from datetime import timedelta
+from functools import partial
 from pathlib import Path
 from queue import Empty, Full, Queue
 from threading import TIMEOUT_MAX, Event, Lock, Thread, current_thread, local
@@ -20,6 +22,12 @@ from shared.versioning.runtime_artifact import source_fingerprint
 from simulation.fresh_paper_session import FreshPaperSession
 from simulation.paper_dispatch_clock import DispatchBlocked as DispatchBlocked
 from simulation.paper_dispatch_clock import _SampledClock as _SampledClock
+from simulation.paper_intraday import (
+    check_intraday_order,
+    deadline,
+    uncovered_positions,
+    validate_intraday_policy,
+)
 from simulation.paper_operating_limits import (
     OperatingBudget,
     OperatingLimitError,
@@ -41,7 +49,12 @@ def _seconds(value):
 
 
 def dispatcher_policy(
-    action_timeout, heartbeat_interval, *, supervision_policy=None, operating_policy=None
+    action_timeout,
+    heartbeat_interval,
+    *,
+    supervision_policy=None,
+    operating_policy=None,
+    intraday_policy=None,
 ):
     timeout, interval = _seconds(action_timeout), _seconds(heartbeat_interval)
     if interval >= timeout:
@@ -69,6 +82,8 @@ def dispatcher_policy(
         if supervision_policy is None:
             raise ValueError("operating limits require independent supervision")
         result["operating"] = validate_operating_policy(operating_policy)
+    if intraday_policy is not None:
+        result["intraday"] = validate_intraday_policy(intraday_policy)
     return result
 
 
@@ -90,6 +105,7 @@ class PaperDispatcher:
         account_minimum_head=None,
         supervision=None,
         operating_policy=None,
+        intraday_policy=None,
         **components,
     ):
         self._timeout, self._interval = _seconds(action_timeout), _seconds(heartbeat_interval)
@@ -98,11 +114,16 @@ class PaperDispatcher:
         if supervision is not None and type(supervision) is not SupervisedChannel:
             raise ValueError("concrete inherited supervision capability required")
         self._supervision = supervision
+        self._intraday = (
+            None if intraday_policy is None else validate_intraday_policy(intraday_policy)
+        )
+        self._intraday_outcome, self._last_exit_token = None, None
         self._dispatch_policy = dispatcher_policy(
             action_timeout,
             heartbeat_interval,
             supervision_policy=supervision.policy if supervision is not None else None,
             operating_policy=operating_policy,
+            intraday_policy=self._intraday,
         )
         if components.get("dispatch_policy", self._dispatch_policy) != self._dispatch_policy:
             raise ValueError("dispatch policy differs from actual dispatcher bounds")
@@ -140,6 +161,11 @@ class PaperDispatcher:
             self._check,
             self._fence,
             self._fenced.is_set,
+        )
+        if self._intraday is not None:
+            self._clock.order_check = partial(check_intraday_order, self._intraday)
+        self._clock.fill_limits_required = bool(
+            getattr(components.get("feature_policy"), "execution", False)
         )
         self._budget = None
         if operating_policy is not None:
@@ -182,6 +208,7 @@ class PaperDispatcher:
                     self._supervision.policy if self._supervision is not None else None
                 ),
                 operating_policy=self._budget.policy if self._budget is not None else None,
+                intraday_policy=self._intraday,
             )
             != self._dispatch_policy
         ):
@@ -201,6 +228,8 @@ class PaperDispatcher:
             return current
 
     def _check(self, now, mono):
+        if self._intraday is not None and now >= deadline(self._intraday, "flat_by"):
+            raise DispatchBlocked("INTRADAY_SESSION_ENDED")
         if self._budget is not None:
             self._budget.check_time()
         if current_thread() is self._worker and self._account is not None:
@@ -292,8 +321,55 @@ class PaperDispatcher:
                                 >= self._budget.policy["max_stop_latency_us"] / 1000000
                             ):
                                 self._cancel_error = "STOP_LATENCY_EXCEEDED"
+                    if (
+                        self._intraday is not None
+                        and now >= deadline(self._intraday, "flat_by")
+                        and self._intraday_outcome is None
+                        and not self._risk.failed
+                        and (self._account is None or not self._account.failed)
+                    ):
+                        result = self._record(
+                            "intraday_close", now, self._session.intraday_close, safety=True
+                        )
+                        with self._state:
+                            self._intraday_outcome = result
+                elif self._intraday is not None and now >= deadline(self._intraday, "entry_cutoff"):
+                    if self._session.pending_entries():
+                        self._record(
+                            "intraday_cancel_entries",
+                            now,
+                            self._session.cancel_entries,
+                            safety=True,
+                        )
+                    if self._session._broker.heartbeat_due(now):
+                        self._record("heartbeat", now, self._session.reconcile_if_due, safety=True)
                 elif self._session._broker.heartbeat_due(now):
                     self._record("heartbeat", now, self._session.reconcile_if_due, safety=True)
+            orb_trigger = None
+            if not self._fenced.is_set() and self._clock.fill_limits_required:
+                orb_trigger = self._session.orb_execution_state(now)["trigger"]
+            if (
+                self._intraday is not None
+                and not self._fenced.is_set()
+                and (now >= deadline(self._intraday, "liquidate_at") or orb_trigger is not None)
+            ):
+                token = (self._session._feed.head, self._session._broker.journal_head)
+                if token != self._last_exit_token and uncovered_positions(
+                    self._session._settlement.portfolio_snapshot(),
+                    self._session._settlement.lifecycle_snapshot(),
+                ):
+                    with self._state:
+                        previous_active, self._active = self._active, True
+                    try:
+                        with self._clock.sample() as (sample, _):
+                            self._record("decide", sample, self._session.decide)
+                    finally:
+                        with self._state:
+                            self._active = previous_active
+                    self._last_exit_token = (
+                        self._session._feed.head,
+                        self._session._broker.journal_head,
+                    )
         except BaseException as exc:
             self._fence("RECONCILIATION_FAILED")
             with self._state:
@@ -514,6 +590,17 @@ class PaperDispatcher:
         with self._state:
             return {
                 "supervision_bound": self._supervision is not None,
+                "intraday_bound": self._intraday is not None,
+                "orb_execution_state": deepcopy(
+                    getattr(getattr(self, "_session", None), "_orb_state", None)
+                ),
+                "intraday_outcome": None
+                if self._intraday_outcome is None
+                else {
+                    **self._intraday_outcome,
+                    "positions": dict(self._intraday_outcome["positions"]),
+                    "pending_orders": list(self._intraday_outcome["pending_orders"]),
+                },
                 "operating_limits_bound": self._budget is not None,
                 "operating_actions_started": self._budget.actions
                 if self._budget is not None

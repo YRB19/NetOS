@@ -1,5 +1,136 @@
 # Cumulative dependency decisions
 
+## ADR-65 — Governed ORB-15 entry ceilings and ordered bracket exits
+
+**11 December 2026 (begun 10 December).** Add explicit `execution=True` to the captured policy, binding a new
+`captured-orb15-governed-execution-v1` contract and its concrete implementation sources.
+The default remains the ADR-64 signal-only policy. Whole-paise execution ticks, depth-only
+liquidity and sizing stress at least as adverse as configured fill slippage are required.
+
+Derive per-book reduce-only fill terms from the frozen range low, accepted order, actual
+cumulative entry turnover/fees, cash, worst visible adverse ask and all prior ceilings.
+Bound fee-inclusive stressed-stop loss, gross exposure and cash reserve independently of
+available liquidity. Tick-round actual fills adversely; check the final actual fill again
+before booking. Reject a zero-feasible entry or cancel its unfilled remainder at the cap.
+Only actual fills/fees affect accounting; the stressed-stop exit remains hypothetical.
+
+Reconstruct actual weighted entries at each captured PROCESS boundary. The first valid
+ordered subsequent executable bid through the stop or target latches an attributable
+trigger. Cancel entries before deriving a zero-allocation exit through ordinary risk/sizing;
+use existing counted decisions and strict later-book execution. STOP/rate/data vetoes,
+partial exits and the daily flat deadline are unchanged. Recover by recomputing each cap
+at its original pre-fill boundary and rebuilding bracket/trigger state from captured
+quotes and exact broker prefixes. Inspection exposes immutable evidence, never reopening.
+
+Synthetic engineering evidence is retained in the dated qualification record. Actual source,
+operator/operating and economic qualification remain open; scenario budgets cannot guarantee
+realized maximum loss across a gap, missing liquidity, veto or deadline. No numeric defaults,
+fee schedule, provider/account/credential operation or actual activation changes. See
+[contract](governed-orb15-execution.md).
+
+## ADR-64 — Captured finalized-bar ORB-15 signal binding
+
+**10 December 2026.** Extend canonical LiveObservation with a required-metadata finalized
+one-minute BAR_START subtype; preserve base serialization. Allowlist it in the existing
+feed journal. Build a concrete bounded captured policy from accepted ASSESS records;
+ordinary quotes never supply bars. Reuse the existing screen and freeze each minute at its
+own close plus lag, including journaled processing in effective availability. Retain source/
+venue/session/universe checks, explicit signal expiry and unmodified financial defaults.
+
+Bind the concrete candidate adapter, signed intraday schedule, capital and actual fee
+contents; a same-named custom schedule cannot silently change reference feasibility.
+Independently verify candidates and suppress entry after any submitted BUY. Keep ordinary
+risk/sizing, operator caps, pending reservations, STOP, later-book fills and ADR-63 daily
+closeout. Pure reconstruction rederives typed sources, features and candidate suppression;
+local rechaining cannot replace a captured feature claim. Source changes need newly bound
+operator artifacts. No prior report or journal is migrated.
+
+This is explicitly a signal-only component. Governed actual-entry exposure/reserve/stop-
+scenario ceilings and range-low stop/weighted-entry target execution remain the next
+engineering gate. Actual data/operator/operating and economic qualification remain open.
+See [contract](governed-orb15-signal.md) and its dated evidence.
+
+## ADR-63 — Signed governed intraday cutoff, liquidation and flat observation
+
+**10 December 2026.** Add an explicit one-day schedule to the signed dispatcher policy,
+requiring INTRADAY costs, captured features and the concrete sampled dispatcher clock.
+Preserve the existing risk/sizing/authority and actual later-book fill path. At cutoff,
+suppress new BUY candidates and cancel pending BUY remainders. Check request-specific
+physical time before/after PLACE intent and immediately before booking every fill.
+
+At liquidation time, derive deterministic zero-allocation SELL candidates from reconciled
+holdings not already covered by pending SELL orders. They pass the original risk engine,
+signed quantity cap, sizer and operating action budget. Current STOP and risk/rate vetoes
+remain binding. Do not repeat idle attempts without changed feed/broker state. The existing
+feed driver must still supply/execute qualified later books; no closing price is invented.
+
+Independent heartbeat fences the flat deadline. The owner cancels orders and retains one
+accounting-derived flat/nonflat observation; cancellation never eliminates booked shares.
+Extend the existing account receipt vocabulary for the two safety actions, and verify them
+under the signed intraday policy in read-only risk/account reconstruction. Replay policy
+candidates and request-bound physical receipts; reject a false/missing flat observation.
+Used-session reopening remains false. Source changes require newly bound grants; no old
+artifact, financial setting, fee schedule, runtime dependency or UI is migrated or changed.
+
+This is an internal-paper closeout component, not the still-open governed ORB-15 feature/
+candidate binding, qualified actual feed, approved numeric operator policy or operating
+lane. See [contract](governed-intraday-closeout.md) and its dated verification record.
+
+## ADR-62 — Complete application distribution and installed-console regression
+
+**10 December 2026.** Replace the stale explicit package inventory with regular-package
+subdiscovery inside an explicit application-family allowlist. Add a frontend package marker
+and only public HTML/CSS/JavaScript package data; preserve the existing sibling static path
+and all existing frontend bytes. Bound the source distribution with a manifest excluding
+probe/development material, local captures, credentials, caches and build outputs.
+
+Test the distribution itself: exact source/asset membership and bytes, restricted metadata,
+clean sdist-to-wheel round trip, fresh-venv isolated imports, console entry point and real
+read-only HTTP behavior outside the checkout. A separate CI lane exercises Python 3.12
+and 3.14 without relying on editable installation or the existing lint job. The artifact
+checks are explicitly selected; the ordinary suite skips them without built artifacts.
+
+The five initial artifact regressions fail against the old configuration. It omits 80
+existing application Python files and all eight assets. Keep runtime dependency declarations,
+Python support policy, financial/authority defaults, historical results and checkout-only
+tools unchanged. Transient build/install environments may install existing declared runtime
+requirements and build tools; the project's development environment is not modified.
+Dependency locking, broader Python/test support, lint/format, typing, checker consolidation
+and secret scanning remain separate gates. See [distribution contract](distribution.md).
+
+## ADR-61 — Reproducible three-arm offline ORB-15 comparison
+
+**10 December 2026.** Add a dedicated paired-session report through both existing public
+harnesses: ORB-15, no-trade cash and first completed post-range close. The fixed-time baseline
+has its own strategy/contract identity and shares the range-low bracket, sizing caps, costs
+and execution policy. Preserve the default screen and strict generic comparator. Retain
+failed arms; score only completed flat sessions net of booked fees. Bind common inputs and
+detect changes between arms. Index quote arrivals without changing admission/liquidity rules.
+
+Structural preflight never qualifies source rights, independent timestamps or operation.
+An explicit canonical-JSON CLI uses the existing research artifact store, no-overwrite output
+and input/report hashes; no API, broker activation, dependencies or policy defaults are added.
+Both public paths retain risk/journal refusals. The owner confirms permitted history and
+recorded quote/book-time evidence are still pending. No actual economic comparison, paper
+session, strategy promotion or AI/MCP connection. See [evaluation contract](orb15-evaluation.md).
+
+## ADR-60 — Compose ORB-15 with frozen prefixes and actual-entry range-low brackets
+
+**6 December 2026.** Reuse the existing advisory screen as an opt-in research candidate
+producer for both existing public harnesses. Bind instrument/source/plan, add fixed minute
+close-plus-lag decision clocks, and independently verify the emitted candidate's consumed
+prefix before admission. Missing/late required minutes fail; later revisions cannot rewrite
+an earlier selection. Pin the range low as stop and recompute tick-rounded targets from
+actual weighted entry fills. Add explicit shared-cost stop-scenario, exposure and cash-reserve
+caps; accepted entry share ceilings can only shrink. Refuse unused entry quantities once
+that ceiling is reached. Modelled loss is a scenario, not a guarantee against gaps.
+
+Keep existing pipeline risk/sizing vetoes, fees, delivery/generic intraday identities,
+UNKNOWN feed denial, original frontend and historical records. The new research callable
+has no broker/authority handle and is not a promoted or governed strategy. ORB receives a
+separate version label; no dependency or financial/authority default changes. No actual
+source evaluation, paper session, AI/MCP or profitability claim. See `orb15-composition.md`.
+
 ## ADR-59 — Explicit offline intraday execution in both public harnesses
 
 **6 December 2026.** Add an opt-in single-session/single-instrument arrival-clock replay

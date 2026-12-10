@@ -1,5 +1,353 @@
 # Audit remediation progress
 
+## 11 December 2026 — Governed ORB-15 caps and bracket execution (ADR-65)
+
+Resume on HEAD `1b00b9caeb2f26a8c684094d8e2070d5099f9192`, preserving preceding dirty
+work. Checkpoint 575 source/report/config files (reviews excluded) and 68 local artifacts.
+No financial/fee/authority defaults, prior qualification records, provider/account/credential
+actions, actual operator activation, project dependency installs or agent commits/pushes.
+
+**Implemented.** The explicit full captured policy binds a new execution contract; default
+signal-only mode remains. Derive generic reduce-only per-book terms from actual cumulative
+entry fees/turnover, worst adverse ask, frozen stop, reserve/exposure/loss budgets and all
+prior ceilings. Enforce adverse tick rounding and actual-fill checks before booking. Reject
+zero-feasible entry or cancel its unfilled remainder at the cap; keep actual shares/fees.
+Rebuild weighted-entry brackets from captured PROCESS/fill prefixes and latch the first
+eligible ordered stop/target bid. Cancel entries before ordinary risk/sizer-derived exits;
+new exits require later eligible books. Retain STOP, rate/time/data/operating vetoes,
+no re-entry and truthful daily flat/nonflat observations. Fresh read-only reconstruction
+rederives caps and trigger/candidate history; it never reopens execution.
+
+**Evidence.** Initial collection fails on the absent helper module. Early implementation
+regressions expose unsampled dispatcher-clock access and a private journal attribute mismatch;
+fix both. The first focused run passes 68 cases. Expanded fresh-process recovery reproduces
+raw-Decimal hashing in the cap verifier; compare canonical journal encodings. Fixture-only
+corrections use existing cost fields, owner-safe reads, removed zero holdings, existing
+exception types and feasible setup. The first full run passes 2,562 cases + 115 subtests;
+final review then reproduces two failing foreign source/venue tests in the new cap helper.
+Require pinned book instrument/source/venue and ignore foreign trigger books. Repeat final
+verification and rebuild/install from these final sources.
+
+All **28 new cases pass / 94.66 seconds**. Final configured suite: **2,564 passed,
+5 artifact-lane skips and 115 subtests passed / 525.56 seconds**. All five installed
+artifact cases pass on each fresh Python 3.12.13 and 3.14.6 environment; both pip checks pass.
+Frontend **47**, import isolation **zero violations**, mypy domain/shared **46 files**,
+scoped lint **16 files**, broker lint with inherited E501 excluded and format **17 files**
+pass; `git diff --check` passes. Broker formatting leaves 20 inherited E501 lines (33 before),
+without new long-line content; global lint is not claimed passing. Preserve all 68 artifacts,
+all frontend files, all previous qualification records and 552 of 575 starting files.
+Enumerate the 23 intentional existing-file edits and exact commands/hashes in
+`qualification/2026-12-11-governed-orb-execution/`. Hosted CI, a full 3.12 application suite,
+global lint/format and broader typing are not claimed executed.
+
+**Remaining and next.** This closes the bounded governed entry/exit engineering increment,
+not all Phase 3 or actual paper activation. Scenario budgets cannot cap realized gap loss.
+Next qualify permitted actual finalized bars/books/session clocks and instrument/tick
+metadata, pin approved risk/sizing/fee/operating inputs and perform an operator-owned
+intended-host rehearsal with independent retained receipts. Proposed plan numbers are not
+approved settings. Economic, AI/MCP, mechanical and paid-service gates remain separate.
+Stop on ambiguous/missing/late source, unknown authority/time, risk/budget/headroom refusal,
+uncertain accounting or missed flatness. Retain actual positions/evidence; never invent an
+exit or reopen a used root. See [execution contract](governed-orb15-execution.md).
+
+**Delivery.** Verified cumulative source/report delta against `4d3caf7`:
+`/tmp/netos-remediation-4d3caf7-governed-orb-execution-20261211.zip`. Retain all 118 prior
+payload paths and the three existing standalone-page deletions, with manifest and adjacent
+SHA-256. Exclude credentials, raw captures, local artifacts, environments, caches, builds
+and reviews. Dated final evidence: `qualification/2026-12-11-governed-orb-execution/`.
+
+## 10 December 2026 — Captured ORB-15 signal binding (ADR-64)
+
+Continue from ADR-63 on HEAD `1b00b9caeb2f26a8c684094d8e2070d5099f9192`.
+Checkpoint 568 starting source/report/config files (excluding review material) and 68 local
+artifacts. Preserve prior dirty work, original frontend, financial/fee/authority defaults,
+old reports and journals. No provider/account/credential operation, real grant provisioning,
+commit/push or project dependency installation.
+
+**Implemented.** Introduce an explicit finalized as-traded one-minute BAR_START subtype of
+canonical `LiveObservation`. Require finalization/publication/arrival metadata and a capture
+reference; extend the existing allowlisted journal decoder. Ordinary quotes/observations
+never become bars. The opt-in `CapturedOrb15Policy` rebuilds a bounded accepted ASSESS prefix
+from the existing feed journal, using the latest of publication, receipt, ingestion and local
+processing time for availability. Pin one instrument/source/venue/India regular session,
+explicit session open, plan and signal-delay limit. Reuse the original `screen_session` and
+its frozen close-plus-lag minute selection; missing/late minutes fail, late revisions cannot
+repair or rewrite an earlier selection. Expired signals remain recorded but emit no BUY.
+
+`CapturedOrb15Strategy` receives only immutable features, emits a deterministic allocation
+hint and has no ledger, broker or authority handle. Bind the concrete adapter/policy to the
+signed intraday schedule, capital and actual cost schedule content. Check expected candidates
+again before ordinary risk/sizing; any previously submitted BUY suppresses another entry,
+including after cancellation or exit. Retain operator quantity/allocation vetoes, STOP,
+later-book partial fills, daily liquidation and read-only candidate/feature reconstruction.
+Caller snapshots remain forbidden. No hypothesis quantity is used as an executable quantity.
+
+**Evidence.** Initial collection fails because the module is absent, not 37 independent
+production defects. A focused negative test reproduces a new binding gap: a custom fee
+schedule using the same name passes while signal feasibility uses standard rates. Pin
+actual schedule contents and concrete cost implementation; the regression then passes.
+Fixture-only corrections explicitly declare REGULAR metadata, the actual cost version,
+the existing candidate field/exception type and the imported synthetic key fixture.
+All **37 new cases pass / 16.39 seconds**, including frozen/early revisions, future/late/
+ambiguous input refusal, signal expiry, candidate substitution, lower-risk veto, STOP,
+partial fills, daily flatness, fresh Python reconstruction without writes, and semantic
+rejection of a false feature claim after rechaining from a retained genesis minimum.
+Full configured suite passes **2,536 tests + 115 subtests**, with five separately
+selected artifact tests skipped, in **405.53 seconds**. All five artifact cases pass
+on fresh installed Python 3.12.13 and 3.14.6 environments; both `pip check`s pass. Frontend
+**47**, import isolation **zero violations**, mypy domain/shared **46 files** and scoped
+Ruff lint/format **eight files** pass; `git diff --check` passes. Preserve all 68 artifacts,
+all frontend files, all prior qualification records and 554 of 568 starting files. The 14
+intentional existing-file changes are enumerated. Exact commands, hashes and unperformed
+gates: `qualification/2026-12-10-governed-orb15/`. Hosted CI, a full 3.12 application suite
+and global lint/format/broader typing are not claimed executed.
+
+**Remaining and next.** This closes the bounded governed captured-feature/candidate signal
+binding, not the full ORB-15 execution contract or Phase 3. Before actual paper activation,
+compose and verify fee-inclusive entry exposure/reserve/stop-scenario ceilings at actual
+partial-fill prices, range-low stops and weighted-entry targets, ordered later-book exit
+triggers and incomplete-exit recovery in this governed broker. The offline adapter's
+brackets/caps do not apply automatically. Next smallest engineering experiment: one
+manufactured governed entry with an adverse partial fill, bounded scenario sizing and a
+stop trigger that fills only on a later book; retain STOP and every risk veto. Separately
+qualify permitted actual bars/books/session clocks, instrument/tick metadata and approved
+risk/sizing/fee/operating inputs, then operator-owned provisioning/retention and intended-host
+rehearsal. Proposed plan numbers are not approval. No actual paper session, strategy
+promotion, economic result or AI/MCP connection is gained. Stop on ambiguous/missing/late
+bars, stale signal, authority/risk/budget refusal, uncertain accounting or missed flatness;
+retain actual positions and evidence, never invent an exit or reopen a used root.
+
+**Delivery.** Verified cumulative source/report delta against `4d3caf7`:
+`/tmp/netos-remediation-4d3caf7-governed-orb15-20261210.zip`. Retain all 110 previous
+payload paths, required three standalone-page deletions, manifest and adjacent SHA-256;
+exclude credentials, raw captures, local artifacts, caches, environments, built distributions
+and reviews. See [signal binding contract](governed-orb15-signal.md).
+
+## 10 December 2026 — Governed intraday closeout (ADR-63)
+
+Starting HEAD: `1b00b9caeb2f26a8c684094d8e2070d5099f9192`, with prior composition,
+evaluation and distribution work still dirty. Prioritize Phase 3's intraday paper path.
+Preserve prior sources/frontend/artifacts and all financial/fee/authority defaults. No
+provider/account/credential action, real grant provisioning, commit/push or project dependency
+installation. Actual permitted source/book evidence and approved operator settings remain pending.
+
+**Implemented.** Add an explicit one-India-date schedule to signed dispatcher configuration:
+opening, entry cutoff, liquidation start and flat deadline. Require INTRADAY costs, captured
+features and the actual sampled dispatch clock. Suppress new BUYs outside the entry window;
+cancel pending entry remainders independently of feed traffic. Per-request physical-time
+checks run around durable submission intents and before fill booking, with request-bound
+receipts. No cached logical sample permits a later BUY or post-deadline fill.
+
+Derive zero-allocation liquidation candidates only for held shares not covered by pending
+SELLs. Run the existing risk engine, signed quantity cap and sizer; count automatic decisions
+against operating bounds. Retain STOP, rate/risk vetoes, current data checks, partial fills,
+cumulative INTRADAY fees and actual later-book liquidity. Avoid repeated idle attempts without
+changed source/broker state. The feed driver still must supply/execute eligible later books.
+
+At the independent flat deadline, fence admission, cancel known pending orders and record
+one actual portfolio/lifecycle observation. Report residual shares truthfully; cancellation
+is not a closing fill. Missing or incomplete evidence establishes no flat completion.
+Extend only the account receipt vocabulary for the two safety actions. Read-only risk/account
+reconstruction replays policy candidates and physical order checks, verifies entry-only
+cancellations and rejects missing/false flat observations. Used-session reopening stays false.
+
+**Evidence.** Initial collection fails on the missing module, not 27 independent
+production defects. Boundary regressions reproduce unprotected direct fresh-session clock
+adoption; strict supervision reproduces the account action vocabulary omission. Fix both.
+Fixture corrections are separate: use explicit synthetic clock bounds that allow test jumps,
+retain the pytest fixture alias, initialize the optional intraday field in the constructor-free
+heartbeat fixture, and use a genesis risk minimum when testing semantic rejection
+of a rechained false claim (the stronger retained original head already refuses the rewrite).
+The final new module passes **27 cases / 13.64 seconds**, including strict supervised operating
+bounds, flat/nonflat exits, adverse price, slow-cost cutoff/deadline refusal, STOP/risk veto,
+no-op conservation, fresh account inspection and a separate Python read-only reconstruction.
+The earlier focused run passes **271 cases / 93.47 seconds** before final strict additions.
+The first full run reports **2,498 passed, one failed, five artifact-lane skips and 115 subtests**;
+the failure is the constructor-free heartbeat fixture missing `_intraday`. Initialize it to
+`None`; the regression passes without changing production heartbeat behavior.
+Final full configured suite: **2,499 passed, 5 artifact-lane skips and 115 subtests
+passed / 378.16 seconds**. Frontend **47**, import isolation **zero violations**, mypy
+domain/shared **46 files** and scoped Ruff lint/format **13 files** pass. Rebuilt sdist-to-wheel
+installation: **five artifact checks pass on each of Python 3.12.13 and 3.14.6**; both `pip check`s
+pass. Preserve all original frontend files, all 68 artifacts and 549 of 567 starting files;
+the 18 deliberate existing-file edits are enumerated separately. Exact commands, hashes and
+limitations: `qualification/2026-12-10-governed-intraday/`. Hosted CI, a full 3.12 application
+suite, global lint/format and actual operating qualification are not gained.
+
+**Remaining and fastest path to paper.** This closes bounded governed daily-closeout
+implementation, not full Phase 3. Next local engineering: compose ORB-15 captured finalized
+bars/features and its candidate/stop contract with this governed path; the offline research
+adapter alone is not that binding. Before actual paper activation, qualify permitted feed/
+book/session/finalization evidence, pin the instrument/tick and approved risk/sizing/fee/
+operating inputs, provision operator-owned controls/roots and independent retained receipts,
+and rehearse partial fill/STOP/daily flatness/fresh-process inspection on this Mac. Existing
+proposed numbers are not approved settings. Actual operating, economic/holdout, AI/MCP,
+mechanical and paid-service gates remain open. No actual paper session or promotion is claimed.
+Stop on unknown authority/time/source/session, invalid data, risk/budget/headroom refusal,
+incomplete accounting or a missed flat deadline. Preserve positions/evidence; never invent
+an exit or reopen a used root. See [contract](governed-intraday-closeout.md).
+
+**Delivery.** Cumulative root-relative delta against `4d3caf7`:
+`/tmp/netos-remediation-4d3caf7-governed-intraday-20261210.zip`, with manifest, adjacent
+SHA-256 and the three existing standalone-page deletions in DELETIONS.txt. Retain previous
+payload paths at current bytes; verify CRC/membership/current hashes. Exclude credentials,
+raw market data, local artifacts, caches, virtualenvs, built distributions and reviews.
+
+## 10 December 2026 — Installed distribution and frontend assets (ADR-62 / F11)
+
+Starting HEAD: `1b00b9caeb2f26a8c684094d8e2070d5099f9192`, preserving all preceding
+dirty composition/evaluation work. Permitted intraday history and recorded book-time evidence
+remain pending per the latest owner record. Resume the unblocked mechanical track; no
+provider/account/credential action, git commit/push or financial/authority policy change.
+
+**Implemented.** Replace the stale package inventory with regular-subpackage discovery
+inside explicit application families. Ship the existing eight frontend assets through a
+new package marker; retain all original frontend source bytes and the console's static path.
+Bound sdist contents and disable implicit wheel package data. Checkout development tools
+remain checkout-only. Add five artifact regressions and a separate 3.12/3.14 distribution
+CI lane; ordinary tests explicitly skip this lane without built-artifact inputs.
+
+**Evidence.** All five regressions fail before the fix. The original wheel omits 80 existing
+application Python files and all eight frontend assets. New wheels contain 257 Python files
+(including the new frontend marker) and eight assets. Build from the sdist and install into
+fresh venvs. Isolated subprocesses outside the checkout import 256 modules, exercise the
+console entry point and real HTTP assets/health, and verify read-only/loopback/path/Host
+restrictions. Exact final commands, versions, full-suite results and preservation hashes:
+`qualification/2026-12-10-distribution/`. Synthetic exclusion sentinels are used in disposable
+source copies; no actual credential/raw-capture bytes are ingested or shipped.
+
+**Final verification.** Full configured suite: **2,472 passed, 5 artifact-lane skips and
+115 subtests passed / 416.74 seconds**. The five artifact cases independently pass on each
+installed interpreter: **3.14.6, 0.98 seconds; 3.12.13, 0.96 seconds**. Both `pip check`s pass.
+Frontend: **47 passed**; import isolation: **zero violations**; mypy domain/shared: **46 files**.
+New Python files pass scoped Ruff lint/format; `git diff --check` passes. Full application
+suite on 3.12, other declared Python versions and hosted CI are not claimed verified.
+
+Build tools and existing declared runtime requirements are installed only in disposable
+build/install environments. Project `.venv`, runtime bounds, Python support declarations,
+line length, risk and fee schedules remain unchanged. Hosted CI is not claimed executed.
+
+**Remaining and next.** F11 package/assets and clean-wheel acceptance are closed locally;
+the mechanical track and audit are not complete. Python version/support policy, dependency
+locking, global lint/format, broader typing/CI, checker consolidation and secret scanning
+remain open. Independently qualify pending permitted canonical history/book evidence before
+an exploratory three-arm comparison. Actual-feed/governed-paper composition, operator
+limits/provisioning/retention/recovery, economic and paid-service gates remain open. No
+actual paper session, strategy promotion, profitability or AI/MCP connection is gained.
+Stop distribution qualification on missing/different files, unexpected material or failed
+isolated execution. See [distribution contract](distribution.md).
+
+**Delivery.** Cumulative root-relative delta against `4d3caf7`, retaining preceding source/
+report members at current bytes and the three existing standalone-page deletions:
+`/tmp/netos-remediation-4d3caf7-distribution-20261210.zip`, with manifest and adjacent SHA-256.
+Verify CRC, membership/current bytes and per-file hashes; exclude wheels, sdists, credentials,
+raw market records, local artifacts, caches and reviews.
+
+## 10 December 2026 — Three-arm offline comparison facility (ADR-61)
+
+Starting HEAD: `1b00b9caeb2f26a8c684094d8e2070d5099f9192`, with the preceding composition
+batch still dirty/untracked. Preserve that work and the 547-file starting snapshot. No
+agent commit/push, provider/account API, credentials, dependency or financial/authority
+default operation. The owner confirms permitted intraday history and recorded quote/book-time
+evidence are **still pending**. No request for those credentials or repeated status approval.
+
+**Implemented.** Run ORB-15, no-trade cash and a separately identified first-post-range-close
+baseline through the same existing public research/pipeline harness. Preserve range-low
+brackets, actual-entry targets, caps, costs, risk/sizing and journal refusal. Bind common
+inputs/configuration and detect changes between arms. Structural preflight reuses the
+existing validators, checks subsequent entry/square-off books and never grants rights or
+independent clock qualification. Index book arrivals without changing admission/capacity.
+Retain failures/positions; only score completed flat sessions net of booked fees. Failed
+arms have null net results and suppress comparisons. Gap losses are never capped to the
+scenario budget. The strict general-purpose comparator remains unchanged.
+
+An explicit canonical-JSON CLI writes the three existing run artifacts and a hashed paired
+report into a new private directory. No synthetic-demo switch, provider fetch, broker
+activation or implicit session policy. Refuse overwrites and record malformed-input failure.
+Source labels and successful structural checks remain unqualified input declarations.
+
+**Evidence.** Fourteen initial cases fail because the module is absent, not because of
+14 independent defects. CLI regressions expose empty-ledger error reporting and boolean
+bar/depth price conversion; correct these and a separate test-reader import. Final new
+module: **29 passed / 2.45 seconds**. Pipeline tests retain lower-risk veto and missing-journal
+refusal. New cases also cover source revisions, late signal coverage, invalid/missing books,
+changed inputs, deterministic reports, negative gap results and no-overwrite persistence.
+Full configured suite: **2,472 passed + 115 subtests / 371.26 seconds**. Frontend
+**43 + 4 = 47 passed**, import isolation **zero violations**, mypy domain/shared **46 files pass**.
+Scoped Ruff lint/format pass. Default screen reports match HEAD for breakout, no-breakout
+and late-source inputs. Global lint/format, clean-wheel and Python 3.12 remain open.
+
+**Preservation and delivery.** Original frontend entry HTML/stylesheet match `749edd5`;
+all starting frontend sources are preserved. The local artifact checkpoint has 68 files
+(the earlier 66 plus two observation files), with no regeneration. The old independent
+66-file manifest and preceding cumulative ZIP are absent from their recorded `/tmp` paths;
+do not claim a new comparison against either unavailable file. Reconstruct the cumulative
+root-relative delta against `4d3caf7`, retaining prior current source/report paths and the
+three standalone-page deletions. New archive:
+`/tmp/netos-remediation-4d3caf7-orb15-evaluation-20261210.zip`, with manifest and adjacent
+SHA-256; verify CRC/membership/current hashes. No raw market data, local artifacts,
+credentials, caches or reviews. Source hashes/preservation and commands:
+`qualification/2026-12-10-orb15-evaluation/`.
+
+**Remaining and next.** Comparison tooling is ready; actual data and economic qualification
+are not. Obtain and qualify permitted canonical bars and executable-book evidence, pin one
+instrument/session and policies, and retain the three-arm exploratory result including
+failed trials/vetoes and prior data exposure. Independent commitment, untouched samples and
+economic uncertainty analysis remain necessary for confirmatory claims. No actual paper
+session, promoted strategy, profit evidence or AI/MCP connection. Actual-feed/governed
+internal-paper composition, approved numeric policies, host/retention/recovery and operating
+qualification remain open. Audit and Phase 3 remain **PARTIALLY COMPLETE**. Stop on unknown
+rights/timing/session evidence, invalid/missing source/books, changed inputs, risk/budget/
+journal failure or an unfilled exit. See [evaluation contract](orb15-evaluation.md).
+
+## 6 December 2026 — ORB-15 research composition (ADR-60)
+
+Starting/verification clean HEAD: `1b00b9caeb2f26a8c684094d8e2070d5099f9192`. Previous work was committed externally
+before this turn; no agent git commit/push. Snapshot 547 tracked files. Preserve unrelated
+sources, all frontend files, 66 original artifacts, fee/risk/authority defaults and earlier
+qualification records. No provider/account API, credentials or dependency operation.
+
+**Implemented.** Compose the existing ORB-15 screen through both public offline harnesses.
+An explicit pinned source/instrument/ScreenPlan emits only a CandidateTrade. Replay adds
+minute close-plus-lag clocks and independently validates the consumed prefix. Late/missing
+required bars fail; later revisions cannot rewrite the frozen range/signal. Pin stop to
+range low and recompute conservative tick-rounded targets from actual weighted entry fills.
+Reprice entry scenario loss, reserve and exposure with shared cumulative INTRADAY costs.
+A total entry share ceiling can only shrink; unused remainder is refused before another
+fill once that ceiling is reached. Pipeline risk/sizing vetoes and daily flat deadline
+remain enforced. Generic delivery/intraday identities, including the pipeline dataclass
+configuration marker, remain compatible. ORB receives a distinct version label.
+
+**Evidence.** The 18 initial tests fail because the composition module is absent; do not
+count them as separate defects. Expanded regressions catch cheaper-book entry growth,
+source-prefix substitution and late/revised source effects. Fixture corrections preserve
+UNKNOWN-availability validation and the lower-policy risk rejection. Actual stop-gap losses
+can exceed the modelled budget and are reported without capping or inventing a stop fill.
+Final focused suites: **276 passed / 11.18 seconds**. ORB cases: **51**.
+Full configured suite: **2,443 passed + 115 subtests / 439.27 seconds**.
+Frontend **47 passed**, import isolation **zero violations**, mypy domain/shared **46 files**.
+Scoped new/modified module/test Ruff lint/format pass; legacy lint remains, with zero
+findings on added source lines. Global lint/format, clean-wheel and Python 3.12 remain open.
+Exact commands/counts, source hashes and preservation: `qualification/2026-12-06-orb15-composition/`.
+
+**Remaining and next.** This is an executable research candidate, not a promoted strategy,
+qualified actual data, paper session, AI/MCP connection or economic result. Audit and
+Phase 3 remain **PARTIALLY COMPLETE**. Next qualify permitted canonical source/history,
+book/finalization/calendar metadata and evaluate the frozen strategy against declared cash
+and simple same-session baselines with identical costs and execution assumptions. Record
+negative trials, failed days and prior data exposure; use independent commitment before
+confirmatory claims. Actual-feed/internal-paper composition, approved numeric operator
+policies, provisioning/retention, recovery and operating qualification remain open. Stop on
+unknown evidence, prefix disagreement, risk/budget failure or an unfilled exit. See
+`orb15-composition.md`; synthetic/proposed values approve no actual trading policy.
+
+**Delivery.** Cumulative root-relative delta against `4d3caf7`:
+`/tmp/netos-remediation-4d3caf7-orb15-composition-20261206.zip`. Retain all preceding
+81 source/report members at current bytes plus manifest, adjacent SHA-256 and three
+existing standalone-page deletions. Verify CRC, exact membership, current bytes and per-file
+hashes; exclude credentials, raw market records, original local artifacts, caches and reviews.
+
+
 ## 6 December 2026 — Offline intraday execution and flat deadline (ADR-59)
 
 Starting/verification HEAD: `b310e8e907169320b2d552d60a0e51d01bdb8586`. Resume the

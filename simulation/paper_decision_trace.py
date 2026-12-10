@@ -16,6 +16,7 @@ from risk_execution.risk_engine import KillSwitchState, RiskContext, RiskEngine
 from risk_execution.sizing import SizingInputs, size_order
 from simulation.paper_features import trace_encode
 from simulation.paper_feed_recovery import _reference_marks
+from simulation.paper_intraday import intraday_candidates
 from simulation.paper_reservations import reconstruct_reservations
 from simulation.paper_risk_journal import RiskMemoryError
 from simulation.paper_settlement import canonical_bytes, digest
@@ -105,8 +106,44 @@ class DecisionTraceReplay:
                 )
             )
             strategy = deepcopy(self.replay.components["strategy"])
-            self.candidates = tuple(
-                strategy.generate_candidate_trades(list(self.snapshots), universe, previous)
+            state, _ = self.replay.advance(heads)
+            execution_state = None
+            if getattr(self.replay.components["feature_policy"], "execution", False):
+                from simulation.paper_orb_execution import execution_state as derive
+
+                execution_state = derive(
+                    self.replay.components["feature_policy"],
+                    self.replay.paper,
+                    {
+                        **self.replay.broker,
+                        "records": self.replay.broker["records"][: heads["broker"].sequence],
+                    },
+                    {
+                        **self.replay.feed,
+                        "records": self.replay.feed["records"][: heads["feed"].sequence],
+                    },
+                    self.now,
+                )
+                if execution_state["trigger"] is not None:
+                    from simulation.paper_intraday import pending_rows
+
+                    _require(
+                        not any(
+                            r["request"]["side"] == "BUY" for r in pending_rows(state["lifecycle"])
+                        ),
+                        "ORB trigger leaves pending entry",
+                    )
+            self.candidates = intraday_candidates(
+                (self.replay.components.get("dispatch_policy") or {}).get("intraday"),
+                self.now,
+                self.snapshots,
+                universe,
+                previous,
+                strategy,
+                state["portfolio"],
+                state["lifecycle"],
+                feature_policy=self.replay.components["feature_policy"],
+                execution_state=execution_state,
             )
             _require(
                 digest(payload) == digest(trace_encode(self.candidates)),

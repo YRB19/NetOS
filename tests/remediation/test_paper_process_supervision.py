@@ -526,6 +526,7 @@ def test_slow_idle_heartbeat_cannot_renew_frozen_injected_time():
     driver = object.__new__(PaperDispatcher)
     driver._supervision = None
     driver._budget = None
+    driver._intraday = None
     driver._clock, _ = sampled_clock()
     driver._state, driver._pulse_lock = Lock(), Lock()
     driver._stop, driver._fenced = Event(), Event()

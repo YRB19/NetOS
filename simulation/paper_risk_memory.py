@@ -26,6 +26,7 @@ from simulation.paper_feed_recovery import (
     _state,
     recover_feed_from_locked_broker,
 )
+from simulation.paper_intraday import closeout_outcome, deadline
 from simulation.paper_risk_journal import MAX_EVENTS, POLICY, RiskMemoryError, read_risk_journal
 from simulation.paper_settlement import _read, canonical_bytes, digest
 from simulation.paper_startup import bind_paper_configuration
@@ -67,6 +68,8 @@ class RecoveredRiskMemory:
     evidence_hash: str
     decision_traces: tuple[bytes, ...] = ()
     feature_provenance_qualified: bool = False
+    intraday_outcome: bytes | None = None
+    orb_execution: bytes | None = None
     execution_reopen_allowed: bool = field(default=False, init=False)
 
 
@@ -163,7 +166,8 @@ def _dispatch_receipt(payload, now, policy, windows, previous, supervision_bindi
             "window",
         }
         | ({"supervision"} if "supervision" in policy else set())
-        | ({"operating"} if "operating" in policy else set()),
+        | ({"operating"} if "operating" in policy else set())
+        | ({"intraday_order"} if "intraday" in policy and "intraday_order" in payload else set()),
         "invalid physical dispatch receipt schema",
     )
     if "supervision" in policy:
@@ -268,6 +272,8 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
     }
     records, receipts, previous, covered = document["records"], [], None, set()
     traces = []
+    intraday_outcome = None
+    safety_actions = {"cancel_all", "heartbeat", "intraday_cancel_entries", "intraday_close"}
     engine = RiskEngine(risk_config)
     last_now, last_physical = None, None
     last_control = 0
@@ -317,10 +323,14 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
                 "execute_quote",
                 "cancel_all",
                 "heartbeat",
+                "intraday_cancel_entries",
+                "intraday_close",
             },
             "unknown risk action",
         )
-        if "operating" in policy and intent["action"] not in {"heartbeat", "cancel_all"}:
+        if intent["action"].startswith("intraday_"):
+            _require("intraday" in policy, "intraday action lacks signed policy")
+        if "operating" in policy and intent["action"] not in safety_actions:
             operating_actions += 1
             _require(
                 operating_actions <= policy["operating"]["max_actions"],
@@ -331,6 +341,8 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
         last_now = now
         _require(digest(intent["memory"]) == digest(memory), "risk action pre-memory differs")
         start = anchors(intent["heads"])
+        start_state, _ = replay.advance(start)
+        fill_start = len(replay.paper.paper_fills)
         trace = (
             DecisionTraceReplay(replay, memory, now)
             if (
@@ -355,6 +367,7 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
             isinstance(events, list) and len(events) <= MAX_EVENTS, "risk event capacity exceeded"
         )
         physical, valuation_count, universe_count, last_kind = None, 0, 0, None
+        order_checks = set()
         for event in events:
             _require(set(event) == {"kind", "payload", "heads"}, "invalid risk event schema")
             heads = anchors(event["heads"])
@@ -364,6 +377,27 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
                 physical = _dispatch_receipt(
                     payload, now, policy, windows, physical, supervision_binding
                 )
+                if "intraday_order" in payload:
+                    order = payload["intraday_order"]
+                    _require(
+                        isinstance(order, dict) and set(order) == {"key", "side", "instrument_id"},
+                        "invalid intraday order receipt",
+                    )
+                    request = replay.requests[order["key"]]
+                    _require(
+                        request.side.value == order["side"]
+                        and request.instrument_id
+                        == order["instrument_id"]
+                        == payload["instrument_id"]
+                        and deadline(policy["intraday"], "opens_at") <= _time(payload["checked_at"])
+                        and _time(payload["completed_at"])
+                        < deadline(
+                            policy["intraday"],
+                            "entry_cutoff" if order["side"] == "BUY" else "flat_by",
+                        ),
+                        "intraday order receipt violates schedule or request",
+                    )
+                    order_checks.add(order["key"])
                 if "operating" in policy:
                     observation = payload["operating"]
                     _require(
@@ -449,6 +483,21 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
                 if trace is not None:
                     trace.submission(payload, heads, duplicate=payload["key"] in covered)
                 covered.add(payload["key"])
+            elif kind == "INTRADAY_CLOSE":
+                _require(
+                    intent["action"] == "intraday_close"
+                    and "intraday" in policy
+                    and intraday_outcome is None,
+                    "unexpected intraday close evidence",
+                )
+                state, _ = replay.advance(heads)
+                expected = closeout_outcome(
+                    policy["intraday"], now, state["portfolio"], state["lifecycle"]
+                )
+                _require(
+                    digest(payload) == digest(expected), "intraday close differs from accounting"
+                )
+                intraday_outcome = canonical_bytes(expected)
             elif kind in {"FEATURES", "CANDIDATES", "EVALUATION", "DECISIONS"}:
                 _require(trace is not None and physical is not None, "unexpected decision trace")
                 trace.accept(kind, payload, heads, memory, json.loads(receipts[-1])["window"])
@@ -475,8 +524,50 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
         end = anchors(effect["heads"])
         state, ledger = replay.advance(end)
         action = intent["action"]
-        risk_action = action not in {"cancel_all", "heartbeat"}
+        if action == "intraday_close":
+            _require(
+                sum(e["kind"] == "INTRADAY_CLOSE" for e in events) == 1,
+                "intraday close requires exactly one accounting observation",
+            )
+        if action == "intraday_cancel_entries":
+            _require(
+                now >= deadline(policy["intraday"], "entry_cutoff"), "entry cancellation too early"
+            )
+            entries = {
+                r["broker_order_id"]
+                for r in start_state["lifecycle"]["body"]["records"]
+                if r["request"]["side"] == "BUY"
+            }
+            for record in replay.broker["records"][
+                start["broker"].sequence : end["broker"].sequence : 2
+            ]:
+                operation = record["body"]["payload"]
+                _require(
+                    operation["operation"] == "CANCEL"
+                    and unpack_input(operation["input"])["broker_order_id"] in entries,
+                    "entry cancellation changed another broker operation",
+                )
+        risk_action = action not in safety_actions
         _require(not risk_action or physical is not None, "action lacks physical dispatch receipt")
+        if "intraday" in policy and risk_action:
+            _require(
+                physical[2] < deadline(policy["intraday"], "flat_by"),
+                "physical intraday session deadline expired",
+            )
+            placed = {
+                unpack_input(r["body"]["payload"]["input"])["request"].idempotency_key
+                for r in replay.broker["records"][
+                    start["broker"].sequence : end["broker"].sequence : 2
+                ]
+                if r["body"]["payload"]["operation"] == "PLACE"
+            }
+            filled_ids = {f.order_id for f in replay.paper.paper_fills[fill_start:]}
+            filled_keys = {
+                bo.request.idempotency_key
+                for bo in replay.paper._orders.values()
+                if bo.order.order_id in filled_ids
+            }
+            _require(placed | filled_keys <= order_checks, "intraday effect lacks order receipt")
         if action in {"decide", "decision_cycle"}:
             _require(universe_count == 1, "decision lacks final universe evidence")
             if trace is not None:
@@ -506,7 +597,7 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
                 exposed and replay.pipeline.quality.health(now)[0] is SessionHealth.OK
             )
             _require(valuation_count == expected_count, "capture valuation coverage differs")
-        if action in {"assess", "cancel_all", "heartbeat"}:
+        if action in {"assess", *safety_actions}:
             _require(valuation_count == 0, "unexpected risk valuation")
         feed_delta = end["feed"].sequence - start["feed"].sequence
         _require(
@@ -525,7 +616,7 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
         if r["body"]["payload"]["operation"] == "PLACE"
     }
     _require(placed == covered, "rate memory does not cover exact broker placements")
-    return memory, tuple(receipts), previous, tuple(traces)
+    return memory, tuple(receipts), previous, tuple(traces), intraday_outcome
 
 
 def inspect_risk_memory(
@@ -565,6 +656,7 @@ def inspect_risk_memory(
                 timedelta(microseconds=dispatch_policy["heartbeat_interval_us"]),
                 supervision_policy=dispatch_policy.get("supervision"),
                 operating_policy=dispatch_policy.get("operating"),
+                intraday_policy=dispatch_policy.get("intraday"),
             ),
             "dispatch timing/source policy differs",
         )
@@ -632,7 +724,11 @@ def inspect_risk_memory(
                     "settlement": _anchors(sdoc, "0" * 64),
                     "feed": _anchors(fdoc, digest(fdoc["header"])),
                 }
-                memory, receipts, heads, traces = _reduce(
+                if getattr(feature_policy, "execution", False):
+                    from simulation.paper_orb_execution import verify_execution_history
+
+                    verify_execution_history(feature_policy, config, model, bdoc, fdoc)
+                memory, receipts, heads, traces, intraday_outcome = _reduce(
                     document,
                     tables,
                     _Replay(
@@ -660,6 +756,15 @@ def inspect_risk_memory(
                     bind_paper_configuration(config, model, **components) == bound,
                     "configuration changed during risk inspection",
                 )
+                orb_execution = None
+                if getattr(feature_policy, "execution", False):
+                    from simulation.paper_orb_execution import execution_state
+
+                    orb_execution = canonical_bytes(
+                        execution_state(
+                            feature_policy, broker._paper, bdoc, fdoc, config_clock(document)
+                        )
+                    )
                 return RecoveredRiskMemory(
                     Decimal(memory["peak_equity"]),
                     memory["drawdown_halt_latched"],
@@ -680,6 +785,8 @@ def inspect_risk_memory(
                     ),
                     traces,
                     feature_policy is not None and bool(traces),
+                    intraday_outcome,
+                    orb_execution,
                 )
     except RiskMemoryError:
         raise

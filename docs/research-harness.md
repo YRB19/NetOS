@@ -1,5 +1,20 @@
 # Research harness (Slice 5)
 
+## Paired ORB-15 evaluation — 10 December 2026 (ADR-61)
+
+The dedicated [paired evaluation facility](orb15-evaluation.md) now runs ORB-15, cash and
+an explicit fixed-time entry baseline through both public harnesses. The existing strict
+general comparator remains unchanged. Structural checks grant no data qualification;
+actual history/book-time evidence is pending. The canonical-file CLI uses research accounting
+and existing artifact persistence only. No strategy promotion or paper activation.
+
+## ORB-15 research composition — 6 December 2026 (ADR-60)
+
+The explicit intraday path now accepts a pinned ORB-15 specification and research callable
+with frozen-prefix checks and actual-entry range-low geometry in both public harnesses.
+See [ORB-15 composition](orb15-composition.md). This does not activate a promoted strategy
+or actual paper operation. Delivery/default intraday behavior is preserved.
+
 ## Intraday extension — 6 December 2026 (ADR-59)
 
 The delivery contract below remains the default. A separately versioned, explicit opt-in

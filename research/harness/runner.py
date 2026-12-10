@@ -59,7 +59,7 @@ from research.harness.failures import (
     ResearchRunFailure,
     RunStatus,
 )
-from research.harness.intraday import IntradayReplay
+from research.harness.intraday import IntradayReplay, version_suffix
 from research.harness.jsonio import jsonable
 from research.harness.metrics import compute_metrics
 from research.harness.portfolio import ResearchPortfolio
@@ -170,7 +170,8 @@ class ResearchHarness:
             report["point_in_time"] = self._availability.report()
             if config is not None and config.trade_type is TradeType.INTRADAY:
                 return IntradayReplay(
-                    self._availability, self._execution_quotes, config.intraday, report
+                    self._availability, self._execution_quotes, config.intraday, report,
+                    self._cost_model,
                 )
             return PointInTimeReplay(self._availability)
         if config is not None and config.trade_type is TradeType.INTRADAY:
@@ -208,7 +209,7 @@ class ResearchHarness:
         )
         experiment_id = experiment_id_for(payload)
         version = HARNESS_VERSION + (
-            "-intraday-v1" if config.trade_type is TradeType.INTRADAY else ""
+            version_suffix(config.intraday) if config.trade_type is TradeType.INTRADAY else ""
         )
         run_id = run_id_for(experiment_id, version)
         created = created_at or utc_now()
@@ -340,8 +341,7 @@ class ResearchHarness:
                         replay.report["entry_cancellations"].append({
                             "at": t, "instrument": p.instrument_id,
                             "remaining": p.quantity, "order_id": p.order_id,
-                            "reason": "ENTRY_CUTOFF" if t >= config.intraday.entry_cutoff
-                                      else replay.exit_reason(p.instrument_id, portfolio, t)})
+                            "reason": replay.entry_cancel_reason(p.instrument_id, portfolio, t)})
                 self._settle_intraday(
                     pending, t, replay, portfolio, config, strategy_version_id, st
                 )
@@ -619,7 +619,9 @@ class ResearchHarness:
             price = replay.price(p.instrument_id, p.side, t)
             if price is None:
                 continue
-            quantity = min(p.quantity, replay.capacity(p.instrument_id, p.side, t))
+            if replay.capacity(p.instrument_id, p.side, t) <= 0:
+                continue
+            quantity = p.quantity
             if p.side is Action.BUY:
                 marks = self._marks(portfolio, replay, t, False, st)
                 target = (
@@ -630,8 +632,16 @@ class ResearchHarness:
                 quantity = min(
                     quantity, max(0, int(target / price) - portfolio.quantity(p.instrument_id))
                 )
+                held = portfolio.quantity(p.instrument_id)
+                position = next((x for x in portfolio.positions_snapshot()
+                                 if x["instrument_id"] == p.instrument_id), None)
+                held_turnover = Decimal(position["avg_cost"]) * held if position else Decimal(0)
+                quantity = replay.entry_quantity(
+                    p.instrument_id, t, quantity, held, held_turnover, portfolio.cash,
+                    getattr(p, "booked_cost", None))
             else:
                 quantity = min(quantity, portfolio.quantity(p.instrument_id))
+            quantity = min(quantity, replay.capacity(p.instrument_id, p.side, t))
             side = TransactionSide.BUY if p.side is Action.BUY else TransactionSide.SELL
             previous = getattr(p, "booked_cost", None)
             while quantity > 0:
@@ -851,7 +861,7 @@ class ResearchHarness:
             config=payload["config"],
             comparison_fingerprint=comparison_fingerprint(payload),
             harness_version=HARNESS_VERSION + (
-                "-intraday-v1" if config.trade_type is TradeType.INTRADAY else ""),
+                version_suffix(config.intraday) if config.trade_type is TradeType.INTRADAY else ""),
             window_start=w[0].isoformat() if w else None,
             window_end=w[1].isoformat() if w else None,
             initial_capital=cap,

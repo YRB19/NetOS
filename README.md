@@ -12,12 +12,23 @@ Development follows staged requirements, architecture, design and slice-by-slice
 
 ## Status
 
-The [audit remediation plan](docs/audit-reconciliation-and-plan.md#current-increment--6-december-2026)
+The [audit remediation plan](docs/audit-reconciliation-and-plan.md#current-governed-orb-15-execution-increment--11-december-2026)
 is **not complete**. Its current matrix tracks remaining operating, data, mechanical and
 economic gates. [Session-extension decoding](docs/upstox-session-extensions.md) improves
 actual-feed evidence while retaining deny-only admission. [Opt-in intraday execution](docs/intraday-execution.md)
 now works offline in both existing harnesses; actual-feed paper composition and AI/MCP
 remain open. No paper session has run.
+
+[Installed distribution](docs/distribution.md) now includes all application subpackages and
+the existing console assets, with isolated wheel-install regressions. Broader mechanical
+work remains open.
+
+[Governed intraday closeout](docs/governed-intraday-closeout.md) now adds signed entry
+cutoff, risk-checked liquidation and daily-flat observations to the internal-paper path.
+[Captured ORB-15 signal binding](docs/governed-orb15-signal.md) now uses explicit finalized
+minutes and frozen availability through that path. The explicit
+[governed execution mode](docs/governed-orb15-execution.md) adds actual-entry caps and ordered
+stop/target exits. Actual data/instrument/operator and operating qualification remain open.
 
 | Area | State |
 |---|---|
@@ -39,8 +50,13 @@ The owner has selected ₹10,000 virtual capital and intraday research for the f
 paper-session path. The [ORB-15 research proposal](docs/intraday-research-proposal.md)
 includes an offline signal/cost feasibility tool. It performs no backtest or execution;
 the existing harnesses now implement an explicit opt-in intraday book-execution model
-with partial fills and a daily flat deadline. ORB-15 strategy/stop composition, qualified
-actual data and the governed paper-session setup remain open.
+with partial fills and a daily flat deadline. [ORB-15 research composition](docs/orb15-composition.md)
+now adds frozen-prefix checks, actual-entry range-low brackets and scenario sizing.
+The [paired comparison facility](docs/orb15-evaluation.md) now evaluates ORB-15, cash and
+a fixed-time entry baseline through those same harnesses, with retained failures and a
+canonical-input CLI. The owner confirms on 10 December that permitted history and recorded
+quote/book-time evidence remain pending. Qualified actual-data results and the governed
+paper-session setup remain open.
 
 See **README-DEV.md**. Short version:
 

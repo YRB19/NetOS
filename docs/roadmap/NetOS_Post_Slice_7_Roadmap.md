@@ -1,5 +1,48 @@
 # NetOS Roadmap — Slice 7 Onward
 
+**Governed ORB-15 execution update, 11 December 2026 (ADR-65):** The explicit full policy
+now adds actual-entry fee-inclusive caps, a non-increasing share ceiling and captured
+stop/target triggers with risk/sizer-derived later-book exits. Fresh read-only inspection
+checks the original budget and trigger history. STOP, source/risk/operating vetoes and
+truthful nonflat closeout remain. Next: permitted actual data/instrument/session and
+approved operator inputs, then intended-host first-session rehearsal and retention.
+No actual paper activation or economic qualification. See `docs/governed-orb15-execution.md`.
+
+**Captured ORB-15 signal update, 10 December 2026 (ADR-64):** Typed finalized minutes now
+bind frozen ORB-15 features/candidates to the governed session, retaining risk/sizing,
+STOP, one-entry suppression and fresh-process reconstruction. Next local experiment:
+actual-entry scenario caps and range-low stop/target execution through that broker. Actual
+source/book/operator and operating qualification remain open. This signal-only contract
+neither inherits offline brackets nor activates a paper session. See `docs/governed-orb15-signal.md`.
+
+**Governed intraday update, 10 December 2026 (ADR-63):** The existing internal-paper
+path now supports signed entry cutoff, pending-entry cancellation, risk/sizing-derived
+liquidation and independent flat-deadline observation. Actual partial/missing exits remain
+nonflat; STOP and risk vetoes stay authoritative. Next local step is governed ORB-15
+captured-feature/candidate composition; actual source/book/operator and operating gates
+remain open. See `docs/governed-intraday-closeout.md`.
+
+**Distribution update, 10 December 2026 (ADR-62):** F11 package/asset omissions are fixed
+with bounded discovery, sdist-to-wheel clean installation and isolated console/import
+regressions. A separate 3.12/3.14 distribution CI lane is added; hosted execution is not
+claimed. Other mechanical, actual-data, operating, economic and paid-service gates remain
+open. See `docs/distribution.md`; previous dated entries are retained as history.
+
+**Paired-research update, 10 December 2026 (ADR-61):** ORB-15/cash/fixed-time entry
+comparison tooling now runs through both public offline harnesses, with structural checks,
+retained failures, net flat-session accounting and an explicit canonical-file CLI. Permitted
+history and recorded quote/book-time evidence are still pending per the owner. Next obtain
+and qualify those inputs, then run the exploratory comparison. No actual economic evidence,
+paper activation or AI/MCP qualification. See `docs/orb15-evaluation.md`.
+
+**ORB-15 composition update, 6 December 2026 (ADR-60):** The existing screen now emits
+research candidates into both public offline harnesses. Replay independently binds the
+frozen prefix, uses actual-entry range-low geometry and applies fee-inclusive scenario,
+reserve and exposure caps with a non-increasing entry share ceiling. Next: qualified
+permitted data and declared baseline evaluation, then governed actual-feed composition.
+Original UI and default policy remain. No economic, paper-operating or AI/MCP qualification.
+See `docs/orb15-composition.md`.
+
 **Intraday execution update, 6 December 2026 (ADR-59):** Opt-in offline execution and
 flat-deadline enforcement are implemented through both existing harnesses, with explicit
 input contracts, subsequent book fills, fresh pipeline risk/sizing and partial-order fees.

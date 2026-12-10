@@ -29,6 +29,11 @@ critical commercial path established by the owner's answer.
 
 ## First private paper-session direction — 4 December 2026
 
+**Implementation update, 10 December 2026:** Offline ORB-15 composition and three-arm
+comparison tooling now exist in the original harnesses; see [paired evaluation](orb15-evaluation.md).
+The owner reconfirms permitted history and recorded quote/book-time evidence are pending.
+The dated original direction below is retained; no actual paper or AI/MCP session is gained.
+
 The owner further clarifies NetOS as an AI-accessible research harness: expose the existing
 market/research tools through an MCP or equivalent interface so AI can investigate and
 propose strategies, while preserving deterministic risk/execution boundaries. Use the
@@ -66,3 +71,11 @@ model with daily flat-deadline enforcement. This advances the selected research 
 it does not connect AI/MCP, implement the ORB-15 strategy/stop adapter, qualify actual source
 inputs or start a governed paper session. See `intraday-execution.md`. Financial values in
 engineering fixtures approve no actual session policy. Product scope remains unchanged.
+
+## ORB-15 research composition — 6 December 2026
+
+The existing signal screen now connects to both offline public harnesses with prefix
+verification, actual-entry range-low geometry and explicit scenario budgets. This advances
+research implementation only. It does not promote a strategy, establish profitable results,
+connect AI/MCP or start actual paper operation. Qualified source inputs, comparative evidence
+and governed operator composition remain required. See `orb15-composition.md`.

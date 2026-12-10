@@ -1,5 +1,81 @@
 # NetOS — Audit reconciliation and remediation plan
 
+## Current governed ORB-15 execution increment — 11 December 2026
+
+**Still NOT COMPLETE.** ADR-65 closes the next bounded engineering component: opt-in
+actual-entry fee-inclusive scenario/exposure/reserve ceilings and range-low stop/weighted-
+entry target execution through the governed broker. Caps cannot grow after earlier books;
+triggers latch, cancel entry remainders and emit ordinary risk/sizer-derived exits which can
+fill only on later eligible books. STOP, operating bounds and truthful nonflat closeout
+remain binding. Read-only reconstruction checks the original pre-fill budgets and captured
+trigger history. This supersedes the execution omission below only for the explicit new
+contract; signal-only mode remains available. Actual permitted bars/books/session clocks,
+approved inputs and operator provisioning/retention/intended-host rehearsal remain the next
+paper gates. No actual session, economic evidence or promotion follows. See
+[execution contract](governed-orb15-execution.md).
+
+## Current captured ORB-15 signal increment — 10 December 2026
+
+**Still NOT COMPLETE.** ADR-64 binds typed finalized one-minute bars from the governed feed
+journal to frozen ORB-15 features and deterministic candidates, ordinary risk/sizing,
+one-entry suppression and fresh read-only reconstruction. Ordinary observations/quotes
+cannot become bars; local processing times prevent retrospective availability. Explicit
+signal expiry and actual fee-content binding are enforced. This closes the signal binding
+component, not the offline contract's actual-entry scenario caps or range-low stop/target
+execution in the governed broker. That is the next local engineering experiment. Actual
+bar/book/session qualification, approved inputs and operator/operating/economic gates remain
+open; no actual paper activation. See [signal contract](governed-orb15-signal.md).
+
+## Current governed intraday increment — 10 December 2026
+
+**Still NOT COMPLETE.** ADR-63 implements signed entry cutoff, pending-entry cancellation,
+risk/sizer-derived daily liquidation and independent flat-deadline observations in the
+existing governed internal-paper path. Missing books/partial exits retain actual holdings;
+STOP, risk vetoes and operating bounds remain binding. Fresh read-only reconstruction
+verifies policy decisions, order-time receipts and truthful flatness. This closes that
+bounded closeout component, not full actual-feed/ORB strategy composition or operator
+qualification. The next local step is the governed ORB-15 captured-feature/candidate binding;
+permitted source/book evidence, approved instrument/risk/fee inputs and operator provisioning
+remain required before actual paper activation. Mechanical/economic/paid-service gates stay
+open. See [contract](governed-intraday-closeout.md) and
+[verification](qualification/2026-12-10-governed-intraday/README.md).
+
+## Current distribution increment — 10 December 2026
+
+**Still NOT COMPLETE.** ADR-62 fixes F11's omitted application packages and console assets,
+with sdist-to-wheel installation, isolated module/entry-point/HTTP regressions and a separate
+3.12/3.14 distribution CI lane. This closes that bounded packaging item. Python support and
+dependency locking, global lint/format, wider typing, checker consolidation and secret scanning
+remain open. The latest research entry still awaits permitted history and executable-book
+evidence. Phase 3, operating qualification, economic evidence and paid-service gates remain
+open. Earlier dated findings/matrices are historical; see [distribution](distribution.md)
+and [verification](qualification/2026-12-10-distribution/README.md).
+
+## Current paired-evaluation increment — 10 December 2026
+
+**Still NOT COMPLETE.** ADR-61 implements the offline comparison facility for ORB-15 versus
+cash and a declared first-post-range-close baseline through both existing harnesses. It
+retains failed arms, reports completed flat sessions net of booked fees, checks structural
+inputs and provides a canonical-file research CLI. This closes comparison tooling, not
+Phase 4 data qualification or Phase 5 economic evidence. The owner confirms permitted
+history and recorded quote/book-time evidence are still pending. No actual paper session,
+promoted strategy, profitability claim or AI/MCP connection. Phase 3 remains partially
+complete; operational, mechanical and paid-service gates remain open. Earlier matrices and
+findings below are dated history. See [paired evaluation](orb15-evaluation.md) and
+[verification](qualification/2026-12-10-orb15-evaluation/README.md).
+
+## Current ORB-15 increment — 6 December 2026
+
+**Still NOT COMPLETE.** ADR-60 composes the existing ORB-15 screen with both offline
+execution paths, frozen-prefix checks, range-low actual-entry brackets and explicit scenario
+budgets. This closes the bounded research-adapter item listed in the preceding increment;
+it does not qualify actual data, baseline/holdout results, a promoted strategy, governed
+paper operations or economic skill. The dated earlier matrix and original November plan
+remain historical. Phase 3 stays partially complete; Phase 5 now has an executable offline
+research candidate but still lacks qualified comparative evidence. AI/MCP, provider/rights,
+operator/operating, mechanical and paid-service gates remain open.
+See [ORB-15 composition](orb15-composition.md) and its dated verification record.
+
 ## Current increment — 6 December 2026
 
 **Still NOT COMPLETE.** ADR-59 implements the bounded **offline** intraday execution and

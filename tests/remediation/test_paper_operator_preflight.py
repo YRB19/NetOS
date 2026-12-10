@@ -41,6 +41,11 @@ def setup(tmp_path, operator_key):
     def build(**overrides):
         root = tmp_path / str(next(ids))
         rig = JournalRig(root / "controls", operator_key)
+        intraday = overrides.pop("intraday_policy", None)
+        if intraday is not None:
+            from shared.costs import TradeType
+
+            rig.config = replace(rig.config, trade_type=TradeType.INTRADAY)
         rig.ledger.mkdir(mode=0o700)
         registry, monitor = root / "accounts", root / "monitor"
         registry.mkdir(mode=0o700)
@@ -86,6 +91,7 @@ def setup(tmp_path, operator_key):
                 timedelta(seconds=0.05),
                 supervision_policy=supervised,
                 operating_policy=limits,
+                intraday_policy=intraday,
             ),
         )
         bound = bind_paper_configuration(rig.config, rig.model(), **components)
@@ -148,6 +154,7 @@ def start(value, **changes):
         heartbeat_interval=timedelta(seconds=0.05),
         supervision=monitor.channel,
         operating_policy=value.limits,
+        intraday_policy=value.components["dispatch_policy"].get("intraday"),
         account_minimum_head=value.minimum,
         **value.components,
     )

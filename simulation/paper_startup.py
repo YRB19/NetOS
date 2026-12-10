@@ -88,6 +88,13 @@ def bind_paper_configuration(
         raise ArtifactError("concrete risk/sizing configurations are required")
     if risk_config.validate() or sizing_config.validate() or config.validate():
         raise ArtifactError("invalid paper risk/sizing/broker configuration")
+    if dispatch_policy is not None and "intraday" in dispatch_policy:
+        from shared.costs import TradeType
+        from simulation.paper_intraday import validate_intraday_policy
+
+        validate_intraday_policy(dispatch_policy["intraday"])
+        if config.trade_type is not TradeType.INTRADAY or feature_policy is None:
+            raise ValueError("intraday schedule requires INTRADAY costs and captured features")
     strategy_artifact = _described(strategy)
     mapper_artifact = _described(mapper)
     fingerprint = hash_bytes(canonical(mapper_artifact))
@@ -122,9 +129,12 @@ def bind_paper_configuration(
     if feature_policy is not None:
         from simulation.paper_decision_trace import cap_approval
         from simulation.paper_features import CapturedFeaturePolicy
+        from simulation.paper_orb15 import CapturedOrb15Policy
 
-        if type(feature_policy) is not CapturedFeaturePolicy:
+        if type(feature_policy) not in {CapturedFeaturePolicy, CapturedOrb15Policy}:
             raise ArtifactError("concrete captured-feature policy is required")
+        if type(feature_policy) is CapturedOrb15Policy:
+            feature_policy.validate_binding(config, model, dispatch_policy, strategy)
         values["data"]["features"] = _described(feature_policy)
         values["data"]["decision_implementation"] = source_fingerprint(cap_approval)
     return BoundPaperConfiguration(

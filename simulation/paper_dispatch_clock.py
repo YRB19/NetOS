@@ -27,6 +27,8 @@ class _SampledClock:
         self.receipt_sink = None
         self.supervision_receipt = None
         self.operating_budget = None
+        self.order_check = None
+        self.fill_limits_required = False
 
     def read(self):
         with self.lock:
@@ -81,7 +83,7 @@ class _SampledClock:
             raise DispatchBlocked("NO_ACTIVE_DISPATCH_SAMPLE")
         return sample[0]
 
-    def check_dispatch(self, *, instrument_id=None, record_receipt=True):
+    def check_dispatch(self, *, instrument_id=None, record_receipt=True, request=None):
         sample = getattr(self.local, "sample", None)
         if sample is None or sample[2]:
             raise DispatchBlocked("NO_RISK_DISPATCH_SAMPLE")
@@ -103,6 +105,8 @@ class _SampledClock:
                 self.market_check(fresh, instrument_id)
                 fresh, current_mono = self.read()
             completed_system = system_monotonic()
+            if request is not None and self.order_check is not None:
+                self.order_check(fresh, request)
             self._require_budget(sample, fresh, current_mono, completed_system)
             if not window.valid_from <= fresh < window.expires_at:
                 raise DispatchBlocked("AUTHORITY_DENIED")
@@ -128,6 +132,17 @@ class _SampledClock:
                         "instrument_id": instrument_id,
                         "window": window_payload,
                         **(
+                            {
+                                "intraday_order": {
+                                    "key": request.idempotency_key,
+                                    "instrument_id": request.instrument_id,
+                                    "side": request.side.value,
+                                }
+                            }
+                            if request is not None and self.order_check is not None
+                            else {}
+                        ),
+                        **(
                             {"operating": self.operating_budget.receipt()}
                             if self.operating_budget is not None
                             else {}
@@ -147,6 +162,8 @@ class _SampledClock:
                 raise DispatchBlocked("DISPATCHER_FENCED", outcome_may_exist=True)
             if not window.valid_from <= final < window.expires_at:
                 raise DispatchBlocked("AUTHORITY_DENIED")
+            if request is not None and self.order_check is not None:
+                self.order_check(final, request)
         except BaseException as exc:
             self.fence(getattr(exc, "code", "DISPATCH_CHECK_FAILED"))
             raise

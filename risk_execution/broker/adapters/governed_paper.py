@@ -229,7 +229,9 @@ class GovernedPaperBroker(InternalPaperBroker):
             except AuthorityError as ownership:
                 raise AuthorizationDenied(str(ownership)) from ownership
 
-    def on_tick(self, tick, *, now=None):
+    def on_tick(self, tick, *, now=None, fill_limits=None):
+        if getattr(self._processing_clock, "fill_limits_required", False) and fill_limits is None:
+            raise ValueError("bound execution fill limits required")
         trusted = None
         try:
             trusted = self._processing_time(now)
@@ -238,14 +240,19 @@ class GovernedPaperBroker(InternalPaperBroker):
                 self._require_owner(mutate=True)
 
                 def consume():
-                    reports = InternalPaperBroker.on_tick(self, tick, now=trusted)
+                    reports = InternalPaperBroker.on_tick(
+                        self, tick, now=trusted, fill_limits=fill_limits
+                    )
                     for report in reports:
                         self._record_authorized_effect(
                             "FILL", report.fill.fill_id, permit, trusted, broker_hash
                         )
                     return reports
 
-                return self._execution_step("TICK", {"now": trusted, "tick": tick}, consume, permit)
+                payload = {"now": trusted, "tick": tick}
+                if fill_limits is not None:
+                    payload["fill_limits"] = fill_limits
+                return self._execution_step("TICK", payload, consume, permit)
         except AuthorityError as exc:
             if trusted is not None and (self._now is None or trusted >= self._now):
                 try:

@@ -1,5 +1,107 @@
 # Implementation log
 
+## 11 December 2026 — Governed ORB-15 caps and stop/target execution (ADR-65)
+
+Compose explicit actual-entry ceilings and captured-book bracket exits with the existing
+governed path. Keep the feature/candidate adapter stateless; generic per-book terms can
+only reduce an accepted entry. Check cumulative fees, adverse tick rounding, reserve,
+exposure and stressed-stop feasibility before booking. Derive brackets from actual weighted
+entries and freeze the first ordered stop/target trigger. Cancel BUY remainders, run exits
+through existing risk/sizing and permit fills only on later eligible books.
+
+Fresh-process regressions expose a new Decimal serialization omission in the cap verifier;
+compare canonical journal encodings before hashing. A final negative source/venue regression
+then fails twice; enforce the plan identity for entry books and ignore foreign triggers, and
+repeat the passing pre-fix full suite after the change. Other initial failures are fixture
+cost-field/thread-access corrections. Tests retain STOP, duplicate/regressing-book refusal,
+partial/missing exits, gap losses, time/data gates and immutable read-only recovery. Final
+commands, counts and preservation are in the dated qualification record. No actual paper
+session, approved-settings substitution or historical artifact rewrite occurs.
+
+## 10 December 2026 — Captured ORB-15 signal binding (ADR-64)
+
+Add a typed finalized as-traded minute and allowlisted feed-journal reconstruction. The
+new captured policy uses the existing screen with frozen per-minute availability, including
+local processing deadlines. Ordinary quote OHLC fields are ineligible. Bind explicit source,
+venue, signal age, capital and actual schedule contents to the signed intraday path and
+concrete stateless candidate adapter. Retain ordinary risk/sizing/STOP, suppress repeated
+entry, and replay features/candidates from the captured prefix in a fresh process.
+
+Thirty-seven synthetic cases cover source semantics, revisions and deadline poisoning,
+expired/no signals, fee-content substitution, candidate substitution, risk veto/STOP, partial
+fills, daily flatness and read-only semantic recovery. Full commands/results and preservation
+are in the dated qualification record. This closes only signal binding: governed actual-
+entry scenario sizing/brackets, actual source/operator/operating and economic evidence
+remain open. No activation, financial defaults, UI or historical report changes.
+
+## 10 December 2026 — Governed intraday closeout (ADR-63)
+
+Prioritize the paper path over further mechanical work. Initial regression collection fails
+because the schedule module is absent. Implement an explicit signed intraday session schedule
+through existing governed composition, risk/sizing, durable execution and settlement. Add
+cutoff cancellation, physical per-order admission/fill checks, automatic liquidation
+candidates and independent daily flat observation. Preserve STOP, risk/rate vetoes and
+remaining positions. No invented exit, changed financial default or source-time promotion.
+
+Boundary tests reproduce direct fresh-session adoption with an unprotected logical clock;
+require the concrete dispatcher capability. Strict supervised integration reproduces the
+account receipt vocabulary gap; add only the two policy-verified safety actions. Separate
+fixture corrections handle synthetic heartbeat jumps, pytest fixture aliasing and retained
+minimum selection for rechained semantic tests. New module: 27 cases, including actual
+supervised operating limits, account inspection and separate-process read-only recovery.
+Exact final suite, preservation and packaging evidence is in the dated qualification record.
+
+## 10 December 2026 — Installed application distribution (ADR-62 / F11)
+
+Resume from ADR-61 with permitted history/book-time evidence still pending. Preserve the
+dirty composition/evaluation work and local artifacts. Reproduce the mechanical packaging
+defect before changing configuration: all five installed-artifact tests fail. The old wheel
+omits 80 existing application Python files and all eight frontend assets.
+
+Discover application subpackages within explicit allowed families, add a frontend package
+marker and public-asset package data, and bound source-distribution contents. Build a wheel
+from the sdist and install into separate temporary environments. Verify module origins,
+console entry point and real loopback/read-only HTTP responses outside the checkout with
+isolated Python. Add a dedicated distribution CI lane on 3.12/3.14; hosted execution remains
+unobserved. Preserve original frontend source bytes, fees/authority and runtime declarations.
+See [distribution](distribution.md) and its dated qualification record for exact checks.
+
+## 10 December 2026 — Paired ORB-15 comparison facility (ADR-61)
+
+Resume the existing dirty checkout and preserve the preceding uncommitted composition work.
+Add cash and first-post-range-close baselines, a deterministic paired report and structural
+input checks through the existing replay validators. Both public paths retain net fees,
+risk vetoes, failed exits and missing-journal refusal. No strict-comparator exception or
+synthetic-default session setup. Index quote arrivals to avoid repeated full scans.
+
+Initial 14 contract cases fail because the comparison module is absent. File-entry tests
+then expose three implementation defects: an empty ledger escapes failure reporting and
+boolean bar/depth prices are silently converted to numbers. Fix these; separately correct
+a test's nonexistent artifact-reader import. Later-signal coverage and changed-input guards
+prevent misleading paired scores. Final new module: 29 cases. Full verification and exact
+counts are in the dated qualification record. The owner reconfirms actual history/book-time
+evidence is pending. No provider/account API, credentials, original UI/artifact regeneration,
+actual economic result, paper session, AI/MCP connection or agent git commit/push.
+
+## 6 December 2026 — ORB-15 offline research composition (ADR-60)
+
+Continue from externally committed clean HEAD `1b00b9c`; no agent commit/push. Eighteen
+initial contract tests fail because the composition module is absent. Add explicit ORB
+specification and a candidate-only research callable that reuses the existing screen.
+Extend the existing replay with source decision clocks, independent prefix validation,
+actual-entry range-low geometry and cumulative fee-inclusive scenario/cash/exposure caps.
+A regression exposes unused entry quantities adding shares at a cheaper later price;
+retain a total share ceiling that can only shrink. Keep risk-policy rejection rather than
+change real policy; the happy fixture explicitly supplies a compatible synthetic policy.
+Correct an UNKNOWN-availability fixture to have no asserted availability, preserving the
+canonical constructor's refusal. Record gap losses truthfully beyond the modelled budget.
+
+Earlier intraday run/config payloads and pipeline configuration identity are verified
+against their old form, including the dataclass type marker. Actual-feed denial, original
+frontend/artifacts, earlier reports, risk defaults and fee schedules remain unchanged.
+No provider/account API, credentials, actual session activation or AI/MCP connection.
+Exact checks and source hashes: dated qualification report and remediation progress.
+
 ## 6 December 2026 — Offline intraday execution in existing harnesses (ADR-59)
 
 Resume the recorded next step without replacing the frontend. Add explicit intraday policy

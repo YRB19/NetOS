@@ -119,6 +119,7 @@ def screen_session(
     as_of: datetime,
     plan: ScreenPlan,
     costs: CostModel,
+    entry_rule: str = "BREAKOUT",
 ) -> dict:
     """Inspect the first close above a fixed 15-minute range on an explicit session.
 
@@ -127,6 +128,8 @@ def screen_session(
     late, adjusted, off-tick or zero-volume required minute blocks the day. Never
     retrospectively fill a gap with a later revision or assume a past-open fill.
     """
+    if entry_rule not in {"BREAKOUT", "FIRST_POST_RANGE_CLOSE"}:
+        raise ValueError("unsupported explicit entry rule")
     for value in (session_open, last_signal_close, as_of):
         _utc(value)
     if not instrument_id or not source:
@@ -157,6 +160,9 @@ def screen_session(
         "plan": asdict(plan),
         "signal": None,
     }
+
+    if entry_rule != "BREAKOUT":
+        report.update(schema="first-post-range-close-feasibility-v1", entry_rule=entry_rule)
 
     def finish(status: str, reason: str) -> dict:
         return {
@@ -212,7 +218,7 @@ def screen_session(
         if start < session_open + 15 * MINUTE:
             highs.append(prices[1])
             lows.append(prices[2])
-        elif prices[3] > max(highs):
+        elif prices[3] > max(highs) or entry_rule == "FIRST_POST_RANGE_CLOSE":
             reference, stop = prices[3], min(lows)
             if stop >= reference or max(highs) == min(lows):
                 return finish("BLOCKED", "degenerate opening range")
@@ -259,7 +265,11 @@ def screen_session(
             }
             return finish(
                 "CANDIDATE" if low else "UNAFFORDABLE",
-                "first breakout; reference-price feasibility only; next-price sizing required",
+                (
+                    "first breakout; reference-price feasibility only; next-price sizing required"
+                    if entry_rule == "BREAKOUT"
+                    else "fixed first post-range close; next-price sizing required"
+                ),
             )
         start += MINUTE
     return finish("NO_SIGNAL", "no strict close above the first fifteen-minute high")

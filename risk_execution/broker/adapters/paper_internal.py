@@ -33,8 +33,13 @@ from typing import Literal
 from domain.models.enums import Action, FillType, OrderState
 from risk_execution.broker.adapters.simulated import (
     ADAPTER_VERSION as _PARENT_VERSION,  # noqa: F401
-    SimulatedBrokerAdapter, SimulatedBrokerConfig, _BrokerOrder,
 )  # fmt: skip
+from risk_execution.broker.adapters.simulated import (
+    SimulatedBrokerAdapter,
+    SimulatedBrokerConfig,
+    _BrokerOrder,
+)
+from risk_execution.broker.fill_limits import fits_entry, validate_limits
 from risk_execution.broker.interface import (
     BrokerFillReport,
     BrokerOperationNotSupported,
@@ -101,8 +106,12 @@ class MarketTick:
         time remains distinct. Decimal equality avoids scale-dependent identities.
         """
         return (
-            self.instrument_id, self.currency, self.venue,
-            self.event_time.astimezone(UTC), self.ltp, self.levels,
+            self.instrument_id,
+            self.currency,
+            self.venue,
+            self.event_time.astimezone(UTC),
+            self.ltp,
+            self.levels,
         )
 
 
@@ -128,9 +137,7 @@ class PaperAssumptions:
         if not (Decimal(0) < self.max_participation <= Decimal(1)):
             e.append("max_participation must be in (0, 1]")
         ttl = self.order_ttl_seconds
-        if ttl is not None and (
-            not isinstance(ttl, Decimal) or not ttl.is_finite() or ttl <= 0
-        ):
+        if ttl is not None and (not isinstance(ttl, Decimal) or not ttl.is_finite() or ttl <= 0):
             e.append("order_ttl_seconds must be a finite positive Decimal when set")
         return e
 
@@ -154,7 +161,9 @@ class InternalPaperConfig:
     label: str
     initial_cash_inr: Decimal
     assumptions: PaperAssumptions  # REQUIRED: no hidden default
-    trade_type: TradeType = TradeType.DELIVERY  # TR-5 (intraday vs delivery) is still an open operator decision
+    trade_type: TradeType = (
+        TradeType.DELIVERY
+    )  # TR-5 (intraday vs delivery) is still an open operator decision
     quote_policy: ExecutionQuotePolicy | None = None  # no policy means no executable ticks
 
     def validate(self) -> list[str]:
@@ -209,8 +218,14 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
         if errs:
             raise ValueError("invalid InternalPaperConfig: " + "; ".join(errs))
         if cost_model.jurisdiction != "IN" or cost_model.currency != "INR":
-            raise ValueError("InternalPaperBroker is the INDIAN lane broker: INR / IN cost model required")
-        super().__init__(SimulatedBrokerConfig(config.label, Decimal(config.initial_cash_inr), cost_model.schedule_version))
+            raise ValueError(
+                "InternalPaperBroker is the INDIAN lane broker: INR / IN cost model required"
+            )
+        super().__init__(
+            SimulatedBrokerConfig(
+                config.label, Decimal(config.initial_cash_inr), cost_model.schedule_version
+            )
+        )
         self.paper_config, self._neutral = config, cost_model
         self.paper_fills: list[PaperFillRecord] = []
         self.rejected_ticks: list[tuple[str, str]] = []
@@ -223,7 +238,9 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
 
     # the bar-open engine must not be reachable on this broker
     def advance(self, *a, **k):  # type: ignore[override]
-        raise BrokerOperationNotSupported("InternalPaperBroker fills from quote ticks; use on_tick()")
+        raise BrokerOperationNotSupported(
+            "InternalPaperBroker fills from quote ticks; use on_tick()"
+        )
 
     def heartbeat(self, now: datetime) -> tuple[OrderStatus, ...]:
         """Advance trusted time and report newly expired orders, without needing a quote.
@@ -292,10 +309,19 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
         return "DUPLICATE" if duplicate else "NEW"
 
     def on_tick(
-        self, tick: MarketTick, *, now: datetime | None = None
+        self, tick: MarketTick, *, now: datetime | None = None, fill_limits=None
     ) -> tuple[BrokerFillReport, ...]:
+        self._active_fill_limits = None if fill_limits is None else validate_limits(fill_limits)
+        try:
+            return self._consume_tick(tick, now=now)
+        finally:
+            self._active_fill_limits = None
+
+    def _consume_tick(self, tick, *, now):
         if (
-            isinstance(now, datetime) and now.tzinfo is not None and now.utcoffset() is not None
+            isinstance(now, datetime)
+            and now.tzinfo is not None
+            and now.utcoffset() is not None
             and (self._now is None or now >= self._now)
         ):
             self.heartbeat(now)  # trusted processing time, before currency/quality/identity checks
@@ -320,18 +346,33 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
         a = self.paper_config.assumptions
         latency = timedelta(seconds=float(a.latency_seconds))
         liq = _TickLiquidity(
-            ask=[int(Decimal(lv.ask_qty) * a.max_participation) if lv.ask_qty > 0 and lv.ask_price > 0 else 0 for lv in tick.levels],
-            bid=[int(Decimal(lv.bid_qty) * a.max_participation) if lv.bid_qty > 0 and lv.bid_price > 0 else 0 for lv in tick.levels],
+            ask=[
+                int(Decimal(lv.ask_qty) * a.max_participation)
+                if lv.ask_qty > 0 and lv.ask_price > 0
+                else 0
+                for lv in tick.levels
+            ],
+            bid=[
+                int(Decimal(lv.bid_qty) * a.max_participation)
+                if lv.bid_qty > 0 and lv.bid_price > 0
+                else 0
+                for lv in tick.levels
+            ],
         )
         live = [bo for bo in self._orders.values()
                 if bo.order.state in (OrderState.ACKNOWLEDGED, OrderState.PARTIALLY_FILLED)
                 and bo.request.instrument_id == tick.instrument_id]  # fmt: skip
-        live.sort(key=lambda b: (b.request.side is not Action.SELL, b.seq))  # sells first: frees cash, as the parent does
+        live.sort(
+            key=lambda b: (b.request.side is not Action.SELL, b.seq)
+        )  # sells first: frees cash, as the parent does
         out: list[BrokerFillReport] = []
         for bo in live:
             if delivery == "DUPLICATE":
                 continue  # time advancement already swept all orders; never reuse the quote
-            if tick.available_time <= bo.accepted_at or tick.available_time < bo.accepted_at + latency:
+            if (
+                tick.available_time <= bo.accepted_at
+                or tick.available_time < bo.accepted_at + latency
+            ):
                 continue  # NetOS could not have acted on this tick yet
             rep = self._fill_against(bo, tick, liq, now)
             if rep:
@@ -344,6 +385,15 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
         a, r = self.paper_config.assumptions, bo.request
         buy = r.side is Action.BUY
         remaining = bo.quantity - bo.filled
+        limits = self._active_fill_limits
+        terms = None if limits is None else limits["buy"].get(r.idempotency_key)
+        if limits is not None and buy:
+            if terms is None or terms["max_total_quantity"] > bo.quantity:
+                raise ValueError("pending buy lacks reduce-only fill terms")
+            remaining = min(remaining, terms["max_total_quantity"] - bo.filled)
+            if remaining <= 0:
+                self._stop(bo, now, "ENTRY_LIMIT_REACHED")
+                return None
         caps = liq.ask if buy else liq.bid
         taken: list[tuple[Decimal, int, int]] = []  # (price, qty, level_index)
         need = remaining
@@ -367,6 +417,15 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
         slip = a.extra_slippage_bps / Decimal(10000)
         px = vwap * (Decimal(1) + slip) if buy else vwap * (Decimal(1) - slip)
         price = px.quantize(_PAISA, rounding=ROUND_CEILING if buy else ROUND_FLOOR)
+        if limits is not None:
+            rounding = ROUND_CEILING if buy else ROUND_FLOOR
+            price = (price / limits["tick_size"]).to_integral_value(rounding=rounding) * limits[
+                "tick_size"
+            ]
+            if buy and not fits_entry(
+                terms, limits["tick_size"], bo, self._cash, qty, price, self._neutral
+            ):
+                raise ValueError("actual entry fill violates recorded budget or geometry")
         side = TransactionSide.BUY if buy else TransactionSide.SELL
         tt = self.paper_config.trade_type
         legacy, cumulative = order_cost_accrual(
@@ -381,7 +440,9 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
             cumulative, 1, cumulative.gross_turnover, self._neutral.schedule_verified
         )
         if neutral_cumulative != expected:
-            raise AssertionError("neutral/legacy cost mismatch: refusing to book")  # cannot happen unless code is broken
+            raise AssertionError(
+                "neutral/legacy cost mismatch: refusing to book"
+            )  # cannot happen unless code is broken
         neutral = india_breakdown_from_estimate(legacy, qty, price, self._neutral.schedule_verified)
         turnover = Decimal(qty) * price
         if buy and turnover + neutral.total_cost > self._cash:
@@ -398,8 +459,14 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
         bo.filled += qty
         done = bo.filled >= bo.quantity
         fid = "fill_" + hash_json_stable([bo.order.order_id, now.isoformat(), bo.filled])[:24]
-        fill = self._make_fill(bo.order.order_id, float(qty), float(price), now,
-                               FillType.FULL if done else FillType.PARTIAL, fid)
+        fill = self._make_fill(
+            bo.order.order_id,
+            float(qty),
+            float(price),
+            now,
+            FillType.FULL if done else FillType.PARTIAL,
+            fid,
+        )
         new_state = OrderState.FILLED if done else OrderState.PARTIALLY_FILLED
         if bo.order.state is not new_state:
             bo.order.transition_to(new_state, at=now, detail=f"filled {bo.filled}/{bo.quantity}")
@@ -414,15 +481,21 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
             book_time=tick.book_time, book_time_basis=tick.book_time_basis,
             quote_policy_hash=self.paper_config.quote_policy.content_hash(),
             order_cost_booking_policy=ORDER_COST_BOOKING_POLICY))  # fmt: skip
+        if terms is not None and bo.filled >= terms["max_total_quantity"] and not done:
+            self._stop(bo, now, "ENTRY_LIMIT_REACHED")
         return rep
 
     # --------------------------------------------------------- independent audit
     def verify_ledger(self) -> list[str]:
         """Recompute cash/positions/average cost ONLY from the fill records and compare with the live ledger."""
-        return verify_ledger_from_fills(Decimal(self.paper_config.initial_cash_inr), self.paper_fills, self.ledger_snapshot())
+        return verify_ledger_from_fills(
+            Decimal(self.paper_config.initial_cash_inr), self.paper_fills, self.ledger_snapshot()
+        )
 
 
-def verify_ledger_from_fills(initial_cash: Decimal, fills: Sequence[PaperFillRecord], ledger: dict) -> list[str]:
+def verify_ledger_from_fills(
+    initial_cash: Decimal, fills: Sequence[PaperFillRecord], ledger: dict
+) -> list[str]:
     cash, qty, basis = initial_cash, {}, {}
     for f in fills:
         turnover = Decimal(f.quantity) * f.fill_price
@@ -433,7 +506,9 @@ def verify_ledger_from_fills(initial_cash: Decimal, fills: Sequence[PaperFillRec
         else:
             cash += turnover - f.cost.total_cost
             old = qty[f.instrument_id]
-            basis[f.instrument_id] = basis[f.instrument_id] * Decimal(old - f.quantity) / Decimal(old)
+            basis[f.instrument_id] = (
+                basis[f.instrument_id] * Decimal(old - f.quantity) / Decimal(old)
+            )
             qty[f.instrument_id] = old - f.quantity
             if qty[f.instrument_id] == 0:
                 del qty[f.instrument_id]
@@ -442,10 +517,14 @@ def verify_ledger_from_fills(initial_cash: Decimal, fills: Sequence[PaperFillRec
     if cash != ledger["cash"]:
         errs.append(f"cash: fills imply {cash}, ledger {ledger['cash']}")
     if dict(sorted(qty.items())) != ledger["positions"]:
-        errs.append(f"positions: fills imply {dict(sorted(qty.items()))}, ledger {ledger['positions']}")
+        errs.append(
+            f"positions: fills imply {dict(sorted(qty.items()))}, ledger {ledger['positions']}"
+        )
     for i, q in qty.items():
         if basis[i] / Decimal(q) != ledger["avg_costs"].get(i):
-            errs.append(f"avg cost {i}: fills imply {basis[i] / Decimal(q)}, ledger {ledger['avg_costs'].get(i)}")
+            errs.append(
+                f"avg cost {i}: fills imply {basis[i] / Decimal(q)}, ledger {ledger['avg_costs'].get(i)}"
+            )
     if cash < 0:
         errs.append("negative cash")
     return errs

@@ -94,7 +94,10 @@ class DurablePaperBroker(GovernedPaperBroker):
     def _book(self, request, quantity, price, turnover, cost):
         check = getattr(self._processing_clock, "check_dispatch", None)
         if check is not None:
-            check(instrument_id=request.instrument_id)
+            kwargs = (
+                {"request": request} if getattr(self._processing_clock, "order_check", None) else {}
+            )
+            check(instrument_id=request.instrument_id, **kwargs)
         return super()._book(request, quantity, price, turnover, cost)
 
     def cancel_all_resting(self):
@@ -141,8 +144,13 @@ class DurablePaperBroker(GovernedPaperBroker):
             "instrument_id",
             None,
         )
+        kwargs = (
+            {"request": payload["request"]}
+            if kind == "PLACE" and getattr(self._processing_clock, "order_check", None)
+            else {}
+        )
         if kind in ("PLACE", "TICK") and dispatch_check is not None:
-            dispatch_check(instrument_id=instrument)
+            dispatch_check(instrument_id=instrument, **kwargs)
         try:
             receipt = None
             if permit is not None:
@@ -170,7 +178,7 @@ class DurablePaperBroker(GovernedPaperBroker):
         try:
             # A slow intent fsync must not turn a stale sample into execution permission.
             if kind in ("PLACE", "TICK") and dispatch_check is not None:
-                dispatch_check(instrument_id=instrument)
+                dispatch_check(instrument_id=instrument, **kwargs)
             result = operation()
             try:
                 effect = {
@@ -270,8 +278,10 @@ def _replay(paper, kind, payload):
     if kind == "PLACE" and set(payload) == {"now", "request"}:
         paper.heartbeat(payload["now"])
         return paper.place_order(session, payload["request"])
-    if kind == "TICK" and set(payload) == {"now", "tick"}:
-        return paper.on_tick(payload["tick"], now=payload["now"])
+    if kind == "TICK" and set(payload) in ({"now", "tick"}, {"now", "tick", "fill_limits"}):
+        return paper.on_tick(
+            payload["tick"], now=payload["now"], fill_limits=payload.get("fill_limits")
+        )
     if kind == "HEARTBEAT" and set(payload) == {"now"}:
         return paper.heartbeat(payload["now"])
     if kind == "CANCEL" and set(payload) == {"broker_order_id"}:

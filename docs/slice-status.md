@@ -1,5 +1,80 @@
 # Cumulative slice status
 
+## Current governed ORB-15 execution — 11 December 2026 (ADR-65)
+
+The explicit full captured policy now composes fee-inclusive actual-entry scenario,
+reserve and exposure caps, non-increasing share ceilings, actual weighted-entry targets and
+ordered range-low stops with the governed broker. Triggered exits use normal risk/sizing,
+counted decisions and later-book liquidity; STOP and nonflat deadlines remain authoritative.
+Fresh read-only reconstruction independently checks caps and trigger history. See
+[execution contract](governed-orb15-execution.md) and its dated evidence.
+
+The next useful paper step is actual source/instrument/session qualification and an
+operator-bound intended-host rehearsal under approved inputs and retained receipts.
+Phase 3 and the audit remain **PARTIALLY COMPLETE**. No actual paper session, economic
+qualification, strategy promotion or AI/MCP connection is gained. Earlier dated sections
+retain their historical meaning; their engineering omissions are superseded only as above.
+
+## Current captured ORB-15 signal — 10 December 2026 (ADR-64)
+
+Explicit finalized BAR_START minutes now feed a frozen, deadline-aware ORB-15 feature and
+candidate adapter through the signed internal-paper session. Ordinary risk/sizing, STOP,
+one-entry suppression, daily liquidation and fresh read-only recovery remain authoritative.
+The next engineering step is governed actual-entry scenario caps and stop/target execution;
+the offline adapter's contract is not inherited. Actual provider/data/operator qualification
+and the audit remain open. See [signal contract](governed-orb15-signal.md).
+
+## Current governed intraday closeout — 10 December 2026 (ADR-63)
+
+An explicit signed schedule now composes entry cutoff, pending-BUY cancellation,
+risk/sizer-derived liquidation and independent daily-flat observation through the existing
+internal-paper dispatcher. Per-order physical gates prevent late admission/fills. Actual
+remaining positions survive failed exits; STOP/risk vetoes remain. Supervised operating
+limits and fresh read-only account/process reconstruction have synthetic regressions.
+See [contract](governed-intraday-closeout.md) and its dated qualification record.
+
+Phase 3 and the audit remain **PARTIALLY COMPLETE**. Next local work: governed ORB-15
+captured-feature/candidate composition. Actual permitted feed/book/calendar/finalized-bar
+evidence, instrument/risk/fee/operator inputs, provisioning/retention/recovery and operating
+qualification remain open. No actual paper session, strategy promotion, economic result or
+AI/MCP connection is gained. Earlier dated sections retain their historical meaning.
+
+## Current distribution increment — 10 December 2026 (ADR-62)
+
+F11 packaging is fixed: all application subpackages and existing frontend assets ship in
+the wheel. Installed-artifact regressions cover a source-distribution round trip, clean
+venvs, isolated imports, console startup and read-only HTTP behavior. The separate CI lane
+targets 3.12/3.14; local evidence and remaining mechanical gates are in [distribution](distribution.md).
+Existing UI, financial policy and preceding research work are preserved. The audit remains
+**PARTIALLY COMPLETE**; actual data/economic and operating qualification remain open.
+
+## Current paired research facility — 10 December 2026 (ADR-61)
+
+Both existing public offline harnesses now compare ORB-15, cash and a declared fixed-time
+entry baseline under shared inputs/costs/execution. Structural preflight, failure retention,
+flat-session net accounting and a canonical-file research CLI are implemented. No alteration
+of the original frontend, generic comparator, financial/authority defaults or prior records.
+See [paired evaluation](orb15-evaluation.md) and its dated verification record.
+
+The owner confirms permitted intraday history and recorded quote/book-time evidence remain
+pending. No actual-data economic result or paper session is gained. Phase 3 and the audit
+remain **PARTIALLY COMPLETE**. Next: qualified permitted canonical inputs, then a retained
+three-arm exploratory comparison; actual-feed/governed paper composition, operator settings,
+provisioning/recovery and AI/MCP access remain open. Earlier dated sections are historical.
+
+## Current ORB-15 composition — 6 December 2026 (ADR-60)
+
+Both existing offline harnesses now compose the ORB-15 signal with independently checked
+frozen source prefixes, later-book entry, range-low stops, targets based on weighted actual
+entry, cumulative-cost scenario sizing and a share ceiling that cannot grow. Existing risk
+vetoes and daily flat-deadline behavior remain. Late bars/revisions and candidate-prefix
+substitution have regressions. See `orb15-composition.md` and its qualification record.
+
+This closes the bounded offline research composition step. Qualified permitted data and
+baseline evaluation, actual-feed/governed internal-broker composition, operator provisioning,
+recovery/operating qualification and AI/MCP access remain open. No actual paper session or
+economic evidence. Audit and Phase 3 remain **PARTIALLY COMPLETE**; original UI preserved.
+
 ## Current intraday execution — 6 December 2026 (ADR-59)
 
 Opt-in offline intraday replay now works through **both existing public harnesses**:

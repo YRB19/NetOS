@@ -1,0 +1,164 @@
+{
+  "schema": "netos-orb15-composition-engineering-verification-v1",
+  "date": "2026-12-06",
+  "starting_and_verification_HEAD": "1b00b9caeb2f26a8c684094d8e2070d5099f9192",
+  "starting_checkout_clean": true,
+  "previous_batch_committed_externally": true,
+  "evidence": "SYNTHETIC_OFFLINE_ENGINEERING_ONLY",
+  "audit_plan_complete": false,
+  "actual_paper_session": false,
+  "actual_paper_orders": 0,
+  "promoted_strategy": false,
+  "operating_qualification": false,
+  "profitability_established": false,
+  "ai_mcp_connected": false,
+  "scope": {
+    "instruments": 1,
+    "sessions": 1,
+    "harnesses": [
+      "ResearchHarness",
+      "PipelineHarness"
+    ],
+    "strategy_contract": "orb15-range-low-actual-entry-v1",
+    "harness_version_suffix": "-intraday-v1-orb15-v1",
+    "governed_internal_broker_composed": false
+  },
+  "initial_contract_tests": {
+    "failed": 18,
+    "cause": "Composition module absent; these are missing-feature contract failures, not 18 independent defects"
+  },
+  "additional_regressions": {
+    "unused_entry_quantity": "Initial implementation adds shares at a cheaper later book and changes the expected target; freeze a non-increasing total entry share ceiling",
+    "fixture_corrections": [
+      "A 50% research candidate is correctly rejected under the original fixture 40% risk policy; happy fixture explicitly supplies 50% synthetic risk and a separate test retains lower-policy rejection",
+      "UNKNOWN availability must have available_at=None; canonical constructor refusal preserved"
+    ],
+    "legacy_identity": "Preserve the dataclass type marker and omit the new absent field for earlier intraday pipeline config identities",
+    "gap_loss": "Manufactured actual gap loss exceeds modelled scenario budget and remains reported as such"
+  },
+  "verification": {
+    "focused_pytest": {
+      "passed": 276,
+      "seconds": "11.18"
+    },
+    "new_orb15_cases": 51,
+    "full_pytest": {
+      "passed": 2443,
+      "subtests": 115,
+      "seconds": "439.27"
+    },
+    "frontend_node": {
+      "passed": 47,
+      "failed": 0
+    },
+    "import_graph_violations": 0,
+    "mypy_domain_shared_files_passed": 46,
+    "scoped_lint_format": "PASS: ORB module, intraday replay and ORB tests",
+    "source_lint": {
+      "research/orb15.py": {
+        "all": {},
+        "on_added_lines": {}
+      },
+      "research/intraday_screen.py": {
+        "all": {},
+        "on_added_lines": {}
+      },
+      "research/harness/config.py": {
+        "all": {
+          "E501": 1
+        },
+        "on_added_lines": {}
+      },
+      "research/harness/intraday.py": {
+        "all": {},
+        "on_added_lines": {}
+      },
+      "research/harness/runner.py": {
+        "all": {
+          "E501": 2
+        },
+        "on_added_lines": {}
+      },
+      "simulation/runner.py": {
+        "all": {
+          "E501": 83,
+          "B023": 2
+        },
+        "on_added_lines": {}
+      },
+      "risk_execution/broker/adapters/simulated.py": {
+        "all": {
+          "E501": 6
+        },
+        "on_added_lines": {}
+      },
+      "tests/remediation/test_orb15_composition.py": {
+        "all": {},
+        "on_added_lines": {}
+      }
+    },
+    "lint_findings_on_added_source_lines": 0,
+    "global_lint_format": "Not rerun; existing debt remains open",
+    "git_diff_check": "PASS",
+    "legacy_identity": {
+      "both_run_and_config_payloads_unchanged": true,
+      "pipeline_config_version_unchanged": true,
+      "config_version_id": "cfg_5534c566b75738d45c3ad1e1"
+    }
+  },
+  "preservation": {
+    "starting_tracked_files_snapshotted": 547,
+    "changed_starting_files": [
+      "README.md",
+      "docs/audit-reconciliation-and-plan.md",
+      "docs/dependency-decisions.md",
+      "docs/implementation-log.md",
+      "docs/intraday-execution.md",
+      "docs/intraday-research-proposal.md",
+      "docs/product-direction.md",
+      "docs/remediation-progress.md",
+      "docs/research-harness.md",
+      "docs/roadmap/NetOS_Post_Slice_7_Roadmap.md",
+      "docs/slice-status.md",
+      "research/harness/config.py",
+      "research/harness/intraday.py",
+      "research/harness/runner.py",
+      "risk_execution/broker/adapters/simulated.py",
+      "simulation/runner.py"
+    ],
+    "other_starting_files_unchanged": true,
+    "original_artifacts_byte_identical": 66,
+    "original_frontend_unchanged": true,
+    "original_entry_stylesheet_unchanged": true,
+    "earlier_qualification_records_unchanged": true,
+    "advisory_screen_unchanged": true,
+    "risk_defaults_fee_schedule_and_authority_unchanged": true,
+    "historical_journals_migrated": false
+  },
+  "sources_sha256": {
+    "research/orb15.py": "7c3c626e4d092a423ca0be0f1811e22e840f8fff77ed6a3dc8c438f419cf672f",
+    "research/intraday_screen.py": "31e2d3f6dcc4d8d50613d26c8756d556e3227850601cc1972975600957588629",
+    "research/harness/config.py": "4db8298a8e432dd2b48f4bfd41e751e4d29f597a089060b6a7e892b0c8e49a60",
+    "research/harness/intraday.py": "01790e1a0a69bd5be60d9c8e39d817c9bf984a5ad77100179efb968eb7808cd8",
+    "research/harness/runner.py": "6981255c36e5aa2eb0205f42d3bf58bf68fba33d8112f1ad792a3c432c7024b6",
+    "simulation/runner.py": "65b49863c41528c232feb833c55d99f46a990a4d269fb98de4dba021ff249911",
+    "risk_execution/broker/adapters/simulated.py": "b2532f7f29366985d34a36caeed3b661d8bc14ee3f76f51b80ad6220128dfeb4",
+    "tests/remediation/test_orb15_composition.py": "75125effd4456ee6e2af46f71c9f4e4e3a2b49ad13cb064ab010c7fbbc588c02"
+  },
+  "runtime": {
+    "python": "Python 3.14.6",
+    "node": "v20.20.2"
+  },
+  "limitations": [
+    "One instrument/session offline model with declared timestamps/calendar/source/book labels; no independent input qualification",
+    "Scenario loss budget is not a guarantee; actual gaps can exceed it",
+    "No qualified history, comparative baseline performance, untouched evaluation or independent economic evidence",
+    "Research candidate callable is not a promoted or governed strategy",
+    "No actual-feed/internal-paper composition, operator provisioning, retention or intraday operating/recovery qualification",
+    "AI/MCP research interface remains unconnected",
+    "Existing packaging/dependency/Python-support/global-lint gates remain open"
+  ],
+  "no_provider_account_api": true,
+  "no_credentials_operation": true,
+  "no_agent_commit_push": true
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "netos-orb15-input-evidence-inventory-v1",
+  "date": "2026-12-10",
+  "owner_status_reply": "Still pending",
+  "question_scope": "Permitted intraday history and recorded quote/book-time evidence for NetOS research",
+  "permitted_intraday_history": "PENDING",
+  "recorded_executable_book_evidence": "PENDING",
+  "independently_qualified_actual_inputs": false,
+  "actual_comparisons_run": 0,
+  "actual_paper_orders": 0,
+  "provider_or_account_api_checked_this_batch": false,
+  "credentials_accessed": false,
+  "historical_capture": {
+    "record": "docs/qualification/2026-12-04-live-market-observation/verification.json",
+    "recorded_sha256": "0cc103a17cbd0c66c8ee2afeb5981fbcc9fece47681949a79a48d6511d0504f8",
+    "recorded_scope": "Closing-auction connectivity/denial evidence, not a qualified continuous-market session",
+    "original_private_tmp_capture_present_at_recorded_path": false,
+    "raw_capture_revalidated_this_batch": false
+  },
+  "qualification_still_required": [
+    "Intended-use history/feed permission and permitted retention",
+    "Canonical instrument mapping, dated universe and applicable calendar/session/eligibility",
+    "Completed as-traded minute bars with evidenced availability and revision/finalization semantics",
+    "Canonical executable quotes with separately evidenced book clock, receipt and provenance",
+    "Coverage after actual entry decisions and through completed daily square-off",
+    "Frozen policies, all attempted trials, prior exposure and independent commitment for confirmation"
+  ],
+  "structural_validation_grants_permission": false,
+  "operating_qualification": false,
+  "profitability_established": false
+}

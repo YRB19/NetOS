@@ -1,5 +1,23 @@
 # ₹10,000 intraday research proposal — 4 December 2026
 
+## Comparative tooling update — 10 December 2026 (ADR-61)
+
+The [paired evaluation facility](orb15-evaluation.md) now supplies cash/fixed-time baselines,
+net-of-booked-fee flat-session comparison, retained failures and a canonical-input CLI through
+the existing offline harnesses. Permitted history and recorded book-time evidence remain
+pending per the owner. No actual-data evaluation, approved numeric operator policy,
+profitability or paper session is established. The original proposal below is historical.
+
+## ORB-15 composition update — 6 December 2026 (ADR-60)
+
+The existing screen is now an explicitly configured offline research callable through
+both public harnesses, with independent prefix checks and actual-entry range-low stops,
+weighted-entry targets and scenario/cash/exposure sizing. See `orb15-composition.md`.
+This supersedes the earlier same-day statement that this research adapter is unimplemented.
+No strategy promotion, qualified real-data evaluation, actual paper session or approved
+numeric operator policy is gained. A gap can exceed the scenario loss budget. Preserve the
+original exploratory proposal and earlier arithmetic reports below.
+
 ## Execution update — 6 December 2026
 
 ADR-59 now implements the bounded offline execution model through both existing public

@@ -1,5 +1,23 @@
 # Opt-in intraday execution — ADR-59, 6 December 2026
 
+## Paired-evaluation extension — ADR-61, 10 December 2026
+
+[Paired ORB-15 evaluation](orb15-evaluation.md) now reuses this execution model for the
+ORB, cash and first-post-range-close arms. Input checks reuse the same validators and
+arrival index; book admission and capacity rules are unchanged. Missing/failed exits retain
+null net results and suppress the comparison. Qualified actual inputs and paper operation
+remain open; earlier sections below retain their dated scope.
+
+## ORB-15 extension — ADR-60, 6 December 2026
+
+An optional explicit `IntradayPolicy.orb15=Orb15Spec(...)` now composes the existing screen
+with both public offline harnesses. Its frozen range-low bracket replaces the generic
+percentage stop; targets and scenario caps use actual entry fills. Prefix checks and a
+non-increasing total entry share ceiling prevent revision/substitution or later price
+changes from enlarging an accepted entry. See [ORB-15 composition](orb15-composition.md).
+Generic intraday/delivery defaults and their identities remain; no actual paper activation.
+The ADR-59 contract and its dated limitations below are preserved as that batch's record.
+
 This is an **offline, deterministic execution model inside the existing harnesses**.
 It implements one India-equities instrument in one explicit India-local session. It is
 engineering evidence, not a paper operation, qualified provider feed or profitable strategy.

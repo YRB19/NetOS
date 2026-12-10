@@ -96,6 +96,8 @@ def _canon(value: object) -> object:
             "test_start": _canon(value.test_start),
             "test_end": _canon(value.test_end),
         }
+    if isinstance(value, dict):
+        return {str(k): _canon(v) for k, v in sorted(value.items(), key=lambda item: str(item[0]))}
     if isinstance(value, (list, tuple)):
         return [_canon(v) for v in value]
     return f"{type(value).__name__}:{value!r}"
@@ -262,6 +264,12 @@ def validate_config(config: ResearchConfig, known_schedule_versions: set[str]) -
         errors.append("evaluation_period must be an EvaluationPeriod")
     if config.trade_type is TradeType.INTRADAY and isinstance(config.intraday, IntradayPolicy):
         errors.extend(config.intraday.errors())
+        orb = config.intraday.orb15
+        if orb is not None and not errors and (
+            orb.plan.capital != parse_money(config.initial_capital, "initial_capital", [])
+            or orb.plan.cost_schedule_version != config.cost_schedule_version
+        ):
+            errors.append("ORB-15 capital and cost schedule must match run configuration")
         if config.execution_assumption != ASSUMPTION or config.carry_forward_marks:
             errors.append(
                 "intraday requires its explicit execution assumption and no carried marks"

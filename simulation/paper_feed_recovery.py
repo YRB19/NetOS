@@ -236,10 +236,16 @@ class PaperFeedCoordinator:
             receipt = self._journal.append("INTENT", intent)
             self._last_now = now
             if operation == "EXECUTE":
+                instrument = value["instrument_id"] if isinstance(value, dict) else value
+                limits = value["fill_limits"] if isinstance(value, dict) else None
                 tick, problems = _eligible(
-                    self._pipeline, value, now, self._broker.paper_config.quote_policy
+                    self._pipeline, instrument, now, self._broker.paper_config.quote_policy
                 )
-                fills = self._settlement.on_tick(tick, now=now) if tick is not None else ()
+                fills = (
+                    self._settlement.on_tick(tick, now=now, fill_limits=limits)
+                    if tick is not None
+                    else ()
+                )
                 result = FeedExecution(tick is not None, problems, fills)
             else:
                 result = _apply(self._pipeline, operation, value, now)
@@ -266,8 +272,13 @@ class PaperFeedCoordinator:
     def assess(self, observation, *, now):
         return self._run("ASSESS", observation, now)
 
-    def execute_quote(self, instrument_id, *, now):
-        return self._run("EXECUTE", instrument_id, now)
+    def execute_quote(self, instrument_id, *, now, fill_limits=None):
+        value = (
+            instrument_id
+            if fill_limits is None
+            else {"instrument_id": instrument_id, "fill_limits": fill_limits}
+        )
+        return self._run("EXECUTE", value, now)
 
     def reference_marks(self, instrument_ids, *, now):
         self._check()
@@ -386,7 +397,9 @@ def _replay_feed(
             raise FeedRecoveryError("noncanonical feed input")
         last_now = _advance(last_now, now)
         if intent["operation"] == "EXECUTE":
-            tick, problems = _eligible(pipeline, value, now, quote_policy)
+            instrument = value["instrument_id"] if isinstance(value, dict) else value
+            limits = value["fill_limits"] if isinstance(value, dict) else None
+            tick, problems = _eligible(pipeline, instrument, now, quote_policy)
             fills = encode(())
             if tick is not None:
                 if after.sequence != before.sequence + 2:
@@ -394,7 +407,10 @@ def _replay_feed(
                 bi = broker_document["records"][before.sequence]["body"]["payload"]
                 be = broker_document["records"][before.sequence + 1]["body"]["payload"]
                 payload = unpack_input(bi["input"])
-                if bi["operation"] == "TICK" and payload == {"now": now, "tick": tick}:
+                expected_input = {"now": now, "tick": tick}
+                if limits is not None:
+                    expected_input["fill_limits"] = limits
+                if bi["operation"] == "TICK" and payload == expected_input:
                     covered.add(before.sequence)
                     fills = be["result"]
                 elif bi["operation"] != "HALT" or payload.get("now") != now:

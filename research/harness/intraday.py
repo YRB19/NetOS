@@ -13,6 +13,9 @@ from domain.models.trade import CandidateTrade
 from markets.lane import MarketLane, SessionPhase
 from research.contamination.point_in_time import AvailabilityBasis
 from research.harness.failures import FailureCategory, ResearchRunFailure
+from research.orb15 import Orb15Spec, floor_tick
+from shared.costs import CostInputs, CostModel, TradeType, TransactionSide
+from shared.costs.booking import order_cost_accrual
 
 ASSUMPTION = "NEXT_OBSERVED_BOOK_INTRADAY_V1"
 
@@ -33,6 +36,7 @@ class IntradayPolicy:
     max_book_age_seconds: int
     max_signal_age_seconds: int
     book_time_basis: str
+    orb15: Orb15Spec | None = None
 
     def errors(self):
         errors = []
@@ -67,10 +71,36 @@ class IntradayPolicy:
             errors.append("intraday tick, stop fraction and target multiple are invalid")
         if not 0 < self.participation_fraction <= 1 or not 0 <= self.slippage_bps < 10000:
             errors.append("intraday participation or adverse slippage is invalid")
+        if self.orb15 is not None:
+            if not isinstance(self.orb15, Orb15Spec):
+                errors.append("orb15 must be an explicit Orb15Spec")
+            else:
+                orb_errors = self.orb15.errors(self.session_open)
+                errors.extend(orb_errors)
+                if orb_errors:
+                    return errors
+                if (
+                    self.bar_seconds != 60
+                    or self.orb15.plan.tick_size != self.tick_size
+                    or self.orb15.plan.target_multiple != self.target_multiple
+                    or self.orb15.plan.sizing_slippage_bps < self.slippage_bps
+                ):
+                    errors.append("ORB-15 requires consistent minute/tick/target/slippage policy")
+                if (
+                    self.orb15.last_signal_close
+                    + timedelta(seconds=self.orb15.plan.delivery_lag_seconds)
+                    >= self.entry_cutoff
+                ):
+                    errors.append("ORB-15 last signal decision must precede entry cutoff")
         return errors
 
     def payload(self):
-        return asdict(self)
+        payload = asdict(self)
+        if self.orb15 is None:
+            payload.pop("orb15")
+        elif isinstance(self.orb15, Orb15Spec):
+            payload["orb15"] = self.orb15.payload()
+        return payload
 
 
 class IntradayReplay:
@@ -80,15 +110,19 @@ class IntradayReplay:
     not replenish it. Bid/ask and their quantities remain execution inputs, not features.
     """
 
-    def __init__(self, ledger, quotes, policy, report):
+    def __init__(self, ledger, quotes, policy, report, costs=None):
         if ledger is None or quotes is None:
             self.fail("intraday requires availability ledger and execution quotes")
         self.ledger, self.policy = ledger, policy
+        self.costs = costs if costs is not None else CostModel()
+        self._orb_screen = None
         self._quotes, self._liquidity = {}, {}
+        self._quotes_at = {}
         self._latest = {}
         self._seen = set()
         self._book_watermark = {}
         self.entered = set()
+        self._entry_ceiling = {}
         for o in ledger.observations:
             if o.basis is AvailabilityBasis.UNKNOWN or o.available_at is None:
                 self.fail("intraday source availability is unknown")
@@ -105,8 +139,11 @@ class IntradayReplay:
                 self.fail("ambiguous duplicate instrument/receipt quote")
             if policy.session_open <= q.available_time <= policy.flat_deadline:
                 self._quotes[key] = q
+                self._quotes_at.setdefault(q.available_time, []).append((q.instrument_id, q))
         arrivals = [o.available_at for o in ledger.observations if o.available_at is not None]
         arrivals += [t for _, t in self._quotes]
+        if policy.orb15 is not None:
+            arrivals += list(policy.orb15.clocks(policy.session_open))
         self._cycles = sorted(
             {t for t in arrivals if policy.session_open <= t <= policy.flat_deadline}
             | {policy.entry_cutoff, policy.square_off, policy.flat_deadline}
@@ -123,6 +160,8 @@ class IntradayReplay:
         self.report = report["intraday"]
         self.report["entry_cancellations"] = []
         self.report["quote_provenance"] = sorted({q.provenance.value for q in quotes})
+        if policy.orb15 is not None:
+            self.report["orb15"] = {"screen": None, "entry_checks": [], "bracket": None}
 
     @staticmethod
     def fail(message):
@@ -131,6 +170,8 @@ class IntradayReplay:
     def require_instruments(self, instruments):
         if len(set(instruments)) != 1:
             self.fail("intraday v1 requires exactly one instrument")
+        if self.policy.orb15 is not None and set(instruments) != {self.policy.orb15.instrument_id}:
+            self.fail("ORB-15 instrument must match the permitted single-instrument universe")
         if not set(instruments) <= self.instrument_ids:
             self.fail("intraday universe has no available canonical bars")
 
@@ -143,9 +184,15 @@ class IntradayReplay:
         return self.ledger.resolve(t)
 
     def observe(self, t):
-        for (inst, at), q in self._quotes.items():
-            if at != t:
-                continue
+        if self.policy.orb15 is not None:
+            if self._orb_screen is None or self._orb_screen["status"] == "AWAITING_DATA":
+                self._orb_screen = self.policy.orb15.screen(
+                    self.ledger, self.policy.session_open, t, self.costs
+                )
+                self.report["orb15"]["screen"] = self._orb_screen
+            if self._orb_screen["status"] == "BLOCKED":
+                self.fail("ORB-15 required source prefix blocked: " + self._orb_screen["reason"])
+        for inst, q in self._quotes_at.get(t, ()):
             issues = quote_problems(q)
             if (
                 q.lane is not MarketLane.IN_EQUITIES
@@ -269,6 +316,12 @@ class IntradayReplay:
                 )
                 exits.add(inst)
         for c in candidates:
+            if self.policy.orb15 is not None:
+                expected = self.policy.orb15.candidate(
+                    by_inst[c.instrument_id], self.policy.session_open, self._orb_screen
+                )
+                if c != expected:
+                    self.fail("candidate does not match the pinned ORB-15 signal and prefix")
             if c.instrument_id in exits:
                 continue
             if c.action is Action.BUY:
@@ -287,13 +340,125 @@ class IntradayReplay:
         position = next(p for p in portfolio.positions_snapshot() if p["instrument_id"] == inst)
         average = Decimal(position["avg_cost"])
         bid = Decimal(str(next(d.bid_price for d in q.depth if not d.empty)))
-        if bid <= average * (1 - self.policy.stop_fraction):
+        if self.policy.orb15 is not None:
+            try:
+                stop, target = self.policy.orb15.bracket(average, self._orb_screen["signal"])
+            except ValueError as e:
+                self.fail(str(e))
+            self.report["orb15"]["bracket"] = {
+                "stop": stop,
+                "target": target,
+                "average_entry": average,
+                "quantity": portfolio.quantity(inst),
+            }
+        else:
+            stop = average * (1 - self.policy.stop_fraction)
+            target = average * (1 + self.policy.stop_fraction * self.policy.target_multiple)
+        if bid <= stop:
             return "STOP"
-        if bid >= average * (1 + self.policy.stop_fraction * self.policy.target_multiple):
+        if bid >= target:
             return "TARGET"
         return None
 
     def entry_cancellations(self, portfolio, t):
         if t >= self.policy.entry_cutoff:
             return set(self.instrument_ids)
-        return {i for i in portfolio.held_instruments() if self.exit_reason(i, portfolio, t)}
+        return {
+            i for i in portfolio.held_instruments() if self.entry_cancel_reason(i, portfolio, t)
+        }
+
+    def entry_cancel_reason(self, inst, portfolio, t):
+        if t >= self.policy.entry_cutoff:
+            return "ENTRY_CUTOFF"
+        if inst in self._entry_ceiling and portfolio.quantity(inst) >= self._entry_ceiling[inst]:
+            return "ORB_ENTRY_LIMIT_REACHED"
+        return self.exit_reason(inst, portfolio, t)
+
+    def entry_quantity(self, inst, t, quantity, held_quantity, held_turnover, cash, previous):
+        """Additional declared ORB scenario caps; never enlarge accepted/risk/book caps."""
+        if self.policy.orb15 is None or quantity <= 0:
+            return quantity
+        quantity = min(
+            quantity, self._entry_ceiling.get(inst, held_quantity + quantity) - held_quantity
+        )
+        if quantity <= 0:
+            return 0
+        plan = self.policy.orb15.plan
+        price = self.price(inst, Action.BUY, t)
+        signal = self._orb_screen["signal"]
+
+        def scenario(q):
+            total = held_quantity + q
+            turnover = held_turnover + q * price
+            average = turnover / total
+            try:
+                stop, target = self.policy.orb15.bracket(average, signal)
+            except ValueError as e:
+                self.fail(str(e))
+            stressed_stop = floor_tick(
+                stop * (1 - plan.sizing_slippage_bps / 10000), plan.tick_size
+            )
+            if stressed_stop <= 0:
+                self.fail("ORB-15 stressed stop must remain positive")
+            increment, cumulative = order_cost_accrual(
+                self.costs.estimate,
+                CostInputs(
+                    TransactionSide.BUY, TradeType.INTRADAY, q, price, plan.cost_schedule_version
+                ),
+                previous,
+            )
+            sell = self.costs.estimate(
+                CostInputs(
+                    TransactionSide.SELL,
+                    TradeType.INTRADAY,
+                    total,
+                    stressed_stop,
+                    plan.cost_schedule_version,
+                )
+            )
+            loss = max(
+                Decimal(0),
+                turnover - total * stressed_stop + cumulative.total_cost + sell.total_cost,
+            )
+            after_cash = cash - q * price - increment.total_cost
+            gross = max(turnover, total * price)
+            return {
+                "at": t,
+                "proposed_quantity": q,
+                "total_quantity": total,
+                "entry_price": price,
+                "average_entry": average,
+                "stop": stop,
+                "target": target,
+                "stressed_stop": stressed_stop,
+                "modelled_loss_INR": loss,
+                "cash_after_entry": after_cash,
+                "gross_exposure_at_entry": gross,
+            }
+
+        def fits(row):
+            return (
+                row["modelled_loss_INR"] <= plan.modelled_loss_budget
+                and row["cash_after_entry"] >= plan.cash_reserve
+                and row["gross_exposure_at_entry"] <= plan.capital * plan.position_fraction
+            )
+
+        low, high = 0, quantity
+        while low < high:
+            mid = (low + high + 1) // 2
+            if fits(scenario(mid)):
+                low = mid
+            else:
+                high = mid - 1
+        if low == 0:
+            self.fail("ORB-15 entry refused: no share fits declared scenario/cash/exposure budgets")
+        self._entry_ceiling[inst] = held_quantity + low
+        self.report["orb15"]["entry_checks"].append(scenario(low))
+        self.report["orb15"]["accepted_total_ceiling"] = self._entry_ceiling[inst]
+        return low
+
+
+def version_suffix(policy):
+    if isinstance(policy, IntradayPolicy) and policy.orb15 is not None:
+        return "-intraday-v1-orb15-v1"
+    return "-intraday-v1"
