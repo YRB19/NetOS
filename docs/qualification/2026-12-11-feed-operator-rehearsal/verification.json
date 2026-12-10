@@ -1,0 +1,186 @@
+{
+  "actual_capture_findings": {
+    "earlier_documented_Dec4_capture_reproduced": false,
+    "event_only_files": 3,
+    "known_files": 5,
+    "legacy_probe": {
+      "error": "PROBE_SEQUENCE_OR_TIME_REGRESSION",
+      "raw_rows": 8,
+      "status": "REFUSED_SEQUENCE_RESETS"
+    },
+    "observer_snapshots": {
+      "finalization_field_mentions": 0,
+      "records": 18
+    },
+    "small_chained_capture": {
+      "embedded_candles": 2,
+      "frames": 2,
+      "quotes": 1,
+      "session": "UNKNOWN",
+      "source_book_times": 0
+    }
+  },
+  "actual_credentials_or_private_keys_read": false,
+  "actual_feed_qualified": false,
+  "actual_host": {
+    "ACL_and_isolation_qualified": false,
+    "machine": "arm64",
+    "python": "3.14.6",
+    "runtime_uid": 502,
+    "runtime_user": "yoboxo",
+    "system": "Darwin"
+  },
+  "actual_keys_grants_roots_provisioned": false,
+  "actual_operator_preflight_performed": false,
+  "actual_operator_roots_provisioned": false,
+  "actual_operator_session": false,
+  "actual_physical_market_day_clock_qualified": false,
+  "agent_commit_push": false,
+  "ai_mcp_connected": false,
+  "audit_complete": false,
+  "changed_source_sha256": {
+    "tests/remediation/test_orb_operator_rehearsal.py": "905f9838b22bb5eb3152af75d3faa30af93246067a8a89daf226479755c22d82",
+    "tests/remediation/test_paper_operator_preflight.py": "ad5773da9cd9a311e6820e1bd4b2fcc524037aa2f60e2efea0be184d5dd00f08",
+    "tests/remediation/test_paper_rehearsal_readiness.py": "2f1bc492a97aa709d33acd5a7c4744d3d6166d117c95d041bfa13dbef50b4664",
+    "tools/paper_rehearsal_readiness.py": "4fae222c197503baa4a2da62ba5b523364727d6245474db3ad2e139fb40ce378"
+  },
+  "checkout_HEAD": "86cb7f45e220f33bc95fa76a407066fc83aebf0d",
+  "date": "2026-12-11",
+  "delta_archive": "/tmp/netos-remediation-4d3caf7-feed-operator-rehearsal-20261211.zip",
+  "delta_verification": [
+    "CRC",
+    "Exact membership/current bytes and per-file SHA-256",
+    "Three existing deletions",
+    "Adjacent archive SHA-256"
+  ],
+  "economic_evidence": false,
+  "evidence_class": "DIAGNOSTIC_DISCOVERY_AND_SYNTHETIC_ENGINEERING",
+  "evidence_file_sha256": {
+    "readiness.json": "119a0538df5ebb6c4e8586807f2299206d17bd1e3d804779490a5add87f74a70",
+    "rehearsal-results.json": "67c6633ac17d7f5c60dbbc8d230557a04445d844383443b5e8364fc5f59cda0a"
+  },
+  "financial_fee_authority_defaults_changed": false,
+  "first_attempt": {
+    "reason": "Sizing stress omitted from explicit sensitivity scenarios",
+    "result": "3 fixture failures"
+  },
+  "full_day_capacity_or_tail_latency_qualified": false,
+  "implemented": [
+    "Checkout-only bounded read-only readiness report",
+    "Known project capture discovery with no credential search",
+    "Hash-chain verification distinct from source suitability",
+    "Ambiguous legacy sequence/time and raw disagreement refusal",
+    "Ignore stored decoded probe claims",
+    "Explicit source/permission/finalization and operator missing-input inventory",
+    "Preserve owner-confirmed Mac/internal broker/INR 10000",
+    "Non-overwriting output and immutable no-execution fields",
+    "Full captured ORB with strict signed account/control, independent monitor and operating budget rehearsal",
+    "Adverse partial entry with shrinking ceiling, later-book target/partial stop, STOP and fresh read-only account reconstruction"
+  ],
+  "next_experiment": "Resolve provider source semantics/permission; qualify a prospective regular-session finalized-minute and book capture, then actual approved operator provisioning/preflight/rehearsal",
+  "operating_lane_qualified": false,
+  "previous_delta_payloads_retained": 128,
+  "previous_qualifications_overwritten": false,
+  "production_python_changed": false,
+  "project_dependency_installations": false,
+  "provider_authenticated_requests": 0,
+  "provider_support_messages_sent": 0,
+  "schema": "netos-feed-operator-rehearsal-qualification-v1",
+  "second_attempt": {
+    "failed": 1,
+    "passed": 12,
+    "reason": "Incorrect STOP branch action count expectation",
+    "seconds": 20.16
+  },
+  "source_documents_checked": [
+    {
+      "observed": "ltt describes last trade; currentTs describes current/received tick; this does not establish per-book source update age (inference)",
+      "url": "https://upstox.com/developer/api-documentation/v3/get-market-data-feed/"
+    },
+    {
+      "observed": "REST candle timestamp describes candle start; finalized publication/revision guarantees remain unestablished",
+      "url": "https://upstox.com/developer/api-documentation/v3/get-intra-day-candle-data/"
+    }
+  ],
+  "stop_criteria": [
+    "Unknown source/session/book/finalization/authority",
+    "Risk/budget/headroom refusal",
+    "Uncertain accounting or duplicate effects",
+    "Late/unconfirmed cancellation",
+    "Missed flatness"
+  ],
+  "strategy_promotion": false,
+  "synthetic_clock": "Injected session UTC/monotonic clock; OS operating budget and independent process monitor real",
+  "synthetic_financial_numbers_are_operator_approval": false,
+  "unknown_operator_fields": 33,
+  "unperformed": [
+    "Actual permitted regular-market capture",
+    "Source book-clock/finalized publication/revision qualification",
+    "Actual approved operator component/key/retained-head provisioning",
+    "Actual bound preflight/physical-market-clock host session",
+    "ACL/isolation/key-custody/independent-retention/coherent-rollback qualification",
+    "Full-day capacity and tail latency",
+    "Installed-artifact rebuild/retest (application/distribution unchanged)",
+    "Hosted CI",
+    "Full suite on Python 3.12 and other declared versions",
+    "Global lint/format and broader typing",
+    "Economic qualification"
+  ],
+  "user_request": "Qualified feed and operator rehearsal toward private paper; owner does not know local evidence/configuration paths",
+  "verification": {
+    "actual_readiness": {
+      "command": ".venv/bin/python -m tools.paper_rehearsal_readiness --project-root /Users/yoboxo/Developer/NetOS --instrument-key NSE_EQ|INE002A01018 --instrument-id RELIANCE --output /Users/yoboxo/Developer/NetOS/docs/qualification/2026-12-11-feed-operator-rehearsal/readiness.json",
+      "exit_code": 2,
+      "result": "BLOCKED_AS_DESIGNED"
+    },
+    "application_preservation": {
+      "files": 270,
+      "reference": "../2026-12-11-governed-orb-execution/verification.json",
+      "sha256_match": true
+    },
+    "broader_focused": {
+      "command": ".venv/bin/python -m pytest -q tests/remediation/test_paper_rehearsal_readiness.py tests/remediation/test_orb_operator_rehearsal.py tests/remediation/test_paper_operator_preflight.py",
+      "passed": 51,
+      "seconds": 37.3
+    },
+    "diff_check": {
+      "command": "git diff --check",
+      "result": "PASS"
+    },
+    "focused": {
+      "command": ".venv/bin/python -m pytest -q tests/remediation/test_paper_rehearsal_readiness.py tests/remediation/test_orb_operator_rehearsal.py --basetemp /tmp/netos-feed-operator-rehearsal-evidence-20261211",
+      "exit_code": 0,
+      "passed": 13,
+      "seconds": 19.16
+    },
+    "frontend": {
+      "command": "node --test frontend/tests/console.test.mjs frontend/tests/command-centre.test.mjs frontend/tests/ai-panel.test.mjs frontend/tests/market-observation.test.mjs",
+      "passed": 47
+    },
+    "full_suite": {
+      "artifact_lane_skips": 5,
+      "command": ".venv/bin/python -m pytest -q",
+      "exit_code": 0,
+      "passed": 2577,
+      "python": "3.14.6",
+      "seconds": 534.06,
+      "subtests_passed": 115
+    },
+    "import_graph": {
+      "command": ".venv/bin/python scripts/check_import_graph.py",
+      "violations": 0
+    },
+    "mypy": {
+      "command": ".venv/bin/python -m mypy domain shared",
+      "files_passed": 46
+    },
+    "scoped_format": {
+      "command": ".venv/bin/ruff format --check tools/paper_rehearsal_readiness.py tests/remediation/test_paper_rehearsal_readiness.py tests/remediation/test_orb_operator_rehearsal.py tests/remediation/test_paper_operator_preflight.py",
+      "result": "PASS"
+    },
+    "scoped_lint": {
+      "command": ".venv/bin/ruff check tools/paper_rehearsal_readiness.py tests/remediation/test_paper_rehearsal_readiness.py tests/remediation/test_orb_operator_rehearsal.py tests/remediation/test_paper_operator_preflight.py",
+      "result": "PASS"
+    }
+  }
+}

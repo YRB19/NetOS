@@ -1,0 +1,262 @@
+{
+  "actual_feed_qualified": false,
+  "actual_operator_preflight_performed": false,
+  "actual_session_started": false,
+  "blocking_reasons": [
+    "PERMITTED_FINALIZED_BAR_AND_BOOK_EVIDENCE_REQUIRED",
+    "APPROVED_OPERATOR_COMPONENTS_REQUIRED",
+    "OPERATOR_OWNED_CONTROLS_ACCOUNT_AND_RETAINED_HEADS_REQUIRED",
+    "ACTUAL_BOUND_PREFLIGHT_AND_HOST_REHEARSAL_REQUIRED"
+  ],
+  "candidate_roots": {
+    "account-registry": {
+      "candidate_path": "/Users/yoboxo/Library/Application Support/NetOS/account-registry",
+      "exists": false,
+      "provisioned_by_diagnostic": false
+    },
+    "controls": {
+      "candidate_path": "/Users/yoboxo/Library/Application Support/NetOS/controls",
+      "exists": false,
+      "provisioned_by_diagnostic": false
+    },
+    "ledger": {
+      "candidate_path": "/Users/yoboxo/Library/Application Support/NetOS/ledger",
+      "exists": false,
+      "provisioned_by_diagnostic": false
+    },
+    "monitor-receipts": {
+      "candidate_path": "/Users/yoboxo/Library/Application Support/NetOS/monitor-receipts",
+      "exists": false,
+      "provisioned_by_diagnostic": false
+    }
+  },
+  "captures": [
+    {
+      "blocking_reasons": [
+        "PROVIDER_PERMISSION_UNVERIFIED",
+        "FINALIZED_MINUTE_CAPTURE_UNQUALIFIED",
+        "NO_FRAMES",
+        "NO_REGULAR_QUOTES",
+        "SOURCE_BOOK_TIME_UNQUALIFIED"
+      ],
+      "capture_qualified": false,
+      "diagnostic_only": true,
+      "embedded_candle_observations": 0,
+      "execution_allowed": false,
+      "finalized_minute_bars": 0,
+      "first_receive_at": null,
+      "frames": 0,
+      "last_receive_at": null,
+      "mapper_source_limitations": [],
+      "path": "/Users/yoboxo/Developer/NetOS/data/live/captures/in_16112026.ndjson",
+      "quotes": 0,
+      "quotes_with_book_time": 0,
+      "raw_chain_verified": true,
+      "raw_records": 1,
+      "record_format": "netos-hash-chained",
+      "records": 1,
+      "rejections": {},
+      "sessions": {},
+      "sha256": "63be028f294289f08bce9b32c7ee1f19aaed121d1770ce0f2c5575ad99c6e4cb"
+    },
+    {
+      "blocking_reasons": [
+        "PROVIDER_PERMISSION_UNVERIFIED",
+        "FINALIZED_MINUTE_CAPTURE_UNQUALIFIED",
+        "NO_FRAMES",
+        "NO_REGULAR_QUOTES",
+        "SOURCE_BOOK_TIME_UNQUALIFIED"
+      ],
+      "capture_qualified": false,
+      "diagnostic_only": true,
+      "embedded_candle_observations": 0,
+      "execution_allowed": false,
+      "finalized_minute_bars": 0,
+      "first_receive_at": null,
+      "frames": 0,
+      "last_receive_at": null,
+      "mapper_source_limitations": [],
+      "path": "/Users/yoboxo/Developer/NetOS/data/live/captures/in_2026-11-13.ndjson",
+      "quotes": 0,
+      "quotes_with_book_time": 0,
+      "raw_chain_verified": true,
+      "raw_records": 1,
+      "record_format": "netos-hash-chained",
+      "records": 1,
+      "rejections": {},
+      "sessions": {},
+      "sha256": "1fa5a11a4b181268ccb0ef4f531a057a496609fe18da1e7baa4215d660f41d46"
+    },
+    {
+      "blocking_reasons": [
+        "PROVIDER_PERMISSION_UNVERIFIED",
+        "FINALIZED_MINUTE_CAPTURE_UNQUALIFIED",
+        "NO_FRAMES",
+        "NO_REGULAR_QUOTES",
+        "SOURCE_BOOK_TIME_UNQUALIFIED"
+      ],
+      "capture_qualified": false,
+      "diagnostic_only": true,
+      "embedded_candle_observations": 0,
+      "execution_allowed": false,
+      "finalized_minute_bars": 0,
+      "first_receive_at": null,
+      "frames": 0,
+      "last_receive_at": null,
+      "mapper_source_limitations": [],
+      "path": "/Users/yoboxo/Developer/NetOS/data/live/captures/in_2026-11-16.ndjson",
+      "quotes": 0,
+      "quotes_with_book_time": 0,
+      "raw_chain_verified": true,
+      "raw_records": 9,
+      "record_format": "netos-hash-chained",
+      "records": 9,
+      "rejections": {},
+      "sessions": {},
+      "sha256": "44cf9417c19425fb1e5481197c19fc935186daabdcd08e7a0c4e4a77af2ed972"
+    },
+    {
+      "blocking_reasons": [
+        "PROVIDER_PERMISSION_UNVERIFIED",
+        "FINALIZED_MINUTE_CAPTURE_UNQUALIFIED",
+        "NO_REGULAR_QUOTES",
+        "SOURCE_BOOK_TIME_UNQUALIFIED",
+        "MAPPING_REJECTIONS_PRESENT"
+      ],
+      "capture_qualified": false,
+      "diagnostic_only": true,
+      "embedded_candle_observations": 2,
+      "execution_allowed": false,
+      "finalized_minute_bars": 0,
+      "first_receive_at": "2026-11-16T12:00:54.857081+00:00",
+      "frames": 2,
+      "last_receive_at": "2026-11-16T12:00:54.885262+00:00",
+      "mapper_source_limitations": [
+        "auction/pre-open eligibility and transitions unqualified; decoded extensions deny only",
+        "candle ts start-vs-end semantics unverified",
+        "continuous-market depth/tick quality unverified; closing-auction capture only",
+        "ltt/ts epoch unit assumed (configurable), unverified"
+      ],
+      "path": "/Users/yoboxo/Developer/NetOS/data/live/captures/in_next_session.ndjson",
+      "quotes": 1,
+      "quotes_with_book_time": 0,
+      "raw_chain_verified": true,
+      "raw_records": 4,
+      "record_format": "netos-hash-chained",
+      "records": 4,
+      "rejections": {
+        "UNKNOWN_INSTRUMENT": 2
+      },
+      "sessions": {
+        "UNKNOWN": 1
+      },
+      "sha256": "993f466387b2a2283b4ba6bb2a0ec0145b716cbea880d7abbe5cdb123643ed09"
+    },
+    {
+      "blocking_reasons": [
+        "CAPTURE_INSPECTION_FAILED",
+        "ReadinessError"
+      ],
+      "capture_qualified": false,
+      "execution_allowed": false,
+      "inspection_error_code": "PROBE_SEQUENCE_OR_TIME_REGRESSION",
+      "path": "/Users/yoboxo/Developer/NetOS/indian_market_api_probe/reports/upstox_market_data_v3.ndjson",
+      "raw_records": 8,
+      "sha256": "6fbb86add05afc647bf60fe013ce866091510d1c877b0128306a202d323e5ded"
+    }
+  ],
+  "confirmed_owner_choices": {
+    "broker": "NetOS internal broker",
+    "desired_risk_and_outcome": "semi risky but profitable",
+    "holding_period": "INTRADAY_RESEARCH",
+    "host": "This Mac",
+    "initial_virtual_cash_INR": "10000"
+  },
+  "credentials_read": false,
+  "diagnostic_instrument_NOT_SELECTED_FOR_TRADING": {
+    "id": "RELIANCE",
+    "key": "NSE_EQ|INE002A01018"
+  },
+  "execution_allowed": false,
+  "host_observation": {
+    "ACL_and_isolation_qualified": false,
+    "machine": "arm64",
+    "python": "3.14.6",
+    "runtime_uid": 502,
+    "runtime_user": "yoboxo",
+    "system": "Darwin"
+  },
+  "missing_operator_inputs": [
+    "approved_inputs.action_timeout_seconds",
+    "approved_inputs.expires_at_UTC",
+    "approved_inputs.fee_policy_version",
+    "approved_inputs.heartbeat_interval_seconds",
+    "approved_inputs.instruments",
+    "approved_inputs.max_actions",
+    "approved_inputs.max_duration_seconds",
+    "approved_inputs.max_fence_to_cancel_seconds",
+    "approved_inputs.max_order_quantity",
+    "approved_inputs.minimum_free_bytes_per_root_filesystem",
+    "approved_inputs.monitor_max_checks",
+    "approved_inputs.monitor_progress_timeout_seconds",
+    "approved_inputs.monitor_response_timeout_seconds",
+    "approved_inputs.reserve_bytes_per_history",
+    "approved_inputs.reserve_records_per_history_and_monitor_checks",
+    "approved_inputs.risk_configuration",
+    "approved_inputs.sizing_configuration",
+    "approved_inputs.strategy_configuration",
+    "approved_inputs.valid_from_UTC",
+    "canonical_roots.account_registry",
+    "canonical_roots.controls",
+    "canonical_roots.ledger",
+    "canonical_roots.monitor_receipts",
+    "deployment_evidence.coherent_rollback_policy",
+    "deployment_evidence.host_permissions_and_ACL_review",
+    "deployment_evidence.independent_receipt_retention",
+    "deployment_evidence.signing_key_custody_outside_runtime",
+    "host_and_runtime_user",
+    "independent_retained_account_minimum",
+    "independent_retained_control_minimum",
+    "operator_id",
+    "paper_account_id",
+    "public_verification_key_path"
+  ],
+  "network_requests": 0,
+  "next_action": "Resolve source book-clock/finalization/permission evidence; review proposed inputs, then bind and provision outside runtime before actual preflight.",
+  "observed_at_UTC": "2026-12-10T19:02:10.344371+00:00",
+  "operating_lane_qualified": false,
+  "planning_input_sha256": {
+    "/Users/yoboxo/Developer/NetOS/docs/operator-paper-session-inputs.example.json": "5e79e27a4472bf264d5f0e916b981171e790bd60967cd0e57167f6ecbc725144",
+    "/Users/yoboxo/Developer/NetOS/docs/operator-paper-session-proposal.json": "2811da9bd693a344956cfcc119d7c8cf9a69cb7ebaee70dab9be26584b553ca0"
+  },
+  "proposed_NOT_APPROVED": {
+    "candidate": "ORB15_LONG_ONLY_V1",
+    "cash_reserve_INR": "200",
+    "confirm_flat_before_IST": "15:20",
+    "cost_schedule_for_feasibility_only": "india-equity-v2-2026-03-verified",
+    "daily_loss_stop_INR": "200",
+    "drawdown_review_INR": "500",
+    "instrument_id": null,
+    "last_signal_close_IST": "11:00",
+    "maximum_entries_per_session": 1,
+    "maximum_position_notional_INR": "5000",
+    "modelled_trade_loss_budget_INR": "100",
+    "sensitivity_bps_per_side": [
+      "0",
+      "5",
+      "10",
+      "25"
+    ],
+    "sizing_adverse_slippage_bps_per_side": "10",
+    "start_forced_liquidation_IST": "15:15",
+    "storage_children": [
+      "controls",
+      "account-registry",
+      "ledger",
+      "monitor-receipts"
+    ],
+    "storage_parent": "/Users/yoboxo/Library/Application Support/NetOS",
+    "target_risk_multiple": "2"
+  },
+  "schema": "paper-rehearsal-readiness-v1"
+}

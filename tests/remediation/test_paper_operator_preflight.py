@@ -41,6 +41,10 @@ def setup(tmp_path, operator_key):
     def build(**overrides):
         root = tmp_path / str(next(ids))
         rig = JournalRig(root / "controls", operator_key)
+        rig.config = replace(
+            rig.config, initial_cash_inr=overrides.pop("initial_cash", rig.config.initial_cash_inr)
+        )
+        rig.scope["expires_at"] = overrides.pop("expires_at", rig.scope["expires_at"])
         intraday = overrides.pop("intraday_policy", None)
         if intraday is not None:
             from shared.costs import TradeType
@@ -64,6 +68,14 @@ def setup(tmp_path, operator_key):
             reserve_bytes=overrides.pop("reserve_bytes", 1024),
             min_free_bytes=overrides.pop("min_free_bytes", 1024 * 1024),
         )
+        action_timeout = overrides.pop("action_timeout", timedelta(seconds=3))
+        features = overrides.pop(
+            "feature_policy", CapturedFeaturePolicy("context", timedelta(seconds=5), 128)
+        )
+        strategy = overrides.pop("strategy", Tier1EqualWeightBuyHold())
+        mapper = overrides.pop("mapper", BoundMapper())
+        quality = overrides.pop("quality_policy", quality_policy())
+        max_silence = overrides.pop("max_silence", timedelta(seconds=10))
         assert not overrides
         account = AccountLedgerPolicy(
             registry, rig.ledger, rig.config.label, "test-operator", operator_key[1]
@@ -76,18 +88,18 @@ def setup(tmp_path, operator_key):
             channel_id="test-preflight",
         )
         components = dict(
-            strategy=Tier1EqualWeightBuyHold(),
+            strategy=strategy,
             risk_config=risk_config(
                 permitted_account_scope=rig.config.label, max_position_fraction="1"
             ),
             sizing_config=sizing_config(),
-            mapper=BoundMapper(),
-            quality_policy=quality_policy(),
-            max_silence=timedelta(seconds=10),
+            mapper=mapper,
+            quality_policy=quality,
+            max_silence=max_silence,
             account_policy=account,
-            feature_policy=CapturedFeaturePolicy("context", timedelta(seconds=5), 128),
+            feature_policy=features,
             dispatch_policy=dispatcher_policy(
-                timedelta(seconds=3),
+                action_timeout,
                 timedelta(seconds=0.05),
                 supervision_policy=supervised,
                 operating_policy=limits,
@@ -150,7 +162,9 @@ def start(value, **changes):
         identity=value.identity,
         utc_clock=value.source.wall,
         monotonic_clock=value.source.monotonic,
-        action_timeout=timedelta(seconds=3),
+        action_timeout=timedelta(
+            microseconds=value.components["dispatch_policy"]["action_timeout_us"]
+        ),
         heartbeat_interval=timedelta(seconds=0.05),
         supervision=monitor.channel,
         operating_policy=value.limits,

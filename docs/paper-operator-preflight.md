@@ -1,5 +1,10 @@
 # Operator-bound first-start preflight and operating limits (ADR-55)
 
+**11 December update:** [First-session discovery and ORB rehearsal](paper-first-session-rehearsal.md)
+locates current known recordings and proposed operator roots. Combined synthetic full-policy
+supervision/operating/account checks pass. Actual source and approved operator provisioning
+remain blocked; the dated preflight implementation contract below is unchanged.
+
 Evidence date: 4 December 2026. Implementation baseline `749edd578f98a769a086ab1e832395432c4e80c7`
 plus the current delta. The owner confirmed that Upstox intended-use permission and an
 active-market capture are **both still pending**. No provider or real operator session is

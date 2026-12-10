@@ -1,5 +1,17 @@
 # Cumulative slice status
 
+## Current feed/operator rehearsal — 11 December 2026 (ADR-66)
+
+Known project feed recordings and proposed host/operator inputs now have a repeatable
+read-only inventory with explicit blocked status. The full captured ORB policy passes
+combined independent-monitor, operating-budget and account/STOP/read-only recovery rehearsals
+in isolated synthetic roots, using INR 10,000. See the
+[first-session packet](paper-first-session-rehearsal.md).
+
+Actual market-source book/finalization/permission evidence and approved component/key/
+retained-head provisioning remain missing. No actual session, physical market-day operating
+qualification, promotion or economic result. Phase 3 and the audit stay **PARTIALLY COMPLETE**.
+
 ## Current governed ORB-15 execution — 11 December 2026 (ADR-65)
 
 The explicit full captured policy now composes fee-inclusive actual-entry scenario,

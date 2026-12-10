@@ -1,5 +1,22 @@
 # Implementation log
 
+## 11 December 2026 — Feed discovery and supervised operator rehearsal (ADR-66)
+
+Locate known project recordings instead of asking the owner to supply unknown paths.
+Add a bounded offline diagnostic and concrete review packet. Discover event-only captures,
+a small UNKNOWN-session recording without source book clocks and an ambiguous appended
+legacy probe. Keep no-execution/source-qualification flags false, do not provision roots or
+infer approvals, and retain already confirmed Mac/internal broker/INR 10,000 choices.
+
+The full captured ORB policy now has a combined strict-supervision/operating/account rehearsal
+in TEST-ONLY roots. Three cases cover adverse partial entries with shrinking ceilings,
+target-flat, partial-stop/nonflat, operator STOP and separate-process read-only inspection.
+Initial failures are fixture-only: sizing stress omitted from sensitivity scenarios, and
+an incorrect action-count expectation in the STOP branch. Correct those without changing
+runtime code. Readiness negative cases retain tamper, order, raw-summary, size/symlink,
+read-only and exclusive-output refusal. Exact final commands/counts/preservation follow in
+the dated qualification record. Actual source/operator and economic qualification remain open.
+
 ## 11 December 2026 — Governed ORB-15 caps and stop/target execution (ADR-65)
 
 Compose explicit actual-entry ceilings and captured-book bracket exits with the existing

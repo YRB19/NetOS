@@ -1,0 +1,204 @@
+{
+  "actual_feed_qualified": false,
+  "actual_operator_session": false,
+  "clock": "Injected synthetic UTC/monotonic session clock; real OS operating budget and separate process monitor",
+  "evidence_class": "SYNTHETIC_ENGINEERING",
+  "operating_lane_qualified": false,
+  "scenarios": [
+    {
+      "account_head": {
+        "digest": "8813fc06695be67ae29bd319e90358cd314f9737eb297c559a422b0af876dd5b",
+        "sequence": 90
+      },
+      "actual_feed_qualified": false,
+      "actual_operator_session": false,
+      "cancellation_confirmed": true,
+      "cancellation_within_budget": true,
+      "entry_fill_quantities": [
+        4,
+        4
+      ],
+      "entry_prices_INR": [
+        "102",
+        "103"
+      ],
+      "entry_total_share_ceilings": [
+        31,
+        24
+      ],
+      "evidence_class": "SYNTHETIC_ENGINEERING",
+      "flat_confirmed": true,
+      "fresh_python_reconstruction": {
+        "orb": {
+          "bracket": {
+            "average_entry": "102.50",
+            "stop": "99.0",
+            "target": "109.50"
+          },
+          "trigger": {
+            "average_entry": "102.50",
+            "bid": "110",
+            "feed_sequence": 73,
+            "kind": "TARGET",
+            "quote_ref": "synthetic:964",
+            "stop": "99.0",
+            "target": "109.50"
+          }
+        },
+        "outcome": {
+          "flat_by": "2026-11-16T05:21:00+00:00",
+          "flat_confirmed": true,
+          "observed_at": "2026-11-16T05:21:00+00:00",
+          "operating_qualification": false,
+          "pending_orders": [],
+          "policy": "governed-paper-intraday-v1",
+          "positions": {}
+        },
+        "reopen": false
+      },
+      "initial_virtual_cash_INR": "10000",
+      "inspection_bytes_unchanged": true,
+      "local_fence_to_cancel_seconds": 0.06439125000179047,
+      "operating_actions_started": 42,
+      "operating_lane_qualified": false,
+      "operating_limits_bound": true,
+      "positions": {},
+      "scenario": "target_flat",
+      "supervision_bound": true,
+      "used_session_reopen_refused": true
+    },
+    {
+      "account_head": {
+        "digest": "44108e01a128921f5dd4c8ddb36d933c947772e90d1d6476f10a78a71b0b76aa",
+        "sequence": 90
+      },
+      "actual_feed_qualified": false,
+      "actual_operator_session": false,
+      "cancellation_confirmed": true,
+      "cancellation_within_budget": true,
+      "entry_fill_quantities": [
+        4,
+        4
+      ],
+      "entry_prices_INR": [
+        "102",
+        "103"
+      ],
+      "entry_total_share_ceilings": [
+        31,
+        24
+      ],
+      "evidence_class": "SYNTHETIC_ENGINEERING",
+      "flat_confirmed": false,
+      "fresh_python_reconstruction": {
+        "orb": {
+          "bracket": {
+            "average_entry": "102.50",
+            "stop": "99.0",
+            "target": "109.50"
+          },
+          "trigger": {
+            "average_entry": "102.50",
+            "bid": "98",
+            "feed_sequence": 73,
+            "kind": "STOP",
+            "quote_ref": "synthetic:964",
+            "stop": "99.0",
+            "target": "109.50"
+          }
+        },
+        "outcome": {
+          "flat_by": "2026-11-16T05:21:00+00:00",
+          "flat_confirmed": false,
+          "observed_at": "2026-11-16T05:21:00+00:00",
+          "operating_qualification": false,
+          "pending_orders": [],
+          "policy": "governed-paper-intraday-v1",
+          "positions": {
+            "RELIANCE": 6
+          }
+        },
+        "reopen": false
+      },
+      "initial_virtual_cash_INR": "10000",
+      "inspection_bytes_unchanged": true,
+      "local_fence_to_cancel_seconds": 0.09022537499549799,
+      "operating_actions_started": 42,
+      "operating_lane_qualified": false,
+      "operating_limits_bound": true,
+      "positions": {
+        "RELIANCE": 6
+      },
+      "scenario": "stop_partial",
+      "supervision_bound": true,
+      "used_session_reopen_refused": true
+    },
+    {
+      "account_head": {
+        "digest": "6b3edb5da96f99fc2eacda3cb3f53fcd1630ca4401aaacc84a72ce22a4c7745f",
+        "sequence": 84
+      },
+      "actual_feed_qualified": false,
+      "actual_operator_session": false,
+      "cancellation_confirmed": true,
+      "cancellation_within_budget": true,
+      "entry_fill_quantities": [
+        4,
+        4
+      ],
+      "entry_prices_INR": [
+        "102",
+        "103"
+      ],
+      "entry_total_share_ceilings": [
+        31,
+        24
+      ],
+      "evidence_class": "SYNTHETIC_ENGINEERING",
+      "flat_confirmed": false,
+      "fresh_python_reconstruction": {
+        "orb": {
+          "bracket": {
+            "average_entry": "102.50",
+            "stop": "99.0",
+            "target": "109.50"
+          },
+          "trigger": {
+            "average_entry": "102.50",
+            "bid": "98",
+            "feed_sequence": 73,
+            "kind": "STOP",
+            "quote_ref": "synthetic:964",
+            "stop": "99.0",
+            "target": "109.50"
+          }
+        },
+        "outcome": {
+          "flat_by": "2026-11-16T05:21:00+00:00",
+          "flat_confirmed": false,
+          "observed_at": "2026-11-16T05:21:00+00:00",
+          "operating_qualification": false,
+          "pending_orders": [],
+          "policy": "governed-paper-intraday-v1",
+          "positions": {
+            "RELIANCE": 8
+          }
+        },
+        "reopen": false
+      },
+      "initial_virtual_cash_INR": "10000",
+      "inspection_bytes_unchanged": true,
+      "local_fence_to_cancel_seconds": 0.07533966600021813,
+      "operating_actions_started": 39,
+      "operating_lane_qualified": false,
+      "operating_limits_bound": true,
+      "positions": {
+        "RELIANCE": 8
+      },
+      "scenario": "operator_stop",
+      "supervision_bound": true,
+      "used_session_reopen_refused": true
+    }
+  ],
+  "trusted_physical_market_clock_qualified": false
+}

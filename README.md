@@ -12,7 +12,7 @@ Development follows staged requirements, architecture, design and slice-by-slice
 
 ## Status
 
-The [audit remediation plan](docs/audit-reconciliation-and-plan.md#current-governed-orb-15-execution-increment--11-december-2026)
+The [audit remediation plan](docs/audit-reconciliation-and-plan.md#current-feed-and-operator-rehearsal--11-december-2026)
 is **not complete**. Its current matrix tracks remaining operating, data, mechanical and
 economic gates. [Session-extension decoding](docs/upstox-session-extensions.md) improves
 actual-feed evidence while retaining deny-only admission. [Opt-in intraday execution](docs/intraday-execution.md)
@@ -28,7 +28,9 @@ cutoff, risk-checked liquidation and daily-flat observations to the internal-pap
 [Captured ORB-15 signal binding](docs/governed-orb15-signal.md) now uses explicit finalized
 minutes and frozen availability through that path. The explicit
 [governed execution mode](docs/governed-orb15-execution.md) adds actual-entry caps and ordered
-stop/target exits. Actual data/instrument/operator and operating qualification remain open.
+stop/target exits. A [first-session rehearsal packet](docs/paper-first-session-rehearsal.md)
+now locates current recordings and exercises combined supervision/account/operating behavior
+in test roots. Actual data/instrument/operator and operating qualification remain open.
 
 | Area | State |
 |---|---|

@@ -1,5 +1,12 @@
 # NetOS Roadmap — Slice 7 Onward
 
+**Feed/operator rehearsal update, 11 December 2026 (ADR-66):** Known recordings and operator
+setup are now inventoried without requiring the owner to know paths. Full captured ORB
+execution is rehearsed with signed TEST-ONLY account/control roots, independent monitor,
+operating bounds, STOP, truthful flat/nonflat outcomes and fresh-process inspection. Actual
+source book/finalization/permission evidence and approved operator provisioning are still
+required; no actual paper activation. See `docs/paper-first-session-rehearsal.md`.
+
 **Governed ORB-15 execution update, 11 December 2026 (ADR-65):** The explicit full policy
 now adds actual-entry fee-inclusive caps, a non-increasing share ceiling and captured
 stop/target triggers with risk/sizer-derived later-book exits. Fresh read-only inspection

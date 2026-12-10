@@ -1,5 +1,29 @@
 # Cumulative dependency decisions
 
+## ADR-66 — Evidence discovery and supervised ORB rehearsal without implicit approval
+
+**11 December 2026.** The owner requests qualified feed/operator rehearsal but does not
+know the evidence/configuration paths. Discover known project captures locally and retain
+existing owner choices (Mac/internal broker/INR 10,000). Add a checkout-only read-only
+readiness diagnostic with explicit no-execution/no-qualification output. Chained integrity
+never implies source suitability; legacy probe resets are refused, stored decoded summaries
+are ignored, and ordinary candle observations never become finalized bars. Preserve bytes,
+reject unsafe/changed inputs and exclusively create reports. No credentials, private keys,
+network, signing, operator-root creation or arbitrary component-import loader in this tool.
+
+Rehearse the full governed ORB execution policy with independent process supervision,
+operating limits and signed TEST-ONLY roots. Record adverse partial entries/ceiling shrink,
+target-flat, stop-partial/nonflat, operator STOP, counted automatic decisions and fresh
+read-only account reconstruction. Keep the injected session clock and manufactured data
+explicit; real OS budgets/monitor timings do not qualify actual market-day operation.
+
+Known recordings do not establish regular-session books/finalized bars. Actual source
+rights/book-clock/finalization evidence and approved component/operator provisioning remain
+open. Do not turn proposed financial values or passed tests into operator approval. The
+readiness report never authorizes activation. See [packet](paper-first-session-rehearsal.md)
+and its dated qualification record. No runtime policy, financial default, original UI,
+historical source/report/capture or actual authority is changed.
+
 ## ADR-65 — Governed ORB-15 entry ceilings and ordered bracket exits
 
 **11 December 2026 (begun 10 December).** Add explicit `execution=True` to the captured policy, binding a new

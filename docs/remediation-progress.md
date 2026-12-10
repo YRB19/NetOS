@@ -1,5 +1,69 @@
 # Audit remediation progress
 
+## 11 December 2026 — Feed discovery and operator rehearsal (ADR-66)
+
+Continue ADR-65 on HEAD `86cb7f45e220f33bc95fa76a407066fc83aebf0d`. Checkpoint
+582 starting source/report/config files and 68 local artifacts; preserve existing dirty
+work, all previous qualification records, UI and financial/authority defaults. The owner
+requests the feed/operator rehearsal and does not know the evidence/configuration paths;
+locate known project recordings and prepare the concrete missing-input report locally.
+
+**Observed.** The four ignored `data/live/captures` files are present: three contain no
+frames, while the fourth has two frames and one UNKNOWN-session quote with no book time.
+A separate legacy probe recording resets its sequence and is refused diagnostically. The
+proposed Application Support operator root is absent. The existing worksheet still has no
+approved instrument/tick/risk/sizing/operating bundle, public verification key or retained
+heads. Preserve the confirmed Mac/internal-broker/INR 10,000 choices; proposed numeric limits
+are not operator approval. No provider credential/authentication or actual grant operation.
+
+**Implemented.** Add a bounded read-only capture/setup diagnostic with immutable no-execution
+status and an explicit operator decision packet. Exercise the full captured ORB policy with
+signed TEST-ONLY account/control roots, independent monitor, operating limits, actual cap/
+trigger exits, STOP and fresh-process read-only account inspection. Synthetic engineering
+rehearsal must remain separate from actual source/operator qualification. Record actual
+blockers rather than fabricate bars, book clocks, permissions, approvals or receipts.
+
+
+**Evidence.** Thirteen new diagnostic/rehearsal cases pass / 19.16 seconds. The focused
+selection including the existing preflight cases passes 51 / 37.30 seconds. Initial new
+failures are fixture-only: omitted stress sensitivity and an incorrect STOP-branch action
+count; correct them without runtime changes. The retained rehearsal records entry ceilings
+31 then 24, action counts 42/42/39, target-flat versus residual 6/8 shares, confirmed within-
+budget cancellation and fresh-process account reconstruction without writes/reopening.
+Actual readiness exits **2 (blocked)** as designed: five known recordings, no qualified
+feed, 33 unknown operator fields after honoring confirmed capital, and absent candidate
+roots. The legacy probe resets sequences and is refused rather than relabelled. Eighteen
+old observer snapshots have no finalization fields; they do not supply the required bars.
+
+Final configured suite: **2,577 passed, 5 artifact-lane skips, 115 subtests passed /
+534.06 seconds**. Frontend **47**, import isolation **zero violations**, narrow mypy
+**46 files**, scoped Ruff lint/format **four files** and `git diff --check` pass. All 270
+application/frontend payload files match the preceding qualified distribution; package
+build/install checks are not rerun or claimed for this checkout-only tooling/test change.
+Preserve all 68 artifacts, five ignored raw recordings, all frontend files, prior
+qualification records and 573 of 582 starting files; nine intentional existing-file edits
+are enumerated. No runtime policy, financial/authority defaults, actual controls/accounts,
+actual credential/private-key access, authenticated provider request, commit/push or dependency
+installation. Commands, hashes and limits:
+`qualification/2026-12-11-feed-operator-rehearsal/`. See [packet](paper-first-session-rehearsal.md).
+
+**Remaining and next.** Actual-feed/operator qualification is not closed. Resolve permitted
+regular-market source book-clock and candle finalization/publication/revision evidence,
+then qualify prospective bars/books with pinned instrument/session metadata. Review actual
+risk/sizing/fee/session/operating inputs, provision operator-owned controls/account/public
+key and independent heads outside runtime, then run actual bound preflight and rehearsal.
+A provider clarification request is drafted, not sent. No credentials, actual grant/root,
+financial default, old capture/report, UI, real/actual paper session, promotion or economic
+result is changed or gained. Stop on unknown source/time/session/authority, budget/headroom
+refusal, uncertain accounting/duplicate effects, late or unconfirmed cancellation or missed
+flatness. Preserve positions/evidence; never invent an exit or reopen a used root.
+
+**Delivery.** Verified cumulative root-relative source/report delta against `4d3caf7`:
+`/tmp/netos-remediation-4d3caf7-feed-operator-rehearsal-20261211.zip`. Retain all 128 prior
+payload paths and the existing three deletions. Verify CRC, exact membership/current
+bytes and hashes, manifest and adjacent SHA-256. Exclude raw recordings, credentials,
+local artifacts, caches, environments, builds and reviews.
+
 ## 11 December 2026 — Governed ORB-15 caps and bracket execution (ADR-65)
 
 Resume on HEAD `1b00b9caeb2f26a8c684094d8e2070d5099f9192`, preserving preceding dirty

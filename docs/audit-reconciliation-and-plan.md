@@ -1,5 +1,17 @@
 # NetOS — Audit reconciliation and remediation plan
 
+## Current feed and operator rehearsal — 11 December 2026
+
+**Still NOT COMPLETE.** ADR-66 locates and diagnostically replays the known project
+recordings, inventories the proposed host/roots/approved inputs, and rehearses the full
+captured ORB path with signed TEST-ONLY account/control roots, independent supervision and
+operating limits. Target-flat, partial-stop/nonflat and operator-STOP cases reconstruct in
+fresh Python without writes or reopening. This is synthetic engineering qualification.
+Known recordings lack qualified source book clocks and finalized minutes; the operator
+roots/component/key/retained-head bundle is unprovisioned. Actual paper activation remains
+blocked on source permission/semantics/capture and approved operator setup. See
+[first-session packet](paper-first-session-rehearsal.md).
+
 ## Current governed ORB-15 execution increment — 11 December 2026
 
 **Still NOT COMPLETE.** ADR-65 closes the next bounded engineering component: opt-in
