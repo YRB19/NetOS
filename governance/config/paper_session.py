@@ -15,7 +15,7 @@ import threading
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import BinaryIO
+from typing import Any, BinaryIO, cast
 
 from governance.config.paper_authority import AuthorityError, digest
 from shared.versioning.atomic_json import write_json_atomic
@@ -82,9 +82,9 @@ class PaperSessionLease:
         self._pid = os.getpid()
         self._thread = threading.current_thread()
         self._owner = {"pid": self._pid, "nonce": secrets.token_hex(32)}
-        self._lock_identity = None
-        self._root_identity = None
-        self._body = None
+        self._lock_identity: tuple[int, int] | None = None
+        self._root_identity: tuple[int, int] | None = None
+        self._body: dict[str, Any] | None = None
         self._binding: object | None = None
         self._dirty = False
         self._poisoned = False
@@ -290,7 +290,9 @@ class PaperSessionLease:
         """Durably record possible state mutation BEFORE the broker may act."""
         self.require_owner(binding)
         if not self._dirty:
-            self._write({**self._body, "phase": "DIRTY", "revision": self._body["revision"] + 1})
+            # require_owner already verifies the stored body against the live marker.
+            body = cast(dict[str, Any], self._body)
+            self._write({**body, "phase": "DIRTY", "revision": body["revision"] + 1})
             self._dirty = True
 
     def close(self):
@@ -305,7 +307,9 @@ class PaperSessionLease:
             raise SessionOwnershipError("only the owning execution thread may close this lease")
         try:
             self._require_live()
-            body = {**self._body, "revision": self._body["revision"] + 1}
+            # _require_live above rejects absent or mismatching stored marker state.
+            current = cast(dict[str, Any], self._body)
+            body = {**current, "revision": current["revision"] + 1}
             if self._dirty:
                 body["phase"] = "RECOVERY_REQUIRED"
             else:

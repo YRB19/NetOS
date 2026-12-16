@@ -15,6 +15,7 @@ import threading
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any, BinaryIO, TypedDict, cast
 
 from governance.config.paper_authority import OperatorControlStore, canonical_bytes, digest
 from governance.config.paper_session import PaperSessionIdentity, SessionOwnershipError
@@ -33,8 +34,21 @@ ACTIONS = {
     "heartbeat",
     "cancel_all",
     "intraday_cancel_entries",
+    "daily_loss_cancel_entries",
     "intraday_close",
 }
+
+
+class _AccountRecordBody(TypedDict):
+    sequence: int
+    previous: str
+    kind: str
+    payload: object
+
+
+class _AccountRecord(TypedDict):
+    body: _AccountRecordBody
+    digest: str
 
 
 class AccountBindingError(SessionOwnershipError):
@@ -174,6 +188,7 @@ class AccountLedgerStore:
                 raise AccountBindingError("invalid account evidence envelope")
             previous = self._binding(document["binding"])
             anchors = {0: previous}
+            heads: dict[str, Any] | None
             records, phase, heads, pending = document["records"], "UNUSED", None, None
             if not isinstance(records, list) or len(records) > MAX_RECORDS:
                 raise AccountBindingError("account record capacity exceeded")
@@ -198,9 +213,11 @@ class AccountLedgerStore:
                         raise AccountBindingError("bootstrap cannot adopt prior risk history")
                     phase = "READY"
                 elif kind == "INTENT" and phase == "READY" and set(payload) == {"action", "heads"}:
+                    # READY follows a validated BOOTSTRAP with retained heads.
+                    ready_heads = cast(dict[str, Any], heads)
                     if payload["action"] not in ACTIONS or digest(
                         _heads(payload["heads"])
-                    ) != digest(heads):
+                    ) != digest(ready_heads):
                         raise AccountBindingError("account action prefix mismatch")
                     pending, phase = record["digest"], "PENDING"
                 elif (
@@ -208,18 +225,19 @@ class AccountLedgerStore:
                     and phase == "PENDING"
                     and set(payload) == {"intent_digest", "heads"}
                 ):
+                    ready_heads = cast(dict[str, Any], heads)
                     after = _heads(payload["heads"])
                     if (
                         payload["intent_digest"] != pending
                         or any(
-                            after[k]["sequence"] < heads[k]["sequence"]
+                            after[k]["sequence"] < ready_heads[k]["sequence"]
                             or (
-                                after[k]["sequence"] == heads[k]["sequence"]
-                                and after[k] != heads[k]
+                                after[k]["sequence"] == ready_heads[k]["sequence"]
+                                and after[k] != ready_heads[k]
                             )
-                            for k in heads
+                            for k in ready_heads
                         )
-                        or after["risk"]["sequence"] != heads["risk"]["sequence"] + 2
+                        or after["risk"]["sequence"] != ready_heads["risk"]["sequence"] + 2
                     ):
                         raise AccountBindingError("account effect continuity mismatch")
                     heads, pending, phase = after, None, "READY"
@@ -350,7 +368,8 @@ class _AccountLock:
 
     def __exit__(self, *args):
         # Closing a forked descriptor must not explicitly unlock the parent's flock.
-        self.handle.close()
+        # Context-manager exit follows successful __enter__ and lock acquisition.
+        cast(BinaryIO, self.handle).close()
 
 
 class AccountLedgerLease:
@@ -373,13 +392,13 @@ class AccountLedgerLease:
     def _append(self, kind, payload):
         try:
             self.check()
-            body = {
+            body: _AccountRecordBody = {
                 "sequence": self.head.sequence + 1,
                 "previous": self.head.digest,
                 "kind": kind,
                 "payload": payload,
             }
-            record = {"body": body, "digest": digest(body)}
+            record: _AccountRecord = {"body": body, "digest": digest(body)}
             document = {**self.document, "records": [*self.document["records"], record]}
             if len(document["records"]) > MAX_RECORDS or _size(record) > MAX_RECORD_BYTES:
                 raise AccountBindingError("account receipt capacity exhausted")
