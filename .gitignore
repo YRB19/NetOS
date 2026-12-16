@@ -19,3 +19,6 @@ frontend/node_modules/
 
 # raw market-data captures (provider data; keep private)
 data/live/captures/
+
+# Private operator credential file; never include in source or exports.
+/key.txt

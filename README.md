@@ -1,5 +1,44 @@
 # NetOS — Trading Research and Paper Testing
 
+**Daily-loss stop (ADR-73):** Explicit signed captured ORB limits now latch daily loss,
+cancel entries and request governed later-book exits, with fee-inclusive observations and
+read-only reconstruction. See [contract](docs/daily-loss-stop.md) and
+[verification](docs/remediation-progress.md). The selected INR 200 stop still requires
+actual operator binding and a qualified feed/rehearsal before paper start.
+
+**Paper preparation, 14 December:** Private data capture/retention/replay permission and
+seven numeric paper limits are owner-confirmed. Blind candle checks and synthetic replay
+pass; actual feed clocks and bound operator configuration/rehearsal remain open. See
+[current progress](docs/remediation-progress.md) and [operator packet](docs/paper-first-session-rehearsal.md).
+No actual paper session has started.
+
+**CI handoff (ADR-72):** `npm test --prefix frontend` now includes every frontend test
+file, with an independent Node 24 CI job. The pending remediation branch is prepared
+locally; public publication and hosted execution remain pending. See the
+[qualification handoff](docs/qualification/2026-12-12-hosted-ci/README.md).
+
+**Root lint/format (ADR-71):** `python -m ruff check .` and
+`python -m ruff format --check .` now pass locally with the existing rules and 100-column
+policy. See [scope and preservation](docs/lint-baseline.md). Hosted CI and actual paper
+prerequisites remain open.
+
+**Paper-core typing (ADR-70):** `python -m mypy --config-file mypy-paper.ini` checks
+91 files and is blocking in its independent CI matrix. See [scope and limits](docs/paper-core-typing.md).
+Actual feed/operator and credential-rotation gates remain open.
+
+**Architecture gate (ADR-69):** Use `python -m shared.arch_lint.cli [ROOT]`.
+The two legacy checker scripts are removed; invalid scan scopes now fail.
+See [commands and limits](docs/architecture-checker.md).
+
+**Secret/export gate (ADR-68):** Offline source/history/artifact scanning and real poison
+tests have a separate CI job. See [commands and limits](docs/secret-hygiene.md).
+Credential rotation and actual feed/operator qualification remain open.
+
+**Runtime setup (ADR-67):** CPython 3.12–3.14, default 3.14. Install reviewed hashed
+runtime/development/build dependencies before the local project; see
+[reproducible setup](requirements/README.md). CI tests all supported minors independently
+of the existing lint debt. This does not activate a paper session.
+
 NetOS currently implements private trading research and paper-testing infrastructure.
 The planned paid product delivers buy/sell signals; customer-account execution is a separate
 future decision. See [the product direction](docs/product-direction.md). The current executor's

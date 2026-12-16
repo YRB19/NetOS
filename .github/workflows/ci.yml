@@ -1,10 +1,7 @@
 name: CI
 
-# Deliberately small: formatting/lint (ruff), type checks (mypy), unit
-# tests (pytest), and the ADR-6 import-isolation check. No deploy step,
-# no multi-OS/multi-version matrix, no CD — none of that is needed at
-# this project's scale (Stage 3 §22's "dependency-sprawl discipline"
-# extends to CI tooling, not just runtime dependencies).
+# Static debt remains separate from the supported-Python test matrix.
+# Dependency installation uses reviewed hashes; no deploy step.
 
 on:
   push:
@@ -13,6 +10,55 @@ on:
     branches: ["**"]
 
 jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      # Zero dependencies and no build step; node:test covers every test file.
+      - name: Frontend tests
+        run: npm test --prefix frontend
+
+  paper-types:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Check dependency lock contract
+        run: python scripts/lock_dependencies.py
+      - name: Install locked development tools
+        run: |
+          python -m pip --isolated install --require-hashes --only-binary=:all: -r requirements/dev.txt
+      - name: Blocking paper-core types and unannotated bodies
+        run: python -m mypy --config-file mypy-paper.ini
+      - name: Prove each package rejects a bad quantity
+        run: python -m pytest -q tests/remediation/test_paper_typing_gate.py
+
+  architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Canonical rule and cycle gate
+        run: python -m shared.arch_lint.cli .
+      - name: Prove forbidden imports are rejected without third-party dependencies
+        run: python -m unittest tests.contract.test_architecture tests.adversarial.test_import_graph_isolation
+
   verify:
     runs-on: ubuntu-latest
     steps:
@@ -20,10 +66,17 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
-      - name: Install project (with dev dependencies)
-        run: pip install -e ".[dev]"
+      - name: Check dependency lock contract
+        run: python scripts/lock_dependencies.py
+
+      - name: Install locked development and build dependencies
+        run: |
+          python -m pip --isolated install --require-hashes --only-binary=:all: -r requirements/dev.txt -r requirements/build.txt
+
+      - name: Install project without resolving dependencies
+        run: python -m pip --isolated install --no-deps --no-build-isolation -e .
 
       - name: Lint (ruff)
         run: ruff check .
@@ -32,8 +85,7 @@ jobs:
         run: ruff format --check .
 
       - name: Type check (mypy)
-        run: mypy domain shared
-        continue-on-error: true # advisory at this slice; not yet a hard gate
+        run: python -m mypy --config-file mypy-paper.ini
 
       - name: Unit tests (pytest)
         run: pytest -v
@@ -41,4 +93,29 @@ jobs:
       # This is the step that matters most: it is what makes ADR-6 an
       # enforced CI gate, not merely a script that exists but isn't run.
       - name: ADR-6 import-isolation check
+        run: python -m shared.arch_lint.cli .
+
+  supported-python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Check dependency lock contract
+        run: python scripts/lock_dependencies.py
+      - name: Install locked dependencies
+        run: |
+          python -m pip --isolated install --require-hashes --only-binary=:all: -r requirements/dev.txt -r requirements/build.txt
+      - name: Install project without resolving dependencies
+        run: python -m pip --isolated install --no-deps --no-build-isolation -e .
+      - name: Verify dependency consistency
+        run: python -m pip check
+      - name: Full configured tests
+        run: python -m pytest -q
+      - name: Import isolation
         run: python -m shared.arch_lint.cli .

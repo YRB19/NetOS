@@ -1,5 +1,12 @@
 # NetOS — Developer README (run it, test it, fix it)
 
+Root style gates: `python -m ruff check .` and `python -m ruff format --check .`.
+Keep the 100-column policy and E/F/I/UP/B rules; see `docs/lint-baseline.md` (ADR-71).
+
+Current paper-core typing command: `python -m mypy --config-file mypy-paper.ini`.
+Use the hashed development tools in `requirements/dev.txt`; this independent blocking
+CI scope includes unannotated bodies. See `docs/paper-core-typing.md`.
+
 Overview of the project: `README.md`. Everything below was checked against the real repo
 (Python 3.12.3, macOS/Linux, stdlib only — no pip installs needed to run or to run the tests).
 
@@ -75,12 +82,15 @@ Other checks:
 
 ```bash
 python -m unittest discover -s tests -t .          # backend: 1121 tests, ~2 min
-python scripts/check_import_graph.py               # ADR-6 plane isolation: must say PASSED (0 violations)
-cd frontend && node --test tests/console.test.mjs tests/command-centre.test.mjs tests/ai-panel.test.mjs   # 43 tests
-# or: cd frontend && npm test
+python -m shared.arch_lint.cli .               # ADR-6 plane isolation: must say PASSED (0 violations)
+npm test --prefix frontend                       # all four files, currently 47 tests
+# or: cd frontend && node --test tests/*.test.mjs
 ```
 
 Verified on the Slice 12 tree: 1121 backend OK, 43 frontend OK, 0 import-graph violations.
+The historical Slice 12 counts above do not qualify the current tree. ADR-72 adds an
+independent Node 24 frontend CI job, including the market-observation tests previously
+omitted from npm test. No dependency install or frontend build is required.
 Frontend tests need Node only for testing; running the console does not.
 
 Regenerate the frontend test snapshot after API shape changes:
