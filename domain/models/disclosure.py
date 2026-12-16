@@ -119,14 +119,19 @@ class DisclosureContext:
     def __post_init__(self) -> None:
         require_non_empty_str(self.instrument_id, "instrument_id")
         object.__setattr__(
-            self, "decision_timestamp", require_aware_utc(self.decision_timestamp, "decision_timestamp")
+            self,
+            "decision_timestamp",
+            require_aware_utc(self.decision_timestamp, "decision_timestamp"),
         )
         object.__setattr__(self, "documents", tuple(self.documents))
         for d in self.documents:
             if not d.is_usable_at(self.decision_timestamp):
                 raise ValueError(
-                    f"document {d.document_id} is not usable at {self.decision_timestamp.isoformat()} "
-                    "(point-in-time violation)"
+                    f"document "
+                    f"{d.document_id}"
+                    f" is not usable at "
+                    f"{self.decision_timestamp.isoformat()}"
+                    f" (point-in-time violation)"
                 )
             if d.instrument_id != self.instrument_id:
                 raise ValueError("document instrument_id does not match context instrument_id")
@@ -145,7 +150,9 @@ class DisclosureContext:
             "max_documents": self.max_documents,
             "lookback_days": self.lookback_days,
         }
-        return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:32]
+        return hashlib.sha256(
+            json.dumps(body, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()[:32]
 
     @property
     def is_empty(self) -> bool:

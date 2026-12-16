@@ -28,7 +28,6 @@ from domain.models.order_request import Fill
 from shared.time.clock import utc_now
 from shared.versioning.identifiers import new_id
 
-
 _NO_ORDER_STATES = frozenset(
     {
         TerminalState.HOLD,

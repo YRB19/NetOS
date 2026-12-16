@@ -21,9 +21,12 @@ class RiskCheckResult:
     check_id: str  # e.g. "RR-1"
     passed: bool
     detail: str  # human-readable explanation, always present (even on pass)
-    # Slice 8 (additive, defaulted): the exact observed inputs and configured limits used by this check,
-    # captured AT EVALUATION TIME as (name, exact-string-value) pairs. `detail` stays human prose and is not
-    # a substitute. An empty tuple means "evidence was not captured" and must never be reconstructed later.
+    # Slice 8 (additive, defaulted): the exact observed inputs and configured limits used by this
+    # check,
+    # captured AT EVALUATION TIME as (name, exact-string-value) pairs. `detail` stays human prose
+    # and is not
+    # a substitute. An empty tuple means "evidence was not captured" and must never be reconstructed
+    # later.
     evidence: tuple[tuple[str, str], ...] = ()
     evaluable: bool = (
         True  # False: the check could not be evaluated (fail closed; passed is then False)
