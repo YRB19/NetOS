@@ -1,8 +1,11 @@
 """Build the SYNTHETIC Operator Console demo artifact directory (Slice 10).
 
-Everything written here is synthetic infrastructure data produced by the real Slice 5-9 code paths on
-generated bars (plus two clearly-labelled hand-assembled journals for the incomplete / reconciliation-blocked
-cases). It is NEVER written into an authoritative artifact root: the target directory must be new/empty and
+Everything written here is synthetic infrastructure data produced by the real Slice 5-9 code\
+ paths on
+generated bars (plus two clearly-labelled hand-assembled journals for the incomplete /\
+ reconciliation-blocked
+cases). It is NEVER written into an authoritative artifact root: the target directory must be\
+ new/empty and
 a `DEMO_MARKER.json` is written so the console labels every page as DEMO / SYNTHETIC.
 
 Usage:  python tools/build_ui_demo_fixtures.py --out ./.demo-artifacts
@@ -13,7 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import tempfile
+import tempfile as tempfile
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -57,8 +60,10 @@ def _pipeline_run(out: Path, *, fraction=0.3, pc_over=None) -> str:
 
 
 def _incomplete_and_blocked(out: Path, source_run: str) -> str:
-    """Hand-assembled journal: one decision stops after submission (uncertain, never finalized) and one
-    reconciliation is recorded as blocked. Built by re-recording real events of `source_run`; clearly synthetic."""
+    """Hand-assembled journal: one decision stops after submission (uncertain, never finalized)\
+ and one
+    reconciliation is recorded as blocked. Built by re-recording real events of `source_run`;\
+ clearly synthetic."""
     reader = JournalReader.from_file(out / "journals", source_run)
     filled = next(s for s in reader.list_decisions(1000) if s.terminal_state == "FILLED")
     chain = reader.decision_chain(filled.decision_id)
@@ -119,9 +124,11 @@ def _incomplete_and_blocked(out: Path, source_run: str) -> str:
 
 
 def _research_report(out: Path) -> None:
-    from tests.unit.test_slice9_closure import RUN_TIME, Ctx  # noqa: PLC0415 - dev-only fixture reuse
-
     from research.protocol.protocol import AcceptanceCriterion, Comparator  # noqa: PLC0415
+    from tests.unit.test_slice9_closure import (  # noqa: PLC0415 - dev-only fixture reuse
+        RUN_TIME,
+        Ctx,
+    )
 
     ctx = Ctx(
         str(out),
@@ -170,7 +177,10 @@ def build(out: Path) -> dict:
             {
                 "synthetic": True,
                 "purpose": "Operator Console demo fixtures (Slice 10)",
-                "warning": "SYNTHETIC. Produced from generated bars. Not market evidence, not alpha, not live readiness.",
+                ("warning"): (
+                    "SYNTHETIC. Produced from generated bars. Not market evidence, "
+                    "not alpha, not live readiness."
+                ),
                 "scenarios": ids,
             },
             indent=2,

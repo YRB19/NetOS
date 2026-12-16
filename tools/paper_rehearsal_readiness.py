@@ -9,7 +9,7 @@ import platform
 import pwd
 import stat
 from collections import Counter
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from data.live.capture import read_capture, verify_capture
@@ -18,6 +18,7 @@ from data.live.upstox_v3 import InstrumentRef, UpstoxV3Mapper
 from markets.lane import DataProvenance
 
 MAX_BYTES = 32 * 1024 * 1024
+PRIVATE_USE_SCOPE = ["CAPTURE_QUOTES_DEPTH", "RETAIN_QUOTES_DEPTH", "REPLAY_PRIVATE_RESEARCH_PAPER"]
 
 
 class ReadinessError(ValueError):
@@ -75,10 +76,17 @@ def _probe_items(raw):
         yield FeedFrame(received, payload, "DIAGNOSTIC-" + _sha(raw)[:16], seq)
 
 
-def inspect_capture(path, *, instrument_key, instrument_id):
+def inspect_capture(path, *, instrument_key, instrument_id, owner_permission_confirmed=False):
     """Observe actual mapper output without supplying book clocks, finalized bars or permissions."""
     path = Path(path)
-    result = {"path": str(path.absolute()), "execution_allowed": False, "capture_qualified": False}
+    result = {
+        "path": str(path.absolute()),
+        "execution_allowed": False,
+        "capture_qualified": False,
+        "provider_permission_status": "OWNER_CONFIRMED"
+        if owner_permission_confirmed
+        else "UNKNOWN",
+    }
     try:
         raw = _read(path)
         result["sha256"] = _sha(raw)
@@ -137,7 +145,7 @@ def inspect_capture(path, *, instrument_key, instrument_id):
                 "rejections": dict(rejections),
                 "mapper_source_limitations": sorted(limitations),
                 "blocking_reasons": [
-                    "PROVIDER_PERMISSION_UNVERIFIED",
+                    *([] if owner_permission_confirmed else ["PROVIDER_PERMISSION_UNVERIFIED"]),
                     "FINALIZED_MINUTE_CAPTURE_UNQUALIFIED",
                     *(["NO_FRAMES"] if not frames else []),
                     *(["NO_REGULAR_QUOTES"] if not sessions["REGULAR"] else []),
@@ -169,12 +177,45 @@ def _missing(value, prefix=""):
     return rows
 
 
+def _permission(root):
+    """Record an owner assertion, never a legal review or execution capability."""
+    path = root / "docs/private-data-use-confirmation.json"
+    unknown = {"status": "UNKNOWN", "document_reviewed": False, "execution_allowed": False}
+    if not path.exists() and not path.is_symlink():
+        return unknown, path, None
+    raw = _read(path)
+    record = json.loads(raw)
+    if (
+        not isinstance(record, dict)
+        or set(record)
+        != {
+            "schema",
+            "provider",
+            "confirmed_on",
+            "basis",
+            "scope",
+            "document_reviewed",
+            "execution_allowed",
+        }
+        or record["schema"] != "private-data-use-owner-confirmation-v1"
+        or record["provider"] != "UPSTOX"
+        or record["basis"] != "OWNER_CONFIRMED_TERMS_OR_PROVIDER_REPLY"
+        or record["scope"] != PRIVATE_USE_SCOPE
+        or record["document_reviewed"] is not False
+        or record["execution_allowed"] is not False
+    ):
+        raise ValueError("invalid owner private-data-use confirmation")
+    date.fromisoformat(record["confirmed_on"])
+    return {**record, "status": "OWNER_CONFIRMED", "record_sha256": _sha(raw)}, path, raw
+
+
 def prepare_report(project_root, *, instrument_key, instrument_id, capture_paths=None):
     root = Path(project_root)
     proposal_path = root / "docs/operator-paper-session-proposal.json"
     inputs_path = root / "docs/operator-paper-session-inputs.example.json"
     proposal_raw, inputs_raw = _read(proposal_path), _read(inputs_path)
     proposal, inputs = json.loads(proposal_raw), json.loads(inputs_raw)
+    permission, permission_path, permission_raw = _permission(root)
     if (
         proposal["schema"] != "operator-paper-session-proposal-v1"
         or inputs["schema"] != "operator-paper-session-inputs-planning-v1"
@@ -192,7 +233,10 @@ def prepare_report(project_root, *, instrument_key, instrument_id, capture_paths
         paths = [*paths, legacy]
     missing = _missing(inputs)
     # Capital/host/broker choices already recorded by the owner are not requested again.
-    if proposal["owner_confirmed"].get("initial_virtual_cash_INR") is not None:
+    if (
+        proposal["owner_confirmed"].get("initial_virtual_cash_INR") is not None
+        and "approved_inputs.initial_virtual_cash_INR" in missing
+    ):
         missing.remove("approved_inputs.initial_virtual_cash_INR")
     parent = Path(proposal["proposed_research_only"]["storage_parent"])
     roots = {}
@@ -232,13 +276,19 @@ def prepare_report(project_root, *, instrument_key, instrument_id, capture_paths
             "ACL_and_isolation_qualified": False,
         },
         "confirmed_owner_choices": proposal["owner_confirmed"],
+        "provider_data_permission": permission,
         "proposed_NOT_APPROVED": proposal["proposed_research_only"],
         "diagnostic_instrument_NOT_SELECTED_FOR_TRADING": {
             "key": instrument_key,
             "id": instrument_id,
         },
         "captures": [
-            inspect_capture(p, instrument_key=instrument_key, instrument_id=instrument_id)
+            inspect_capture(
+                p,
+                instrument_key=instrument_key,
+                instrument_id=instrument_id,
+                owner_permission_confirmed=permission["status"] == "OWNER_CONFIRMED",
+            )
             for p in paths
         ],
         "candidate_roots": roots,
@@ -254,12 +304,18 @@ def prepare_report(project_root, *, instrument_key, instrument_id, capture_paths
             "ACTUAL_BOUND_PREFLIGHT_AND_HOST_REHEARSAL_REQUIRED",
         ],
         "next_action": (
-            "Resolve source book-clock/finalization/permission evidence; review proposed inputs, "
+            "Resolve source book-clock/finalization"
+            + ("/permission" if permission["status"] != "OWNER_CONFIRMED" else "")
+            + " evidence; review proposed inputs, "
             "then bind and provision outside runtime before actual preflight."
         ),
     }
     if _read(proposal_path) != proposal_raw or _read(inputs_path) != inputs_raw:
         raise ValueError("planning inputs changed during inspection")
+    if (permission_raw is not None and _read(permission_path) != permission_raw) or (
+        permission_raw is None and (permission_path.exists() or permission_path.is_symlink())
+    ):
+        raise ValueError("owner confirmation changed during inspection")
     return report
 
 

@@ -1,6 +1,8 @@
-"""Record real read-API responses over the SYNTHETIC demo set into frontend/tests/fixtures/snapshot.json.
+"""Record real read-API responses over the SYNTHETIC demo set into\
+ frontend/tests/fixtures/snapshot.json.
 
-The frontend node tests render views from these recorded responses, so UI tests exercise the true API shapes.
+The frontend node tests render views from these recorded responses, so UI tests exercise the true\
+ API shapes.
 Synthetic data only; regenerate with:  python tools/build_ui_test_snapshot.py
 """
 
@@ -16,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import build_ui_demo_fixtures as demo  # noqa: E402
+
 from console_api.server import route  # noqa: E402
 from console_api.store import ArtifactStore  # noqa: E402
 from observability.decision_log.redaction import sanitize  # noqa: E402
