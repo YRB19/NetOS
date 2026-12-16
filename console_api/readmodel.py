@@ -1,5 +1,7 @@
-"""Read models for the Operator Console. Every value is taken from a persisted artifact; nothing is recomputed from
-today's configuration, nothing is fabricated. Unknown stays `None` and the UI renders it as Unknown/Unavailable."""
+"""Read models for the Operator Console. Every value is taken from a persisted artifact; nothing\
+ is recomputed from
+today's configuration, nothing is fabricated. Unknown stays `None` and the UI renders it as\
+ Unknown/Unavailable."""
 
 from __future__ import annotations
 
@@ -14,7 +16,9 @@ from observability.decision_log.redaction import sanitize_text
 EVIDENCE_LABELS = {
     "SYNTHETIC_INFRASTRUCTURE": "Synthetic infrastructure evidence",
     "SYNTHETIC_INTEGRATION": "Synthetic infrastructure evidence",
-    "HISTORICAL_VERIFIED_FOR_STATED_CHECKS": "Historical replay, provenance verified (stated checks only)",
+    ("HISTORICAL_VERIFIED_FOR_STATED_CHECKS"): (
+        "Historical replay, provenance verified (stated checks only)"
+    ),
     "HISTORICAL_UNVERIFIED": "Historical replay, provenance UNVERIFIED",
     "PAPER_EXECUTION": "Paper execution",
     "BROKER_SANDBOX": "Broker sandbox",
@@ -277,7 +281,8 @@ def list_runs(store: ArtifactStore, q: dict, limit: int, offset: int) -> dict:
 
 # ------------------------------------------------------------ decisions ----
 def _summaries(lj: LoadedJournal) -> dict:
-    """Per-decision summaries via the existing reader (paged: reader MAX_PAGE=1000). Cached per loaded journal."""
+    """Per-decision summaries via the existing reader (paged: reader MAX_PAGE=1000). Cached per\
+ loaded journal."""
     if lj.reader is None:
         return {}
     cached = getattr(lj, "_sums", None)
@@ -599,7 +604,8 @@ def orders(store, run_id, allow_unverified=False) -> dict:
         }
 
     def resolve(*ids) -> dict | None:
-        """Canonical order slot for any of (idempotency key, order id, broker order id); merges slots proven to be the same order."""
+        """Canonical order slot for any of (idempotency key, order id, broker order id); merges\
+ slots proven to be the same order."""
         ids = [i for i in ids if i]
         if not ids:
             return None
@@ -710,7 +716,10 @@ def orders(store, run_id, allow_unverified=False) -> dict:
         "total": len(rows),
         "items": rows,
         "integrity": integrity(lj),
-        "note": "Orders with UNCERTAIN_SUBMISSION are never shown as complete; last_known_state is the last recorded lifecycle stage.",
+        ("note"): (
+            "Orders with UNCERTAIN_SUBMISSION are never shown as complete; "
+            "last_known_state is the last recorded lifecycle stage."
+        ),
     }
 
 
@@ -801,8 +810,13 @@ def risk(store, run_id, allow_unverified=False) -> dict:
         "risk_config_recorded": pipe.get("risk"),
         "drawdown_halt_latched_at_end": _last_equity(store, run_id).get("drawdown_halt_latched"),
         "unresolved_reconciliation": reconciliation(store, run_id, allow_unverified)["blocked"],
-        "note": "Rule outcomes come from persisted RISK_EVALUATED events. RR-checks absent here were not recorded in this run.",
-        "controls": "READ-ONLY. No limit editing or kill-switch control exists in the Operator Console.",
+        ("note"): (
+            "Rule outcomes come from persisted RISK_EVALUATED events. RR-ch"
+            "ecks absent here were not recorded in this run."
+        ),
+        ("controls"): (
+            "READ-ONLY. No limit editing or kill-switch control exists in the Operator Console."
+        ),
         "integrity": integrity(lj),
     }
 
@@ -846,7 +860,9 @@ def equity(store, run_id, limit=1000) -> dict:
         "positions": last.get("positions"),
         "drawdown_basis": "derived from the recorded equity curve (peak-to-current)",
         "benchmark": None,
-        "benchmark_note": "Benchmark comparison is not recorded for pipeline runs; shown as Unavailable.",
+        ("benchmark_note"): (
+            "Benchmark comparison is not recorded for pipeline runs; shown as Unavailable."
+        ),
     }
 
 
@@ -1003,7 +1019,10 @@ def trials(store, limit, offset) -> dict:
     out |= {
         "ledger_readable": ok,
         "chain_links_consistent": chain_ok and ok,
-        "chain_note": "link continuity only; full hash re-verification is performed by the research ledger itself",
+        ("chain_note"): (
+            "link continuity only; full hash re-verification is performed b"
+            "y the research ledger itself"
+        ),
     }
     return out
 
@@ -1083,25 +1102,39 @@ def _num(v):
 
 
 def ai_signals(store, run_id, allow_unverified: bool = False) -> dict:
-    """Slice 11: read-only summary of the AI research-signal events recorded in this run's journal.
+    """Slice 11: read-only summary of the AI research-signal events recorded in this run's\
+ journal.
 
-    Derived ONLY from persisted AI_SIGNAL_EVALUATED events. If none exist the panel reports AI as not
+    Derived ONLY from persisted AI_SIGNAL_EVALUATED events. If none exist the panel reports AI as\
+ not
     used for this run (an AI-DISABLED run) - nothing is invented, no provider is contacted.
-    """
+\x20\x20\x20\x20"""
     lj = store.verified_reader(run_id, allow_unverified=allow_unverified)
     evs = [e for e in lj.reader.events() if e.event_type is ET.AI_SIGNAL_EVALUATED]
     base = {"run_id": run_id, "label": "RESEARCH SIGNAL ONLY", "read_only": True}
     if not evs:
-        return {**base, "ai_used": False, "run_label": "AI-DISABLED",
-                "provider": "DISABLED", "disclosure_source": "NOT_CONNECTED",
-                "reason": "no AI_SIGNAL_EVALUATED events in this run's journal"}  # fmt: skip
+        return {
+            **base,
+            "ai_used": False,
+            "run_label": "AI-DISABLED",
+            "provider": "DISABLED",
+            "disclosure_source": "NOT_CONNECTED",
+            "reason": "no AI_SIGNAL_EVALUATED events in this run's journal",
+        }
     status_counts: dict = {}
     applied = 0
     tokens_in = tokens_out = 0
     tokens_known = False
     cost = 0.0
     cost_known = False
-    models, model_versions, prompts, schemas, providers, adjustments = set(), set(), set(), set(), set(), set()
+    models, model_versions, prompts, schemas, providers, adjustments = (
+        set(),
+        set(),
+        set(),
+        set(),
+        set(),
+        set(),
+    )
     resolved_models: set = set()
     resolved_unavailable = 0
     rows = []
@@ -1112,7 +1145,11 @@ def ai_signals(store, run_id, allow_unverified: bool = False) -> dict:
         status_counts[st] = status_counts.get(st, 0) + 1
         applied += 1 if p.get("applied") else 0
         # Journal payloads persist numbers as strings; coerce defensively and never invent a value.
-        ti, to, co = _num(sig.get("usage_input_units")), _num(sig.get("usage_output_units")), _num(sig.get("estimated_cost_usd"))
+        ti, to, co = (
+            _num(sig.get("usage_input_units")),
+            _num(sig.get("usage_output_units")),
+            _num(sig.get("estimated_cost_usd")),
+        )
         if ti is not None:
             tokens_in += int(ti)
             tokens_known = True
@@ -1122,8 +1159,12 @@ def ai_signals(store, run_id, allow_unverified: bool = False) -> dict:
         if co is not None:
             cost += co
             cost_known = True
-        for bucket, key in ((models, "model_identifier"), (prompts, "prompt_hash"),
-                            (schemas, "output_schema_version"), (providers, "provider_name")):  # fmt: skip
+        for bucket, key in (
+            (models, "model_identifier"),
+            (prompts, "prompt_hash"),
+            (schemas, "output_schema_version"),
+            (providers, "provider_name"),
+        ):
             if sig.get(key):
                 bucket.add(sig[key])
         if sig.get("resolved_model_identifier"):
@@ -1135,26 +1176,49 @@ def ai_signals(store, run_id, allow_unverified: bool = False) -> dict:
         if p.get("adjustment_version"):
             adjustments.add(p["adjustment_version"])
         interp = sig.get("interpretation") or {}
-        rows.append({
-            "decision_id": e.decision_id, "candidate_id": p.get("candidate_id"), "instrument_id": sig.get("instrument_id"),
-            "provider_status": st, "applied": bool(p.get("applied")), "outcome_reason": p.get("outcome_reason"),
-            "status": interp.get("status"), "sentiment": interp.get("sentiment"), "materiality": interp.get("materiality"),
-            "confidence_adjustment": interp.get("confidence_adjustment"),
-            "original_confidence": p.get("original_confidence"), "adjusted_confidence": p.get("adjusted_confidence"),
-            "document_ids": sig.get("document_ids") or [], "detail": sig.get("detail"),
-        })  # fmt: skip
-    real = bool(providers - {"STUB", "NONE"})  # ANTHROPIC / NVIDIA => a real provider call was recorded
+        rows.append(
+            {
+                "decision_id": e.decision_id,
+                "candidate_id": p.get("candidate_id"),
+                "instrument_id": sig.get("instrument_id"),
+                "provider_status": st,
+                "applied": bool(p.get("applied")),
+                "outcome_reason": p.get("outcome_reason"),
+                "status": interp.get("status"),
+                "sentiment": interp.get("sentiment"),
+                "materiality": interp.get("materiality"),
+                "confidence_adjustment": interp.get("confidence_adjustment"),
+                "original_confidence": p.get("original_confidence"),
+                "adjusted_confidence": p.get("adjusted_confidence"),
+                "document_ids": sig.get("document_ids") or [],
+                "detail": sig.get("detail"),
+            }
+        )
+    real = bool(
+        providers - {"STUB", "NONE"}
+    )  # ANTHROPIC / NVIDIA => a real provider call was recorded
     return {
-        **base, "ai_used": True, "run_label": "AI-ENABLED",
-        "provider": "REAL_PROVIDER_RECORDED" if real else "STUB_OR_OFFLINE (no real model was called)",
-        "provider_names": sorted(providers), "models": sorted(models),
-        "requested_models": sorted(models), "resolved_models": sorted(resolved_models),
-        "resolved_model_unavailable_events": resolved_unavailable, "model_versions": sorted(model_versions),
-        "prompt_hashes": sorted(prompts), "output_schema_versions": sorted(schemas),
-        "adjustment_versions": sorted(adjustments), "events": len(evs), "adjusted_confidence_events": applied,
+        **base,
+        "ai_used": True,
+        "run_label": "AI-ENABLED",
+        "provider": "REAL_PROVIDER_RECORDED"
+        if real
+        else "STUB_OR_OFFLINE (no real model was called)",
+        "provider_names": sorted(providers),
+        "models": sorted(models),
+        "requested_models": sorted(models),
+        "resolved_models": sorted(resolved_models),
+        "resolved_model_unavailable_events": resolved_unavailable,
+        "model_versions": sorted(model_versions),
+        "prompt_hashes": sorted(prompts),
+        "output_schema_versions": sorted(schemas),
+        "adjustment_versions": sorted(adjustments),
+        "events": len(evs),
+        "adjusted_confidence_events": applied,
         "status_counts": status_counts,
         "no_signal_or_unknown": sum(n for k, n in status_counts.items() if k != "OK"),
         "tokens": {"input": tokens_in, "output": tokens_out} if tokens_known else None,
         "estimated_cost_usd": cost if cost_known else None,
-        "disclosure_source": "RECORDED_IN_JOURNAL", "rows": rows[:200],
-    }  # fmt: skip
+        "disclosure_source": "RECORDED_IN_JOURNAL",
+        "rows": rows[:200],
+    }

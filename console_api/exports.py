@@ -1,4 +1,5 @@
-"""JSON/CSV export of already-read records. Pure serialisation; identifiers, timestamps, versions, evidence class
+"""JSON/CSV export of already-read records. Pure serialisation; identifiers, timestamps,\
+ versions, evidence class
 and source references are preserved; secrets are scrubbed by the shared redaction layer."""
 
 from __future__ import annotations
@@ -76,7 +77,8 @@ _ABS_PATH = re.compile(r"(?<![\w:.\-/])(?:[A-Za-z]:\\[^\s\"'<>|]+|/(?:[\w.\-@+~]
 
 
 def scrub_paths(obj):
-    """Replace absolute filesystem paths in any string with [PATH]; recursive. Identifiers/timestamps are untouched."""
+    """Replace absolute filesystem paths in any string with [PATH]; recursive.\
+ Identifiers/timestamps are untouched."""
     if isinstance(obj, str):
         return _ABS_PATH.sub("[PATH]", obj)
     if isinstance(obj, dict):

@@ -28,7 +28,12 @@ def main(argv=None) -> int:
         return 2
     port = srv.server_address[1]
     print(
-        f"NetOS Operator Console (READ-ONLY, no trading authority) on http://127.0.0.1:{port}/  -- stop with Ctrl-C",
+        (
+            f"NetOS Operator Console (READ-ONLY, no trading authori"
+            f"ty) on http://127.0.0.1:"
+            f"{port}"
+            f"/  -- stop with Ctrl-C"
+        ),
         file=sys.stderr,
     )
     try:

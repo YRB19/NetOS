@@ -1,7 +1,9 @@
 """Loopback-only, strictly read-only HTTP server (stdlib only; ADR-21).
 
-Trust boundary: 127.0.0.1 / ::1 / localhost only. Non-loopback bind hosts are refused. Only GET is implemented; every
-other method returns 405 and touches nothing. No endpoint launches strategy execution or writes any artifact."""
+Trust boundary: 127.0.0.1 / ::1 / localhost only. Non-loopback bind hosts are refused. Only GET\
+ is implemented; every
+other method returns 405 and touches nothing. No endpoint launches strategy execution or writes\
+ any artifact."""
 
 from __future__ import annotations
 
@@ -13,15 +15,17 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlsplit
 
-from console_api import exports, readmodel as R
+from console_api import exports
+from console_api import readmodel as R
 from console_api.errors import ApiError, page_args, valid_id
 from console_api.store import ArtifactStore
 from observability.decision_log.redaction import sanitize
 
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 CSP = (
-    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
-    "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-s"
+    "rc 'self' data:; connect-src 'self'; base-uri 'none'; form-act"
+    "ion 'none'; frame-ancestors 'none'"
 )
 STATIC_DIR = Path(__file__).resolve().parent.parent / "frontend" / "public"
 
@@ -245,7 +249,10 @@ def make_server(root: str | Path, host: str = "127.0.0.1", port: int = 8765) -> 
         raise ApiError(
             400,
             "NON_LOOPBACK_BIND_REFUSED",
-            "the Operator Console binds to loopback only; network exposure requires a separate approved change",
+            (
+                "the Operator Console binds to loopback only; network exposure "
+                "requires a separate approved change"
+            ),
         )
     host = "127.0.0.1" if host == "localhost" else host
     store = ArtifactStore(root)

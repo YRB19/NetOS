@@ -1,10 +1,13 @@
 """Read-only artifact locator + cached journal access.
 
 Artifact directory convention (documented in docs/operator-console.md):
-    <root>/runs/<run_id>/...            research artifacts (+ pipeline/ sub-directory)  [Slice 5/6]
-    <root>/journals/<run_id>/journal.jsonl   decision journal (also accepted: <root>/<run_id>/journal.jsonl)  [Slice 8]
+    <root>/runs/<run_id>/...            research artifacts (+ pipeline/ sub-directory)  [Slice\
+ 5/6]
+    <root>/journals/<run_id>/journal.jsonl   decision journal (also accepted:\
+ <root>/<run_id>/journal.jsonl)  [Slice 8]
     <root>/validity/<run_id>/report*.json    evaluation reports                          [Slice 9]
-    <root>/protocols/, <root>/trials/ledger.jsonl, <root>/holdouts/                        [Slice 9]
+    <root>/protocols/, <root>/trials/ledger.jsonl, <root>/holdouts/                        [Slice\
+ 9]
     <root>/DEMO_MARKER.json             present only for the synthetic demo set
 Nothing here writes, creates or repairs anything.
 """
