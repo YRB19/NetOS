@@ -1,0 +1,49 @@
+title = "NetOS reviewed secret rules"
+[extend]
+useDefault = true
+
+# Exact noncredential shapes, AND their specific source paths. No baseline or
+# blanket test/docs exclusions; all other rules continue scanning these lines.
+[[allowlists]]
+description = "Qualification SHA-256 values, including source-file digests"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)docs/qualification/[^/]+/(preservation|verification|first-start-preflight)\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"(frontend/public/api\.js|tests/unit/test_console_api\.py|operator_key_sha256)": "[a-f0-9]{64}",?\s*$''']
+
+[[allowlists]]
+description = "Deterministic order/idempotency identifiers in retained console fixture"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)frontend/tests/fixtures/snapshot\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"(idempotency_key|order_key)": "(idem|order)_[a-f0-9]{24}",?\s*$''']
+
+[[allowlists]]
+description = "Literal fake NVIDIA key in network-free unit test"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)tests/unit/test_slice11_nvidia\.py$''']
+regexTarget = "line"
+regexes = ['''^\s*KEY = "nvapi-SECRET-KEY-123456"\s*$''']
+
+[[allowlists]]
+description = "Literal fake credential in console error-redaction regression"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)tests/unit/test_console_api\.py$''']
+regexTarget = "line"
+regexes = ['''^\s*"failed using api_key=sk-LIVE1234567890abcdef Bearer abcdefghijklmnop12345 in /home/claude/private/x\.py"$''', '''^\s*"failed\ using\ api_key=sk\-LIVE1234567890abcdef\ Bearer\ abcdefghij"\s*$''']
+
+[[rules]]
+id = "netos-provider-credential"
+description = "Provider credential assignments, including opaque non-JWT tokens"
+regex = '''(?i)(?:upstox|groww)[a-z_]*(?:key|secret|token)["' \t]*[:=][ \t]*["']?([a-z0-9_./+=-]{16,})'''
+secretGroup = 1
+
+[[rules]]
+id = "netos-authenticated-feed-url"
+description = "Authenticated provider feed URLs must never be exported"
+regex = '''(?i)(?:https?|wss)://[^\s"'<>]*(?:upstox|groww)[^\s"'<>]*[?&](?:code|token|access_token|requestid)=([^\s"'<> &]{16,})'''
+secretGroup = 1

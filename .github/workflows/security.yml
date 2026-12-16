@@ -1,0 +1,28 @@
+name: Secret hygiene
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Fetch checksum-pinned official scanner
+        run: python -m scripts.fetch_gitleaks build/security/gitleaks
+      - name: Scan current source and complete reachable history
+        run: python -m scripts.secret_scan --binary build/security/gitleaks --report build/security/report.json
+      - name: Install locked development tools
+        run: |
+          python -m pip --isolated install --require-hashes --only-binary=:all: -r requirements/dev.txt
+      - name: Prove detection, exceptions and refusal behavior
+        env:
+          NETOS_GITLEAKS: ${{ github.workspace }}/build/security/gitleaks
+        run: python -m pytest -q tests/remediation/test_secret_scan.py
