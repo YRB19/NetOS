@@ -63,7 +63,10 @@ class UsCostEstimate:
 
 
 def estimate_us_cost(
-    side: str, quantity: int, price: Decimal, schedule: UsEquityCostSchedule = US_EQUITY_SCHEDULE_V1_UNVERIFIED
+    side: str,
+    quantity: int,
+    price: Decimal,
+    schedule: UsEquityCostSchedule = US_EQUITY_SCHEDULE_V1_UNVERIFIED,
 ) -> UsCostEstimate:
     if side not in ("BUY", "SELL"):
         raise ValueError("side must be BUY or SELL")
@@ -77,7 +80,21 @@ def estimate_us_cost(
     sec = taf = Decimal("0.00")
     if side == "SELL" and quantity:
         sec = _money(turnover / Decimal(1_000_000) * schedule.sec_fee_per_million_sell)
-        taf = _money(min(Decimal(quantity) * schedule.finra_taf_per_share_sell,
-                         schedule.finra_taf_max_per_trade))  # fmt: skip
-    return UsCostEstimate(schedule.version_id, schedule.verified, side, quantity, price, turnover,
-                          commission, sec, taf, commission + sec + taf)  # fmt: skip
+        taf = _money(
+            min(
+                Decimal(quantity) * schedule.finra_taf_per_share_sell,
+                schedule.finra_taf_max_per_trade,
+            )
+        )
+    return UsCostEstimate(
+        schedule.version_id,
+        schedule.verified,
+        side,
+        quantity,
+        price,
+        turnover,
+        commission,
+        sec,
+        taf,
+        commission + sec + taf,
+    )
