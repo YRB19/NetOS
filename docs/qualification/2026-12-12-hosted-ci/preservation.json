@@ -1,0 +1,37 @@
+{
+  "files": {
+    "total": 628,
+    "unchanged": 618,
+    "changed": [
+      ".github/workflows/ci.yml",
+      "README-DEV.md",
+      "README.md",
+      "docs/audit-reconciliation-and-plan.md",
+      "docs/dependency-decisions.md",
+      "docs/implementation-log.md",
+      "docs/remediation-progress.md",
+      "docs/roadmap/NetOS_Post_Slice_7_Roadmap.md",
+      "docs/slice-status.md",
+      "frontend/package.json"
+    ],
+    "removed": []
+  },
+  "application": {
+    "total": 271,
+    "unchanged": 271,
+    "changed": [],
+    "removed": []
+  },
+  "artifacts": {
+    "total": 68,
+    "unchanged": 68,
+    "changed": [],
+    "removed": []
+  },
+  "raw_captures": {
+    "total": 5,
+    "unchanged": 5,
+    "changed": [],
+    "removed": []
+  }
+}

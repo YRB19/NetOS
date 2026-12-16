@@ -79,3 +79,25 @@ verification, actual-entry range-low geometry and explicit scenario budgets. Thi
 research implementation only. It does not promote a strategy, establish profitable results,
 connect AI/MCP or start actual paper operation. Qualified source inputs, comparative evidence
 and governed operator composition remain required. See `orb15-composition.md`.
+
+## Owner inspiration references — 14 December 2026
+
+The owner supplies four Instagram references for a modular quant stack, hypothesis-focused
+backtesting dashboard, AI-assisted market review and simulated-agent comparison. The
+[reference/design brief](project-inspiration-2026-12-14.md) maps these to the existing
+Command Centre and research artifacts. Prioritize a read-only experiment comparison view,
+then a bounded sourced market brief and private strategy comparison. These are proposed
+increments; AI-connected research, source/operator qualification and hosted CI remain
+separate unfinished work. Keep the first qualified private paper session as the immediate
+objective. This reference intake changes no runtime or approved session policy.
+
+## Owner scope constraint and blind backtesting — 14 December 2026
+
+The owner accepts the reference-inspired additions only when they stay within the original
+research/paper-trading target. They must not expand the product scope or delay the first
+qualified private paper session. The owner explicitly requires decisions to be blind to
+future outcomes, including the unfinished candle's final close. The
+[blind backtesting contract](blind-backtesting.md) defines completion, availability,
+later-book fills and separate model-training/holdout limits. New cross-harness regression
+coverage verifies the selected existing intraday path; it changes no approved risk or
+execution policy and does not certify legacy unknown-availability data.

@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-14",
+  "actual_replay_status": "BLOCKED_BEFORE_EXECUTION",
+  "provider_data_permission": {
+    "basis": "OWNER_CONFIRMED_TERMS_OR_PROVIDER_REPLY",
+    "confirmed_on": "2026-12-14",
+    "document_reviewed": false,
+    "execution_allowed": false,
+    "provider": "UPSTOX",
+    "record_sha256": "f6229f8faf83809d0b86f7d4cf674595b6444d884d2562376f3bc60aa89e0d22",
+    "schema": "private-data-use-owner-confirmation-v1",
+    "scope": [
+      "CAPTURE_QUOTES_DEPTH",
+      "RETAIN_QUOTES_DEPTH",
+      "REPLAY_PRIVATE_RESEARCH_PAPER"
+    ],
+    "status": "OWNER_CONFIRMED"
+  },
+  "known_captures": 5,
+  "capture_bytes_unchanged_since_Dec11": true,
+  "qualified_source_book_clocks": 0,
+  "qualified_finalized_minutes": 0,
+  "missing_operator_inputs": 33,
+  "candidate_roots_present": 0,
+  "legacy_capture_failure": "PROBE_SEQUENCE_OR_TIME_REGRESSION",
+  "synthetic_reference": {
+    "evidence_class": "SYNTHETIC_ENGINEERING",
+    "completed_runs": 12,
+    "successful_canonical_CLI_pairs": 2,
+    "expected_refused_CLI_pairs": 2,
+    "prefix_checks": 6
+  },
+  "python312_tests_passed": 63,
+  "python314_tests_passed": 63,
+  "actual_feed_qualified": false,
+  "actual_operator_preflight_performed": false,
+  "actual_paper_session": false,
+  "profitability_established": false,
+  "execution_allowed": false
+}

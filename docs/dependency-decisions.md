@@ -1,5 +1,140 @@
 # Cumulative dependency decisions
 
+## ADR-73 — Explicit governed daily-loss stop
+
+**14 December 2026.** Bind the owner's selected INR 200 daily-loss limit as an opt-in
+captured ORB execution policy. Anchor the single intraday session to signed initial cash;
+include booked fees and an adverse bid mark less a standalone hypothetical exit fee.
+Latch at the threshold, cancel pending entries and reuse ordinary risk/sizing-derived
+later-book exits. Persist the observation in existing risk memory rather than creating
+another journal, broker or approval mechanism. Reconstruct it from original broker/feed
+prefixes, reject changed/missing/reset observations and retain truthful nonflat outcomes.
+Legacy unconfigured policies gain no daily-stop claim. New source/limit bindings require
+new operator-owned artifacts; no old grants or evidence are migrated. See the
+[contract and acceptance cases](daily-loss-stop.md). Actual feed/operator and hosted
+qualification remain separate; this code grants no execution authority.
+
+## ADR-72 — Frontend coverage and hosted CI handoff
+
+**12 December 2026.** Fix the explicit npm file list that silently omits the four
+market-observation tests (43 tests instead of 47). Select `tests/*.test.mjs` and run the
+same npm command in an independent Node 24 CI job. Keep this zero-dependency frontend
+without an install/build step or dependency cache; use read-only repository permission,
+no persisted checkout credentials and the verified setup-node v7 commit. Node 24 is an
+LTS release per [the official release schedule](https://nodejs.org/en/about/previous-releases);
+[action inputs](https://github.com/actions/setup-node) are checked against its current README.
+Do not infer hosted success from local checks or from the old main-branch distribution run.
+
+The existing repository is public. Preserve the dirty ADR-67–71 checkout and index, prepare
+an isolated local branch with the reviewed cumulative source delta, and require explicit
+owner authorization before publishing that unpublished code there. No push, PR or merge
+has occurred. Existing credential files, raw captures and original artifact/report trees
+must not enter the handoff. No application Python or financial/authority policy changes.
+See [dated evidence and stop criteria](qualification/2026-12-12-hosted-ci/README.md).
+
+## ADR-71 — Clean root lint/format baseline
+
+**12 December 2026.** Clear the configured root Ruff baseline while retaining its existing
+100-column/Python 3.12 policy and E/F/I/UP/B rules. The audit’s proposed 120 columns is an
+option, not an approved requirement; the current policy can pass without weakening it.
+Use mechanical formatting/import fixes and AST-checked source wrapping. Preserve literal
+values and original unused imported bindings; remove formatting-only skip markers. Review
+all other findings separately: explicit truncating zips, immediate closure time capture,
+dead ICICI URI guard, test local/helper/default names and exact exception assertions.
+No new exclusions, error suppressions, risk settings, policy versions or operator authority.
+
+All 172 changed Python files match the documented normalized AST comparison, including
+literal values. Import ordering/reflection/runtime behavior still require actual tests.
+Independent probe Python files remain in Ruff’s existing scope and its offline tests remain
+separate from NetOS; packages still exclude the probe. The existing blocking CI steps now
+have a locally clean baseline; do not infer a hosted run. New source hashes need new
+approved bindings and original artifacts remain immutable. See [contract](lint-baseline.md)
+and dated qualification. No actual paper session or economic qualification.
+
+## ADR-70 — Wider blocking paper-core typing
+
+**12 December 2026.** Replace advisory typing with an independent blocking CI matrix
+for CPython 3.12–3.14, using the existing hashed development tools. `mypy-paper.ini`
+selects domain, shared, markets, risk_execution and governance: 91 files. Check unannotated
+function bodies, report missing imports, retain unused-ignore detection. Invoke
+`python -m mypy --config-file mypy-paper.ini`; do not depend on the inherited lint job.
+
+Initial analysis reports 54 errors across ten files. Add explicit state/container types,
+private TypedDicts for the existing journal envelopes, correct broker-status annotations,
+local variable names and precise casts only after existing runtime guards/postconditions.
+Remove two obsolete ignores; add no new ignores or disabled error codes. The source-module
+fingerprint guard explicitly handles a missing module already rejected by its path check.
+Runtime approval, ownership, fill, quote and JSON validation stay authoritative. Schemas,
+thresholds, policy versions and financial arithmetic remain unchanged. Annotating a lease
+subclass reflects its existing mandatory owner check; it does not grant a lease.
+
+Six actual-checker tests copy application source and exercise the checked configuration:
+clean scope passes; a string order quantity inside an unannotated function fails in each
+selected package. Static typing remains gradual: unannotated signatures and validated JSON
+boundaries still contain Any; casts are not runtime validation. Full-repository strict
+coverage is not claimed. Local evidence is separate from hosted CI and operating evidence.
+New source hashes require newly approved bound artifacts; never rewrite retained ones.
+See [the typing contract](paper-core-typing.md). No actual paper activation.
+
+## ADR-69 — One architecture command and checked scan scope
+
+**12 December 2026.** Remove the two legacy script entry points and centralize rule/cycle
+composition in `shared.arch_lint.api.check_import_graph`. All active consumers use that
+API or `python -m shared.arch_lint.cli [ROOT]`. The three preceding commands already share
+engines and are proven equivalent on clean, forbidden and cyclic fixtures before removal.
+Rule definitions remain byte-identical; the graph changes its usage docstring only.
+Installed probes expose absolute-parent exclusions incorrectly hiding source under `build`;
+make rule-scan exclusions relative to the requested root and require eligible plane source.
+
+Fix their shared false-clean behavior: a missing root previously passes. Require an existing
+directory containing recognized plane source; reject empty/unrecognized scopes, unreadable
+or unparsable source and extra CLI arguments with exit 2. Violations/cycles remain exit 1;
+valid clean scope remains exit 0. Add regressions before implementation and keep boundary
+poisons intact. An independent dependency-free CI job runs this single command and existing
+unittest poisons. Static analysis is not runtime isolation or complete dependency inference.
+Preserve retained artifacts/qualifications and financial policy; changed component sources
+need new bound operator artifacts. See [commands and limits](architecture-checker.md).
+
+## ADR-68 — Offline source/history/export secret gate
+
+**12 December 2026.** Add a separate mechanical security gate with Gitleaks 8.30.1,
+checksum-pinned official Mac arm64/Linux x64 archives and executables. Acquisition is an
+explicit command; scanning is offline and refuses unverifiable binaries, shallow history,
+changed inputs, unsafe export members and scanner/report errors. Scan nonignored working
+source, all reachable Git patches and supplied exports. Independent security CI proves
+canaries; distribution CI scans each built wheel/sdist. No runtime dependency change.
+
+Default rules remain enabled, with provider-assignment/authenticated-URL rules and narrow
+path-plus-line exceptions for reviewed SHA digests, console order IDs and two literal fake
+key fixtures. No baseline, blanket test/docs suppression or inline ignore. Emit only
+redacted metadata and hashes; preserve ignored credentials, captures and old qualifications.
+A pattern scan is not credential rotation or provider/operator qualification. Historical
+probe exposure remains an owner rotation/revocation task. See [scope and commands](secret-hygiene.md).
+
+## ADR-67 — Bounded Python support, hashed dependencies and portable journal writing
+
+**11–12 December 2026.** Close the independent mechanical reproducibility item while actual
+feed semantics/permission and approved operator setup remain unresolved. Declare CPython
+3.12–3.14, default 3.14, and align Ruff/mypy to the minimum. Pin the existing runtime/dev
+versions and preceding build backend/tools. Preserve frontend and financial policy bytes.
+The min/max suite exposes an existing
+3.12 atomic-JSON memory regression: 26.5 MB transient use exceeds the retained 8 MiB limit.
+Stream encoder chunks into the same temporary-file/fsync/replace path; prove identical
+sorted/indent-1 bytes and failure cleanup without raising that limit. Record universal
+SHA-256 pip locks for runtime, dev and build profiles;
+use uv 0.11.25 only for explicit regeneration, preserving existing pins unless an update
+is requested. A stdlib offline guard binds inputs/locks and refuses stale, unhashed or
+inconsistent versions. Hashes do not establish package safety or market-data permission.
+
+Install third-party wheels with required hashes in fresh environments, then install the
+local first-party project without dependency resolution or build isolation. Build from
+sdist with the locked backend, check exact installed runtime closure and Python metadata,
+and retain min/max tests. Independent CI matrices cover 3.12/3.13/3.14 despite inherited
+lint debt; hosted execution is separate evidence. Interpreter patches, pip bootstrap,
+compiler binary/registry/OS trust and bit-identical builds remain outside package locking.
+See [setup](../requirements/README.md) and the dated evidence. No actual paper session,
+operator provisioning, default financial changes or promotion is authorized.
+
 ## ADR-66 — Evidence discovery and supervised ORB rehearsal without implicit approval
 
 **11 December 2026.** The owner requests qualified feed/operator rehearsal but does not

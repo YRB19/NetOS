@@ -1,5 +1,86 @@
 # NetOS — Audit reconciliation and remediation plan
 
+## Current daily-loss enforcement — 14 December 2026 (ADR-73)
+
+Implement the selected INR 200 stop as a signed opt-in captured ORB policy, with initial
+cash as baseline, fee-inclusive bid valuation, latched entry cancellation and ordinary
+later-book exits. Existing risk memory/recovery checks the derived observation, and account
+receipts recognize the bounded cancellation action. See the [contract](daily-loss-stop.md)
+and [verification progress](remediation-progress.md). Actual bound operator configuration,
+qualified feed clocks/finalized minutes, intended-host rehearsal and other remaining gates
+are still open; no actual paper activation or economic qualification.
+
+## Current paper preparation — 14 December 2026
+
+The owner confirms private Upstox quote/depth capture/retention/replay permission and selects
+the seven numeric paper limits for the INR 10,000 account. Planning records retain these
+choices without granting runtime authority. Blind forming-candle regression and retained
+synthetic clock replay pass through both harnesses; actual market replay remains blocked on
+source book-clock/finalization evidence and approved bound operator configuration/rehearsal.
+See [progress](remediation-progress.md) and the [current packet](paper-first-session-rehearsal.md).
+Hosted CI/publication and credential rotation remain open. No actual paper session or
+economic qualification; audit/Phase 3 remain PARTIALLY COMPLETE.
+
+## Current hosted CI qualification handoff — 12 December 2026
+
+ADR-72 fixes npm's omitted market-observation tests and adds an independent frontend CI
+job. Prepare an isolated local branch for the pending ADR-67–72 code. The actual public
+repository's old main run fails lint; its successful old distribution run does not qualify
+this unpublished tree. Public push/PR authorization and all hosted workflow results remain
+open. See [qualification packet](qualification/2026-12-12-hosted-ci/README.md). Actual
+permitted feed, approved operator rehearsal and credential rotation remain open; no paper
+activation or economic qualification follows from this mechanical handoff.
+
+## Current root lint/format increment — 12 December 2026
+
+ADR-71 closes the configured lint/format baseline locally: retain the 100-column policy
+and all E/F/I/UP/B rules, preserve literal values/import bindings and qualify reviewed
+non-format warning corrections. No new suppressions/exclusions. Existing blocking CI steps
+are configured; hosted execution remains separate. See [contract](lint-baseline.md). Actual
+permitted feed, approved operator rehearsal, credential rotation and economic qualification
+remain open; this does not activate paper trading.
+
+## Current blocking typing increment — 12 December 2026
+
+ADR-70 closes the scoped “widen mypy and make it blocking” mechanical item. Select 91
+paper-core files across domain/shared/markets/risk_execution/governance, including
+unannotated bodies and missing-import checks. Correct the 54 initial type errors, retain
+runtime validation/financial policy and prove that every selected family rejects a bad
+order quantity. Independent supported-Python CI is configured; hosted execution remains
+separate. See [typing contract](paper-core-typing.md). Global lint/format, credential
+rotation, actual permitted feed/operator setup and economic qualification remain open.
+No actual paper activation follows from static typing.
+
+## Current import-checker consolidation increment — 12 December 2026
+
+ADR-69 closes the scoped “one import checker” mechanical item: migrate consumers to one
+API/CLI and remove both script wrappers after proving equivalence. Missing/empty scan
+roots previously return false clean; now they fail, as do malformed sources/arguments.
+Existing rules/cycle algorithms are retained, with an independent dependency-free CI gate.
+See [contract](architecture-checker.md). Global lint/format, broader blocking typing,
+hosted CI evidence, credential rotation and actual feed/operator/economic gates remain
+open. No actual paper activation follows from static architecture checks.
+
+## Current secret/export hygiene increment — 12 December 2026
+
+ADR-68 implements the scoped source/history/export scanning item with pinned Gitleaks,
+redacted reports, narrow reviewed fixture/hash exceptions and real poison tests. Separate
+security and distribution CI gates are configured; hosted execution is not inferred.
+See [scope and commands](secret-hygiene.md). The older audit's credential exposure still
+requires owner rotation/revocation evidence. Global lint/format, broader typing, checker
+consolidation and actual feed/operator/economic qualification remain open. No paper activation.
+
+## Current reproducible setup increment — 12 December 2026
+
+ADR-67 bounds Python support to 3.12–3.14 and pins reviewed runtime, development and build
+closures with SHA-256 locks. Drift checks precede installation; separate CI jobs cover all
+supported minors and installed artifacts without relying on the inherited lint job. Exact
+local evidence follows in `qualification/2026-12-12-dependency-locks/`. This closes only the
+scoped Python/dependency mechanical item. The minimum-version suite reproduces an atomic-JSON
+transient-memory defect; stream identical encoder bytes under the existing 8 MiB regression. Global lint/format, broader typing, checker
+consolidation, secret scanning and actual feed/operator/economic gates remain open. See
+[setup](../requirements/README.md). No actual paper activation.
+
 ## Current feed and operator rehearsal — 11 December 2026
 
 **Still NOT COMPLETE.** ADR-66 locates and diagnostically replays the known project
@@ -120,7 +201,7 @@ operating, source-rights or strategy-evidence gates.
 | Phase 1: research/data integrity | Core defect fixes implemented; operational evidence open | Availability poisoning, monotonic holdouts, chronology, feed readiness and timestamp-proof components have regressions. Real independent commitment-time authority and trusted source evidence remain unqualified |
 | Phase 2: execution integrity | Core components implemented; qualification open | Reservation, replay liquidity, quote admission, TTL, retry binding and cumulative fee booking fixes exist. Actual clock/book/session/liquidity assumptions and complete operating coverage remain open |
 | Phase 3: governed paper session | Partially complete | Signed authority, STOP, ownership, journalling, recovery, dispatch and operating bounds exist. Actual operator provisioning, independent retention, rollback/reopening and intraday execution/square-off remain open; no actual paper session has run |
-| Mechanical track | Incomplete | Package/assets clean-wheel test, Python support/dependency locking, global lint/format, wider typing/CI, checker consolidation and secret/export hygiene remain open |
+| Mechanical track | Incomplete | Package/assets, bounded dependency locking, canonical architecture checks, secret scanning and bounded wider blocking typing are implemented locally; configured root lint/format pass locally; credential rotation/revocation and hosted CI qualification remain open |
 | Phase 4: data qualification | Connectivity demonstrated; qualification incomplete | Upstox HTTP/WebSocket and a closing-auction capture exist. Intended-use rights, continuous-market/auction/pre-open/eligibility transitions, source history, instrument master, corporate actions/calendar and benchmark evidence remain open |
 | Phase 5: strategy evidence | Exploratory work only | ORB-15 feasibility and a descriptive actual-day observation exist. Intraday harness execution, qualified evaluation, independent holdout commitment, prospective paper operations and sufficient economic evidence remain open |
 | Phase 6: paid signals | Not released; gates open | Signal lifecycle/delivery scoring, qualified compliance/data licensing and release evidence remain required before customer service |

@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-12",
+  "head": "cf074f936ef21881682c98835290f0191097c6c2",
+  "initial_findings": 1703,
+  "initial_codes": {
+    "E501": 1576,
+    "other": 127
+  },
+  "initial_unformatted_files": 87,
+  "configured_root_lint": "pass",
+  "configured_root_format": "pass; 541 files already formatted",
+  "selected_rules_and_100_columns_unchanged": true,
+  "new_suppressions_or_exclusions": 0,
+  "normalized_AST_files": 172,
+  "matching_AST_files": 172,
+  "frozen_python_files": 428,
+  "application_files": 271,
+  "application_unchanged": 160,
+  "application_changed": 111,
+  "actual_Ruff_canaries_passed": 8,
+  "mypy_312_314": {
+    "selected_files": 91,
+    "result": "pass"
+  },
+  "focused_312": {
+    "passed": 215,
+    "subtests": 34
+  },
+  "probe_separate": {
+    "python312": {
+      "passed": 30,
+      "skipped_missing_operator_reports": 1
+    },
+    "python314": {
+      "passed": 30,
+      "skipped_missing_operator_reports": 1
+    },
+    "dotenv_available": false,
+    "dotenv_disabled": true,
+    "provider_calls": false
+  },
+  "frontend_passed": 47,
+  "installed_artifacts": {
+    "python312": {
+      "pip_check": "pass",
+      "passed": 7
+    },
+    "python314": {
+      "pip_check": "pass",
+      "passed": 7
+    }
+  },
+  "canonical_import_isolation": "pass",
+  "unchanged_dependency_lock_contract": "pass",
+  "full_314": {
+    "passed": 2629,
+    "artifact_lane_skips": 7,
+    "subtests": 115,
+    "seconds": 571.38
+  },
+  "new_full_312_run": false,
+  "new_313_run": false,
+  "hosted_CI_run": false,
+  "credential_rotation_verified": false,
+  "actual_paper_session": false,
+  "audit_complete": false,
+  "static_preservation": {
+    "new_noqa_type_ruff_comments": 0,
+    "removed_obsolete_comments": {
+      "tests/unit/test_decision_journal.py": {
+        "# noqa: E731": 1
+      },
+      "tests/integration/test_execution_pipeline_e2e.py": {
+        "# noqa: E731": 1
+      }
+    },
+    "pyproject_rules_and_line_length_unchanged": true,
+    "frozen_python_sources_verified": 428,
+    "preflight_python_examples_AST_identical": 1
+  },
+  "original_qualification_records_unchanged": true,
+  "delivery_evidence": [
+    "build/lint-qualification-20261212/delivery.json",
+    "build/lint-qualification-20261212/final-gate.json",
+    "build/lint-qualification-20261212/complete.json"
+  ],
+  "log_hashes": [
+    {
+      "path": "build/lint-qualification-20261212/full-314.log",
+      "sha256": "b43baa73c091db47b24d2a954ee5234d65d2dd1d36d1408b24e89442acdc9ed2"
+    },
+    {
+      "path": "build/lint-qualification-20261212/focused-312.log",
+      "sha256": "7f9135c6a9a93e1ffdeb6327c8ba82cc70a37290f4b757f8b75e9bdbd362ff0f"
+    },
+    {
+      "path": "build/lint-qualification-20261212/probe-312.log",
+      "sha256": "8b440e1040eaf8089ff3e4eada4297b30ec946d9916ac4f9e03f38e8d487d177"
+    },
+    {
+      "path": "build/lint-qualification-20261212/probe-314.log",
+      "sha256": "71eb90ff3a9c846dd13e42959b9fb7b0a73c7eb4403b176b9470073d286a55f7"
+    },
+    {
+      "path": "build/lint-qualification-20261212/mypy-312.log",
+      "sha256": "fe0ce6e3b1983c3e150c09b415036599a0bee120f2cad38e219412ce21d84a67"
+    },
+    {
+      "path": "build/lint-qualification-20261212/mypy-314.log",
+      "sha256": "fe0ce6e3b1983c3e150c09b415036599a0bee120f2cad38e219412ce21d84a67"
+    },
+    {
+      "path": "build/lint-qualification-20261212/packaging-312.log",
+      "sha256": "8c88428489208881de15126fdcc471da17124ec9af8035122db9e206409fecef"
+    },
+    {
+      "path": "build/lint-qualification-20261212/packaging-314.log",
+      "sha256": "7d887e809a42836fb3fe47250fca4bc0e926a251011f8d2b7d67ff41e7701163"
+    },
+    {
+      "path": "build/lint-qualification-20261212/runtime-shapes.json",
+      "sha256": "b27e6311d51c1c4d93736bf34349c9d5e5b4d11f38e4c0999940ffb2465f76f7"
+    },
+    {
+      "path": "build/lint-qualification-20261212/static-gate-canaries.json",
+      "sha256": "7edae8647a0fb14dd883155f665af26ace7b4aa5b9a17fda0af16d135a475679"
+    }
+  ],
+  "post_export_hygiene": {
+    "new_untracked_credential_file": "key.txt",
+    "absent_at_checkpoint": true,
+    "now_ignored": true,
+    "permissions": "0600",
+    "value_displayed": false,
+    "blocked_generated_zip_removed": true,
+    "exact_existing_fake_fixture_exception_updated": true,
+    "real_fixture_variant_path_canaries": 3,
+    "scanner_regressions_after_config_change": {
+      "python312_passed": 18,
+      "python314_passed": 18
+    },
+    "python_sources_changed_after_full_suite": false,
+    "full_rerun_after_config_change": false,
+    "credential_rotation_verified": false
+  }
+}

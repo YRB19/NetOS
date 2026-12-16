@@ -1,0 +1,57 @@
+{
+  "files": {
+    "total": 613,
+    "unchanged": 591,
+    "removed": [
+      "scripts/check_import_graph.py",
+      "tools/check_import_graph.py"
+    ],
+    "changed": [
+      ".github/workflows/ci.yml",
+      "README-DEV.md",
+      "README.md",
+      "docs/audit-reconciliation-and-plan.md",
+      "docs/cost-model.md",
+      "docs/dependency-decisions.md",
+      "docs/implementation-log.md",
+      "docs/remediation-progress.md",
+      "docs/repository-integration.md",
+      "docs/roadmap/NetOS_Post_Slice_7_Roadmap.md",
+      "docs/slice-status.md",
+      "shared/arch_lint/checker.py",
+      "shared/arch_lint/cli.py",
+      "shared/arch_lint/graph.py",
+      "tests/adversarial/test_import_graph_isolation.py",
+      "tests/adversarial/test_research_lookahead.py",
+      "tests/adversarial/test_slice6_isolation.py",
+      "tests/adversarial/test_slice7_isolation.py",
+      "tests/contract/test_architecture.py",
+      "tests/unit/test_costs.py"
+    ]
+  },
+  "application": {
+    "total": 270,
+    "unchanged": 267,
+    "removed": [],
+    "changed": [
+      "shared/arch_lint/checker.py",
+      "shared/arch_lint/cli.py",
+      "shared/arch_lint/graph.py"
+    ]
+  },
+  "artifacts": {
+    "total": 68,
+    "unchanged": 68,
+    "removed": [],
+    "changed": []
+  },
+  "raw_captures": {
+    "total": 5,
+    "unchanged": 5,
+    "removed": [],
+    "changed": []
+  },
+  "rule_definitions_byte_identical": true,
+  "graph_AST_except_usage_docstring_unchanged": true,
+  "preceding_archive_sha256": "22d32b26bb3b7cf179b84673d11d643b074e53aff0b4e0e31e61905169f58c37"
+}

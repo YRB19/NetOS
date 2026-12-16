@@ -1,5 +1,114 @@
 # Implementation log
 
+## 12 December 2026 — Frontend CI and hosted qualification handoff (ADR-72)
+
+Reproduce npm's 43-test partial selection; include all four frontend files and add an
+independent Node 24 CI job. Verify the official setup-node v7 tag before pinning it.
+A sandboxed GitHub authentication failure is a sandbox artifact: read-only access outside
+it works. Inspect job metadata only: current public main fails lint and passes the old
+installed-distribution workflow; neither run qualifies the pending ADR-67–72 code.
+Prepare an isolated local branch and review packet, preserving the main checkout/index
+and historical evidence. No public publication, provider authentication, operator setup,
+paper session or source-policy change. Exact checks follow in the dated qualification.
+
+## 12 December 2026 — Root lint/format baseline (ADR-71)
+
+Checkpoint dirty ADR-67–70 work and prior delivery. Reproduce 1,703 findings and 87
+unformatted files. Keep all selected rules and 100 columns; apply import/format fixes and
+AST-checked source wrapping rather than adding exclusions/suppressions. Preserve original
+unused imported bindings. Review each non-format warning and narrow broad test exceptions
+to actual types. An initially guessed KeyError fails two tests because the registry wraps
+it as ValueError; correct expectations and rerun. A test-alias collision/incorrect unused
+binding and four docstring trailing-space differences are caught during static/structural
+qualification and corrected before the full-suite freeze. Initial probe collection lacks
+its standalone import path; repeat separately with the proper path and dotenv disabled.
+All 172 normalized Python shapes then match, and root lint/format pass. Freeze source
+before full/runtime/install qualification; dated evidence records exact final results.
+No financial/policy/authority changes, retained artifact regeneration, credential use,
+provider requests, operator provisioning or actual paper session.
+
+
+**Post-export hygiene correction.** The first final gate blocks a newly arrived untracked
+`key.txt` (absent at checkpoint) and the wrapped known-fake console fixture. Delete the
+blocked generated ZIP without printing key values. Keep the operator file in place, set
+0600 permissions and add only `/key.txt` to `.gitignore`; this is credential protection,
+not a Ruff/source-code exemption. Extend the existing scanner exception only for the exact
+new line shape of the already reviewed fake fixture, retaining its exact path/rule/value
+constraints and historical shape. Actual Gitleaks accepts that fake line and rejects both
+a one-character variant at the same path and the same line at another path. All **18**
+scanner regressions pass on each boundary interpreter after this config change. No Python
+source changes follow the full suite; no full rerun after the config-only correction is
+claimed. The wheel/sdist contain neither scanner config nor ignore policy and are unchanged.
+Keep the blocked redacted report/metadata; deliver only the regenerated, rescanned ZIP.
+Credential rotation remains unverified. The original operator key is never displayed,
+authenticated, copied into the replacement bundle or rotated by the agent.
+
+## 12 December 2026 — Wider blocking type gate (ADR-70)
+
+Preserve dirty ADR-67/68/69 work, both staged checker deletions and all retained evidence.
+The 84-file exploratory scope yields 54 errors, including followed governance modules;
+explicitly include governance for 91 selected files. Use a checkout-only mypy configuration
+with unannotated-body and missing-import checks and no blanket error suppression. Correct
+container/optional-state inference, JSON envelope TypedDicts, broker-status annotations,
+local-name reuse and narrow casts whose facts already follow from runtime checks. Keep
+arithmetic, journal keys/policy versions, approvals and ownership enforcement intact.
+An initial Fill import points to the wrong module; the missing-import gate catches it;
+use the existing order_request module. Fix scoped import ordering/formatting and recheck.
+The first full suite rejects duplicate private journal TypedDict class names; give the
+account/execution types distinct names and repeat qualification without changing fields.
+A changed-module lint comparison catches one new overlong cast line; wrap it with identical
+AST, retain that proof and rebuild installed distributions. The final comparison retains
+the same 76 pre-existing E501/one UP035 findings and removes two import-order findings.
+Actual-checker copies prove clean input and reject a bad quantity in all five families.
+Independent blocking CI spans supported minors; local full/install/runtime-shape evidence
+is recorded separately. Static typing does not qualify actual paper operations.
+
+## 12 December 2026 — Canonical architecture enforcement (ADR-69)
+
+Checkpoint the preceding dirty ADR-67/68 work and cumulative delivery. Measure current
+lint debt (1,705 findings, 87 unformatted files), then close the next bounded independent
+mechanical item: one import checker. An initial suspicion about the default root is
+incorrect; reproduce its correct behavior. The confirmed defect is nonexistent-root
+exit 0 / PASSED. Six new regression cases fail before implementation. Centralize the
+combined check in one API, use one CLI, remove both wrappers with `git rm`, and migrate
+active tests/docs. Compare all three old commands reconstructed from HEAD/checkpoint
+hashes with the new command on clean/forbidden/cyclic fixtures. Keep rule definitions
+and graph algorithm unchanged; installed probes expose parent-path exclusion and empty
+eligible-scope defects, repaired after four failing regressions. Add an independent stdlib-only CI gate. Focused boundary
+and poison checks pass on both supported boundary interpreters; full/install/export
+qualification follows in the dated record. No operator or trading policy change.
+
+## 12 December 2026 — Secret and export hygiene (ADR-68)
+
+Preserve the preceding dirty dependency/storage work. Initial default scans flag 59
+findings in each of working source and history: reviewed SHA digests, deterministic
+console IDs and fake-key regressions. Add narrowly scoped path-plus-complete-line
+exceptions rather than suppressing files/rules. A provider-rule test exposes newline
+consumption across empty environment assignments; restrict assignment whitespace to
+horizontal space. Prove new secrets still block, including historical deletion and
+export poisoning. Pin official scanner archives/binaries, redact reports, refuse tool
+errors and shallow history, and add separate security/distribution gates. Preserve all
+application/UI/evidence bytes. Exact qualification follows in the dated report; actual
+credential rotation and feed/operator qualification remain open.
+
+## 12 December 2026 — Reproducible dependency installation (ADR-67)
+
+Proceed with the next independent mechanical item after feed/operator discovery: supported
+CPython 3.12–3.14, existing runtime/dev and build versions pinned, three universal hashed
+profiles, offline input/lock drift checking and deliberate pinned-compiler regeneration.
+Use isolated temporary environments; never synchronize the project venv. Build from sdist
+with locked tools and install runtime hashes before a no-dependency local wheel install.
+Extend installed-artifact checks to Python metadata and exact runtime closure; add separate
+full-test/distribution CI matrices across all declared minors. Preserve UI, financial policy and historical evidence; the one shared-writer change is
+explicitly qualified. Initial focused lint catches an unused import;
+format the added packaging assertion. Exact local results follow in the dated record.
+The first min/max full suites expose one real 3.12 failure: large-journal JSON encoding
+uses 26,488,602 transient bytes against the unchanged 8 MiB regression. Change the shared
+atomic writer to consume encoder chunks incrementally, preserving exact bytes and atomic
+replacement/cleanup. Repeat both full suites and rebuilt installed artifacts; initial 3.14
+success alone is insufficient for the final source. Actual feed/operator qualification
+and the broader audit remain open.
+
 ## 11 December 2026 — Feed discovery and supervised operator rehearsal (ADR-66)
 
 Locate known project recordings instead of asking the owner to supply unknown paths.

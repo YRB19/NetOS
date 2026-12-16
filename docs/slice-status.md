@@ -1,5 +1,82 @@
 # Cumulative slice status
 
+## Current daily-loss enforcement — 14 December 2026 (ADR-73)
+
+Explicit signed daily-loss limits now feed current bid/cash/fee observations into the
+existing risk memory, latch at threshold, cancel entries and request ordinary later-book
+exits. Account receipts and fresh-process reconstruction cover the new deny-only state.
+See [contract](daily-loss-stop.md) and [verification](remediation-progress.md). The selected
+INR 200 limit still needs actual operator component binding; feed clocks/host rehearsal,
+hosted CI and credential rotation remain open. No actual paper session; audit/Phase 3 remain
+PARTIALLY COMPLETE. Earlier dated statuses below are historical.
+
+## Current paper preparation — 14 December 2026
+
+Private Upstox capture/retention/replay permission and seven numeric paper limits are
+owner-confirmed. Both harnesses pass blind candle checks and a retained synthetic replay.
+The completed-capital worksheet crash is corrected; readiness remains deny-only. Actual
+source clocks/finalized minutes, bound operator components/roots/retention and rehearsal,
+hosted CI and credential rotation remain open. No actual paper session; audit/Phase 3 remain
+PARTIALLY COMPLETE. See [current progress](remediation-progress.md).
+
+## Current hosted CI handoff — 12 December 2026 (ADR-72)
+
+The frontend npm script now includes all 47 tests, with an independent Node 24 CI job.
+An isolated local branch prepares the pending ADR-67–72 remediation for review. The
+repository is public; publication requires explicit owner authorization. Hosted CI remains
+**UNQUALIFIED** until all required workflows pass on the published source revision.
+Actual qualified feed/operator rehearsal, credential rotation and economic evidence remain
+open. Audit/Phase 3 remain **PARTIALLY COMPLETE**. See
+[handoff and evidence](qualification/2026-12-12-hosted-ci/README.md).
+
+## Current root lint/format baseline — 12 December 2026 (ADR-71)
+
+The configured root Ruff lint/format gates now pass with unchanged rules and 100-column
+policy. Mechanical wrapping retains string/docstring values; reviewed non-format warning
+corrections and all 172 changed Python modules have bounded structural comparison evidence.
+Exact full-suite/install/probe results follow in the dated qualification. Hosted CI, actual
+feed/operator setup, credential rotation and economic evidence remain open. New source
+hashes need approved bindings; never rewrite original receipts. Audit/Phase 3 remain
+**PARTIALLY COMPLETE**. See [contract](lint-baseline.md).
+
+## Current blocking paper-core typing — 12 December 2026 (ADR-70)
+
+The five-family 91-file type scope now checks unannotated bodies and missing imports.
+Correct 54 initial type errors without changing runtime financial/authority policy and
+make checks blocking in an independent supported-Python CI matrix. Actual-checker poisons
+reject bad order quantities in each family. Exact local qualification follows in the
+[typing contract](paper-core-typing.md) and dated record. Gradual typing is not runtime
+validation or full-repository strict coverage; actual feed/operator and credential-rotation
+gates remain open. Audit/Phase 3 remain **PARTIALLY COMPLETE**.
+
+## Current canonical architecture checker — 12 December 2026 (ADR-69)
+
+One command/API now composes the existing dependency rules and cycles. Legacy wrappers
+are removed, consumers migrated and invalid/empty/unparsable roots refuse a clean verdict.
+A separate stdlib-only CI lane runs the canonical gate and boundary poisons independently
+of global lint debt. Exact local results follow in the dated qualification. Rules and graph
+algorithms remain unchanged. See [contract](architecture-checker.md).
+Actual feed/operator/credential-rotation gates and Phase 3 remain **PARTIALLY COMPLETE**.
+
+## Current secret/export gate — 12 December 2026 (ADR-68)
+
+A checksum-pinned offline scanner now covers nonignored working source, reachable Git
+patches and supplied exports. Separate security and installed-distribution jobs enforce
+scanning and real canary tests. Local qualification is recorded separately from hosted CI.
+See [scope and commands](secret-hygiene.md). Credential rotation remains unverified;
+actual feed/operator gates and Phase 3 remain **PARTIALLY COMPLETE**. No paper activation.
+
+## Current reproducible setup — 12 December 2026 (ADR-67)
+
+CPython support is now bounded to 3.12–3.14 with default 3.14. Reviewed runtime, development
+and build profiles have exact hashes, offline drift checks and explicit regeneration.
+The 3.12 suite exposes an atomic-JSON transient-memory defect; stream identical bytes
+under the unchanged regression. Fresh locked installation and artifact/full-suite evidence
+is separate from
+actual source/operator qualification. CI tests each supported minor independently of lint
+debt; hosted execution is not inferred. See [setup](../requirements/README.md).
+Phase 3 and the audit remain **PARTIALLY COMPLETE**; no paper activation or economic evidence.
+
 ## Current feed/operator rehearsal — 11 December 2026 (ADR-66)
 
 Known project feed recordings and proposed host/operator inputs now have a repeatable

@@ -1,5 +1,53 @@
 # NetOS Roadmap — Slice 7 Onward
 
+**Daily-loss enforcement, 14 December 2026 (ADR-73):** An explicit signed INR limit now
+latches fee-inclusive daily loss against initial cash and reuses governed cancellation/
+later-book exits. Read-only recovery rederives the observations. Bind the selected INR 200
+limit in actual operator components; source clocks/finalized minutes and host rehearsal
+remain unresolved. See [contract](../daily-loss-stop.md) and [verification](../remediation-progress.md).
+No actual paper activation or economic qualification.
+
+**Paper preparation, 14 December 2026:** Owner confirmation now covers private Upstox
+capture/retention/replay permission and seven numeric paper limits. Blind candle tests and
+retained synthetic replay pass; qualified actual feed clocks and concrete bound operator
+configuration/rehearsal remain open. See [current progress](../remediation-progress.md).
+No paper activation or economic qualification; earlier dated statuses below are historical.
+
+**Hosted CI handoff, 12 December 2026 (ADR-72):** npm now includes all 47 frontend tests
+and CI has an independent Node 24 job. Prepare an isolated local source branch; publishing
+it to the existing public repository requires explicit owner authorization. Hosted results
+on that revision remain open. See `docs/qualification/2026-12-12-hosted-ci/README.md`.
+Actual permitted feed/operator rehearsal and credential rotation remain unresolved.
+
+**Root lint/format, 12 December 2026 (ADR-71):** Configured Ruff gates pass locally with
+unchanged rules/100 columns and bounded structural/runtime qualification. Original
+artifacts remain immutable; source hashes require new approved component bindings. Hosted
+CI and actual feed/operator/credential/economic gates remain open. See `docs/lint-baseline.md`.
+
+**Blocking typing, 12 December 2026 (ADR-70):** The 91-file domain/shared/markets/
+risk_execution/governance scope checks unannotated bodies and missing imports. Initial
+type errors are corrected with runtime policy preserved; independent supported-Python CI
+and real quantity poisons enforce the gate. Actual paper prerequisites remain unresolved;
+see `docs/paper-core-typing.md`.
+
+**Architecture consolidation, 12 December 2026 (ADR-69):** One canonical API/CLI,
+legacy script deletions, invalid-scope refusal and an independent dependency-free CI gate.
+Rules/graph algorithms remain unchanged. Actual paper feed/operator and credential rotation
+remain unresolved; see `docs/architecture-checker.md`.
+
+**Secret/export gate update, 12 December 2026 (ADR-68):** Pinned offline source,
+reachable-history and export scanning plus poison tests and independent CI are implemented.
+Credential rotation/revocation remains unverified. Actual feed/operator/economic gates
+stay open; see `docs/secret-hygiene.md`. No paper activation.
+
+**Dependency setup update, 12 December 2026 (ADR-67):** Supported CPython is bounded to
+3.12–3.14 (default 3.14), with separate hashed runtime/dev/build locks and offline drift
+checking. CI matrices cover every supported minor independently of static debt. Fresh
+local installation, full-test and artifact evidence are recorded separately from hosted CI.
+The min-version memory regression requires one shared atomic-JSON streaming repair.
+Other mechanical and actual source/operator/economic gates remain open. See
+`requirements/README.md`; no paper activation follows from package qualification.
+
 **Feed/operator rehearsal update, 11 December 2026 (ADR-66):** Known recordings and operator
 setup are now inventoried without requiring the owner to know paths. Full captured ORB
 execution is rehearsed with signed TEST-ONLY account/control roots, independent monitor,

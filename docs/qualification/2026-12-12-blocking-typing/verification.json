@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-12",
+  "head": "cf074f936ef21881682c98835290f0191097c6c2",
+  "initial_type_errors": 54,
+  "initial_affected_files": 10,
+  "selected_source_files": 91,
+  "configured_mypy": {
+    "python_3.12.13": "pass",
+    "python_3.14.6": "pass"
+  },
+  "focused": {
+    "python_3.12.13": {
+      "passed": 144,
+      "subtests": 5
+    },
+    "python_3.14.6": {
+      "passed": 144,
+      "subtests": 5
+    }
+  },
+  "quantity_poison_families": 5,
+  "clean_type_fixture": true,
+  "normalized_runtime_AST_modules_matched": 10,
+  "full_suite": {
+    "python": "3.14.6",
+    "passed": 2629,
+    "artifact_lane_skips": 7,
+    "subtests": 115,
+    "seconds": 525.8
+  },
+  "hosted_CI_run": false,
+  "actual_paper_session": false,
+  "credential_rotation_verified": false,
+  "audit_complete": false,
+  "intermediate_full_run": {
+    "passed": 2628,
+    "failed": 1,
+    "seconds": 523.4,
+    "reason": "whitespace-only source edit invalidates cached signed-policy binding during STOP-case construction/dispatch",
+    "frozen_source_isolated_STOP_case_passed": true,
+    "isolated_seconds": 3.96,
+    "further_application_edits_after_freeze": false
+  },
+  "installed_artifacts": {
+    "python_3.12.13": {
+      "pip_check": "pass",
+      "passed": 7
+    },
+    "python_3.14.6": {
+      "pip_check": "pass",
+      "passed": 7
+    }
+  },
+  "frontend_passed": 47,
+  "import_isolation": "pass",
+  "lock_contract": "pass",
+  "CI_yaml_parse": "pass",
+  "scoped_lint_files_passed": 6,
+  "format_files_passed": 11,
+  "changed_module_lint": {
+    "before": {
+      "E501": 76,
+      "I001": 2,
+      "UP035": 1
+    },
+    "after": {
+      "E501": 76,
+      "UP035": 1
+    },
+    "scope": [
+      "governance/config/paper_account.py",
+      "governance/config/paper_session.py",
+      "risk_execution/broker/adapters/durable_paper.py",
+      "risk_execution/broker/adapters/paper_internal.py",
+      "risk_execution/broker/paper_journal.py",
+      "risk_execution/broker/quote_policy.py",
+      "risk_execution/order_lifecycle/manager.py",
+      "risk_execution/reconciliation/reconciler.py",
+      "risk_execution/risk_engine/engine.py",
+      "shared/versioning/runtime_artifact.py"
+    ],
+    "new_error_code_count_increases": {}
+  },
+  "first_full_run": {
+    "passed": 2628,
+    "failed": 1,
+    "reason": "duplicate private TypedDict class names; corrected without changing fields"
+  },
+  "final_application_freeze_verified": true,
+  "whitespace_only_change_during_intermediate_run": {
+    "file": "risk_execution/broker/adapters/paper_internal.py",
+    "change": "wrap typing cast to preserve 100-column limit",
+    "AST_identical": true,
+    "behavioral_changes": false
+  },
+  "delivery_evidence": [
+    "build/typing-qualification-20261212/delivery.json",
+    "build/typing-qualification-20261212/final-gate.json",
+    "build/typing-qualification-20261212/complete.json"
+  ],
+  "log_hashes": [
+    {
+      "path": "build/typing-qualification-20261212/full-314.log",
+      "sha256": "2618f206a682066d91d1d3d4a6453ea9037c54ca33947986d8db29fea6cf17bc"
+    },
+    {
+      "path": "build/typing-qualification-20261212/focused-312.log",
+      "sha256": "97a8fc431492f93646690cbb4dfae00e017fd3eb6af202ce725bffa109ca85bb"
+    },
+    {
+      "path": "build/typing-qualification-20261212/focused-314.log",
+      "sha256": "866b42abbcc1695dbad929e9da686fce0c96686b233e3ca6e5f12420d1d0ec33"
+    },
+    {
+      "path": "build/typing-qualification-20261212/mypy-312.log",
+      "sha256": "fe0ce6e3b1983c3e150c09b415036599a0bee120f2cad38e219412ce21d84a67"
+    },
+    {
+      "path": "build/typing-qualification-20261212/mypy-314.log",
+      "sha256": "fe0ce6e3b1983c3e150c09b415036599a0bee120f2cad38e219412ce21d84a67"
+    },
+    {
+      "path": "build/typing-qualification-20261212/packaging-312.log",
+      "sha256": "3a10d5caa7d5558a811d9da890d8f6cc93ae27328217411501917093ac44ce4f"
+    },
+    {
+      "path": "build/typing-qualification-20261212/packaging-314.log",
+      "sha256": "6d6222799bcf026899bcc7682c1144a483d03bc38e17f7e12c069747062466fe"
+    },
+    {
+      "path": "build/typing-qualification-20261212/runtime-shape.json",
+      "sha256": "14221f002b74bc8321fb1a9cc5f26f22254d064fe03b2d40f2f3e19e926287ee"
+    }
+  ]
+}

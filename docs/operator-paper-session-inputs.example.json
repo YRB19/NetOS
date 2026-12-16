@@ -1,46 +1,81 @@
 {
   "schema": "operator-paper-session-inputs-planning-v1",
   "executable_configuration": false,
-  "status": "INCOMPLETE",
+  "status": "OWNER_COMPONENT_VALUES_SELECTED_AUTHORITY_AND_DEPLOYMENT_INCOMPLETE",
   "mode": "INTERNAL_PAPER",
   "market": "IN_EQUITIES",
   "venue": "NetOS internal simulated broker",
   "provider": "Upstox provisional; not connected",
-  "provider_permission_status": "PENDING_OWNER_CONFIRMED_2026-12-04",
-  "active_market_capture_status": "PENDING_OWNER_CONFIRMED_2026-12-04",
+  "provider_permission_status": "OWNER_CONFIRMED_PRIVATE_CAPTURE_RETENTION_REPLAY_2026-12-14",
+  "provider_permission_record": "docs/private-data-use-confirmation.json",
+  "owner_selected_paper_settings_record": "docs/operator-paper-session-proposal.json#/owner_confirmed/paper_settings",
+  "active_market_capture_status": "CLOCK_QUALIFIED_SESSION_NOT_YET_AVAILABLE_2026-12-14",
   "operator_id": null,
   "paper_account_id": null,
-  "host_and_runtime_user": null,
+  "host_and_runtime_user": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "runtime_user": "yoboxo",
+    "runtime_uid": 502,
+    "observation_only": true,
+    "isolation_qualified": false
+  },
   "public_verification_key_path": null,
   "independent_retained_control_minimum": null,
   "independent_retained_account_minimum": null,
   "canonical_roots": {
-    "controls": null,
-    "account_registry": null,
-    "ledger": null,
-    "monitor_receipts": null
+    "controls": "/Users/yoboxo/Library/Application Support/NetOS/controls",
+    "account_registry": "/Users/yoboxo/Library/Application Support/NetOS/account-registry",
+    "ledger": "/Users/yoboxo/Library/Application Support/NetOS/ledger",
+    "monitor_receipts": "/Users/yoboxo/Library/Application Support/NetOS/monitor-receipts"
   },
   "approved_inputs": {
-    "instruments": null,
-    "strategy_configuration": null,
-    "risk_configuration": null,
-    "sizing_configuration": null,
-    "initial_virtual_cash_INR": null,
-    "fee_policy_version": null,
-    "max_order_quantity": null,
-    "valid_from_UTC": null,
-    "expires_at_UTC": null,
-    "max_duration_seconds": null,
-    "max_actions": null,
-    "max_fence_to_cancel_seconds": null,
-    "action_timeout_seconds": null,
-    "heartbeat_interval_seconds": null,
-    "monitor_progress_timeout_seconds": null,
-    "monitor_response_timeout_seconds": null,
-    "monitor_max_checks": null,
-    "reserve_records_per_history_and_monitor_checks": null,
-    "reserve_bytes_per_history": null,
-    "minimum_free_bytes_per_root_filesystem": null
+    "instruments": [
+      {
+        "instrument_id": "SUNPHARMA",
+        "instrument_key": "NSE_EQ|INE044A01036",
+        "venue": "NSE",
+        "currency": "INR",
+        "lot_size": 1,
+        "tick_size_INR": "0.10",
+        "metadata_record": "docs/operator-paper-configuration-review.json#/owner_selected_instrument"
+      }
+    ],
+    "strategy_configuration": {
+      "selection_record": "docs/operator-paper-configuration-selection.json#/selected_component_values/strategy_configuration",
+      "review_sha256": "27706006127e466942b16c3c735bcc2335312dbbe98c95520da89d6fdb006741",
+      "binding_status": "SELECTED_VALUES_NOT_ACCOUNT_BOUND"
+    },
+    "risk_configuration": {
+      "selection_record": "docs/operator-paper-configuration-selection.json#/selected_component_values/risk_configuration",
+      "review_sha256": "27706006127e466942b16c3c735bcc2335312dbbe98c95520da89d6fdb006741",
+      "binding_status": "SELECTED_VALUES_NOT_ACCOUNT_BOUND"
+    },
+    "sizing_configuration": {
+      "selection_record": "docs/operator-paper-configuration-selection.json#/selected_component_values/sizing_configuration",
+      "review_sha256": "27706006127e466942b16c3c735bcc2335312dbbe98c95520da89d6fdb006741",
+      "binding_status": "SELECTED_VALUES_NOT_ACCOUNT_BOUND"
+    },
+    "initial_virtual_cash_INR": "10000",
+    "fee_policy_version": "india-equity-v2-2026-03-verified",
+    "max_order_quantity": 2,
+    "valid_from_UTC": "2026-12-15T03:40:00+00:00",
+    "expires_at_UTC": "2026-12-15T09:45:00+00:00",
+    "max_duration_seconds": 22500,
+    "max_actions": 128,
+    "max_fence_to_cancel_seconds": 5,
+    "action_timeout_seconds": 10,
+    "heartbeat_interval_seconds": "0.5",
+    "monitor_progress_timeout_seconds": 5,
+    "monitor_response_timeout_seconds": 1,
+    "monitor_max_checks": 100000,
+    "reserve_records_per_history_and_monitor_checks": 64,
+    "reserve_bytes_per_history": 524288,
+    "minimum_free_bytes_per_root_filesystem": 1073741824,
+    "intraday_configuration": {
+      "selection_record": "docs/operator-paper-session-cas-amendment.json#/new_intraday_configuration",
+      "binding_status": "OWNER_SELECTED_AMENDMENT_REQUIRES_REBINDING"
+    }
   },
   "deployment_evidence": {
     "host_permissions_and_ACL_review": null,
@@ -58,8 +93,26 @@
   ],
   "notes": [
     "Planning worksheet only; no runtime loader consumes this file. Nulls are unknown, never defaults.",
+    "The owner selected seven numeric paper limits on 2026-12-14 in the linked record. Risk/sizing values are now selected by the linked component record; actual account/public-key binding remains incomplete.",
     "Never put a token, private key, credential or private receipt material in this worksheet.",
     "Provision and sign the actual bound component artifacts outside runtime after operator inputs are established.",
-    "A successful local preflight report never grants execution or verifies provider rights."
-  ]
+    "A successful local preflight report never grants execution or verifies provider rights.",
+    "2026-12-14: canonical directories prepared empty with owner-only mode 0700; observed host identity is not signing authority, ACL isolation or independent retention qualification. See docs/paper-operator-setup.md and the local preparation receipt.",
+    "SUNPHARMA/NSE selected by owner on 2026-12-14; exact key and lot/tick corroborated against retained current BOD files. Proposed component payloads stay outside approved_inputs until reviewed and bound with real operator/account authority.",
+    "The owner approved the remaining review values on 2026-12-14; references above are selected constructor payloads, not a completed account-bound configuration. Actual signed authority/preflight and source-clock gates remain required.",
+    "2026-12-14: owner selected earlier CAS closeout: liquidation 15:05, flat before 15:10 and authorization expiry 15:15 IST. This amendment supersedes the frozen review times only; rebind all affected dated hashes before signing. Reference 15 December is not scheduled."
+  ],
+  "prepared_component_review": "docs/operator-paper-configuration-review.json",
+  "component_selection_record": "docs/operator-paper-configuration-selection.json",
+  "operator_setup_preparation": {
+    "method": "SEPARATE_MAC_STANDARD_ACCOUNT",
+    "operator_account_name_to_create": "netosoperator",
+    "operator_id_to_provision": "netos-operator",
+    "runtime_uid_to_refuse": 502,
+    "bootstrap_source": "tools/bootstrap_paper_operator.rb",
+    "status": "AWAITING_ADMIN_ACCOUNT_CREATION_AND_OPERATOR_LOGIN",
+    "actual_signer_created": false,
+    "actual_retention_store_created": false
+  },
+  "session_closeout_amendment_record": "docs/operator-paper-session-cas-amendment.json"
 }

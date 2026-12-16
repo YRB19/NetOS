@@ -1,5 +1,811 @@
 # Audit remediation progress
 
+## Operator setup recheck — 2026-12-14T23:38:27+05:30
+
+The owner requests continuation. Recheck confirms that the `netosoperator` account
+and public bootstrap export are still absent; the analytics-token environment is
+still absent. Reopen Users & Groups → Add User and observe the native administrator
+password sheet again. Account creation cannot proceed until the owner unlocks it
+locally and chooses the new account password. No credentials are entered, account
+is created, feed qualification is granted or session is started. Existing approved
+settings and prepared bootstrap remain unchanged. No tests are rerun: this step
+only checks actual host/UI state and records the unchanged blocker.
+
+## 14 December 2026 — Actual operator setup advanced to native authentication
+
+Recheck the actual host rather than assuming the prepared setup exists. The
+`netosoperator` account and its public bootstrap export are still absent;
+noninteractive administrator access is unavailable. The analytics-token environment
+is also absent. Open **System Settings → Users & Groups → Add User**. The actual
+native authentication sheet requests the existing administrator password before
+account setup can continue. No password is read or entered by the agent. No account
+is created, security setting is changed, or paper session is started. The next
+operator step now requires local authentication in that sheet, then creation of
+the prepared **Standard** account `netosoperator`, followed by the existing
+[operator-login bootstrap](paper-operator-setup.md#prepared-operator-bootstrap--one-local-administrator-step).
+This is a macOS authentication requirement, not another request to approve the
+already selected paper limits.
+
+Retain the fresh discovery and source-preservation checkpoint under
+`build/operator-unblock-20261214/`. Recheck official V2 full quotes as an alternative:
+its generic feed-update timestamp still does not explicitly establish depth-book
+update semantics; retain that distinction in the [contract checklist](provider-qualification/upstox-clock-contract.md).
+No alternate source contract is invented. Improve the [capture instructions](provider-qualification/upstox-prospective-evidence.md)
+with a concrete hidden local token prompt and same-terminal launch: changing an
+unrelated Terminal’s environment cannot populate this already running Codex process.
+The prompt reads `/dev/tty`, preventing a pasted here-document from being mistaken
+for a credential, and clears the variable on shell exit. No token is requested in
+chat, read from a repository file or retained by this remediation.
+
+Documentation/shell-syntax and preservation checks are performed for this attempt;
+the prior 196-test/two-interpreter result remains historical, not a new test run.
+Actual feed, key isolation, independently retained heads, signed bindings and host
+rehearsal remain unqualified. **Next action is local:** unlock the observed macOS
+sheet, create the Standard account, choose its password locally, log into it and
+run the already hash-checked bootstrap. Then integrate the resulting public export
+and verify actual cross-user denial before any signing/session step. Source facts
+still need authoritative clarification before executable feed adaptation. Stop on
+missing/ambiguous source facts, failed isolation, incomplete signatures or uncertain
+accounting. No actual preflight or paper session starts.
+
+## 14 December 2026 — Prospective feed evidence collector implemented; earlier closeout selected
+
+**Collection gap fixed; source qualification remains blocked.** Add the bounded,
+read-only [REST collector/inspector](../tools/upstox_clock_evidence.py) for SUNPHARMA
+market status, V3 full quotes and current-day minute candles. Retain exact successful
+response bytes in the existing hash-chain container under a distinct schema, with
+request/receipt/ingestion wall clocks and monotonic intervals. Record first-observed
+closed-minute versions without backfilling later arrivals or revisions. A forming
+candle or a request crossing its close cannot supply that close. Unchanged versions
+retain their earlier availability. Inspection uses only responses ingested by the
+specified cutoff. No executable bars/quotes are emitted or accepted by the existing
+WebSocket mapper; all qualification and execution flags remain false.
+
+**Concrete configuration defect corrected in the selected plan.** Official Upstox
+[CAS status definitions](https://upstox.com/developer/api-documentation/appendix/market-status/)
+place `CTS_CLOSE` around 15:15 IST for eligible securities; retained SUNPHARMA metadata
+is CAS eligible. The old 15:15 liquidation / 15:20 flat schedule lacked a continuous
+market buffer. The owner approves the separate [amendment](operator-paper-session-cas-amendment.json):
+**liquidate at 15:05, flat before 15:10, authorization expiry 15:15 IST**. Update the
+worksheet/proposal/setup guide; preserve the original review and selection bytes.
+All other selected limits, including the INR 200 daily loss stop, remain unchanged.
+The amended policy validates through the existing constructor and rejects orders at
+the new flat deadline. Affected configuration hashes still need account binding and
+signing. No schedule overrides actual CAS/unknown status or guarantees a fill.
+
+**Verification.** On each of Python 3.14.6 and 3.12.13, **196 tests plus 4 subtests
+pass**, including 41 new collector cases, existing execution quote, governed ORB,
+intraday, readiness and mapper coverage. Exercise future-poison prefix invariance,
+late/revised/forming candles, ingestion delay, fresh-process inspection, CAS separate
+from segment status, clock divergence, tampered/truncated captures, output bounds,
+HTTP refusal, redirect prevention, credential reflection and exclusive file creation.
+Retain synthetic future-poison receipts explicitly labeled TEST_ONLY_SYNTHETIC.
+Root Ruff lint/format (558 files), canonical architecture (zero violations), paper
+mypy (91 files) and source/history secret gate pass. Full suite, packaging, frontend
+and hosted CI are not rerun for this host-tool/documentation change. See the dated
+[qualification receipt](qualification/2026-12-14-feed-clock-evidence/README.md).
+
+**Actual attempt and remaining blockers.** The capture CLI refuses before creating
+a file or requesting the network because `UPSTOX_ANALYTICS_TOKEN` is absent from its
+environment. No credential file is read. No authenticated capture or session starts.
+Current documentation still does not establish independent source book age or
+prospective candle finalization/publication/adjustment guarantees. The updated
+[contract checklist](provider-qualification/upstox-clock-contract.md) records the
+precise provider questions; no provider message is sent. Existing five recordings
+remain unchanged and unqualified. Actual operator isolation, independently retained
+heads, signed account-bound configuration and host preflight/STOP/recovery remain open.
+
+**Smallest next experiment.** Configure the analytics environment privately and use
+the concrete [prospective capture command](provider-qualification/upstox-prospective-evidence.md)
+before a future opening range. Retain and inspect clock/version evidence, stopping
+on HTTP refusal, clock inconsistency, truncation or bounds. This diagnostic alone
+cannot qualify execution. Obtain the authoritative source contract before adapting
+the runtime; then replay a prospectively selected bounded input schedule through
+the actual composition and measure capacity/closeout reserves before any entry.
+
+## 14 December 2026 — SUNPHARMA configuration selected; operator bootstrap prepared
+
+**Concrete preparation advanced; actual session still blocked.** The owner selects
+**SUNPHARMA/NSE** and then approves the remaining component values in the
+[review](operator-paper-configuration-review.json). Freeze that review and its SHA-256
+in the [selection record](operator-paper-configuration-selection.json). Construct and
+validate the explicit strategy/features, risk, sizing, broker/quote, fee, mapper/quality,
+intraday, supervision and operating payloads using existing APIs, with the selected
+INR 10,000 capital, INR 5,000 notional ceiling, INR 100 modeled loss, INR 200 reserve,
+one entry, 2R target and opt-in INR 200 daily loss latch. The INR 500 drawdown threshold
+remains a selected manual review procedure, not an invented fractional cash stop.
+The approved 2-share ceiling, simulation assumptions and operating limits are in the
+packet. Its component hashes omit actual account/public-key binding and **must not
+be signed or used as execution authority**. The 15 December reference date is not a
+scheduled or promised session; regenerate dated inputs if gates remain unresolved.
+
+**Actual paths and instrument evidence.** Provision four empty 0700, UID 502-owned
+runtime roots under Application Support/NetOS; retain path/device/inode/UID, ACL and
+free-space observations. No prior permissions are changed. Download the current
+public Upstox BOD master without credentials: SUNPHARMA resolves uniquely to
+`NSE_EQ|INE044A01036`, lot 1. Same-key JSON tick `10.0` and current deprecated CSV
+tick `0.1` corroborate **INR 0.10** for this review, rather than copying synthetic
+INR 0.05 fixtures. Preserve both raw masters and retrieval/hash receipts. BOD
+metadata does not establish live instrument/session status; refresh before a run.
+
+**Signer/store preparation.** When asked to connect the reported existing signer,
+the owner requests creation. Treat deployment as unestablished. Prepare a standalone
+[Mac bootstrap](../tools/bootstrap_paper_operator.rb) and exact copy/hash/run steps
+in the [operator setup guide](paper-operator-setup.md). It refuses the runtime UID,
+root, changed effective UID, existing destinations, unsafe ancestors/ACLs and
+untrusted native tools. It creates new operator-owned RSA-3072/private receipt roots
+only under a separate login, publishes public metadata, and creates no grant/head.
+Use system Ruby/LibreSSL with a clean environment and system-only libraries; the
+initial Python approach fails the stricter executable-ancestor check because this
+Mac's Xcode Python resides below group-writable `/Applications`. Keep that attempt
+locally. No actual signer or retained store is created under UID 502. macOS account
+creation needs **local administrator authentication** (`sudo -n true` reports a
+password required); the prepared standard account is `netosoperator`. No password
+or existing credential is read or requested in chat.
+
+**Feed and capacity remain open.** Recheck current WebSocket, REST full-quotes V3
+and candle documentation; response generation/start labels do not establish the
+required source book and prospective finalized-minute contracts. Retain the narrow
+[provider questions and acceptance checks](provider-qualification/upstox-clock-contract.md),
+without repeating the already confirmed private-data permission. No provider message
+is sent. The known recordings contain no qualified SUNPHARMA book/minute evidence.
+Feed, risk and settlement histories each cap at 512 records: the selected 128-action
+budget is a bounded rehearsal, not proof of full-day capacity. Measure the exact
+prospectively selected input schedule and closeout reserves before entry; refuse
+entry if it cannot fit. Do not raise caps, fabricate clocks, backfill availability
+or claim a residual position is flat.
+
+**Verification and outcome.** Both Python 3.12 and 3.14 pass **31 focused tests**
+(10 bootstrap faults/permissions/key-signature cases plus 21 readiness cases).
+Correct a test ACL fixture that used a numeric UID unsupported by macOS `chmod`;
+make the existing capital regression explicitly retain unknown risk instead of
+depending on the evolving worksheet. Runtime-UID refusal performs no creation.
+Root Ruff lint/format and architecture pass; Ruby syntax and source/history secret
+gates pass. No new full-suite, installed-build, frontend or hosted qualification is
+claimed. The actual diagnostic still exits **2**, with **four roots present** and
+**nine missing identity/key/retained-head/deployment worksheet fields**, down from
+33. Selected component values are not an actual account-bound preflight or grant.
+See [dated qualification](qualification/2026-12-14-operator-feed/README.md).
+
+**Next required experiment.** Complete the single local account/login/bootstrap
+step in the guide, then verify actual cross-user private-key denial and protected
+receipt ownership, bind/sign fresh components with the real public key, retain
+independent heads and run intended-host preflight/STOP/recovery. Source-clock
+guarantees and a qualified opening-range capture must precede any entry. Stop on
+unknown clocks/authority/capacity, incomplete evidence or uncertain accounting/flatness.
+Preserve all 68 original artifacts, five captures, previous qualification records,
+index and frozen ADR-72 branch/export. No actual grant, account history, monitor,
+paper session, order, publication or economic qualification; Phase 3 remains partial.
+
+## 14 December 2026, 10:28 IST — Requested live-market paper start: blocked before launch
+
+The owner asks to try an internal paper session today if ready. Check actual UTC time
+and the [NSE equity schedule](https://www.nseindia.in/static/market-data/market-timings)
+and [2026 trading-holiday circular](https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf).
+The 10:28 IST observation falls inside the published regular trading window on a date
+not listed as a holiday. This is a schedule check, not authenticated per-instrument feed
+or exchange-status evidence.
+
+Run a fresh read-only readiness diagnostic against the actual checkout and known captures.
+It exits **2 (blocked)**: five recordings still yield **zero qualified source book times
+and zero qualified finalized minutes**; all four candidate operator roots are absent and
+**33 concrete component/deployment fields** remain missing. The owner-confirmed private-data
+permission, INR 10,000 capital and seven selected numeric limits remain recognized. The
+RELIANCE key is a diagnostic mapping only, not a newly selected trading instrument.
+
+There is no actual bound risk/sizing/strategy/fee/session bundle, operator public-key/control
+and account mapping, independent retained heads or completed intended-host preflight.
+The tested INR 200 rule needs explicit binding in that actual configuration. A running
+market and passing synthetic tests cannot supply these missing source/operating facts.
+No `PaperDispatcher` is constructed, actual session or bound operator preflight is started,
+provider credential is read, provider API is authenticated, or order/fill journal is created.
+Do not substitute manufactured bars or time-shift the opening range into today's session.
+
+Retain the new diagnostic, checkpoint and compact outcome in
+`build/paper-start-readiness-20261214/`. Prior tests remain their original engineering
+evidence; this documentation-only attempt adds no new suite/market qualification. Next:
+resolve the two source clock guarantees in the [first-session packet](paper-first-session-rehearsal.md),
+pin the actual instrument/fee/session/operating components, provision the operator-owned
+bindings/retained heads, then run actual bound preflight/rehearsal. Stop on unresolved
+clocks/authority or uncertain accounting/flatness. No actual paper session has run.
+
+## 14 December 2026 — Governed daily-loss stop (ADR-73)
+
+**Scoped engineering remediation complete.** Implement the owner's selected INR 200 stop
+as an explicit signed `CapturedOrb15Policy(execution=True, daily_loss_limit=Decimal("200"))`.
+Fix the baseline to signed starting virtual cash for the single dated intraday session.
+Include actual booked fees and mark held shares at an eligible adverse bid less an unbooked
+standalone exit-fee estimate. At or above the threshold, latch until session end, cancel
+entry remainders and request ordinary risk/sizing-derived later-book exits. Rebounds,
+duplicates and flattening cannot reset it. Gaps/failed exits can exceed INR 200; never
+invent a fill or report residual positions as flat. See [contract](daily-loss-stop.md).
+
+**Governance and evidence.** Bind the limit/implementation to configuration and strategy
+identity; removal/relaxation cannot reuse old authority. Retain the observation/latch in
+existing risk valuations and action memory. Fresh-process recovery replays original broker
+cash/fills/fees and feed prefixes, rederives every daily observation and rejects omitted,
+changed or reset fields, even after re-chaining. Account receipts recognize the bounded
+daily cancellation action; semantic reconstruction permits only BUY cancellation under a
+derived halt. STOP, ordinary risk/rate/quantity limits, independent supervision, operating
+budgets and truthful session closeout remain binding. No new journal, dependency or grant.
+Legacy policies without this explicit option do not enforce this daily-loss contract.
+
+**Acceptance and corrections.** Add **28 synthetic daily-loss cases** plus one full
+supervised INR 10,000 scenario: exact 199.99/200/200.01 boundaries, fees, partial fills,
+later-book exits, rebound/duplicates, gap accounting, unusable books, STOP, changed/omitted
+limits, failed commits, fresh-process recovery and re-chained tampering. Initial tests find
+a missing account-action allowlist entry; add it and verify the composed path. Correct
+synthetic missing-clock/Decimal fixtures and strengthen coherent changed-binding probes.
+The new supervised scenario uses 42 counted operating actions and truthfully retains six
+shares after a partial exit; it is engineering evidence, not an actual operator session.
+
+**Verification.** Python 3.14 passes the full configured suite: **2,683 passed, 115 subtests**,
+with seven installed-artifact cases skipped in that ordinary run and **all seven separately
+passing** against a fresh locked-runtime installation of the wheel built from the new sdist.
+Python 3.12 passes **102 focused regression tests**. Root Ruff lint/format, architecture and
+the 91-file blocking typing scope pass. No frontend rerun or hosted run is claimed. See
+[dated qualification](qualification/2026-12-14-daily-loss/README.md) and
+[summary](qualification/2026-12-14-daily-loss/summary.json); full receipts, earlier failed
+attempts, TEST-ONLY roots and preservation checkpoint: `build/daily-loss-qualification-20261214/`.
+
+**Next actual experiment.** Bind the selected limits and remaining instrument/fee/session/
+operating inputs, establish both provider clock guarantees and retain a qualified regular
+session, then run actual bound preflight/host rehearsal. INR 500 drawdown-review procedure,
+host/keys/retained heads, hosted CI and credential rotation remain open. Stop on unknown
+clocks/authority, incomplete evidence, risk refusal or uncertain accounting/flatness. Original
+68 artifacts, five captures, prior qualification records, index and frozen ADR-72 handoff
+remain unchanged. No actual paper session, publication, promotion or economic qualification;
+audit/Phase 3 remain PARTIALLY COMPLETE. This closes the earlier daily-rule omission only
+for the explicit new contract.
+
+## 14 December 2026 — Owner-selected paper limits and usable planning worksheet
+
+**Operator preparation advanced.** The owner explicitly approves these choices for the
+INR 10,000 virtual account: maximum position INR 5,000; modeled trade loss budget INR 100;
+cash reserve INR 200; one entry/session; 2R target; daily loss stop INR 200; drawdown review
+INR 500. Move these seven fields into `owner_confirmed.paper_settings` in the
+[selection record](operator-paper-session-proposal.json), separate from still-unapproved
+instrument, cost/slippage, session-cutoff and storage proposals. Record confirmed initial
+capital in the [worksheet](operator-paper-session-inputs.example.json). These are owner
+choices, not signed component configuration or proof of enforcement; do not silently turn
+the drawdown review amount into an automatic fractional halt.
+
+**A real preparation defect fixed.** Filling the known capital in the worksheet reproduces
+`ValueError: list.remove(x): x not in list` in the readiness diagnostic. Remove the capital
+from the missing-input list only when present. Cover both legacy-null and completed-capital
+worksheets, preserving read-only behavior, the missing concrete risk configuration and all
+execution refusals. The report now separates selected limits from unapproved proposals.
+
+**Status reconciliation.** Update both planning records and current provider/preflight/audit
+entry points to reflect the existing narrow private-data permission confirmation. Preserve
+dated historical results and their pending statuses. The current first-session table records
+the new selections without claiming that clocks, operating bounds, keys, retained heads or
+an actual operator rehearsal have been qualified.
+
+**Newly concrete enforcement gap.** Map selected limits to existing entry/bracket fields
+in the packet. The current captured ORB composition has no dedicated cash-denominated daily
+loss policy for the selected INR 200 stop. Its range-low bracket and fractional peak-drawdown
+guard do not establish that daily rule. This remains implementation work, with explicit
+baseline/fee-inclusive valuation, threshold latch, entry cancellation and recovery semantics
+to qualify. The INR 500 drawdown review also needs an operator procedure, not an invented
+automatic percentage halt. Do not claim all selected limits are implemented.
+
+**Verification.** Both Python 3.12 and 3.14 pass **21 focused readiness tests**. Root Ruff
+lint/format, architecture and source/history secret gates pass. Preserve all 68 original
+artifacts, five captures, earlier qualification records, index and frozen ADR-72 branch/export.
+The updated actual diagnostic writes a fresh report, exits 2 as designed,
+records all seven selections and owner-confirmed data permission, and retains **33** missing
+component/deployment fields. No full suite, installed rebuild or hosted run is claimed.
+Retain the reproduced failure, checkpoint and checks in
+`build/operator-review-qualification-20261214/`. No actual paper start, provider
+authentication/message, root/key provisioning, grant, publication or economic result.
+
+**Next local target:** implement/qualify the governed INR 200 daily-loss rule while provider
+clock clarification is pending. Then bind the remaining concrete components/operating bounds
+and rehearse them. Actual market work still needs both clock guarantees and pinned
+instrument/session metadata. Stop on unknown clocks/authority, risk refusal, fabricated
+exits or uncertain accounting/flatness. Preserve original evidence/index/frozen ADR-72 handoff.
+
+## 14 December 2026 — Clock-qualified session replay attempt
+
+**Actual replay blocked; reference replay complete.** Recheck the five retained recordings:
+all hashes match 11 December. Three contain transport events only; the fourth has two
+frames, one UNKNOWN-session quote, no source book times and no qualified finalized minutes.
+The appended probe still has a sequence/time regression. Do not invent clocks/finalization,
+reorder old evidence or promote embedded candles into completed-minute execution inputs.
+
+**Permission status advanced.** The owner explicitly confirms Upstox capture/retention/
+replay permission for private research and paper trading. Persist the narrow
+[owner confirmation](private-data-use-confirmation.json), without claiming independent
+review of the underlying terms/reply. The diagnostic now accepts this hashed record,
+clears only its pending-permission reason and preserves all clock/operator refusals.
+Missing/malformed, expanded, symlinked or changed records cannot qualify a source or grant
+execution. The confirmation grants no risk settings, operator authority or redistribution.
+
+**Retained engineering replay.** Freeze four manufactured canonical inputs/configuration
+before evaluating outcomes. Valid paired future-candle inputs pass the existing comparison
+CLI (three artifacts each) and both existing harnesses (**12 complete, flat arm runs**).
+Six cross-input prefixes match despite changing future OHLCV: trading arms decide at second
+**962**, fill at **963**, and see the changed minute only from **1020**. Retain per-fill
+book/availability receipts. Early candle publication and missing book time each make the
+CLI refuse with exit 2 and suppress comparisons. All reference reports remain explicitly
+SYNTHETIC_ENGINEERING/NOT_ESTABLISHED with execution/operating/profitability flags false.
+These are not actual-feed, actual-operator or economic qualification.
+
+**Verification.** Both Python 3.12 and 3.14 pass **63 focused tests**; root Ruff lint/format
+pass. No new full suite, package rebuild, frontend or hosted run is claimed. Preserve all
+68 original artifacts, five captures, prior qualification history, original index and
+frozen ADR-72 branch/export. [Dated record](qualification/2026-12-14-clock-replay/README.md)
+and [summary](qualification/2026-12-14-clock-replay/summary.json); full local receipts,
+frozen hashes, refusals and preservation proof: `build/clock-replay-qualification-20261214/`.
+
+**Next actual experiment.** Obtain the two remaining book-clock and candle-finalization
+answers in the updated [first-session packet](paper-first-session-rehearsal.md), then
+capture a pinned permitted regular-market session. Public source docs still distinguish
+last-trade/tick receipt clocks and start-labelled candles without resolving these specific
+guarantees. No provider message has been sent. All 33 operator inputs/four roots remain
+unprovisioned; approved bound preflight/rehearsal is still required. Stop on ambiguous
+clocks, future visibility, replayed liquidity, risk refusal, uncertain accounting/flatness.
+No actual paper session or promotion; audit/Phase 3 remain PARTIALLY COMPLETE.
+
+## 14 December 2026 — Blind candle backtesting requirement
+
+**Scoped requirement verified and regression coverage added.** The owner accepts the
+inspiration additions only within the original research/paper-trading target, and requires
+that trading decisions cannot know the unfinished candle's final close. The existing
+intraday replay already enforces completion/availability and later-book execution through
+both public harnesses. No new runtime causality defect is reproduced; preserve its policy.
+See [blind backtesting contract](blind-backtesting.md).
+
+Add **14 synthetic cases** across research and pipeline paths. Change a forming candle's
+future high/low/close/volume (close 90 versus 150) and require identical earlier snapshots,
+features, candidates and actual fills. Include a fill while that candle is forming and
+legitimate divergence at publication. Verify immediate/delayed publication, close-based
+signals followed by strictly later book fills, and early/unknown-publication refusal.
+A deliberate in-memory availability bypass makes all **four** prefix cases fail as
+expected. The canary process restores its method; no runtime source is modified.
+
+**Verification.** Python 3.14 and 3.12 each pass **291 targeted tests/seven subtests**,
+including all 14 new cases and the existing intraday, ORB, look-ahead and Slice 9 checks.
+Root Ruff lint/format pass (**544 inputs**). Initial two overlong test lines are formatted
+before final verification. No full suite, frontend rerun, installed rebuild or hosted run
+is claimed for this test/documentation increment. Dated record:
+[qualification](qualification/2026-12-14-blind-backtesting/README.md); logs/checkpoint/canary
+and final preservation evidence: `build/blind-backtest-qualification-20261214/`.
+
+**Limits and next experiment.** Legacy event-time-only replay still reports UNVERIFIABLE;
+these tests do not certify unknown candle clocks. Model training/memorized historical
+outcomes and untouched holdouts require separate checks; no AI/MCP execution is connected.
+Next: a permitted, clock-qualified replay with settings fixed before outcomes are viewed.
+Stop on ambiguous clocks, changed earlier decisions, earlier/same-cycle fills or uncertain
+accounting/flatness. No paper activation or economic qualification. Actual feed/operator
+and hosted-CI approval gates remain open. The frozen ADR-72 commit/export and original
+index/evidence stay intact; the new tests/docs are outside that frozen handoff.
+
+## 14 December 2026 — Owner inspiration references
+
+Reviewed the four owner-supplied Instagram captions and representative visible frames.
+Record a concrete [reference/design brief](project-inspiration-2026-12-14.md) for modular
+research tools, hypothesis-focused backtesting, a sourced market brief and comparable
+paper-strategy results. Reuse the existing Command Centre, paired ORB comparison and trial
+records. The first proposed increment is a read-only experiment comparison view; the
+first paper session gains no new prerequisite from these ideas.
+
+**Reference intake only:** no new feature, dependency, strategy, session policy or paper
+qualification. Hosted CI/public-publication approval and actual permitted feed/approved
+operator rehearsal remain open. The prepared ADR-72 commit/export are unchanged; this
+new documentation is outside that frozen handoff. No push, PR or paper activation.
+
+## 12 December 2026 — Hosted CI qualification handoff (ADR-72)
+
+**Local handoff prepared; hosted qualification remains unfinished.** Preserve dirty
+ADR-67–71 work on HEAD `cf074f9`, both original staged checker deletions and original
+artifacts/captures/qualification records. Read-only GitHub access works outside the
+sandbox; its initial authentication failure is not evidence of revoked credentials.
+`YRB19/NetOS` is **public**. Baseline main CI fails lint; its successful old distribution
+run does not qualify this unpublished remediation. Prepare isolated local branch
+`codex/hosted-ci-qualification-20261212` and a draft PR packet. Public push/PR requires
+explicit owner authorization. No push, PR, merge or actual paper session has occurred.
+
+**Concrete omission fixed.** npm passes 43 tests while silently omitting all four
+market-observation cases. Select every `tests/*.test.mjs` file and add an independent
+Node 24 CI job: read-only contents, nonpersistent checkout credentials, verified/pinned
+setup-node v7, no dependency install/build/cache. Update active developer commands.
+No application Python, financial/authority policy or approved operator settings change.
+
+**Local verification.** Corrected npm passes **47 tests** on both installed Node 20.20.2
+and isolated official Node **24.11.1**, the latter on the prepared worktree. Verify the
+runtime's official archive SHA-256 before execution; leave global Node and project venv
+unchanged. The isolated tree passes root Ruff lint/format (**542 inputs**), configured
+mypy (**91 files**), canonical architecture (**zero violations**), **ten** stdlib boundary
+poisons, lock drift check, all **18** actual-scanner regressions, all three workflow YAML
+parses and whitespace checks. This does not establish Ubuntu/action or hosted execution.
+No new full Python suite or wheel/sdist rebuild: all **271 application source hashes**
+match the prior ADR-71 qualification; its full-suite result remains historical evidence.
+
+**Preservation and handoff.** All **68** original artifacts, **five** raw captures,
+earlier qualification records, preceding source ZIP and original main index stay intact.
+Of **628** checkpoint source/config/report files, **618** remain identical and **ten**
+change deliberately. Apply the cumulative source delta in the isolated worktree, retain
+all prior payload paths and five required deletions; exclude credentials, captures,
+original artifacts, historical reviews and probe configuration/report/environment data.
+Final source/history/export scans and exact local commit/archive/hash proof follow
+assembly in `build/hosted-ci-qualification-20261212/`. Dated record:
+[hosted CI handoff](qualification/2026-12-12-hosted-ci/README.md).
+
+**Next mechanical experiment:** after explicit public-publication authorization, push
+only the prepared branch and open a draft PR. Require CI, installed-distribution and
+secret-hygiene workflows to pass on its exact source revision. Stop on source drift,
+secret findings, failures or missing/skipped required checks; do not merge or deploy.
+Actual permitted feed/operator rehearsal, credential rotation and operating/economic
+qualification remain open. Phase 3/audit remain **PARTIALLY COMPLETE**; no paper activation.
+Next operating experiment remains permitted finalized-bar/book capture and approved
+intended-host rehearsal; stop on unknown rights/clocks/authority or uncertain accounting
+or flatness.
+
+## 12 December 2026 — Global lint/format baseline (ADR-71)
+
+**Scoped engineering item implemented and locally qualified.** Preserve dirty ADR-67–70
+work on HEAD `cf074f9`, both staged checker deletions and original evidence. Initial root
+Ruff reports **1,703 findings** (1,576 E501) and **87 unformatted files**. Final configured
+`ruff check .` and `ruff format --check .` pass, with **541 formatter inputs** after the
+new contract/record. Keep the **100-column/Python 3.12 policy and E/F/I/UP/B rules**; no new
+exclusions, disabled errors or suppressions. Existing blocking CI steps now have a locally
+clean baseline; hosted execution remains unperformed.
+
+**Implementation and bounds.** Apply automatic import modernization/sorting and formatting,
+remove 553 formatting-only markers, and wrap comments/string source while retaining literal
+values. Preserve all 34 originally unused imported bindings plus the timezone binding made
+unused by modernization. Remove two obsolete E731 comments inside converted test helpers.
+Review remaining warnings individually: explicit strict=False retains zip truncation;
+unused local renames retain evaluation; test aliases/helpers/defaults become explicit;
+three tests require FrozenInstanceError or actual registry ValueError. The immediate
+no-order helper binds current loop time; the ICICI handler loses a dead URI guard while
+actual Upstox redaction remains. No reproduced deferred-use or financial defect is claimed.
+See [contract](lint-baseline.md).
+
+All **172** changed Python files match checkpoint ASTs under the documented imports/aliases,
+timeout tuples, truncating zip, captured-time/helper/default, dead-guard and test-exception
+normalizations, including literal values. The operator-preflight example also has an
+identical AST. This bounded evidence does not prove import-order effects, reflection or
+all possible inputs; runtime and installed-artifact checks remain separate. All **428**
+Python source hashes are pinned before the full run. No source edits occur during it.
+
+**Verification.** Python 3.14 full configured suite: **2,629 passed, seven artifact-lane
+skips, 115 subtests, 571.38 seconds**. Focused Python 3.12: **215 passed/34 subtests**.
+Both boundary interpreters pass the configured **91-file mypy** check, alias-identity checks
+and all **eight actual Ruff canaries** together (clean/undefined/overlong/unformatted).
+Fresh sdist/wheel and 3.12/3.14 installations each pass **pip check and all seven artifact
+cases**. Frontend **47**, canonical architecture **zero violations**, dependency lock,
+root lint/format and whitespace checks pass. The independent probe runs separately:
+**30 pass/one absent-operator-report skip** on each boundary interpreter. Dotenv is absent
+and explicitly disabled; no provider/account calls, credential reads or environment sync.
+No new full 3.12/3.13 or hosted CI run is claimed.
+
+**Failed attempts retained.** Static/structural checks catch an accidental test enum alias
+collision, wrong unused local and four docstring trailing-space differences; correct before
+freezing. Initial narrow KeyError expectations fail two tests because the registry wraps
+it as ValueError; correct and repeat the 215-case focused run. Initial probe invocation has
+four import-path collection errors; repeat separately with its required PYTHONPATH.
+Detailed failed/intermediate logs remain in the ignored qualification tree.
+
+
+**Post-export hygiene correction.** The first final gate blocks a newly arrived untracked
+`key.txt` (absent at checkpoint) and the wrapped known-fake console fixture. Delete the
+blocked generated ZIP without printing key values. Keep the operator file in place, set
+0600 permissions and add only `/key.txt` to `.gitignore`; this is credential protection,
+not a Ruff/source-code exemption. Extend the existing scanner exception only for the exact
+new line shape of the already reviewed fake fixture, retaining its exact path/rule/value
+constraints and historical shape. Actual Gitleaks accepts that fake line and rejects both
+a one-character variant at the same path and the same line at another path. All **18**
+scanner regressions pass on each boundary interpreter after this config change. No Python
+source changes follow the full suite; no full rerun after the config-only correction is
+claimed. The wheel/sdist contain neither scanner config nor ignore policy and are unchanged.
+Keep the blocked redacted report/metadata; deliver only the regenerated, rescanned ZIP.
+Credential rotation remains unverified. The original operator key is never displayed,
+authenticated, copied into the replacement bundle or rotated by the agent.
+
+**Preservation and delivery.** Of **624** checkpoint source/report/config files, **441**
+remain identical and **183** intentionally change; none are removed this increment.
+Of **271** application payloads, **160** remain identical and **111** carry reviewed style/
+warning corrections. Preserve all **68** artifacts, **five** raw captures, original
+qualification/review records and the preceding archive (SHA-256
+`4fd1417864a4894d613eb8be7f1dd92e84fc1c75b649a07d9c24f3aa293ff566`).
+Dated record: `docs/qualification/2026-12-12-lint-baseline/`; detailed logs/builds, final
+source/history/export scan and delivery proof: `build/lint-qualification-20261212/`.
+Cumulative source-only delta: `build/netos-remediation-4d3caf7-lint-baseline-20261212.zip`,
+preserving all **192** preceding payload paths and five required deletions. Only reviewed
+probe Python source may join this delta; application distributions still exclude it.
+Credentials, probe reports/config/environments, raw captures, original artifacts and
+historical reviews remain excluded. Final hashes/scan verdict follow assembly in ignored
+build evidence. No commit/tag or project-venv synchronization.
+
+**Still open.** Hosted CI, credential rotation/revocation and actual qualified feed,
+approved operator/operating and economic evidence. No actual paper session or promotion.
+Changed sources need newly approved component bindings; never rewrite historical ones.
+Audit/Phase 3 remain **PARTIALLY COMPLETE**.
+
+**Smallest next operating experiment:** permitted prospective finalized-bar/book capture,
+then an approved intended-host rehearsal. Stop on unknown rights, clocks/finalization,
+authority, accounting/reconciliation or unconfirmed flatness.
+
+## 12 December 2026 — Wider blocking paper-core typing (ADR-70)
+
+**Scoped engineering item implemented and locally qualified.** Preserve the dirty
+ADR-67/68/69 work on HEAD `cf074f9`, both staged wrapper deletions and retained evidence.
+Close the mechanical “widen mypy and make it blocking” item. `mypy-paper.ini` selects
+**91 domain/shared/markets/risk_execution/governance files**, checks unannotated bodies
+and missing imports, and retains unused-ignore detection. The prior 47-file invocation
+was advisory. Add an independent blocking Python 3.12/3.13/3.14 CI matrix with locked tools;
+replace the old advisory command as well. Hosted execution remains unperformed.
+
+**Implementation.** Resolve **54 initial type errors across ten modules** using explicit
+state/container and broker-status types, private journal TypedDicts, distinct local names
+and ten narrow casts after existing validation facts. Remove two obsolete ignores; no
+new ignores, disabled error codes or source exclusions. These are typing/inference gaps,
+not 54 reproduced trading defects. Preserve journal fields, arithmetic, financial limits,
+policy versions and runtime authority/ownership/fill/quote validation. Gradual Any boundaries
+and unannotated signatures remain; this is not full-repository strict coverage.
+
+**Verification.** Both locked Python 3.12.13/3.14.6 environments pass the configured
+**91-file** type check and **144 focused tests/five subtests** each. Six actual-checker
+cases prove clean source and reject bad quantities inside unannotated bodies in every
+selected family. Final Python 3.14 full suite: **2,629 passed, seven artifact-lane skips,
+115 subtests, 525.80 seconds**. Fresh wheel/sdist and separate 3.12/3.14 installations
+each pass **pip check and all seven installed-artifact cases**. Frontend **47**, canonical
+import isolation, unchanged lock contract, CI YAML parsing, six-file scoped lint and
+11-file formatting pass. All ten changed modules match pre-change normalized ASTs under
+the documented typing/local-alias/equivalent-module-guard normalizations; this is bounded
+structural evidence, not an all-input runtime proof. Changed-module lint retains 76 E501
+and one inherited UP035 finding, removes two import-order findings and adds no code-count
+increase. Global Ruff debt remains open.
+
+**Failed attempts retained.** Correct an initial nonexistent Fill import and scoped
+import/format findings. The first full run reports 2,628 passes/one duplicate-private-class
+failure; give account/execution TypedDicts distinct names. The existing uniqueness
+regression and all six gate cases then pass. A new overlong cast line is wrapped with
+identical AST; rebuild distributions. Editing that source during the second full run
+invalidates the strategy’s cached signed-policy binding: 2,628 pass/one correct binding
+refusal in the STOP case. Its isolated frozen-source rerun passes. Preserve both failed
+runs; the final clean full suite succeeds with all 271 application source hashes pinned. Runtime
+AST equality never overrides source-bound authority. Do not reinterpret failures as passes.
+
+**Preservation and delivery.** Of **617** checkpoint files, **598** remain identical and
+**19** are intentionally updated; none are removed this increment. Of **271** application
+payloads, **261** remain identical; ten carry reviewed typing/narrowing changes. All **68**
+artifacts, **five** raw captures and original qualification files remain byte-identical.
+The preceding archive remains SHA-256
+`33bf00b905ff0413bdb064c4f2ff07bdb3dcbb2a91c4cbe1e176d4d349992b7e`.
+Dated record: `docs/qualification/2026-12-12-blocking-typing/`; local logs/builds and final
+source/history/export gate reports: `build/typing-qualification-20261212/`. Cumulative
+source-only delta: `build/netos-remediation-4d3caf7-blocking-typing-20261212.zip`, preserving
+all 179 preceding payload paths and five required deletions. Final delivery hashes and
+scan verdict are recorded after assembly in ignored build evidence. No commit/tag,
+project-venv sync, new dependency versions or original-artifact rewrite.
+
+**Still open.** Global lint/format, hosted CI, credential rotation/revocation and actual
+qualified feed/operator/economic evidence. No actual paper session, provider login,
+operator provisioning or capital use. Changed sources need new approved artifact bindings.
+Audit/Phase 3 remain **PARTIALLY COMPLETE**.
+
+**Smallest next operating experiment:** permitted prospective finalized-bar/book capture,
+then an approved intended-host rehearsal. Stop on unknown rights, clocks/finalization,
+authority, reconciliation/accounting or unconfirmed flatness.
+
+## 12 December 2026 — One architecture checker (ADR-69)
+
+**Scoped engineering item implemented and locally qualified.** Resume on HEAD `cf074f9`,
+preserving the dirty ADR-67/68 work and checkpointing **613** source/report/config files,
+**68** local artifacts, **five** raw captures and the verified preceding archive. Advance
+the independent mechanical “one import checker” item while actual feed/operator and
+credential-rotation gates remain open. All three prior commands already share engines;
+remove duplicate entry points rather than claim three independent rule implementations.
+
+**Implemented.** One API, `shared.arch_lint.api.check_import_graph`, composes rules and
+cycles; one command, `python -m shared.arch_lint.cli [ROOT]`, is used by active tests,
+README/developer instructions, current documentation and CI. Remove both legacy wrappers
+with `git rm` (only those deletions are staged; preceding dirty work remains unstaged).
+Add an independent dependency-free CI job running the canonical command and actual
+unittest forbidden-import poisons. Historical invocation records stay unchanged.
+
+**Reproductions and corrections.** Reconstruct all three old commands from HEAD bytes
+matching the checkpoint. Clean/forbidden/cycle verdicts and output remain identical.
+The suspected default-root error is disproved; the default already works. The real
+missing-root defect returns exit 0 / PASSED in all three old commands. Ten initial CLI
+regressions produce **six failures/four passes** before the fix. Require an existing
+root and eligible recognized plane source; malformed/unreadable inputs and extra arguments
+return error 2, violations/cycles return 1, valid clean scopes return 0.
+
+Installed probes reveal a second false clean: absolute-parent exclusions hide requested
+source under `build`, `.venv` or `node_modules`. Four more regressions fail before repair.
+Apply the same exclusion names relative to the requested root; only excluded source cannot
+prove a clean scope. All three old commands reproduce the ancestor defect; final command
+detects the planted imports. Rule definitions remain byte-identical; graph AST except its
+usage docstring is unchanged. The scanner changes only the exclusion-path predicate.
+
+**Verification.** Final configured Python 3.14 full suite: **2,623 passed, seven artifact-lane
+skips, 115 subtests, 519.04 seconds**. Focused boundary/poison suites: **69 tests and 38
+subtests** on each of Python 3.12.13 and 3.14.6, including all **14** new CLI scope cases.
+Independent stdlib lane: **10** tests. Fresh wheel/sdist built with the existing locked
+backend; fresh 3.12/3.14 environments each pass **pip check, seven installed-artifact
+checks and six isolated CLI scenarios**, including the formerly false-clean build path.
+Frontend **47**, mypy **47 source files**, six-file scoped Ruff lint/format, CI YAML parsing
+and whitespace checks pass. Source/history and built wheel/sdist secret scans pass; final
+cumulative bundle/source scan is retained in `final-gate.json` after assembly.
+
+Initial scoped formatting is corrected. The first 3.12 offline install lacks matching
+platform wheels; download using the unchanged hash lock and repeat in fresh environments.
+Initial 3.14 artifact tests pass but its separate CLI poison fails; do not accept that
+attempt. Interrupt the first full suite after discovering the scope defect and rerun
+against the final repair. Preserve failed/interrupted evidence in the ignored build tree.
+
+**Preservation and delivery.** Of **270** prior application payloads, **267** remain identical;
+only checker exclusion scope, CLI and graph usage text change, plus one new API module.
+Financial/risk/sizing/order/fee and UI policy stay intact. All **68** local artifacts,
+**five** raw recordings and prior qualification files remain byte-identical. Of **613**
+checkpoint files, **591** remain identical, **20** are intentionally updated and the two
+wrappers removed. The preceding archive remains SHA-256
+`22d32b26bb3b7cf179b84673d11d643b074e53aff0b4e0e31e61905169f58c37`.
+Dated record: `docs/qualification/2026-12-12-one-checker/`; detailed logs/installations,
+redacted scans and delivery hashes: `build/checker-qualification-20261212/`. Cumulative
+source-only delta: `build/netos-remediation-4d3caf7-one-checker-20261212.zip`; preserve all
+**161** prior payload paths and list **five** deletions (three historical console paths
+plus both checker wrappers). Exclude credentials, raw captures, original artifacts,
+environments, scanner binaries and historical reviews. No commit or tag is created.
+
+**Still open.** The separate lint/format baseline starts at **1,705 findings/87 unformatted
+files**; broader blocking typing and hosted CI qualification remain unfinished. No new full
+3.12/3.13 run, vulnerability scan, credential rotation/revocation, provider authentication,
+operator provisioning, actual paper session or economic qualification is claimed. Changed
+component sources require new approved bound artifacts; never rewrite retained ones.
+Actual permitted book/finalized-bar evidence and approved operator setup/retention remain
+missing. Audit/Phase 3 remain **PARTIALLY COMPLETE**.
+
+**Smallest next operating experiment:** permitted prospective book/finalized-minute capture,
+then an approved intended-host rehearsal with explicit bounds. Stop on unknown rights,
+clocks/finalization, authority, reconciliation or unconfirmed flatness.
+
+## 12 December 2026 — Secret and export hygiene (ADR-68)
+
+**Scoped engineering item implemented and locally qualified.** Resume on HEAD `cf074f9`,
+preserving the preceding dirty ADR-67 dependency/storage work. Add version/archive/binary
+SHA-256-pinned Gitleaks 8.30.1 for Mac arm64 and Linux x64, an explicit official acquisition
+command and an offline gate. Scan nonignored tracked/untracked source, all reachable Git
+patches including merge resolutions, and supplied source ZIP/wheel/sdist members. Refuse
+unverifiable binaries, shallow history, unsafe exports, changed inputs and tool/report errors.
+Reports contain metadata/hashes only; never print matched values or captured tool output.
+No project runtime dependency, financial policy, authority or UI change.
+
+**Detection and refinements.** Initial default source/history scans each report 59 reviewed
+noncredentials: SHA digests, deterministic console order IDs and two literal fake-key tests.
+Preserve their bytes and add only path-plus-complete-line exceptions to the generic rule;
+all default rules remain enabled. Add provider-assignment/authenticated-feed-URL rules.
+Fix newline consumption across empty assignments and prove the regression. Include merge
+parent diffs and verify a merge-only secret remains detectable after deletion. Inline
+allow comments and ignore-file/environment overrides cannot suppress the explicit gate.
+Initial scoped formatting and YAML command-scalar failures are corrected and rechecked;
+failed attempts remain outside accepted clean evidence.
+
+**Verification.** Configured Python 3.14 full suite: **2,609 passed, seven artifact-lane
+skips, 115 subtests, 517.39 seconds**. Final scanner refinements are covered by separate
+focused reruns: **18 cases pass on each of Python 3.12.13 and 3.14.6**, including historical
+and merge-only secrets, provider URLs, private keys, exception paths, poisoned exports,
+ignored credential preservation, unsafe paths, inline suppression, shallow history and
+checksum/tool failure. Three additional default-rule canaries in existing exception files
+are detected and redacted. Fresh official acquisition verifies both archive and executable.
+
+Previous cumulative source ZIP and previous wheel/sdist pass scanning. Rebuild a fresh
+sdist/wheel, install using retained hash-checked runtime wheels in a fresh 3.14 environment:
+**pip check and all seven installed-artifact cases pass**, as do artifact scans. Frontend
+**47**, import isolation **zero violations**, mypy **46 source files**, scoped Ruff
+lint/format and both workflow YAML parses pass. Security CI is independent of inherited
+static debt; distribution CI scans its built artifacts. Hosted CI has not been executed.
+
+**Preservation and delivery.** All **270** starting application payloads, **68** local
+artifacts, **five** raw captures and prior qualification records remain identical. Of
+**603** checkpoint source/report/config files, only nine documentation/CI files change;
+**594** remain identical. The preceding archive's SHA-256 remains
+`850b1904c94d9fed2f765869854757d378fb270b8cc3ad224d2230e6c3642818`.
+Dated evidence: `docs/qualification/2026-12-12-secret-hygiene/`; detailed redacted scans,
+logs, isolated installs and delivery hashes: `build/secret-hygiene-qualification-20261212/`.
+The cumulative source-only bundle is `build/netos-remediation-4d3caf7-secret-hygiene-20261212.zip`,
+with all preceding payload paths and the three historical legacy deletion instructions.
+The first assembled bundle flags three manifest hashes beside paths containing “secret”.
+Confirm each is a SHA-256 digest and use explicit path/hash records in manifest schema v2;
+keep scanner rules unchanged. Retain the failed candidate/report separately. Final
+source/history/bundle scan is retained as `final-gate.json` after reassembling it.
+Exclude scanner binaries, credentials, raw captures, local artifacts, environments and reviews.
+
+**Still open.** Credential rotation/revocation from the historical exposure is unverified;
+a pattern scan does not close that task. No vulnerability scan, hosted CI qualification,
+new full 3.12/3.13 repeat, global lint cleanup or expanded typing is claimed. Actual permitted
+book/finalized-bar evidence and approved operator roots/config/key/retained heads remain
+missing. No provider authentication, operator provisioning, real paper session, capital use,
+promotion or economic qualification. Audit/Phase 3 remain **PARTIALLY COMPLETE**.
+
+**Smallest next operating experiment:** permitted prospective book/finalized-minute capture,
+then approved intended-host rehearsal with explicit bounds. Stop on unknown source rights,
+clock/finalization, authority, accounting or unconfirmed flatness. Independent next mechanical
+items are the retained lint/format baseline, broader typing and checker consolidation.
+
+## 12 December 2026 — Reproducible dependencies and Python support (ADR-67)
+
+Continue on clean HEAD `cf074f9` after the previous feed/operator increment was committed
+externally. Implementation begins 11 December; final verification finishes 12 December.
+Checkpoint 591 tracked source/report/config files (reviews excluded) and 68 local artifacts.
+Actual feed/operator inputs remain external gates; close the next independent mechanical
+item without inventing source evidence, settings approval or authority.
+
+**Implemented.** Bound supported CPython to 3.12–3.14, default 3.14. Pin existing runtime/dev
+versions and the previously exercised build backend/tools. Add three universal SHA-256 pip
+profiles, a stdlib-only offline input/lock drift guard and explicit uv 0.11.25 regeneration.
+Keep runtime versions identical in dev; shared build/dev dependencies agree. CI installs
+hashed third-party wheels before a no-dependency local project install. Builds use locked
+tools without a separate unpinned backend resolver. Independent test and distribution
+matrices cover all three declared minors despite inherited static debt. Packaging checks
+now verify Python metadata and the exact installed runtime closure.
+
+**Failures and interruption.** Initial scoped lint finds an unused import; remove it and
+format the packaging assertion. YAML parsing catches plain command scalars containing
+`:all:`; change to block scalars and reparse both workflows. The first offline 3.12 runtime
+attempt has only a 3.14 charset-normalizer wheel; add the hashed 3.12 ABI wheel and repeat.
+Temporary environments/logs/archives then disappear across the interruption; no passing
+claim is made for interrupted full suites. Retain source changes and reconstruct the clean
+start from HEAD. Recheck all existing application/artifact/raw hashes. A relocated 3.14
+launcher cannot bootstrap its stdlib; retain that failure and use intact Homebrew 3.14.6.
+Repeat final checks in ignored persistent `build/dependency-qualification-20261212/`.
+
+**Portable storage defect fixed.** The first recreated 3.14 full suite passes, but 3.12
+has one failure: the existing 10,000-record memory regression uses 26,488,602 transient
+bytes against its unchanged 8 MiB bound. Replace complete-output `json.dumps` with encoder
+chunks consumed by the existing temporary-file writer. Preserve exact sorted/indent-1
+bytes, finite-number refusal, fsync/atomic replacement and failed-encoding cleanup.
+All **38 storage/restart/dependency regressions** pass on each interpreter. A separate
+exact-byte measurement observes 68,416 bytes (3.12) and 195,424 bytes (3.14), both below
+the unchanged 8 MiB limit. Rebuild the
+wheel and repeat both complete suites from the final shared-helper source.
+
+**Final evidence.** Fresh locked CPython **3.12.13**: 2,591 passed, 7 artifact-lane skips and 115 subtests / 561.48 seconds.
+Fresh locked CPython **3.14.6**: 2,591 passed, 7 artifact-lane skips and 115 subtests / 528.88 seconds.
+All **14 new drift/refusal cases** and **seven installed-artifact cases** pass on each
+min/max environment; all four dev/runtime environments and both installed wheels pass
+`pip check`. Pip refuses deliberately corrupt hashes before installation, and wheel
+installation dry runs refuse 3.11/3.15 through `Requires-Python`. Pinned regeneration
+reproduces all three locks/record bytes. Binary-only hash-verified Linux x86_64 wheel
+downloads succeed for 3.12/3.13/3.14; these are availability checks, not execution evidence.
+Scoped lint/format **four files**, import isolation **zero violations**, narrow mypy
+**46 files**, frontend **47**, both YAML parses and `git diff --check` pass.
+
+Preserve **269 of 270 application/frontend payloads**, all frontend bytes, **68 artifacts**,
+**five ignored raw recordings**, previous qualification records and **577 of 591** tracked
+starting files. The one deliberate application edit is the atomic-JSON helper.
+Enumerate the 14 intentional existing-file edits and exact hashes/commands in
+`qualification/2026-12-12-dependency-locks/`. Project venv and financial/authority defaults
+are untouched. Hosted CI, local 3.13 execution, other platforms, global lint/format, broader
+typing, bootstrap trust, bit-identical builds and vulnerability/secret scanning are not
+qualified here. No provider-authentication/private-key access, actual provisioning,
+actual paper session, promotion, economic evidence or agent commit/push.
+
+**Delivery.** The old temporary ZIP is unavailable; reconstruct its 137 source/report paths
+from baseline-to-HEAD Git, preserving historical records and the three documented legacy
+deletions. Verify the new cumulative root-relative delta against `4d3caf7` at
+`build/netos-remediation-4d3caf7-dependency-locks-20261212.zip`, including CRC, exact current
+bytes/membership, manifest and adjacent SHA-256. Do not claim the prior unavailable ZIP's
+CRC was rechecked. Exclude credentials, raw recordings, local artifacts, environments,
+caches, build outputs and reviews from the source delta.
+
+**Remaining and next.** This closes the scoped Python/dependency mechanical increment,
+not the audit or paper activation. The 12 December read-only readiness check still exits
+2 (blocked): five known recordings and 33 unknown operator inputs; no execution.
+Actual source permission, book-clock and finalized
+publication/revision evidence plus an approved operator component/key/retained-head bundle
+remain missing. The smallest useful experiment is a permitted prospective regular-session
+capture with pinned instrument/session evidence, followed by actual approved bound preflight
+and operator rehearsal. Stop on unknown source/time/authority, accounting mismatch,
+insufficient headroom, unconfirmed/late cancellation or missed flatness; preserve positions
+and evidence. See [setup](../requirements/README.md) and the
+[first-session packet](paper-first-session-rehearsal.md).
+
 ## 11 December 2026 — Feed discovery and operator rehearsal (ADR-66)
 
 Continue ADR-65 on HEAD `86cb7f45e220f33bc95fa76a407066fc83aebf0d`. Checkpoint

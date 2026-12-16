@@ -1,5 +1,15 @@
 # Provider decision matrix and use-rights review (Slice 13A)
 
+**Current private-paper update — 14 December 2026:** The owner confirms Upstox
+quote/depth capture, retention and replay permission for private research and paper trading
+in the [narrow confirmation record](../private-data-use-confirmation.json). The underlying
+terms/reply have not been independently reviewed. This supersedes the original pending
+status below only for that scope; broader rights are not established. Upstox remains
+provisional: source book-clock/candle-finalization evidence and a qualified regular session
+are missing. The [two current clarification questions](../paper-first-session-rehearsal.md#current-update--14-december-2026)
+concern clock semantics, not re-approval of confirmed capture/replay permission. No provider
+message has been sent. The original Slice 13A matrix/request below remains dated history.
+
 | Provider | Decision | Why |
 |---|---|---|
 | Upstox | **Provisional primary** (not operational) | REST 12/12 OK; V3 WebSocket authorized/connected/after-hours payload decoded; free read-only token |

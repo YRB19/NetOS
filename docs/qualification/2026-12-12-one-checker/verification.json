@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-12",
+  "head": "cf074f936ef21881682c98835290f0191097c6c2",
+  "initial_new_scope_cases": {
+    "failed": 6,
+    "passed": 4
+  },
+  "initial_parent_exclusion_cases_failed": 4,
+  "final_focused": {
+    "python_3.12.13": {
+      "passed": 69,
+      "subtests": 38
+    },
+    "python_3.14.6": {
+      "passed": 69,
+      "subtests": 38
+    }
+  },
+  "stdlib_unittest_passed": 10,
+  "scoped_ruff": true,
+  "mypy_source_files": 47,
+  "frontend_passed": 47,
+  "final_full_suite": {
+    "python": "3.14.6",
+    "passed": 2623,
+    "artifact_lane_skips": 7,
+    "subtests_passed": 115,
+    "seconds": 519.04,
+    "exit_code": 0
+  },
+  "hosted_CI_run": false,
+  "actual_paper_session": false,
+  "credential_rotation_verified": false,
+  "audit_complete": false,
+  "fresh_installed_artifact_cases": {
+    "python_3.12": 7,
+    "python_3.14": 7
+  },
+  "installed_CLI_scenarios": {
+    "python_3.12": 6,
+    "python_3.14": 6
+  },
+  "fresh_pip_checks": true,
+  "distribution_scan": true,
+  "initial_full_suite_interrupted": true,
+  "scoped_ruff_files": [
+    "shared/arch_lint/api.py",
+    "shared/arch_lint/cli.py",
+    "shared/arch_lint/checker.py",
+    "tests/remediation/test_architecture_entrypoint.py",
+    "tests/contract/test_architecture.py",
+    "tests/adversarial/test_import_graph_isolation.py"
+  ],
+  "CI_YAML_parsed": true,
+  "final_gate_location": "build/checker-qualification-20261212/final-gate.json",
+  "delivery_location": "build/checker-qualification-20261212/delivery.json",
+  "logs_sha256": {
+    "full-314.log": "a4f5974256fa1241d4806b00602fc455c259c904017931829605c76ab65d9cf4",
+    "focused-final-312.log": "9d5a5b34a3b21496023b8ccdb7edf9aa5380d08900f8e7c76930a698cffd5f6b",
+    "focused-final-314.log": "331b760b4f1e816c482a7f8a59971b684e281c843d215c75155a39ceb9bd1e94",
+    "packaging-final-312.log": "084fd0de0707d9c3395d993b7e09b57d55535bf685a413873d82535471fdf69e",
+    "packaging-final-314.log": "6d6222799bcf026899bcc7682c1144a483d03bc38e17f7e12c069747062466fe",
+    "stdlib-final.log": "91d1b6297f90da2d6917e9f56e643331550175663488547bd7b8caa6346a388c",
+    "lint-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "format-final.log": "ef7d13d02214e98ca902b05257cdbe6a8e84f3b4714508efdc19766460b54209",
+    "mypy-final.log": "d65cae0083d77ec23a4483dfe03fa5cbfde2ebbad3bc4205bfa20ae5ff3edceb",
+    "frontend.log": "f9f999bb2af6e227f3e31c133a400b74dbfd5814ee93dfc7b4a464d53e0e0723",
+    "yaml-final.log": "1d60180cdf6c56ae98c59d729de069af23dd1dcece0c6861b2130e2e55a2b8a7"
+  }
+}

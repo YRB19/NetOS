@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-12",
+  "head": "cf074f936ef21881682c98835290f0191097c6c2",
+  "scanner_version": "8.30.1",
+  "default_initial_findings": {
+    "working_source": 59,
+    "reachable_history": 59
+  },
+  "focused_cases": {
+    "python_3.12.13": 18,
+    "python_3.14.6": 18
+  },
+  "additional_default_rule_canaries": 3,
+  "frontend_passed": 47,
+  "installed_artifact_cases": 7,
+  "import_violations": 0,
+  "mypy_source_files": 46,
+  "scoped_lint": true,
+  "scoped_format": true,
+  "full_suite": {
+    "python": "3.14.6",
+    "passed": 2609,
+    "artifact_lane_skips": 7,
+    "subtests_passed": 115,
+    "seconds": 517.39,
+    "exit_code": 0
+  },
+  "hosted_CI_run": false,
+  "credential_rotation_verified": false,
+  "actual_paper_session": false,
+  "audit_complete": false,
+  "existing-exports": {
+    "passed": true,
+    "source_files": 614,
+    "export_files": [
+      153,
+      274,
+      280
+    ],
+    "report_sha256": "707767f98a71b78f1a20bea932cce0c684eddbb1168fd4cd8ccb5c9ad25105eb"
+  },
+  "fresh-distributions": {
+    "passed": true,
+    "source_files": 615,
+    "export_files": [
+      274,
+      280
+    ],
+    "report_sha256": "5ab2b0715e829fee27524fe540c6571fd5836219cf49b48a66399b9dc6c33de9"
+  },
+  "final_focused_merge_resolution_coverage": true,
+  "workflow_YAML_parsed": true,
+  "final_gate_location": "build/secret-hygiene-qualification-20261212/final-gate.json",
+  "delivery_location": "build/secret-hygiene-qualification-20261212/delivery.json",
+  "logs_sha256": {
+    "full-314.log": "4f53f52e6a5db0d2ba3b5e1a2d750166cfc6b93d941567e5e5957d463e9fb6f7",
+    "focused-final-312.log": "ddbfbcaf864ed627f8bf9b90adb10fc2824558585dbf02d4bf6a79ba117128a6",
+    "focused-final-314.log": "cede6923c4d7e8fce1087ab236bcf106ced6de8f0b4cabb859906aae045c169a",
+    "frontend-all.log": "da4334a5d53feae7d0bb1e1eea776f2f577b823f10708793b123558ade2f9397",
+    "packaging.log": "fe911bbc9d4db538761bb599f864bf9bb7d756eb50840a0db526ff8ba698a46e",
+    "yaml-final.log": "69ce436b7e0db8a7373dc926a0c2e46fd0d99011f6f3f5f88902704086685835"
+  },
+  "initial_bundle_manifest_false_positives": 3,
+  "source_delta_manifest_schema": "netos-cumulative-source-delta-v2",
+  "scanner_rules_changed_for_manifest": false
+}

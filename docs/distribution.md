@@ -10,7 +10,8 @@ the old hand-maintained package list from omitting live feeds, governance and re
 `MANIFEST.in` also bounds the source distribution. Probe projects, development tests/tools,
 documents, local observations/captures, credentials, caches and build outputs are excluded.
 Explicit public package data is enabled without automatically collecting other local files.
-This is distribution-content verification, not the still-open repository secret scan.
+The independent [secret gate](secret-hygiene.md) also scans source/history and built artifacts;
+content allowlists and credential rotation remain separate obligations.
 
 The installed command is `python -m console_api --root <existing-artifact-directory>`.
 A missing root remains an error; no fixture data is manufactured. Checkout tools, including
@@ -19,17 +20,21 @@ They are not installed entry points; some intentionally depend on development fi
 
 ## Reproduce the acceptance lane
 
-From the repository root, using an available Python interpreter:
+From the repository root, using supported CPython 3.12–3.14 (default 3.14):
 
 ```sh
 dist_check_root=$(mktemp -d)
 python3 -m venv "$dist_check_root/builder"
-"$dist_check_root/builder/bin/python" -m pip install build pytest
-"$dist_check_root/builder/bin/python" -m build --sdist --outdir "$dist_check_root/sdist"
-"$dist_check_root/builder/bin/python" -m pip wheel --no-deps \
+python3 scripts/lock_dependencies.py
+"$dist_check_root/builder/bin/python" -m pip --isolated install \
+  --require-hashes --only-binary=:all: -r requirements/build.txt -r requirements/dev.txt
+"$dist_check_root/builder/bin/python" -m build --no-isolation --sdist --outdir "$dist_check_root/sdist"
+"$dist_check_root/builder/bin/python" -m pip --isolated wheel --no-deps --no-build-isolation \
   --wheel-dir "$dist_check_root/wheels" "$dist_check_root"/sdist/*.tar.gz
 python3 -m venv "$dist_check_root/installed"
-"$dist_check_root/installed/bin/python" -m pip install "$dist_check_root"/wheels/*.whl
+"$dist_check_root/installed/bin/python" -m pip --isolated install \
+  --require-hashes --only-binary=:all: -r requirements/runtime.txt
+"$dist_check_root/installed/bin/python" -m pip --isolated install --no-deps "$dist_check_root"/wheels/*.whl
 "$dist_check_root/installed/bin/python" -m pip check
 NETOS_WHEEL="$dist_check_root/wheels/trading_system-0.1.0-py3-none-any.whl" \
 NETOS_SDIST="$dist_check_root/sdist/trading_system-0.1.0.tar.gz" \
@@ -45,17 +50,20 @@ and exercises real HTTP responses for all eight assets and API health. It also c
 non-loopback refusal, POST refusal, traversal rejection, Host validation and an unchanged
 empty artifact directory.
 
-The five artifact tests skip in the ordinary suite unless their three explicit inputs are
+The seven artifact tests skip in the ordinary suite unless their three explicit inputs are
 set. Partial configuration fails. The separate `Installed distribution` CI workflow runs
-the lane on Python 3.12 and 3.14 independently of the existing verification job, whose
+the lane on Python 3.12, 3.13 and 3.14 independently of the existing verification job, whose
 repository-wide lint debt remains open. Local results and exact tool versions are in
-[the qualification record](qualification/2026-12-10-distribution/README.md). Hosted CI has
+[the ADR-67 qualification record](qualification/2026-12-12-dependency-locks/README.md).
+Earlier packaging evidence remains in its original dated record. Hosted CI has
 not been observed by this local change.
 
-Python support policy (`requires-python >=3.11`), build/runtime dependency bounds and locking,
-repository-wide lint/format, broader type checking, checker consolidation and CI secret
-scanning remain open. Import/console checks on 3.12 and 3.14 do not establish complete test
-coverage on every declared Python version. Packaging does not qualify market data, governed
+ADR-67 bounds Python support and locks runtime/development/build dependencies; see
+[dependency installation](../requirements/README.md) and its dated qualification evidence.
+The artifact lane also checks Python metadata and the exact installed runtime dependency
+closure. Repository-wide lint/format, broader type checking, checker consolidation and CI
+secret scanning remain open. Local results do not establish hosted CI or every platform.
+Packaging does not qualify market data, governed
 paper operation, strategy economics or paid service. Stop release qualification if an
 expected module/asset is absent, bytes differ, local material appears or the isolated
 entry point/import/HTTP checks fail.

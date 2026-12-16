@@ -3,44 +3,71 @@
   "executable_configuration": false,
   "execution_authorized": false,
   "recorded_on": "2026-12-04",
+  "updated_on": "2026-12-14",
   "owner_confirmed": {
     "host": "This Mac",
     "broker": "NetOS internal broker",
     "initial_virtual_cash_INR": "10000",
     "holding_period": "INTRADAY_RESEARCH",
-    "desired_risk_and_outcome": "semi risky but profitable"
+    "desired_risk_and_outcome": "semi risky but profitable",
+    "paper_settings_confirmed_on": "2026-12-14",
+    "paper_settings": {
+      "maximum_position_notional_INR": "5000",
+      "modelled_trade_loss_budget_INR": "100",
+      "cash_reserve_INR": "200",
+      "maximum_entries_per_session": 1,
+      "daily_loss_stop_INR": "200",
+      "drawdown_review_INR": "500",
+      "target_risk_multiple": "2"
+    },
+    "instrument": {
+      "instrument_id": "SUNPHARMA",
+      "venue": "NSE",
+      "instrument_key": "NSE_EQ|INE044A01036",
+      "selected_on": "2026-12-14"
+    },
+    "component_selection_record": "docs/operator-paper-configuration-selection.json",
+    "component_selection_confirmed_on": "2026-12-14",
+    "selected_component_values_record": "docs/operator-paper-configuration-selection.json",
+    "session_closeout_amendment_record": "docs/operator-paper-session-cas-amendment.json"
   },
-  "provider_permission_status": "PENDING_OWNER_CONFIRMED_2026-12-04",
-  "active_market_capture_status": "PENDING_OWNER_CONFIRMED_2026-12-04",
+  "provider_permission_status": "OWNER_CONFIRMED_PRIVATE_CAPTURE_RETENTION_REPLAY_2026-12-14",
+  "provider_permission_record": "docs/private-data-use-confirmation.json",
+  "active_market_capture_status": "CLOCK_QUALIFIED_SESSION_NOT_YET_AVAILABLE_2026-12-14",
   "proposed_research_only": {
-    "candidate": "ORB15_LONG_ONLY_V1",
-    "instrument_id": null,
-    "maximum_position_notional_INR": "5000",
-    "modelled_trade_loss_budget_INR": "100",
-    "cash_reserve_INR": "200",
-    "maximum_entries_per_session": 1,
-    "daily_loss_stop_INR": "200",
-    "drawdown_review_INR": "500",
-    "target_risk_multiple": "2",
-    "sizing_adverse_slippage_bps_per_side": "10",
-    "sensitivity_bps_per_side": ["0", "5", "10", "25"],
-    "last_signal_close_IST": "11:00",
-    "start_forced_liquidation_IST": "15:15",
-    "confirm_flat_before_IST": "15:20",
-    "cost_schedule_for_feasibility_only": "india-equity-v2-2026-03-verified",
     "storage_parent": "/Users/yoboxo/Library/Application Support/NetOS",
-    "storage_children": ["controls", "account-registry", "ledger", "monitor-receipts"]
+    "storage_children": [
+      "controls",
+      "account-registry",
+      "ledger",
+      "monitor-receipts"
+    ]
   },
   "actual_operator_risk_configuration": null,
   "actual_operator_sizing_configuration": null,
-  "actual_instrument_and_tick_metadata": null,
+  "actual_instrument_and_tick_metadata": {
+    "evidence": "docs/operator-paper-configuration-review.json#/owner_selected_instrument",
+    "instrument_key": "NSE_EQ|INE044A01036",
+    "tick_size_INR": "0.10",
+    "lot_size": 1,
+    "observed_on": "2026-12-14",
+    "qualification": "CURRENT_BOD_JSON_WITH_SAME_KEY_CSV_CROSSCHECK_NOT_LIVE_TRADING_STATUS"
+  },
   "actual_fee_policy": null,
   "signed_session_and_operating_limits": null,
   "retention_minima_and_trust": null,
   "notes": [
     "Only owner_confirmed fields record user decisions. Proposed numeric limits are not approved operator settings.",
-    "No runtime loader consumes this proposal. No keys, roots, grants or executable strategy have been provisioned.",
+    "The owner approved the seven paper_settings on 2026-12-14. They are choices for the future bound configuration, not signed runtime authority or proof of enforcement.",
+    "Private data permission is owner-confirmed in the linked narrow record; underlying terms/reply were not independently reviewed. Source-clock qualification remains open.",
+    "No runtime loader consumes this proposal. The four empty runtime roots are prepared; no key, grant, account mapping or session has been provisioned.",
     "The screen does not implement daily stops, drawdown stops, fills or square-off; no profitability result exists.",
-    "The existing monthly momentum strategy is preserved and is not selected for this intraday research track."
-  ]
+    "The existing monthly momentum strategy is preserved and is not selected for this intraday research track.",
+    "The owner selected SUNPHARMA on NSE on 2026-12-14. Remaining component values are now owner selected in the linked record. Actual signed risk/sizing/fee/session bindings remain incomplete until account/public-key binding and operator signing.",
+    "The owner approved remaining reviewed component values on 2026-12-14, recorded by review SHA-256 in the component selection record. They remain unsigned and lack actual account/public-key binding. Owner subsequently requested creation of the isolated signer/receipt setup; no existing deployment is assumed.",
+    "Former candidate/slippage/cutoff/fee feasibility proposals are superseded by the explicitly selected component record. The legacy proposed_research_only storage fields remain solely for diagnostic root discovery; actual empty roots are observed in the worksheet.",
+    "Owner selected the separate CAS closeout amendment on 2026-12-14. It supersedes the earlier intraday/expiry times in the frozen review and selection, while preserving every other selected limit. Affected component hashes must be rebound; execution remains unauthorized."
+  ],
+  "prepared_component_review": "docs/operator-paper-configuration-review.json",
+  "operator_setup_status": "CREATION_REQUESTED_SEPARATE_MAC_ACCOUNT_REQUIRES_LOCAL_ADMIN_AUTHENTICATION"
 }

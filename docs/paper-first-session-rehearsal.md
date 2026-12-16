@@ -1,5 +1,52 @@
 # First-session feed and operator rehearsal — 11 December 2026
 
+## Latest setup — 14 December 2026
+
+The owner selects **SUNPHARMA/NSE** and approves the remaining concrete component
+values in the [frozen review and selection](operator-paper-configuration-selection.json).
+Provision the four actual runtime roots empty, record current SUNPHARMA key/lot/tick
+metadata, and prepare the [operator-account bootstrap](paper-operator-setup.md).
+Local administrator authentication is needed to create the separate account; no
+actual signer, retained heads, grant, account mapping or session exists yet.
+Source-clock guarantees remain unresolved; see the updated
+[provider checklist](provider-qualification/upstox-clock-contract.md). The older
+sections below retain their dated observations and proposal statuses.
+
+## Current update — 14 December 2026
+
+The owner now confirms Upstox capture/retention/replay permission for private research and
+paper trading. See the [owner record](private-data-use-confirmation.json); its underlying
+terms/reply are owner-attested, not independently reviewed here. The diagnostic now records
+that status without granting execution or source-clock qualification. The original dated
+11 December findings below remain historical. Actual capture bytes are unchanged and no
+qualified finalized minutes/book clocks have appeared. The
+[clock replay attempt](qualification/2026-12-14-clock-replay/README.md) retains the actual
+refusal and a separate successful synthetic reference replay.
+
+The two remaining provider clarification questions are ready to send; no message is sent
+by this work:
+
+> For private internal paper replay, what field or documented guarantee establishes the
+> source age/update time of each instrument's depth book, including snapshots, unchanged
+> or partial updates and reconnect/replayed messages? Please distinguish that guarantee
+> from last-trade time and tick receipt time.
+>
+> For one-minute candles, what are the completion/finalization, first-publication and
+> revision guarantees? How can we establish each version's availability prospectively
+> without treating a start-labelled candle or final-vintage REST response as earlier knowledge?
+
+These questions concern clock semantics; capture/replay permission is already owner-confirmed.
+Actual instrument/calendar qualification and approved operator settings remain necessary.
+
+**Operator choices advanced, 14 December.** The owner approves the seven numeric paper
+limits in the table below for the INR 10,000 virtual account. The
+[selection record](operator-paper-session-proposal.json) now separates those choices from
+the remaining proposals; the [worksheet](operator-paper-session-inputs.example.json) records
+the confirmed capital. This is preparation for a concrete signed configuration, not a
+session grant. Instrument/tick, fee policy, slippage/cutoffs, full risk/sizing configuration,
+operating bounds, keys/retention and host rehearsal remain open. Do not translate the
+INR 500 drawdown **review** choice into an automatic percentage halt without a defined rule.
+
 The bounded engineering rehearsal passes on this Mac. **Actual-feed/operator qualification
 is still blocked.** This record separates what the machine can establish from the decisions
 and source evidence still needed. It does not activate a paper account or grant authority.
@@ -61,7 +108,8 @@ channel only when the owner chooses; no message has been sent by this work:
 
 ## Concrete operator review packet
 
-These are the existing research proposals, **not newly approved operating settings**:
+The owner-selected limits and remaining proposals are distinguished below. None is a
+signed, provisioned runtime configuration yet:
 
 | Item | Confirmed choice or existing proposal | Status |
 |---|---|---|
@@ -69,18 +117,34 @@ These are the existing research proposals, **not newly approved operating settin
 | Initial virtual capital | INR 10,000 | Owner confirmed |
 | Holding period | Intraday research | Owner confirmed |
 | Instrument and execution tick | Diagnostic recordings use Reliance; actual instrument/master/tick not selected | Open |
-| Position notional | INR 5,000 maximum | Proposed only |
-| Modeled trade loss / reserve | INR 100 / INR 200 | Proposed only |
-| Entries and target | One entry/session; 2 times range-low risk | Proposed only |
-| Daily loss / drawdown review | INR 200 / INR 500 | Proposed only; actual risk configuration absent |
+| Position notional | INR 5,000 maximum | Owner selected 14 December; binding pending |
+| Modeled trade loss / reserve | INR 100 / INR 200 | Owner selected 14 December; binding pending |
+| Entries and target | One entry/session; 2 times range-low risk | Owner selected 14 December; binding pending |
+| Daily loss / drawdown review | INR 200 / INR 500 | Owner selected 14 December; opt-in daily rule implemented, actual binding and drawdown-review procedure pending |
 | Stress and sensitivity | 10 bps/side; compare 0, 5, 10, 25 | Proposed only |
 | Final signal / liquidation / flat | 11:00 / 15:15 / 15:20 India time | Proposed only; date/calendar/cutoff must be explicit |
 | Fee policy | Existing verified-schedule name is a feasibility reference | Actual policy approval open |
 | Candidate storage | Application Support/NetOS: controls, account-registry, ledger, monitor-receipts | Not provisioned |
 
-The machine-readable report retains the proposed values without approving them. It excludes
+### Bind the selected limits
+
+| Owner choice | Existing boundary / remaining work |
+|---|---|
+| INR 5,000 position ceiling | `ScreenPlan.capital * position_fraction` and actual-entry `max_gross`; with INR 10,000 capital, the candidate fraction is 0.5. Bind and qualify the actual risk/sizing components too. |
+| INR 100 modeled loss / INR 200 reserve | `modelled_loss_budget` / `cash_reserve` feed fee-inclusive actual-entry limits. These constrain modeled admission, not the realized loss of a gap. |
+| One entry / 2R target | Captured ORB one-entry consumption and `target_multiple=2`; existing later-book trigger/execution checks still apply. |
+| INR 200 daily loss stop | [ADR-73](daily-loss-stop.md) adds an explicit signed `daily_loss_limit=Decimal("200")` to full captured ORB execution: initial-cash baseline, fee-inclusive bid valuation, irreversible session latch, entry cancellation and later-book exits. Bind this opt-in policy in the actual operator configuration; legacy policies do not enforce it. |
+| INR 500 drawdown review | Record the review threshold; the operator review procedure remains to be specified. No automatic fractional halt is implied. |
+
+The [daily-loss contract](daily-loss-stop.md) pins its baseline and valuation semantics.
+Qualification covers threshold boundaries, fees, partial fills, duplicate data/effects,
+recovery and residual positions; see the current [progress](remediation-progress.md).
+Next bind the actual instrument/fee/session/operating components and rehearse them using the
+qualified source clock contract. Reaching a stop must not invent a fill or claim flatness.
+
+The machine-readable report separates owner-selected limits from unapproved proposals. It excludes
 already confirmed capital from the missing-input list. The 33 remaining null fields are
-grouped work, not a request for 33 answers: source/instrument evidence; concrete approved
+grouped work, not a request for 33 answers: source/instrument evidence; concrete bound
 risk/sizing/fee/session and operating bounds; operator identity/public key/roots; and
 independent retained minima, key custody, isolation/permissions and rollback policy.
 Do not use synthetic test timeouts, quotas or grants as operating defaults.

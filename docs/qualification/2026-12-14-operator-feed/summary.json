@@ -1,0 +1,53 @@
+{
+  "schema": "operator-feed-preparation-qualification-v1",
+  "date_IST": "2026-12-14",
+  "checkout_head": "cf074f936ef21881682c98835290f0191097c6c2",
+  "status": "PREPARATION_ADVANCED_ACTUAL_SESSION_BLOCKED",
+  "instrument_id": "SUNPHARMA",
+  "instrument_key": "NSE_EQ|INE044A01036",
+  "tick_size_INR": "0.10",
+  "lot_size": 1,
+  "owner_selected_component_values": true,
+  "frozen_review_sha256": "27706006127e466942b16c3c735bcc2335312dbbe98c95520da89d6fdb006741",
+  "bootstrap_sha256": "ccdf62c6921d9b0051dd58bfb0a08995caba238304584d479c8dd27e504fef9c",
+  "runtime_roots_prepared": 4,
+  "missing_operator_worksheet_fields_before": 33,
+  "missing_operator_worksheet_fields_after": 9,
+  "actual_feed_qualified": false,
+  "actual_signer_created": false,
+  "actual_independent_retention_qualified": false,
+  "actual_account_bound_configuration_complete": false,
+  "actual_operator_preflight_performed": false,
+  "actual_session_started": false,
+  "execution_allowed": false,
+  "verification": {
+    "python_314_focused_passed": 31,
+    "python_312_focused_passed": 31,
+    "new_bootstrap_cases": 10,
+    "existing_readiness_cases": 21,
+    "root_ruff_lint": "PASS",
+    "root_ruff_format": "PASS_554_FILES",
+    "architecture": "PASS_ZERO_VIOLATIONS",
+    "ruby_syntax": "PASS",
+    "source_history_secret_gate": "PASS_ZERO_FINDINGS",
+    "full_suite": "NOT_RERUN",
+    "installed_build": "NOT_RERUN",
+    "frontend": "NOT_RERUN",
+    "hosted_CI": "NOT_RUN",
+    "cross_user_access_denial": "NOT_PERFORMED_NO_OPERATOR_ACCOUNT"
+  },
+  "preservation": {
+    "original_artifacts": 68,
+    "raw_captures": 5,
+    "index_unchanged": true,
+    "frozen_branch_and_export_unchanged": true
+  },
+  "evidence_root": "build/operator-feed-preparation-20261214",
+  "remaining": [
+    "local administrator creation/login/bootstrap for separate Mac operator account",
+    "actual isolated public key, operator/account identities and protected independently retained heads",
+    "account-bound fresh signed configuration and intended-host preflight/STOP/recovery",
+    "provider source book and prospective minute finalization contract",
+    "source-qualified SUNPHARMA opening-range capture and measured input/closeout capacity"
+  ]
+}

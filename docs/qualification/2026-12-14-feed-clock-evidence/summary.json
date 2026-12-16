@@ -1,0 +1,70 @@
+{
+  "schema": "feed-clock-evidence-qualification-v1",
+  "date_IST": "2026-12-14",
+  "checkout_head": "cf074f936ef21881682c98835290f0191097c6c2",
+  "status": "COLLECTOR_IMPLEMENTED_SOURCE_AND_DEPLOYMENT_QUALIFICATION_BLOCKED",
+  "instrument_id": "SUNPHARMA",
+  "instrument_key": "NSE_EQ|INE044A01036",
+  "new_collector_cases": 41,
+  "verification": {
+    "python_314_tests": 196,
+    "python_314_subtests": 4,
+    "python_312_tests": 196,
+    "python_312_subtests": 4,
+    "root_ruff_lint": "PASS",
+    "root_ruff_format": "PASS_558_FILES",
+    "canonical_architecture": "PASS_ZERO_VIOLATIONS",
+    "paper_mypy": "PASS_91_SOURCE_FILES",
+    "source_history_secret_gate": "PASS_ZERO_FINDINGS",
+    "full_suite": "NOT_RERUN",
+    "installed_package": "NOT_RERUN",
+    "frontend": "NOT_RERUN",
+    "hosted_CI": "NOT_RUN"
+  },
+  "owner_selected_closeout_amendment": {
+    "record": "docs/operator-paper-session-cas-amendment.json",
+    "sha256": "66ab0220d93503ea1209391f3939851ed8c9d0e2431015e218d14d1ae6a066b4",
+    "liquidate_IST": "15:05",
+    "flat_before_IST": "15:10",
+    "authorization_expires_IST": "15:15",
+    "reference_date": "2026-12-15",
+    "scheduled_session": false,
+    "affected_hashes_require_rebinding": true
+  },
+  "actual_analytics_token_environment_present": false,
+  "actual_authenticated_capture_attempted": false,
+  "credentials_read": false,
+  "qualified_source_book_times": 0,
+  "qualified_finalized_minutes": 0,
+  "actual_feed_qualified": false,
+  "actual_operator_preflight_performed": false,
+  "actual_session_started": false,
+  "execution_allowed": false,
+  "preservation": {
+    "schema": "feed-clock-remediation-preservation-v1",
+    "head_unchanged": true,
+    "baseline_files_checked": 654,
+    "only_intended_existing_files_changed": [
+      "docs/operator-paper-session-inputs.example.json",
+      "docs/operator-paper-session-proposal.json",
+      "docs/paper-operator-setup.md",
+      "docs/provider-qualification/upstox-clock-contract.md",
+      "docs/remediation-progress.md"
+    ],
+    "original_artifacts_unchanged": 68,
+    "raw_captures_unchanged": 5,
+    "index_unchanged": true,
+    "frozen_review_and_selection_unchanged": true,
+    "frozen_checkout_clean_and_unchanged": true,
+    "frozen_export_unchanged": true,
+    "four_runtime_roots_unchanged_empty_0700": true,
+    "execution_allowed": false
+  },
+  "evidence_root": "build/feed-clock-evidence-20261214",
+  "remaining": [
+    "authoritative source book observation/update and prospective candle finalization/publication/adjustment contract",
+    "privately configure analytics environment; retain prospective SUNPHARMA opening-range clock evidence",
+    "actual isolated operator key, retained heads and account-bound signed amended components",
+    "qualified input schedule/capacity and intended-host preflight/STOP/recovery rehearsal"
+  ]
+}

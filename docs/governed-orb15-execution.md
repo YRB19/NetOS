@@ -1,5 +1,11 @@
 # Governed ORB-15 entry caps and bracket execution — ADR-65
 
+**14 December extension (ADR-73):** [Explicit daily loss](daily-loss-stop.md) adds a signed
+INR limit, initial-cash/fee-inclusive bid observation, latched entry cancellation and
+ordinary later-book exits. It must be explicitly bound; legacy execution policies without
+the option do not enforce the owner's selected INR 200 stop. Actual feed/operator
+qualification remains open. The original dated entry/bracket contract below is retained.
+
 11 December 2026 (work begun 10 December). This is synthetic component qualification of the existing internal-paper
 path. Construct the existing `CapturedOrb15Policy` with **explicit `execution=True`** to bind
 `captured-orb15-governed-execution-v1`. The default `False` retains ADR-64 signal-only

@@ -1,5 +1,21 @@
 # Operator-bound first-start preflight and operating limits (ADR-55)
 
+**Latest setup, 14 December:** SUNPHARMA/NSE and the concrete component values are
+[owner selected](operator-paper-configuration-selection.json). Four actual empty
+runtime roots are prepared. Follow the [operator setup](paper-operator-setup.md)
+for the separate-account bootstrap and current source-clock blockers. Actual
+public-key/account binding, independent heads and deployment qualification remain
+open; selected JSON payloads are not a signed executable configuration.
+
+**14 December update:** Private capture/retention/replay permission is
+[owner-confirmed](private-data-use-confirmation.json), without independent document review.
+The owner has selected the seven numeric paper limits in the
+[updated operator packet](paper-first-session-rehearsal.md#concrete-operator-review-packet).
+Concrete configuration/bindings and operating bounds remain incomplete; the planning
+records grant no runtime authority. Qualified book/candle clocks, actual roots/retained
+heads and bound preflight/rehearsal still block paper start. Earlier dated findings below
+are historical; do not re-request the confirmed choices or infer execution permission.
+
 **11 December update:** [First-session discovery and ORB rehearsal](paper-first-session-rehearsal.md)
 locates current known recordings and proposed operator roots. Combined synthetic full-policy
 supervision/operating/account checks pass. Actual source and approved operator provisioning
@@ -73,21 +89,29 @@ from simulation.paper_preflight import assess_operator_preflight, write_prefligh
 
 limits = operating_policy(
     roots,  # exact keys: ledger, controls, account, monitor; canonical existing Paths
-    max_duration=approved_duration, max_actions=approved_action_count,
+    max_duration=approved_duration,
+    max_actions=approved_action_count,
     max_stop_latency=approved_fence_to_cancel_bound,
     reserve_records=approved_record_and_monitor_reserve,
     reserve_bytes=approved_history_byte_reserve,
     min_free_bytes=approved_filesystem_reserve,
 )
 policy = dispatcher_policy(
-    approved_action_timeout, approved_heartbeat_interval,
-    supervision_policy=supervised_policy, operating_policy=limits,
+    approved_action_timeout,
+    approved_heartbeat_interval,
+    supervision_policy=supervised_policy,
+    operating_policy=limits,
 )
 components = {**actual_components, "dispatch_policy": policy}
 # Derive hashes, sign/provision the unused roots and retain minima outside runtime first.
 result = assess_operator_preflight(
-    ledger_root, identity, config, cost_model, authority=authority,
-    account_minimum_head=retained_account_minimum, clock=trusted_utc_clock,
+    ledger_root,
+    identity,
+    config,
+    cost_model,
+    authority=authority,
+    account_minimum_head=retained_account_minimum,
+    clock=trusted_utc_clock,
     **components,
 )
 write_preflight_report(result, new_report_path)

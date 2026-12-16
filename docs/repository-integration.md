@@ -1,5 +1,10 @@
 # Repository integration (Slice 4.5A)
 
+**12 December 2026 update (ADR-69):** The legacy script wrappers are removed.
+Use `python -m shared.arch_lint.cli [ROOT]` and the shared Python API documented in
+[the checker contract](architecture-checker.md). The older integration record below is
+historical; its boundary rules and graph behavior are retained.
+
 ## Why this was necessary
 Slices 0–4 were built in non-persistent sandboxes, so no single repository held them all.
 The uploaded `NetOS.zip` is the result of an earlier integration (git history of ~30 commits,

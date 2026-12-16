@@ -32,7 +32,7 @@ daily/per-security or delivery-debit charges or verify a production broker's rou
 
 It has **no** dependency on broker, intelligence, or research code, and no
 network/clock/randomness dependence. This is enforced both structurally
-(`scripts/check_import_graph.py`) and by direct tests
+(`python -m shared.arch_lint.cli .`) and by direct tests
 (`tests/unit/test_costs.py::TestIndependence`).
 
 ## Input contract — `CostInputs`
@@ -168,7 +168,7 @@ dependence, no randomness, no broker calls. Verified by
 `TestDeterminism` and `TestRounding.test_repeated_calculation_is_identical`.
 
 `shared/costs/` has zero imports from broker, intelligence, or research
-code. Verified by `scripts/check_import_graph.py` (0 violations) and
+code. Verified by `python -m shared.arch_lint.cli .` (0 violations) and
 directly by `TestIndependence`.
 
 ## Limitations (current, explicit)

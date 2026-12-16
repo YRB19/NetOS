@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-14",
+  "baseline_head": "cf074f936ef21881682c98835290f0191097c6c2",
+  "remediation": "ADR-73",
+  "status": "SCOPED_SYNTHETIC_ENGINEERING_COMPLETE",
+  "policy": "captured-orb-daily-loss-v1",
+  "selected_limit_INR": "200",
+  "selected_initial_virtual_cash_INR": "10000",
+  "explicit_opt_in_required": true,
+  "new_daily_loss_cases": 28,
+  "new_supervised_cases": 1,
+  "python314_full_suite": {
+    "passed": 2683,
+    "subtests_passed": 115,
+    "separate_packaging_cases_skipped": 7
+  },
+  "python312_regressions_passed": 102,
+  "fresh_installed_artifact_cases_passed": 7,
+  "mypy_source_files_passed": 91,
+  "root_lint_format_architecture_passed": true,
+  "supervised_daily_loss_scenario": {
+    "evidence_class": "SYNTHETIC_ENGINEERING",
+    "operating_actions_started": 42,
+    "daily_loss_latched": true,
+    "residual_shares": 6,
+    "flat_confirmed": false
+  },
+  "actual_operator_configuration_bound": false,
+  "actual_feed_qualified": false,
+  "actual_operator_session": false,
+  "execution_authorized": false,
+  "profitability_established": false,
+  "hosted_CI_qualified": false
+}

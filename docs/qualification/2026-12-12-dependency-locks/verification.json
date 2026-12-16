@@ -1,0 +1,1357 @@
+{
+  "actual_credentials_or_private_keys_read": false,
+  "actual_feed_qualified": false,
+  "actual_keys_grants_roots_provisioned": false,
+  "actual_operator_preflight_performed": false,
+  "actual_operator_session": false,
+  "agent_commit_push": false,
+  "artifacts_sha256": {
+    "build/dependency-qualification-20261212/sdist/trading_system-0.1.0.tar.gz": "a653657cbca7cf36ff2974c003879da70d8d6e37eb3de199b55116c9c15a1908",
+    "build/dependency-qualification-20261212/wheels/trading_system-0.1.0-py3-none-any.whl": "0ffb3f2bda60bb10df473352d58235b8528e2ce804e937b6bedd4fd7d73065a3"
+  },
+  "audit_complete": false,
+  "checkout_HEAD": "cf074f936ef21881682c98835290f0191097c6c2",
+  "commands": [
+    {
+      "command": [
+        "/opt/homebrew/bin/python3.12",
+        "-m",
+        "venv",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-312"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "venv-dev-312",
+      "seconds": 1.483
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-312/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "-r",
+        "requirements/dev.txt",
+        "-r",
+        "requirements/build.txt"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "install-dev-312",
+      "seconds": 5.43
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-312/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--no-deps",
+        "--no-build-isolation",
+        "-e",
+        "."
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "project-312",
+      "seconds": 0.581
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-312/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "pip-check-dev-312",
+      "seconds": 0.119
+    },
+    {
+      "command": [
+        "/opt/homebrew/bin/python3.12",
+        "-m",
+        "venv",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-312"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "venv-runtime-312",
+      "seconds": 1.027
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-312/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "-r",
+        "requirements/runtime.txt"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "install-runtime-312",
+      "seconds": 0.533
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-312/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "pip-check-runtime-312",
+      "seconds": 0.112
+    },
+    {
+      "command": [
+        "/Users/yoboxo/.local/bin/python3.14",
+        "-m",
+        "venv",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 1,
+      "label": "venv-dev-314",
+      "seconds": 0.077
+    },
+    {
+      "command": [
+        "/opt/homebrew/bin/python3.12",
+        "-m",
+        "venv",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-312"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "venv-dev-312",
+      "seconds": 0.784
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-312/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "-r",
+        "requirements/dev.txt",
+        "-r",
+        "requirements/build.txt"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "install-dev-312",
+      "seconds": 0.229
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-312/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--no-deps",
+        "--no-build-isolation",
+        "-e",
+        "."
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "project-312",
+      "seconds": 0.543
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-312/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "pip-check-dev-312",
+      "seconds": 0.122
+    },
+    {
+      "command": [
+        "/opt/homebrew/bin/python3.12",
+        "-m",
+        "venv",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-312"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "venv-runtime-312",
+      "seconds": 0.636
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-312/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "-r",
+        "requirements/runtime.txt"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "install-runtime-312",
+      "seconds": 0.225
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-312/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "pip-check-runtime-312",
+      "seconds": 0.12
+    },
+    {
+      "command": [
+        "/opt/homebrew/bin/python3.14",
+        "-m",
+        "venv",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "venv-dev-314",
+      "seconds": 1.216
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "-r",
+        "requirements/dev.txt",
+        "-r",
+        "requirements/build.txt"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "install-dev-314",
+      "seconds": 3.63
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--no-deps",
+        "--no-build-isolation",
+        "-e",
+        "."
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "project-314",
+      "seconds": 0.62
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "pip-check-dev-314",
+      "seconds": 0.133
+    },
+    {
+      "command": [
+        "/opt/homebrew/bin/python3.14",
+        "-m",
+        "venv",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-314"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "venv-runtime-314",
+      "seconds": 1.171
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-314/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--disable-pip-version-check",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "-r",
+        "requirements/runtime.txt"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "install-runtime-314",
+      "seconds": 0.565
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-314/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "pip-check-runtime-314",
+      "seconds": 0.121
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "build",
+        "--no-isolation",
+        "--sdist",
+        "--outdir",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/sdist"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "sdist",
+      "seconds": 0.479
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "wheel",
+        "--no-deps",
+        "--no-build-isolation",
+        "--wheel-dir",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/wheels",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/sdist/trading_system-0.1.0.tar.gz"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "wheel",
+      "seconds": 0.681
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-312/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--no-deps",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/wheels/trading_system-0.1.0-py3-none-any.whl"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "wheel-install-312",
+      "seconds": 0.441
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-312/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "pip-check-wheel-312",
+      "seconds": 0.116
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/packaging"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "packaging-312",
+      "seconds": 1.091
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-312/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/remediation/test_dependency_locks.py"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "focused-312",
+      "seconds": 0.147
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-314/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--no-deps",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/wheels/trading_system-0.1.0-py3-none-any.whl"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "wheel-install-314",
+      "seconds": 0.451
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-314/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "pip-check-wheel-314",
+      "seconds": 0.123
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/packaging"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "packaging-314",
+      "seconds": 1.082
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/remediation/test_dependency_locks.py"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "focused-314",
+      "seconds": 0.143
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/ruff",
+        "check",
+        "scripts/lock_dependencies.py",
+        "tests/remediation/test_dependency_locks.py",
+        "tests/packaging/test_distribution.py"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "lint",
+      "seconds": 0.341
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/ruff",
+        "format",
+        "--check",
+        "scripts/lock_dependencies.py",
+        "tests/remediation/test_dependency_locks.py",
+        "tests/packaging/test_distribution.py"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "format",
+      "seconds": 0.009
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "mypy",
+        "domain",
+        "shared"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "mypy",
+      "seconds": 2.311
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "scripts/check_import_graph.py"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "import",
+      "seconds": 0.796
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "frontend/tests/console.test.mjs",
+        "frontend/tests/command-centre.test.mjs",
+        "frontend/tests/ai-panel.test.mjs",
+        "frontend/tests/market-observation.test.mjs"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "frontend",
+      "seconds": 0.202
+    },
+    {
+      "command": [
+        "ruby",
+        "-e",
+        "require \"yaml\"; ARGV.each { |f| YAML.parse_file(f); puts \"#{f}: YAML parsed\" }",
+        ".github/workflows/ci.yml",
+        ".github/workflows/distribution.yml"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "yaml",
+      "seconds": 1.248
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "diff",
+      "seconds": 0.015
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "scripts/lock_dependencies.py"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "lock-check",
+      "seconds": 0.043
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "scripts/lock_dependencies.py",
+        "--write"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "regeneration",
+      "seconds": 0.695
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "download",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--python-version",
+        "3.12",
+        "--implementation",
+        "cp",
+        "--abi",
+        "cp312",
+        "--platform",
+        "manylinux_2_28_x86_64",
+        "--platform",
+        "manylinux_2_17_x86_64",
+        "--platform",
+        "manylinux2014_x86_64",
+        "--dest",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/linux-wheelhouse-3.12",
+        "-r",
+        "requirements/dev.txt",
+        "-r",
+        "requirements/build.txt"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "linux-wheels-3.12",
+      "seconds": 0.92
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "download",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--python-version",
+        "3.13",
+        "--implementation",
+        "cp",
+        "--abi",
+        "cp313",
+        "--platform",
+        "manylinux_2_28_x86_64",
+        "--platform",
+        "manylinux_2_17_x86_64",
+        "--platform",
+        "manylinux2014_x86_64",
+        "--dest",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/linux-wheelhouse-3.13",
+        "-r",
+        "requirements/dev.txt",
+        "-r",
+        "requirements/build.txt"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "linux-wheels-3.13",
+      "seconds": 0.819
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "download",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--python-version",
+        "3.14",
+        "--implementation",
+        "cp",
+        "--abi",
+        "cp314",
+        "--platform",
+        "manylinux_2_28_x86_64",
+        "--platform",
+        "manylinux_2_17_x86_64",
+        "--platform",
+        "manylinux2014_x86_64",
+        "--dest",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/linux-wheelhouse-3.14",
+        "-r",
+        "requirements/dev.txt",
+        "-r",
+        "requirements/build.txt"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "linux-wheels-3.14",
+      "seconds": 1.101
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "download",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--dest",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-wheelhouse",
+        "-r",
+        "requirements/runtime.txt"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "runtime-download",
+      "seconds": 0.39
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "download",
+        "--no-index",
+        "--find-links",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-wheelhouse",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "-r",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/wrong-hashes.txt",
+        "--dest",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/refused-download"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 1,
+      "label": "hash-refusal",
+      "seconds": 0.196
+    },
+    {
+      "command": [
+        "/opt/homebrew/bin/python3.11",
+        "-m",
+        "venv",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/unsupported-3.11"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "venv-unsupported-3.11",
+      "seconds": 1.568
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/unsupported-3.11/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--dry-run",
+        "--no-index",
+        "--no-deps",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/wheels/trading_system-0.1.0-py3-none-any.whl"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 1,
+      "label": "unsupported-3.11",
+      "seconds": 0.173
+    },
+    {
+      "command": [
+        "/opt/homebrew/bin/python3.15",
+        "-m",
+        "venv",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/unsupported-3.15"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "venv-unsupported-3.15",
+      "seconds": 1.007
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/unsupported-3.15/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--dry-run",
+        "--no-index",
+        "--no-deps",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/wheels/trading_system-0.1.0-py3-none-any.whl"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 1,
+      "label": "unsupported-3.15",
+      "seconds": 0.187
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--basetemp",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/pytest-314"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "full-314",
+      "seconds": 503.065
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-312/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--basetemp",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/pytest-312"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 1,
+      "label": "full-312",
+      "seconds": 547.487
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "build",
+        "--no-isolation",
+        "--sdist",
+        "--outdir",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/sdist"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "sdist",
+      "seconds": 0.528
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "wheel",
+        "--no-deps",
+        "--no-build-isolation",
+        "--wheel-dir",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/wheels",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/sdist/trading_system-0.1.0.tar.gz"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "wheel",
+      "seconds": 0.82
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-312/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--force-reinstall",
+        "--no-deps",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/wheels/trading_system-0.1.0-py3-none-any.whl"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "wheel-install-312",
+      "seconds": 0.494
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-312/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "pip-check-wheel-312",
+      "seconds": 0.117
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/packaging"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "packaging-312",
+      "seconds": 1.096
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-312/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/remediation/test_paper_storage_capacity.py",
+        "tests/unit/test_restart_recovery.py",
+        "tests/remediation/test_dependency_locks.py"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "atomic-regression-312",
+      "seconds": 1.457
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-314/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--force-reinstall",
+        "--no-deps",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/wheels/trading_system-0.1.0-py3-none-any.whl"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "wheel-install-314",
+      "seconds": 0.486
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/runtime-314/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "pip-check-wheel-314",
+      "seconds": 0.128
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/packaging"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "packaging-314",
+      "seconds": 1.078
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/remediation/test_paper_storage_capacity.py",
+        "tests/unit/test_restart_recovery.py",
+        "tests/remediation/test_dependency_locks.py"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "atomic-regression-314",
+      "seconds": 1.371
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/ruff",
+        "check",
+        "scripts/lock_dependencies.py",
+        "tests/remediation/test_dependency_locks.py",
+        "tests/packaging/test_distribution.py",
+        "shared/versioning/atomic_json.py"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "lint",
+      "seconds": 0.045
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/ruff",
+        "format",
+        "--check",
+        "scripts/lock_dependencies.py",
+        "tests/remediation/test_dependency_locks.py",
+        "tests/packaging/test_distribution.py",
+        "shared/versioning/atomic_json.py"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "format",
+      "seconds": 0.012
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "mypy",
+        "domain",
+        "shared"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "mypy",
+      "seconds": 0.153
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "scripts/check_import_graph.py"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "import",
+      "seconds": 1.077
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "diff",
+      "seconds": 0.021
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "scripts/lock_dependencies.py"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "lock-check",
+      "seconds": 0.04
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--basetemp",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/pytest-final-314"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "full-314",
+      "seconds": 529.369
+    },
+    {
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-312/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--basetemp",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/pytest-final-312"
+      ],
+      "cwd": "/Users/yoboxo/Developer/NetOS",
+      "exit_code": 0,
+      "label": "full-312",
+      "seconds": 561.754
+    }
+  ],
+  "compiler": "uv 0.11.25",
+  "corrupt_third_party_hashes_refused": true,
+  "date": "2026-12-12",
+  "default_python": "3.14",
+  "delta_archive": "/Users/yoboxo/Developer/NetOS/build/netos-remediation-4d3caf7-dependency-locks-20261212.zip",
+  "delta_verification": [
+    "CRC",
+    "Exact current bytes and membership",
+    "Manifest SHA-256 per source/report file",
+    "Three documented legacy deletions",
+    "Adjacent archive SHA-256"
+  ],
+  "economic_evidence": false,
+  "evidence_class": "MECHANICAL_AND_SYNTHETIC_TESTING",
+  "financial_fee_authority_defaults_changed": false,
+  "frontend_passed": 47,
+  "full_suites": {
+    "312": {
+      "artifact_lane_skips": 7,
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-312/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--basetemp",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/pytest-final-312"
+      ],
+      "exit_code": 0,
+      "passed": 2591,
+      "seconds": 561.48,
+      "subtests_passed": 115
+    },
+    "314": {
+      "artifact_lane_skips": 7,
+      "command": [
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/dev-314/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--basetemp",
+        "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/pytest-final-314"
+      ],
+      "exit_code": 0,
+      "passed": 2591,
+      "seconds": 528.88,
+      "subtests_passed": 115
+    }
+  },
+  "implementation_started": "2026-12-11",
+  "import_violations": 0,
+  "initial_failures": [
+    "Unused import and packaging formatting",
+    "Unquoted YAML command scalar containing :all:",
+    "Offline 3.12 wheelhouse initially has 3.14-only ABI wheel",
+    "Interrupted temporary environments/logs/archives unavailable; no full-suite passing claim from interrupted runs",
+    "Relocated 3.14 launcher cannot bootstrap stdlib; use intact Homebrew interpreter",
+    "Initial 3.12 full suite: 1 failed, 2590 passed, 7 skipped, 115 subtests; actual atomic-JSON transient memory 26488602 exceeds unchanged 8 MiB bound; repair and repeat both full suites"
+  ],
+  "installed_artifact_cases_per_interpreter": 7,
+  "installed_profiles": {
+    "inventory-dev-312": {
+      "packages": {
+        "Pygments": "2.21.0",
+        "ast_serialize": "0.11.2",
+        "build": "1.6.1",
+        "certifi": "2026.10.23",
+        "charset-normalizer": "3.5.2",
+        "idna": "3.20",
+        "iniconfig": "2.3.0",
+        "librt": "0.15.0",
+        "mypy": "2.3.1",
+        "mypy_extensions": "1.1.0",
+        "packaging": "26.3",
+        "pathspec": "1.1.1",
+        "pip": "26.1",
+        "pluggy": "1.6.0",
+        "pyproject_hooks": "1.3.3",
+        "pytest": "9.1.1",
+        "requests": "2.34.2",
+        "ruff": "0.16.9",
+        "setuptools": "84.2.1",
+        "trading-system": "0.1.0",
+        "typing_extensions": "4.16.0",
+        "urllib3": "2.8.0",
+        "websockets": "17.4",
+        "wheel": "0.48.0"
+      },
+      "python": "3.12.13 (main, Mar  3 2026, 12:39:30) [Clang 21.0.0 (clang-2100.0.123.102)]"
+    },
+    "inventory-dev-314": {
+      "packages": {
+        "Pygments": "2.21.0",
+        "ast_serialize": "0.11.2",
+        "build": "1.6.1",
+        "certifi": "2026.10.23",
+        "charset-normalizer": "3.5.2",
+        "idna": "3.20",
+        "iniconfig": "2.3.0",
+        "librt": "0.15.0",
+        "mypy": "2.3.1",
+        "mypy_extensions": "1.1.0",
+        "packaging": "26.3",
+        "pathspec": "1.1.1",
+        "pip": "26.1.2",
+        "pluggy": "1.6.0",
+        "pyproject_hooks": "1.3.3",
+        "pytest": "9.1.1",
+        "requests": "2.34.2",
+        "ruff": "0.16.9",
+        "setuptools": "84.2.1",
+        "trading-system": "0.1.0",
+        "typing_extensions": "4.16.0",
+        "urllib3": "2.8.0",
+        "websockets": "17.4",
+        "wheel": "0.48.0"
+      },
+      "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]"
+    },
+    "inventory-runtime-312": {
+      "packages": {
+        "certifi": "2026.10.23",
+        "charset-normalizer": "3.5.2",
+        "idna": "3.20",
+        "pip": "26.1",
+        "requests": "2.34.2",
+        "urllib3": "2.8.0",
+        "websockets": "17.4"
+      },
+      "python": "3.12.13 (main, Mar  3 2026, 12:39:30) [Clang 21.0.0 (clang-2100.0.123.102)]"
+    },
+    "inventory-runtime-314": {
+      "packages": {
+        "certifi": "2026.10.23",
+        "charset-normalizer": "3.5.2",
+        "idna": "3.20",
+        "pip": "26.1.2",
+        "requests": "2.34.2",
+        "urllib3": "2.8.0",
+        "websockets": "17.4"
+      },
+      "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]"
+    }
+  },
+  "linux_or_hosted_CI_execution_qualified": false,
+  "linux_x86_64_binary_wheels_downloaded_with_hashes": [
+    "3.12",
+    "3.13",
+    "3.14"
+  ],
+  "local_python_313_execution": false,
+  "lock_contract": {
+    "compiler": "uv 0.11.25",
+    "requires_python": ">=3.12,<3.15",
+    "resolution": "universal, minimum Python 3.12, registry wheels only at installation",
+    "schema": "netos-dependency-locks-v1",
+    "sha256": {
+      "pyproject.toml": "377dd14912312b5620a0903371301d03f7686d5950ec513aace1ae2141a91127",
+      "requirements/build.in": "bf3d276c9b0dd83391907ed3ace7a9ee6f9cc88b66abf3fb8e8ba995bffd3f98",
+      "requirements/build.txt": "9c7770009b68ac3e4174c1e10dad0480f344dd811d5132a401c836fd8baafbb0",
+      "requirements/dev.txt": "378c0579578a606f90a50715e7082d1b8e7a4c2831654d4fab3c222b63e2f631",
+      "requirements/runtime.txt": "e1a9a91ec52424d3cd9b83a55c248c98aa5f0ab722b8edc6e56a24d05db08667"
+    }
+  },
+  "log_sha256": {
+    "atomic-regression-312.log": "c3817d1f8d9dbe9698e03edbf4d180e0cccf1740d5185f9c2f26593b9edc0f12",
+    "atomic-regression-314.log": "61f76ec4d91db729209da1809368f1c3d63492e81f8a2928f4cad35b50ed9976",
+    "diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "focused-312.log": "33c930eade6286ef5ddd39f98dab7b7067892f96d99a96cffb302925675837f3",
+    "focused-314.log": "33c930eade6286ef5ddd39f98dab7b7067892f96d99a96cffb302925675837f3",
+    "format.log": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+    "frontend.log": "65622de03763e85d7618213c3a21585405814830dcea3bda278854d1445bac45",
+    "full-312-initial.log": "bb462d2acde4e3b9bdbbc0a96dfd87ca017c8e994fd63e49a1a5149572adaf50",
+    "full-312.log": "11b464c9662429f47bd5a6d6fe8fd10871350f51e98148b2d8d4c80f390fceb4",
+    "full-314-initial.log": "4ff4d8bcc2eb68c916d6bd9da0b0997209d9c1af3f9b94cf6dcc2062a0f62773",
+    "full-314.log": "e9ad9a429e7701233c408c8652e4ec327e325a664189adbef9edcd654691f38e",
+    "hash-refusal.log": "836dc368d4cc333149d4997cedf20457f73c77849ac9c4ab78924ee5abaf6d95",
+    "import.log": "50cd36e8e8c5dc4a6dec2631c5258144cf0f5162a8503d713a2cfc449c06943a",
+    "install-dev-312.log": "9c1b3d31e9d9d259b5e3437d2bae45919f46ffa6f0b373264cdcce759f9d1000",
+    "install-dev-314.log": "aa5ef43072ad464894adb2c90408a12431238327879a458ab5207569fc486beb",
+    "install-runtime-312.log": "3a0b9bdf40eeb66b6032d7c368e3a6c9d27d5fe9cb501ddfdd149bf309970d40",
+    "install-runtime-314.log": "70666ec644ed78399c18fb69c93b38d668bfcfc89d18063b9d4a0903a96fbde9",
+    "lint.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "linux-wheels-3.12.log": "bf4c099d3311d2a99f51acc38a46c82695ab32e7a0c6f445c47b4f4c76526f5d",
+    "linux-wheels-3.13.log": "723e09942c0ba7d6786f49e3fcd56820a3f62877f4fd88d98176255a3848f030",
+    "linux-wheels-3.14.log": "13664c691f379896bbf3d44bee886f321d6ca8a9d28f9ab813c8f92aa7fc928e",
+    "lock-check.log": "d3c3d0b3d5c3e11bfea42660d101aac32e5412f821428bf8ba36bd77f30aafb1",
+    "mypy.log": "a97cee1ee1bdb5e2d1ca7098f7b33a6c6a21263225643192fdeb78654687ed89",
+    "packaging-312.log": "cb5c8fe842f7e0c06fc64e3223ca50a670da49234216ed22c839b07b2c7ef40e",
+    "packaging-314.log": "cb5c8fe842f7e0c06fc64e3223ca50a670da49234216ed22c839b07b2c7ef40e",
+    "pip-check-dev-312.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+    "pip-check-dev-314.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+    "pip-check-runtime-312.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+    "pip-check-runtime-314.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+    "pip-check-wheel-312.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+    "pip-check-wheel-314.log": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+    "project-312.log": "1937b3954f621b1f8c51a9ffde52b1170c9605b38746b62814007fcb52b8f8c0",
+    "project-314.log": "6fb4f7a7c9fd637f2316edfa71c82dbed74ece51baf7c084644ca987dbd4fd4d",
+    "regeneration.log": "d3c3d0b3d5c3e11bfea42660d101aac32e5412f821428bf8ba36bd77f30aafb1",
+    "runtime-download.log": "f5d1732cd02e89881c546445575fabdd6ced07a0c2b177bcfb6a1589b1e23854",
+    "sdist.log": "f252509e22345c7553a03f7c2978526bfd871a35051d2849c0df316f3b6609a7",
+    "unsupported-3.11.log": "48f670f38418d7254acfeef5dd109f332af10d75540ca0d3186613dd6117f252",
+    "unsupported-3.15.log": "0dc93d726553f2e75ddb2a99febfee567189a60cb9aa3c6914d36224b0758bef",
+    "venv-dev-312.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "venv-dev-314-failed-relocated-bootstrap.log": "578eca45329af0364a36dd2ffa731f992dbb424bf09155b0925bc4b2e707f5fd",
+    "venv-dev-314.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "venv-runtime-312.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "venv-runtime-314.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "venv-unsupported-3.11.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "venv-unsupported-3.15.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wheel-install-312.log": "16b3b47429e28cc0a9e692676206a0d09ccee018efe1a0a82c92493d4662cb99",
+    "wheel-install-314.log": "dc85e7272209291d12f08df1c53910df731fb729b984fd183dfe3ef8a14fa862",
+    "wheel.log": "aadeaff0acb7379da5906e13642938ef699826937e4b4a6e4ad4e1e6287111e0",
+    "yaml.log": "3d9c0aa0b0f6c27096deae621be101449c26c9131186ee2527a52752ab5d8a07"
+  },
+  "memory_measurements": {
+    "312": {
+      "exact_bytes": true,
+      "limit_bytes": 8388608,
+      "peak_bytes": 68416
+    },
+    "314": {
+      "exact_bytes": true,
+      "limit_bytes": 8388608,
+      "peak_bytes": 195424
+    }
+  },
+  "mypy_domain_shared_files": 46,
+  "new_dependency_cases": 14,
+  "next_experiment": "Permitted prospective regular-session finalized-minute and source-timed book capture, then approved bound operator preflight/rehearsal",
+  "persistent_local_evidence_root": "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212",
+  "preservation_counts": {
+    "application_frontend_payloads": 270,
+    "ignored_raw_recordings": 5,
+    "intentional_application_edits": 1,
+    "intentional_existing_file_edits": 14,
+    "local_artifacts": 68,
+    "unchanged_application_payloads": 269,
+    "unchanged_starting_files": 577
+  },
+  "previous_archive_available": false,
+  "previous_cumulative_source_report_paths_reconstructed_from_Git": 137,
+  "previous_zip_crc_rechecked": false,
+  "production_change": "Byte-compatible bounded streaming atomic JSON writer",
+  "production_python_changed": true,
+  "project_venv_installations": false,
+  "provider_authenticated_requests": 0,
+  "provider_messages_sent": 0,
+  "readiness_recheck": {
+    "captures": 5,
+    "execution_allowed": false,
+    "exit_code": 2,
+    "path": "/Users/yoboxo/Developer/NetOS/build/dependency-qualification-20261212/readiness-20261212.json",
+    "sha256": "6c72f8d0b59f3edf1e4b1bad95668d7529303c51d958a86ebf08808c699c8050",
+    "unknown_operator_inputs": 33
+  },
+  "regeneration_identical_bytes": true,
+  "requires_python": ">=3.12,<3.15",
+  "schema": "netos-dependency-lock-qualification-v1",
+  "scope": "Bounded Python support, hashed dependency profiles, isolated installation and portable bounded-memory atomic JSON writing",
+  "scoped_lint_format_files": 4,
+  "source_documents": [
+    "https://docs.astral.sh/uv/pip/compile/",
+    "https://pip.pypa.io/en/stable/topics/secure-installs/"
+  ],
+  "source_documents_checked_on": "2026-12-11",
+  "source_sha256": {
+    "scripts/lock_dependencies.py": "c7b761471b847d673ca4b3fbfb7686f9f145e4666b0677ad86c53917a5925984",
+    "shared/versioning/atomic_json.py": "45f40678684d7f48aa72297889bf010709081cadcc4b56b166702ad55bfd5d7e",
+    "tests/packaging/test_distribution.py": "034e5034d04b3979f90a95db78b809f1f34083e628cd769208d50877591d8038",
+    "tests/remediation/test_dependency_locks.py": "3f76325b1b0a93504680033d20c25d1fd3fc465cd632ef014d3dec9c3b4f98bc"
+  },
+  "stop_criteria": [
+    "Unknown source/time/session/authority",
+    "Accounting mismatch/duplicate effects",
+    "Insufficient headroom/risk refusal",
+    "Unconfirmed or late cancellation",
+    "Missed flatness"
+  ],
+  "storage_restart_dependency_cases_per_interpreter": 38,
+  "strategy_promotion": false,
+  "unperformed": [
+    "Hosted CI",
+    "Local Python 3.13 execution",
+    "Other operating systems/architectures",
+    "Global lint/format and broader typing",
+    "Interpreter/pip/OS/compiler/bootstrap trust qualification",
+    "Bit-identical builds",
+    "Vulnerability/secret scanning",
+    "Actual source permission/book-clock/finalization qualification",
+    "Actual approved operator provisioning/preflight/rehearsal",
+    "Economic qualification"
+  ],
+  "unsupported_Python_install_dry_runs_refused": [
+    "3.11",
+    "3.15"
+  ],
+  "yaml_files_parsed": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/distribution.yml"
+  ]
+}

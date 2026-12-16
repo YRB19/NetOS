@@ -1,0 +1,58 @@
+{
+  "files": {
+    "total": 617,
+    "unchanged": 598,
+    "removed": [],
+    "changed": [
+      ".github/workflows/ci.yml",
+      "README-DEV.md",
+      "README.md",
+      "docs/audit-reconciliation-and-plan.md",
+      "docs/dependency-decisions.md",
+      "docs/implementation-log.md",
+      "docs/remediation-progress.md",
+      "docs/roadmap/NetOS_Post_Slice_7_Roadmap.md",
+      "docs/slice-status.md",
+      "governance/config/paper_account.py",
+      "governance/config/paper_session.py",
+      "risk_execution/broker/adapters/durable_paper.py",
+      "risk_execution/broker/adapters/paper_internal.py",
+      "risk_execution/broker/paper_journal.py",
+      "risk_execution/broker/quote_policy.py",
+      "risk_execution/order_lifecycle/manager.py",
+      "risk_execution/reconciliation/reconciler.py",
+      "risk_execution/risk_engine/engine.py",
+      "shared/versioning/runtime_artifact.py"
+    ]
+  },
+  "application": {
+    "total": 271,
+    "unchanged": 261,
+    "removed": [],
+    "changed": [
+      "governance/config/paper_account.py",
+      "governance/config/paper_session.py",
+      "risk_execution/broker/adapters/durable_paper.py",
+      "risk_execution/broker/adapters/paper_internal.py",
+      "risk_execution/broker/paper_journal.py",
+      "risk_execution/broker/quote_policy.py",
+      "risk_execution/order_lifecycle/manager.py",
+      "risk_execution/reconciliation/reconciler.py",
+      "risk_execution/risk_engine/engine.py",
+      "shared/versioning/runtime_artifact.py"
+    ]
+  },
+  "artifacts": {
+    "total": 68,
+    "unchanged": 68,
+    "removed": [],
+    "changed": []
+  },
+  "raw_captures": {
+    "total": 5,
+    "unchanged": 5,
+    "removed": [],
+    "changed": []
+  },
+  "previous_archive_sha256": "33bf00b905ff0413bdb064c4f2ff07bdb3dcbb2a91c4cbe1e176d4d349992b7e"
+}
