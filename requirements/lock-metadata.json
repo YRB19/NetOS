@@ -1,0 +1,13 @@
+{
+  "compiler": "uv 0.11.25",
+  "requires_python": ">=3.12,<3.15",
+  "resolution": "universal, minimum Python 3.12, registry wheels only at installation",
+  "schema": "netos-dependency-locks-v1",
+  "sha256": {
+    "pyproject.toml": "377dd14912312b5620a0903371301d03f7686d5950ec513aace1ae2141a91127",
+    "requirements/build.in": "bf3d276c9b0dd83391907ed3ace7a9ee6f9cc88b66abf3fb8e8ba995bffd3f98",
+    "requirements/build.txt": "9c7770009b68ac3e4174c1e10dad0480f344dd811d5132a401c836fd8baafbb0",
+    "requirements/dev.txt": "378c0579578a606f90a50715e7082d1b8e7a4c2831654d4fab3c222b63e2f631",
+    "requirements/runtime.txt": "e1a9a91ec52424d3cd9b83a55c248c98aa5f0ab722b8edc6e56a24d05db08667"
+  }
+}
