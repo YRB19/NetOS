@@ -66,10 +66,14 @@ class SizingConfig:
         return e
 
     def payload(self) -> dict:
-        return {"label": self.label, "cash_buffer": str(Decimal(self.cash_buffer)),
-                "min_trade_notional": str(Decimal(self.min_trade_notional)),
-                "reservation_policy": "pending-buys-only-whole-book-v1",
-                "rounding": ROUNDING, "order_type": "MARKET"}  # fmt: skip
+        return {
+            "label": self.label,
+            "cash_buffer": str(Decimal(self.cash_buffer)),
+            "min_trade_notional": str(Decimal(self.min_trade_notional)),
+            "reservation_policy": "pending-buys-only-whole-book-v1",
+            "rounding": ROUNDING,
+            "order_type": "MARKET",
+        }
 
 
 @dataclass(frozen=True)
@@ -101,9 +105,13 @@ class SizingDecision:
 
 
 def _no(c, rd, outcome, reason, price=None) -> SizingDecision:  # noqa: ANN001
-    return SizingDecision(str(getattr(c, "candidate_id", "UNKNOWN_CANDIDATE")),
-                          str(getattr(rd, "risk_decision_id", "UNKNOWN_RISK_DECISION")),
-                          outcome, reason, reference_price=price)  # fmt: skip
+    return SizingDecision(
+        str(getattr(c, "candidate_id", "UNKNOWN_CANDIDATE")),
+        str(getattr(rd, "risk_decision_id", "UNKNOWN_RISK_DECISION")),
+        outcome,
+        reason,
+        reference_price=price,
+    )
 
 
 def _floor(x: Decimal) -> int:
@@ -120,8 +128,12 @@ def size_order(
     try:
         return _size(candidate, risk_decision, inputs, config)
     except Exception as e:  # noqa: BLE001
-        return _no(candidate, risk_decision, SizingOutcome.REJECTED_INVALID_INPUT,
-                   f"sizing error: {type(e).__name__}: {e}")  # fmt: skip
+        return _no(
+            candidate,
+            risk_decision,
+            SizingOutcome.REJECTED_INVALID_INPUT,
+            f"sizing error: {type(e).__name__}: {e}",
+        )
 
 
 def _size(
@@ -209,28 +221,72 @@ def _size(
                 if want <= 0
                 else ("insufficient cash" if afford <= 0 else "risk ceiling")
             )
-            return SizingDecision(c.candidate_id, rd.risk_decision_id, SizingOutcome.NO_TRADE,
-                                  f"BUY quantity is 0 ({why})", Action.BUY, 0, target_value, p,
-                                  cash)  # fmt: skip
+            return SizingDecision(
+                c.candidate_id,
+                rd.risk_decision_id,
+                SizingOutcome.NO_TRADE,
+                f"BUY quantity is 0 ({why})",
+                Action.BUY,
+                0,
+                target_value,
+                p,
+                cash,
+            )
         if Decimal(qty) * p < min_notional:
-            return SizingDecision(c.candidate_id, rd.risk_decision_id, SizingOutcome.NO_TRADE,
-                                  "BUY below minimum trade notional", Action.BUY, 0, target_value, p, cash)  # fmt: skip
+            return SizingDecision(
+                c.candidate_id,
+                rd.risk_decision_id,
+                SizingOutcome.NO_TRADE,
+                "BUY below minimum trade notional",
+                Action.BUY,
+                0,
+                target_value,
+                p,
+                cash,
+            )
         side = Action.BUY
         residual = cash - Decimal(qty) * p
     else:
         effective = held - inp.pending_sell_qty
         if effective <= 0:
-            return SizingDecision(c.candidate_id, rd.risk_decision_id, SizingOutcome.NO_TRADE,
-                                  "nothing unencumbered to sell", Action.SELL, 0, target_value, p, cash)  # fmt: skip
+            return SizingDecision(
+                c.candidate_id,
+                rd.risk_decision_id,
+                SizingOutcome.NO_TRADE,
+                "nothing unencumbered to sell",
+                Action.SELL,
+                0,
+                target_value,
+                p,
+                cash,
+            )
         full_exit = h == 0
         keep_qty = 0 if full_exit else _floor(target_value / p)
         qty = max(0, min(effective - keep_qty, ceiling, effective))
         if qty <= 0:
-            return SizingDecision(c.candidate_id, rd.risk_decision_id, SizingOutcome.NO_TRADE,
-                                  "SELL quantity is 0 (already at/below target)", Action.SELL, 0, target_value, p, cash)  # fmt: skip
+            return SizingDecision(
+                c.candidate_id,
+                rd.risk_decision_id,
+                SizingOutcome.NO_TRADE,
+                "SELL quantity is 0 (already at/below target)",
+                Action.SELL,
+                0,
+                target_value,
+                p,
+                cash,
+            )
         if not full_exit and Decimal(qty) * p < min_notional:
-            return SizingDecision(c.candidate_id, rd.risk_decision_id, SizingOutcome.NO_TRADE,
-                                  "SELL below minimum trade notional", Action.SELL, 0, target_value, p, cash)  # fmt: skip
+            return SizingDecision(
+                c.candidate_id,
+                rd.risk_decision_id,
+                SizingOutcome.NO_TRADE,
+                "SELL below minimum trade notional",
+                Action.SELL,
+                0,
+                target_value,
+                p,
+                cash,
+            )
         side = Action.SELL
         residual = cash + Decimal(qty) * p
 
@@ -243,6 +299,15 @@ def _size(
         idempotency_key="idem_"
         + hash_json_stable([inp.research_run_id, c.candidate_id, side.value])[:24],
     )
-    return SizingDecision(c.candidate_id, rd.risk_decision_id, SizingOutcome.ORDER,
-                          f"{side.value} {qty} @ ref {p} (target value {target_value:.2f}, ceiling {ceiling})",
-                          side, qty, target_value, p, residual, req)  # fmt: skip
+    return SizingDecision(
+        c.candidate_id,
+        rd.risk_decision_id,
+        SizingOutcome.ORDER,
+        f"{side.value} {qty} @ ref {p} (target value {target_value:.2f}, ceiling {ceiling})",
+        side,
+        qty,
+        target_value,
+        p,
+        residual,
+        req,
+    )

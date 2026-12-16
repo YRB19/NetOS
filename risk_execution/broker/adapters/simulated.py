@@ -86,14 +86,19 @@ class SimulatedBrokerConfig:
         return e
 
     def payload(self) -> dict:
-        payload = {"label": self.label, "initial_cash": str(Decimal(self.initial_cash)),
-                "cost_schedule_version": self.cost_schedule_version,
-                "max_fill_fraction_per_bar": str(Decimal(self.max_fill_fraction_per_bar)),
-                "fill_assumption": FILL_ASSUMPTION, "adapter_version": ADAPTER_VERSION,
-                "order_cost_booking_policy": ORDER_COST_BOOKING_POLICY}  # fmt: skip
+        payload = {
+            "label": self.label,
+            "initial_cash": str(Decimal(self.initial_cash)),
+            "cost_schedule_version": self.cost_schedule_version,
+            "max_fill_fraction_per_bar": str(Decimal(self.max_fill_fraction_per_bar)),
+            "fill_assumption": FILL_ASSUMPTION,
+            "adapter_version": ADAPTER_VERSION,
+            "order_cost_booking_policy": ORDER_COST_BOOKING_POLICY,
+        }
         if self.trade_type is TradeType.INTRADAY:
-            payload.update(trade_type=self.trade_type.value,
-                           fill_assumption="NEXT_OBSERVED_BOOK_INTRADAY_V1")
+            payload.update(
+                trade_type=self.trade_type.value, fill_assumption="NEXT_OBSERVED_BOOK_INTRADAY_V1"
+            )
         return payload
 
 
@@ -134,8 +139,17 @@ class SimulatedBrokerAdapter:
         self._faults: list[str] = []  # FAULT-INJECTION (tests only): one-shot place_order faults
 
     # ----------------------------------------------------------------- clock
-    def _make_fill(self, order_id, quantity, price, timestamp, fill_type, fill_id):  # Slice 13C: single Fill factory for subclasses
-        return Fill(order_id=order_id, quantity=quantity, price=price, timestamp=timestamp, fill_type=fill_type, fill_id=fill_id)
+    def _make_fill(
+        self, order_id, quantity, price, timestamp, fill_type, fill_id
+    ):  # Slice 13C: single Fill factory for subclasses
+        return Fill(
+            order_id=order_id,
+            quantity=quantity,
+            price=price,
+            timestamp=timestamp,
+            fill_type=fill_type,
+            fill_id=fill_id,
+        )
 
     def set_simulated_time(self, ts: datetime) -> None:
         if ts.tzinfo is None:
@@ -168,8 +182,9 @@ class SimulatedBrokerAdapter:
         self._check(session)
         return tuple(
             Position(i, float(q), float(self._cost_basis[i] / q))
-            for i, q in sorted(self._qty.items()) if q > 0
-        )  # fmt: skip
+            for i, q in sorted(self._qty.items())
+            if q > 0
+        )
 
     def _status(self, bo: _BrokerOrder, duplicate: bool = False) -> OrderStatus:
         return OrderStatus(
@@ -235,8 +250,9 @@ class SimulatedBrokerAdapter:
         bo = _BrokerOrder(request, order, self._seq, now)
         self._orders[bid] = bo
         self._by_key[request.idempotency_key] = bid
-        order.transition_to(OrderState.APPROVED, at=now,
-                            detail=f"risk_decision_id={request.risk_decision_id}")  # fmt: skip
+        order.transition_to(
+            OrderState.APPROVED, at=now, detail=f"risk_decision_id={request.risk_decision_id}"
+        )
         order.transition_to(OrderState.SUBMITTED, at=now, detail="received by simulated broker")
         reason = self._invalid_reason(request)
         if reason:
@@ -269,12 +285,14 @@ class SimulatedBrokerAdapter:
         self._check(session)
         bo = self._get(broker_order_id)
         bo.order.last_broker_response = "CANCELLED_BY_REQUEST"
-        # legal from ACKNOWLEDGED (ADR-11) and PARTIALLY_FILLED; fills already executed are preserved
+        # legal from ACKNOWLEDGED (ADR-11) and PARTIALLY_FILLED; fills already executed are
+        # preserved
         bo.order.transition_to(OrderState.CANCELLED, at=self._time(), detail="cancel requested")
         return self._status(bo)
 
     def inject_fault(self, kind: str) -> None:
-        """FAULT-INJECTION HOOK (tests only): next place_order fails as FAIL_BEFORE_ACCEPT | FAIL_AFTER_ACCEPT."""
+        """FAULT-INJECTION HOOK (tests only): next place_order fails as FAIL_BEFORE_ACCEPT |\
+ FAIL_AFTER_ACCEPT."""
         if kind not in ("FAIL_BEFORE_ACCEPT", "FAIL_AFTER_ACCEPT"):
             raise ValueError(kind)
         self._faults.append(kind)
@@ -282,7 +300,7 @@ class SimulatedBrokerAdapter:
     def find_order_by_client_key(
         self, session: BrokerSession, idempotency_key: str
     ) -> OrderStatus | None:
-        """Authoritative lookup by client order id (None = the broker never received it). Slice 7."""
+        "Authoritative lookup by client order id (None = the broker never received it). Slice 7."
         self._check(session)
         bid = self._by_key.get(idempotency_key)
         return None if bid is None else self._status(self._orders[bid])
@@ -306,16 +324,21 @@ class SimulatedBrokerAdapter:
         self.set_simulated_time(timestamp)
         out: list[BrokerFillReport] = []
         live = [
-            bo for bo in self._orders.values()
+            bo
+            for bo in self._orders.values()
             if bo.order.state in (OrderState.ACKNOWLEDGED, OrderState.PARTIALLY_FILLED)
-            and bo.accepted_at < timestamp and bo.request.instrument_id in open_prices
-        ]  # fmt: skip
+            and bo.accepted_at < timestamp
+            and bo.request.instrument_id in open_prices
+        ]
         live.sort(key=lambda b: (b.request.side is not Action.SELL, b.seq))
         frac = Decimal(self.config.max_fill_fraction_per_bar)
         for bo in live:
             r = bo.request
-            price = (execution.price(r.instrument_id, r.side, timestamp) if execution is not None
-                     else Decimal(open_prices[r.instrument_id]))
+            price = (
+                execution.price(r.instrument_id, r.side, timestamp)
+                if execution is not None
+                else Decimal(open_prices[r.instrument_id])
+            )
             if price is None:
                 continue
             remaining = bo.quantity - bo.filled
@@ -328,8 +351,14 @@ class SimulatedBrokerAdapter:
                     continue
             if execution is not None and r.side is Action.BUY:
                 q = execution.entry_quantity(
-                    r.instrument_id, timestamp, q, self._qty.get(r.instrument_id, 0),
-                    self._cost_basis.get(r.instrument_id, Decimal(0)), self._cash, bo.booked_cost)
+                    r.instrument_id,
+                    timestamp,
+                    q,
+                    self._qty.get(r.instrument_id, 0),
+                    self._cost_basis.get(r.instrument_id, Decimal(0)),
+                    self._cash,
+                    bo.booked_cost,
+                )
             if execution is not None:
                 q = min(q, execution.capacity(r.instrument_id, r.side, timestamp))
                 if q <= 0:
@@ -348,9 +377,17 @@ class SimulatedBrokerAdapter:
                     q -= 1
                     if q == 0:
                         break
-                    est, cumulative = order_cost_accrual(self._cost.estimate,
-                        CostInputs(side, self.config.trade_type, q, price,
-                                   self.config.cost_schedule_version), bo.booked_cost)
+                    est, cumulative = order_cost_accrual(
+                        self._cost.estimate,
+                        CostInputs(
+                            side,
+                            self.config.trade_type,
+                            q,
+                            price,
+                            self.config.cost_schedule_version,
+                        ),
+                        bo.booked_cost,
+                    )
                     turnover = Decimal(q) * price
                 if q == 0:
                     self._stop(bo, timestamp, "insufficient fee-inclusive intraday cash")
@@ -382,8 +419,16 @@ class SimulatedBrokerAdapter:
                     new_state, at=timestamp, detail=f"filled {bo.filled}/{bo.quantity}"
                 )
             bo.order.last_broker_response = new_state.value
-            rep = BrokerFillReport(fill, est, bo.order.broker_order_id or "", r.idempotency_key,
-                                   r.risk_decision_id, new_state, ADAPTER_ID, ADAPTER_VERSION)  # fmt: skip
+            rep = BrokerFillReport(
+                fill,
+                est,
+                bo.order.broker_order_id or "",
+                r.idempotency_key,
+                r.risk_decision_id,
+                new_state,
+                ADAPTER_ID,
+                ADAPTER_VERSION,
+            )
             bo.fills.append(rep)
             out.append(rep)
         return tuple(out)
@@ -393,9 +438,11 @@ class SimulatedBrokerAdapter:
             raise BrokerRequestError("intraday entry cutoff requires intraday mode")
         self.set_simulated_time(timestamp)
         for bo in self._orders.values():
-            if (bo.request.instrument_id in instruments and bo.request.side is Action.BUY
-                    and bo.order.state in (
-                    OrderState.ACKNOWLEDGED, OrderState.PARTIALLY_FILLED)):
+            if (
+                bo.request.instrument_id in instruments
+                and bo.request.side is Action.BUY
+                and bo.order.state in (OrderState.ACKNOWLEDGED, OrderState.PARTIALLY_FILLED)
+            ):
                 self._stop(
                     bo, timestamp, "intraday entry cutoff or bracket exit; remainder refused"
                 )

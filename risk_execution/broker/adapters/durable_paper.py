@@ -32,6 +32,9 @@ DURABLE_POLICY = "durable-governed-paper-v2"
 
 
 class DurablePaperBroker(GovernedPaperBroker):
+    # Construction requires _require_owner; this subclass never permits no lease.
+    _lease: PaperSessionLease
+
     def __init__(self, config, cost_model, *, authority, clock, lease):
         self._inside_step = False
         super().__init__(config, cost_model, authority=authority, clock=clock, lease=lease)

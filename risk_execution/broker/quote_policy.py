@@ -48,7 +48,7 @@ class ExecutionQuotePolicy:
                 raise ValueError(f"{name} must be a nonnegative timedelta")
 
     def payload(self) -> dict:
-        values = {}
+        values: dict[str, object] = {}
         for name, value in vars(self).items():
             if isinstance(value, frozenset):
                 values[name] = sorted(value)
@@ -116,7 +116,8 @@ def _problems(tick: Any, now: datetime | None, policy: ExecutionQuotePolicy) -> 
         issues.append("LTP_INVALID")
     if not isinstance(tick.levels, tuple):
         return (*issues, "DEPTH_INVALID")
-    bids, asks = [], []
+    bids: list[Decimal] = []
+    asks: list[Decimal] = []
     for level in tick.levels:
         for side, prices in (("bid", bids), ("ask", asks)):
             quantity, price = getattr(level, side + "_qty"), getattr(level, side + "_price")

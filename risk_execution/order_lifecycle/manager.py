@@ -1,13 +1,16 @@
 """OrderLifecycleManager (Slice 7) — the single owner of *what we believe about each order*.
 
-It EXTENDS the existing domain `Order` state machine (it never defines a second lifecycle) and adds:
-  * approval re-validation at the point of submission (never creates OrderRequests - sizing alone does);
+It EXTENDS the existing domain `Order` state machine (it never defines a second lifecycle) and\
+ adds:
+  * approval re-validation at the point of submission (never creates OrderRequests - sizing alone\
+ does);
   * write-ahead submission with explicit uncertainty (SENT_UNCONFIRMED) instead of guessing;
   * idempotent, identity-based broker-event processing with quarantine for anything contradictory;
   * execution halts that only an explicit operator action (with evidence) can clear;
   * explicit JSON snapshot/restore (checksum-protected). No durable store is claimed.
 
-Fail-closed rules: an event that cannot be safely applied is NEVER applied; it is recorded, the order
+Fail-closed rules: an event that cannot be safely applied is NEVER applied; it is recorded, the\
+ order
 is escalated (RECONCILIATION_REQUIRED where the contract allows) and execution is halted.
 Everything is deterministic: time is injected, ids are content hashes, no randomness, no network.
 """
@@ -19,10 +22,11 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
 from enum import Enum
+from typing import cast
 
 from domain.models.enums import Action, OrderState, RiskVerdict
 from domain.models.order import InvalidOrderTransition, Order
-from domain.models.order_request import OrderRequest
+from domain.models.order_request import Fill, OrderRequest
 from domain.models.risk_decision import RiskDecision
 from risk_execution.broker.interface import (
     BrokerRequestError,
@@ -32,7 +36,6 @@ from risk_execution.broker.interface import (
 from risk_execution.order_lifecycle.checkpoint import CheckpointError, CheckpointStore
 from risk_execution.order_lifecycle.events import BrokerEvent, EventKind
 from shared.versioning.content_hash import hash_json_stable
-
 
 SNAPSHOT_VERSION = "order-lifecycle-snapshot-v3"
 _READABLE_VERSIONS = (
@@ -51,7 +54,7 @@ class ExecutionHalted(RuntimeError):
 
 
 class UnresolvedSubmission(RuntimeError):
-    """An earlier submission outcome is unknown; it must be reconciled before anything is retried."""
+    "An earlier submission outcome is unknown; it must be reconciled before anything is retried."
 
 
 class SubmissionStatus(str, Enum):  # noqa: UP042
@@ -123,7 +126,8 @@ class AppliedFill:
     charges_total: Decimal | None  # None => cash effect unverifiable (reconciler says so)
     fingerprint: str
     via_correction: bool = False
-    # --- per-fill evidence retained for reconciliation (Slice 7 closure); None = UNKNOWN, never zero ---
+    # --- per-fill evidence retained for reconciliation (Slice 7 closure); None = UNKNOWN, never
+    # zero ---
     charges_components: tuple[tuple[str, str], ...] | None = (
         None  # (name, Decimal-as-str) as broker-reported
     )
@@ -307,8 +311,10 @@ class OrderLifecycleManager:
         return h
 
     def halt_external(self, code: str, detail: str, order_key: str | None = None) -> HaltRecord:
-        """Slice 8: a failure OUTSIDE the lifecycle (e.g. a required journal write after a possible submission)
-        blocks every further submission until an operator clears the halt. Recovery of the affected order
+        """Slice 8: a failure OUTSIDE the lifecycle (e.g. a required journal write after a\
+ possible submission)
+        blocks every further submission until an operator clears the halt. Recovery of the\
+ affected order
         still goes through the existing broker lookup / reconciliation path."""
         return self._halt(code, detail, order_key)
 
@@ -356,18 +362,20 @@ class OrderLifecycleManager:
         rec.order.transition_to(st, detail=detail, at=self._now())
 
     def _escalate(self, rec: OrderRecord, code: str, detail: str) -> HaltRecord:
-        """Preserve fills; move to RECONCILIATION_REQUIRED where the contract allows; always halt."""
+        "Preserve fills; move to RECONCILIATION_REQUIRED where the contract allows; always halt."
         try:
             self._go(rec, OrderState.RECONCILIATION_REQUIRED, f"{code}: {detail}")
         except InvalidOrderTransition:
-            pass  # terminal states cannot be reopened; the halt + unresolved_reason carry the problem
+            # terminal states cannot be reopened; the halt + unresolved_reason carry the problem
+            pass
         rec.unresolved_reason = f"{code}: {detail}"
         return self._halt(
             code, detail, rec.key, event_identity=self._cur_ev.identity() if self._cur_ev else None
         )
 
     def _persist(self, why: str) -> None:
-        """Write the checkpoint (if one is configured). Failure => halt + raise; never silently continue."""
+        """Write the checkpoint (if one is configured). Failure => halt + raise; never silently\
+ continue."""
         if self._checkpoint is None:
             return
         try:
@@ -440,6 +448,8 @@ class OrderLifecycleManager:
             raise ExecutionHalted("; ".join(reasons))
         self._validate_approval(request, risk_decision)
 
+        # Approval validation above establishes the immutable request key.
+        key = cast(str, key)
         order = Order(order_request_id=key, order_id=order_id_for_idempotency_key(key))
         rec = OrderRecord(
             request,
@@ -659,7 +669,8 @@ class OrderLifecycleManager:
         )
 
     def _as_applied(self, rec: OrderRecord, ev: BrokerEvent, ident: str) -> AppliedFill:
-        f, c = ev.fill, ev.charges
+        # All call sites require a validated nonempty FILL event.
+        f, c = cast(Fill, ev.fill), ev.charges
         comps = (
             None
             if c is None
@@ -759,8 +770,10 @@ class OrderLifecycleManager:
             self._log(rec, ident, "CANCEL_CONFIRMED", "APPLIED", "unfilled order cancelled")
             return EventResult(EventStatus.APPLIED, "unfilled order cancelled", rec.order.state)
         if s is OrderState.SUBMITTED:
-            # no broker acknowledgement has been recorded, so there is no evidence the order was ever live
-            # here; SUBMITTED -> CANCELLED is deliberately not a legal edge (ADR-11): stay fail-closed.
+            # no broker acknowledgement has been recorded, so there is no evidence the order was
+            # ever live
+            # here; SUBMITTED -> CANCELLED is deliberately not a legal edge (ADR-11): stay
+            # fail-closed.
             return self._quarantine(
                 rec,
                 ident,
@@ -891,7 +904,7 @@ class OrderLifecycleManager:
     def accept_quarantined_fill(
         self, key: str, fill_id: str, operator_id: str, reason: str
     ) -> AppliedFill:
-        """Explicit operator correction: account a quarantined fill that broker evidence confirms."""
+        "Explicit operator correction: account a quarantined fill that broker evidence confirms."
         self._need_operator(operator_id, reason)
         rec = self._records[key]
         hit = next(
@@ -905,6 +918,8 @@ class OrderLifecycleManager:
         if hit is None:
             raise KeyError(f"no quarantined fill {fill_id!r} on order {key}")
         ident, (_why, fill) = hit
+        # The generator above admits only non-None matching quarantined fills.
+        fill = cast(AppliedFill, fill)
         if rec.filled_qty + fill.quantity > rec.quantity:
             raise ValueError("accepting this fill would exceed the order quantity")
         corrected = AppliedFill(
@@ -951,7 +966,7 @@ class OrderLifecycleManager:
     def resolve_reconciliation_required(
         self, key: str, target: OrderState, operator_id: str, evidence: str
     ) -> OrderRecord:
-        """Operator pathway out of RECONCILIATION_REQUIRED; target must agree with accounted fills."""
+        "Operator pathway out of RECONCILIATION_REQUIRED; target must agree with accounted fills."
         self._need_operator(operator_id, evidence)
         rec = self._records[key]
         if rec.order.state is not OrderState.RECONCILIATION_REQUIRED:
@@ -982,8 +997,10 @@ class OrderLifecycleManager:
     def acknowledge_terminal_discrepancy(
         self, key: str, operator_id: str, reason: str
     ) -> OrderRecord:
-        """Operator pathway for a TERMINAL order (which cannot enter RECONCILIATION_REQUIRED) whose
-        flagged discrepancy has been investigated. Requires every quarantined item to be dealt with first."""
+        """Operator pathway for a TERMINAL order (which cannot enter RECONCILIATION_REQUIRED)\
+ whose
+        flagged discrepancy has been investigated. Requires every quarantined item to be dealt\
+ with first."""
         self._need_operator(operator_id, reason)
         rec = self._records[key]
         if not rec.order.is_terminal():
@@ -1043,8 +1060,11 @@ class OrderLifecycleManager:
             rec = self._records[h.order_key]
             if self._unresolved(rec):
                 raise ValueError(
-                    f"order {h.order_key} is still unresolved ({rec.unresolved_reason or rec.submission.value}); "
-                    "resolve it first"
+                    f"order "
+                    f"{h.order_key}"
+                    f" is still unresolved ("
+                    f"{rec.unresolved_reason or rec.submission.value}"
+                    f"); resolve it first"
                 )
         if h.requires_clean_reconciliation:
             if not (
@@ -1161,8 +1181,10 @@ class OrderLifecycleManager:
         requests: Mapping[str, OrderRequest],
         checkpoint: CheckpointStore | None = None,
     ) -> OrderLifecycleManager:
-        """`requests` must supply the ORIGINAL OrderRequest objects (keyed by idempotency key): this module
-        never constructs an OrderRequest (sizing is the sole creator). Each is checked against the snapshot."""
+        """`requests` must supply the ORIGINAL OrderRequest objects (keyed by idempotency key):\
+ this module
+        never constructs an OrderRequest (sizing is the sole creator). Each is checked against\
+ the snapshot."""
         body = snap["body"]
         if hash_json_stable(body) != snap["checksum"]:
             raise ValueError(
@@ -1220,7 +1242,9 @@ class OrderLifecycleManager:
                 )
             ):
                 raise ValueError(
-                    f"original OrderRequest for {q['idempotency_key']!r} missing or different from snapshot"
+                    f"original OrderRequest for "
+                    f"{q['idempotency_key']!r}"
+                    f" missing or different from snapshot"
                 )
             order = Order(
                 order_request_id=req.idempotency_key,
@@ -1254,8 +1278,14 @@ class OrderLifecycleManager:
                 order.state is OrderState.FILLED and r.filled_qty != r.quantity
             ):
                 raise ValueError(
-                    f"snapshot inconsistent for {req.idempotency_key!r}: {r.filled_qty}/{r.quantity} filled "
-                    f"but state {order.state.value}"
+                    f"snapshot inconsistent for "
+                    f"{req.idempotency_key!r}"
+                    f": "
+                    f"{r.filled_qty}"
+                    f"/"
+                    f"{r.quantity}"
+                    f" filled but state "
+                    f"{order.state.value}"
                 )
             m._records[req.idempotency_key] = r
             m._by_order_id[order.order_id] = req.idempotency_key
@@ -1274,11 +1304,15 @@ class OrderLifecycleManager:
         return cls.restore(snap, clock, requests, checkpoint=store)
 
     def recover_after_restart(self, adapter, session) -> dict:  # noqa: ANN001
-        """Reconcile restored state against the independently retained BROKER state. Never re-sends.
-        1. A record that was written ahead (APPROVED) but has no recorded outcome is treated as 'sent,
+        """Reconcile restored state against the independently retained BROKER state. Never\
+ re-sends.
+        1. A record that was written ahead (APPROVED) but has no recorded outcome is treated as\
+ 'sent,
            outcome unknown' (the crash may have happened before OR after the broker accepted it).
-        2. Every unconfirmed submission is looked up by client key (found => evidence replayed; absent => closed).
-        3. Fills/terminal outcomes the broker holds are replayed through apply_event (idempotent), which
+        2. Every unconfirmed submission is looked up by client key (found => evidence replayed;\
+ absent => closed).
+        3. Fills/terminal outcomes the broker holds are replayed through apply_event\
+ (idempotent), which
            recovers events lost between the broker and the last checkpoint.
         Halts raised here are NOT cleared: clearing remains an explicit operator action."""
         actions: dict[str, list[str]] = {

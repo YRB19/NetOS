@@ -86,7 +86,8 @@ class RiskConfig:
         return {
             "label": self.label,
             "effective_from": self.effective_from.isoformat()
-            if isinstance(self.effective_from, datetime) else repr(self.effective_from),
+            if isinstance(self.effective_from, datetime)
+            else repr(self.effective_from),
             "max_position_fraction": s(self.max_position_fraction),
             "max_gross_exposure_fraction": s(self.max_gross_exposure_fraction),
             "max_leverage": s(self.max_leverage),
@@ -96,7 +97,7 @@ class RiskConfig:
             "permitted_account_scope": self.permitted_account_scope,
             "allow_exit_of_removed_instruments": self.allow_exit_of_removed_instruments,
             "exposure_policy": "held-plus-pending-buys-v1",
-        }  # fmt: skip
+        }
 
     def rule_set_hash(self) -> str:
         return hash_json_stable(self.payload())

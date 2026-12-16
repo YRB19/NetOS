@@ -25,7 +25,8 @@ class IntegrationMode(str, Enum):  # noqa: UP042
 
 @dataclass(frozen=True)
 class ApprovedIntent:
-    """Frozen copy of an order intent ALREADY approved by NetOS risk + sizing. The platform cannot alter it."""
+    """Frozen copy of an order intent ALREADY approved by NetOS risk + sizing. The platform\
+ cannot alter it."""
 
     lane: MarketLane
     instrument_id: str

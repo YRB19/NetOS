@@ -1,23 +1,35 @@
-"""InternalPaperBroker — NetOS's own virtual-INR paper broker for the Indian lane (Slice 13C, ADR-30).
+"""InternalPaperBroker — NetOS's own virtual-INR paper broker for the Indian lane (Slice 13C,\
+ ADR-30).
 
-Extends the existing SimulatedBrokerAdapter (same order lifecycle, idempotency, cancel/reject rules, ledger)
-and replaces ONLY the fill engine: instead of "next bar open, no slippage" it fills MARKET orders against
-quote/depth ticks. It is a SIMULATION. It sends nothing anywhere: no network, no credentials, no clock, no
+Extends the existing SimulatedBrokerAdapter (same order lifecycle, idempotency, cancel/reject\
+ rules, ledger)
+and replaces ONLY the fill engine: instead of \"next bar open, no slippage\" it fills MARKET\
+ orders against
+quote/depth ticks. It is a SIMULATION. It sends nothing anywhere: no network, no credentials, no\
+ clock, no
 randomness. Every assumption is explicit, versioned and recorded.
 
 Fill model (deterministic):
-  * latency: an order accepted at t may only fill against a tick whose `available_time` >= t + latency
+  * latency: an order accepted at t may only fill against a tick whose `available_time` >= t +\
+ latency
     (and > t). A tick NetOS could not yet have seen is never used.
-  * liquidity: a BUY consumes ASK levels, a SELL consumes BID levels, best price first. At each level at most
-    floor(displayed_qty * max_participation) shares are taken. Liquidity consumed by one order on a tick is
+  * liquidity: a BUY consumes ASK levels, a SELL consumes BID levels, best price first. At each\
+ level at most
+    floor(displayed_qty * max_participation) shares are taken. Liquidity consumed by one order on\
+ a tick is
     not available to the next order on the same tick. Each distinct quote is processed once
     across deliveries; recapture metadata cannot replenish depth. Empty levels are skipped.
-  * price: size-weighted average of consumed levels, then `extra_slippage_bps` applied ADVERSELY, rounded
+  * price: size-weighted average of consumed levels, then `extra_slippage_bps` applied ADVERSELY,\
+ rounded
     adversely to the paisa (BUY up, SELL down).
-  * no liquidity: the order keeps resting (no fill from LTP unless `allow_ltp_fallback` is explicitly set).
-  * TTL: an order resting longer than `order_ttl_seconds` is rejected (unfilled) / its remainder cancelled.
-  * costs: the neutral India cost model for the pinned schedule; cross-checked against the legacy calculator.
-NOT modelled: queue position, market impact beyond depth walk, auction/circuit/freeze limits, T+1 settlement,
+  * no liquidity: the order keeps resting (no fill from LTP unless `allow_ltp_fallback` is\
+ explicitly set).
+  * TTL: an order resting longer than `order_ttl_seconds` is rejected (unfilled) / its remainder\
+ cancelled.
+  * costs: the neutral India cost model for the pinned schedule; cross-checked against the legacy\
+ calculator.
+NOT modelled: queue position, market impact beyond depth walk, auction/circuit/freeze limits, T+1\
+ settlement,
 margin, corporate actions, partial-fill latency, exchange outages. Assumption values in
 INDICATIVE_PAPER_ASSUMPTIONS_V1 are NOT calibrated to real fills.
 """
@@ -28,12 +40,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
-from typing import Literal
+from typing import Literal, cast
 
 from domain.models.enums import Action, FillType, OrderState
 from risk_execution.broker.adapters.simulated import (
     ADAPTER_VERSION as _PARENT_VERSION,  # noqa: F401
-)  # fmt: skip
+)
 from risk_execution.broker.adapters.simulated import (
     SimulatedBrokerAdapter,
     SimulatedBrokerConfig,
@@ -151,9 +163,12 @@ INDICATIVE_PAPER_ASSUMPTIONS_V1 = PaperAssumptions(
     extra_slippage_bps=Decimal("2"),
     max_participation=Decimal("0.5"),
     order_ttl_seconds=Decimal("300"),
-    notes="Indicative round numbers chosen to be mildly conservative. NOT measured from real fills; calibrate before "
-          "reading anything into paper P&L.",
-)  # fmt: skip
+    notes=(
+        "Indicative round numbers chosen to be mildly conservative. NOT"
+        " measured from real fills; calibrate before reading anything i"
+        "nto paper P&L."
+    ),
+)
 
 
 @dataclass(frozen=True)
@@ -237,7 +252,7 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
         self.duplicate_ticks = 0
 
     # the bar-open engine must not be reachable on this broker
-    def advance(self, *a, **k):  # type: ignore[override]
+    def advance(self, *a, **k):
         raise BrokerOperationNotSupported(
             "InternalPaperBroker fills from quote ticks; use on_tick()"
         )
@@ -272,14 +287,19 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
 
     def assumptions_payload(self) -> dict:
         policy = self.paper_config.quote_policy
-        return {"adapter_version": ADAPTER_VERSION, "assumptions": self.paper_config.assumptions.payload(),
-                "tick_replay_policy": TICK_REPLAY_POLICY,
-                "expiry_policy": EXPIRY_POLICY,
-                "order_cost_booking_policy": ORDER_COST_BOOKING_POLICY,
-                "quote_policy": policy.payload() if policy else None,
-                "quote_policy_hash": policy.content_hash() if policy else None,
-                "trade_type": self.paper_config.trade_type.value, "cost_schedule_version": self._neutral.schedule_version,
-                "cost_schedule_verified": self._neutral.schedule_verified, "currency": "INR"}  # fmt: skip
+        return {
+            "adapter_version": ADAPTER_VERSION,
+            "assumptions": self.paper_config.assumptions.payload(),
+            "tick_replay_policy": TICK_REPLAY_POLICY,
+            "expiry_policy": EXPIRY_POLICY,
+            "order_cost_booking_policy": ORDER_COST_BOOKING_POLICY,
+            "quote_policy": policy.payload() if policy else None,
+            "quote_policy_hash": policy.content_hash() if policy else None,
+            "trade_type": self.paper_config.trade_type.value,
+            "cost_schedule_version": self._neutral.schedule_version,
+            "cost_schedule_verified": self._neutral.schedule_verified,
+            "currency": "INR",
+        }
 
     # ------------------------------------------------------------------ fills
     def _observe_tick(
@@ -359,9 +379,12 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
                 for lv in tick.levels
             ],
         )
-        live = [bo for bo in self._orders.values()
-                if bo.order.state in (OrderState.ACKNOWLEDGED, OrderState.PARTIALLY_FILLED)
-                and bo.request.instrument_id == tick.instrument_id]  # fmt: skip
+        live = [
+            bo
+            for bo in self._orders.values()
+            if bo.order.state in (OrderState.ACKNOWLEDGED, OrderState.PARTIALLY_FILLED)
+            and bo.request.instrument_id == tick.instrument_id
+        ]
         live.sort(
             key=lambda b: (b.request.side is not Action.SELL, b.seq)
         )  # sells first: frees cash, as the parent does
@@ -471,23 +494,50 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
         if bo.order.state is not new_state:
             bo.order.transition_to(new_state, at=now, detail=f"filled {bo.filled}/{bo.quantity}")
         bo.order.last_broker_response = new_state.value
-        rep = BrokerFillReport(fill, legacy, bo.order.broker_order_id or "", r.idempotency_key, r.risk_decision_id,
-                               new_state, ADAPTER_ID, ADAPTER_VERSION)  # fmt: skip
+        rep = BrokerFillReport(
+            fill,
+            legacy,
+            bo.order.broker_order_id or "",
+            r.idempotency_key,
+            r.risk_decision_id,
+            new_state,
+            ADAPTER_ID,
+            ADAPTER_VERSION,
+        )
         bo.fills.append(rep)
-        self.paper_fills.append(PaperFillRecord(
-            fid, bo.order.order_id, r.instrument_id, side.value, qty, tuple((p, q) for p, q, _ in taken),
-            vwap.quantize(Decimal("0.0001")), a.extra_slippage_bps, price, now, tick.source_ref,
-            tick.provenance, a.version_id, neutral, quote_available_time=tick.available_time,
-            book_time=tick.book_time, book_time_basis=tick.book_time_basis,
-            quote_policy_hash=self.paper_config.quote_policy.content_hash(),
-            order_cost_booking_policy=ORDER_COST_BOOKING_POLICY))  # fmt: skip
+        self.paper_fills.append(
+            PaperFillRecord(
+                fid,
+                bo.order.order_id,
+                r.instrument_id,
+                side.value,
+                qty,
+                tuple((p, q) for p, q, _ in taken),
+                vwap.quantize(Decimal("0.0001")),
+                a.extra_slippage_bps,
+                price,
+                now,
+                tick.source_ref,
+                tick.provenance,
+                a.version_id,
+                neutral,
+                quote_available_time=tick.available_time,
+                book_time=tick.book_time,
+                book_time_basis=tick.book_time_basis,
+                quote_policy_hash=cast(
+                    ExecutionQuotePolicy, self.paper_config.quote_policy
+                ).content_hash(),
+                order_cost_booking_policy=ORDER_COST_BOOKING_POLICY,
+            )
+        )
         if terms is not None and bo.filled >= terms["max_total_quantity"] and not done:
             self._stop(bo, now, "ENTRY_LIMIT_REACHED")
         return rep
 
     # --------------------------------------------------------- independent audit
     def verify_ledger(self) -> list[str]:
-        """Recompute cash/positions/average cost ONLY from the fill records and compare with the live ledger."""
+        """Recompute cash/positions/average cost ONLY from the fill records and compare with the\
+ live ledger."""
         return verify_ledger_from_fills(
             Decimal(self.paper_config.initial_cash_inr), self.paper_fills, self.ledger_snapshot()
         )
@@ -496,7 +546,9 @@ class InternalPaperBroker(SimulatedBrokerAdapter):
 def verify_ledger_from_fills(
     initial_cash: Decimal, fills: Sequence[PaperFillRecord], ledger: dict
 ) -> list[str]:
-    cash, qty, basis = initial_cash, {}, {}
+    cash = initial_cash
+    qty: dict[str, int] = {}
+    basis: dict[str, Decimal] = {}
     for f in fills:
         turnover = Decimal(f.quantity) * f.fill_price
         if f.side == "BUY":
@@ -523,7 +575,12 @@ def verify_ledger_from_fills(
     for i, q in qty.items():
         if basis[i] / Decimal(q) != ledger["avg_costs"].get(i):
             errs.append(
-                f"avg cost {i}: fills imply {basis[i] / Decimal(q)}, ledger {ledger['avg_costs'].get(i)}"
+                f"avg cost "
+                f"{i}"
+                f": fills imply "
+                f"{basis[i] / Decimal(q)}"
+                f", ledger "
+                f"{ledger['avg_costs'].get(i)}"
             )
     if cash < 0:
         errs.append("negative cash")

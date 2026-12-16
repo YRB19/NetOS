@@ -1,9 +1,9 @@
-"""Paper-only endpoint policy and credential hygiene. Live endpoints are structurally unreachable."""
+"Paper-only endpoint policy and credential hygiene. Live endpoints are structurally unreachable."
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import re
+from dataclasses import dataclass
 
 
 class LiveEndpointRefused(Exception):  # noqa: N818

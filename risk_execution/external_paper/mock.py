@@ -1,6 +1,8 @@
-"""Mock external paper platform. LABELLED MOCK: exercising the contract is not platform integration.
+"""Mock external paper platform. LABELLED MOCK: exercising the contract is not platform\
+ integration.
 
-Has its OWN order ids, fills, prices and fees, deliberately different from the internal simulator's."""
+Has its OWN order ids, fills, prices and fees, deliberately different from the internal\
+ simulator's."""
 
 from __future__ import annotations
 
@@ -9,8 +11,12 @@ from enum import Enum
 
 from markets.lane import MarketLane
 from risk_execution.external_paper.contract import (
-    ApprovedIntent, ExternalFill, ExternalOrderStatus, ExternalState, IntegrationMode,
-)  # fmt: skip
+    ApprovedIntent,
+    ExternalFill,
+    ExternalOrderStatus,
+    ExternalState,
+    IntegrationMode,
+)
 
 
 class Fault(str, Enum):  # noqa: UP042
@@ -29,7 +35,9 @@ class MockExternalPaperAdapter:
     platform_id: str = "MOCK_PAPER_PLATFORM"
     endpoint: str = "https://mock-paper.invalid"
     mode: IntegrationMode = IntegrationMode.MOCK
-    fill_price_offset_bps: float = 5.0  # platform's OWN fill assumption (differs from internal on purpose)
+    fill_price_offset_bps: float = (
+        5.0  # platform's OWN fill assumption (differs from internal on purpose)
+    )
     fee_per_order: float = 0.0
     fault: Fault = Fault.NONE
     supported: frozenset[str] | None = None
@@ -43,9 +51,13 @@ class MockExternalPaperAdapter:
         if self.fault is Fault.OUTAGE:
             raise ConnectionError("mock platform outage")
         if self.supported is not None and intent.instrument_id not in self.supported:
-            return ExternalOrderStatus(None, client_id, ExternalState.UNSUPPORTED, reason="unsupported symbol")
+            return ExternalOrderStatus(
+                None, client_id, ExternalState.UNSUPPORTED, reason="unsupported symbol"
+            )
         if self.fault is Fault.REJECT:
-            return ExternalOrderStatus(None, client_id, ExternalState.REJECTED, reason="mock rejection")
+            return ExternalOrderStatus(
+                None, client_id, ExternalState.REJECTED, reason="mock rejection"
+            )
         if client_id in self._orders:  # platform-side idempotency of the mock
             return self._orders[client_id]
         self._n += 1
@@ -54,7 +66,9 @@ class MockExternalPaperAdapter:
         sgn = 1 if intent.side == "BUY" else -1
         price = round(px * (1 + sgn * self.fill_price_offset_bps / 1e4), 6) if px else 0.0
         qty = intent.quantity // 2 if self.fault is Fault.PARTIAL else intent.quantity
-        state = ExternalState.PARTIALLY_FILLED if self.fault is Fault.PARTIAL else ExternalState.FILLED
+        state = (
+            ExternalState.PARTIALLY_FILLED if self.fault is Fault.PARTIAL else ExternalState.FILLED
+        )
         st = ExternalOrderStatus(ext_id, client_id, state, qty)
         self._orders[client_id] = st
         self._fills[ext_id] = [ExternalFill(ext_id, qty, price, self.fee_per_order, "MOCK")]

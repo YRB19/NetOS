@@ -1,10 +1,14 @@
 """Explicit checkpoint persistence for the order lifecycle (Slice 7 closure, ADR-12).
 
-Deliberately small: ONE JSON file, written atomically (temp file in the same directory, flush + fsync,
-os.replace, best-effort directory fsync). It stores the manager's checksummed snapshot, nothing else
-(no credentials, no sessions, no raw broker payloads). It is an explicit checkpoint, NOT a database,
-write-ahead log or queue; see docs/order-state-machine-reconciliation.md §8 for what is and is not guaranteed.
-A failed write raises CheckpointError; callers must treat that as "state not durable".
+Deliberately small: ONE JSON file, written atomically (temp file in the same directory, flush +\
+ fsync,
+os.replace, best-effort directory fsync). It stores the manager's checksummed snapshot, nothing\
+ else
+(no credentials, no sessions, no raw broker payloads). It is an explicit checkpoint, NOT a\
+ database,
+write-ahead log or queue; see docs/order-state-machine-reconciliation.md §8 for what is and is\
+ not guaranteed.
+A failed write raises CheckpointError; callers must treat that as \"state not durable\".
 """
 
 from __future__ import annotations
@@ -15,7 +19,8 @@ from pathlib import Path
 
 
 class CheckpointError(RuntimeError):
-    """The mandatory checkpoint could not be written (or read): the dependent operation must not proceed."""
+    """The mandatory checkpoint could not be written (or read): the dependent operation must not\
+ proceed."""
 
 
 class CheckpointStore:

@@ -17,6 +17,7 @@ from datetime import datetime
 from decimal import Decimal
 from enum import Enum
 from pathlib import Path
+from typing import TypedDict
 
 from domain.models.enums import Action
 from domain.models.order_request import OrderRequest, OrderType
@@ -40,6 +41,18 @@ class ExecutionDurabilityError(BrokerError):
     def __init__(self, message, *, outcome_may_exist=True):
         super().__init__(message)
         self.outcome_may_exist = outcome_may_exist
+
+
+class _ExecutionRecordBody(TypedDict):
+    sequence: int
+    previous: str
+    kind: str
+    payload: object
+
+
+class _ExecutionRecord(TypedDict):
+    body: _ExecutionRecordBody
+    digest: str
 
 
 class PaperRecoveryError(RuntimeError):
@@ -117,10 +130,10 @@ def unpack_input(value):
         return tuple(unpack_input(item) for item in value["tuple"])
     if set(value) == {"map"}:
         entries = [(unpack_input(k), unpack_input(v)) for k, v in value["map"]]
-        result = dict(entries)
-        if len(result) != len(entries):
+        mapping = dict(entries)
+        if len(mapping) != len(entries):
             raise PaperRecoveryError("duplicate execution input key")
-        return result
+        return mapping
     if set(value) == {"dataclass", "fields"}:
         cls = {"OrderRequest": OrderRequest, "BookLevel": BookLevel, "MarketTick": MarketTick}[
             value["dataclass"]
@@ -276,13 +289,13 @@ class PaperExecutionJournal:
     def _append(self, kind, payload, *, may_exist):
         self.require_current()
         try:
-            body = {
+            body: _ExecutionRecordBody = {
                 "sequence": self.head.sequence + 1,
                 "previous": self.head.digest,
                 "kind": kind,
                 "payload": payload,
             }
-            record = {"body": body, "digest": digest(body)}
+            record: _ExecutionRecord = {"body": body, "digest": digest(body)}
             document = {**self._document, "records": [*self._document["records"], record]}
             size = len(canonical_bytes(document))
             if len(json.dumps(record, sort_keys=True, indent=1).encode()) > MAX_RECORD_BYTES:

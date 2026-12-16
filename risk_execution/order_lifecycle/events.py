@@ -37,7 +37,8 @@ class BrokerEvent:
     fill: Fill | None = None
     charges: CostEstimate | None = None
     detail: str = ""
-    # --- provenance (Slice 7 closure). All optional; None means UNKNOWN, never a synthesized value. ---
+    # --- provenance (Slice 7 closure). All optional; None means UNKNOWN, never a synthesized value.
+    # ---
     correlation_id: str | None = (
         None  # as supplied by the caller/adapter; the record has its own (see manager)
     )

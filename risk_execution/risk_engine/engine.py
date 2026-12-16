@@ -13,10 +13,10 @@ quantity. The only executable quantity is produced by sizing (TR-3).
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
 from decimal import Decimal
-from typing import Callable
 
 from domain.models.enums import Action, RiskVerdict
 from domain.models.risk_decision import RiskCheckResult, RiskDecision
@@ -52,7 +52,7 @@ class RiskEngine:
         self._config = config
         self._config_errors: tuple[str, ...]
         try:
-            self._config_errors = tuple(config.validate())  # type: ignore[union-attr]
+            self._config_errors = tuple(config.validate())
         except Exception as e:  # noqa: BLE001
             self._config_errors = (f"config could not be validated: {type(e).__name__}: {e}",)
         self._hash: str | None = None
@@ -83,10 +83,17 @@ class RiskEngine:
                 RiskCheckResult("RR-FAILSAFE", False, f"engine error: {type(e).__name__}: {e}")
             ]
             ceiling = 0
-        rid = decision_id or "risk_" + hash_json_stable(
-            [getattr(context, "research_run_id", None), cid,
-             str(getattr(context, "evaluated_at", None))]
-        )[:24]  # fmt: skip
+        rid = (
+            decision_id
+            or "risk_"
+            + hash_json_stable(
+                [
+                    getattr(context, "research_run_id", None),
+                    cid,
+                    str(getattr(context, "evaluated_at", None)),
+                ]
+            )[:24]
+        )
         failed = [c for c in checks if not c.passed]
         if failed or ceiling < 1:
             reasons = tuple(f"{c.check_id}: {c.detail}" for c in failed) or (
@@ -97,13 +104,28 @@ class RiskEngine:
                     *checks,
                     RiskCheckResult("RR-FAILSAFE", False, reasons[0].split(": ", 1)[1]),
                 ]
-            return RiskDecision(cid, tuple(checks), RiskVerdict.REJECT, self.risk_rule_version_id,
-                                None, reasons, rid)  # fmt: skip
-        return RiskDecision(cid, tuple(checks), RiskVerdict.APPROVE, self.risk_rule_version_id,
-                            float(ceiling), (), rid)  # fmt: skip
+            return RiskDecision(
+                cid,
+                tuple(checks),
+                RiskVerdict.REJECT,
+                self.risk_rule_version_id,
+                None,
+                reasons,
+                rid,
+            )
+        return RiskDecision(
+            cid,
+            tuple(checks),
+            RiskVerdict.APPROVE,
+            self.risk_rule_version_id,
+            float(ceiling),
+            (),
+            rid,
+        )
 
     # --------------------------------------------------------------- checks
-    # Slice 8: every check records the exact observed inputs and configured limits it used as `evidence`
+    # Slice 8: every check records the exact observed inputs and configured limits it used as
+    # `evidence`
     # (name, exact-string) pairs, captured at evaluation time. `detail` remains human prose.
     @staticmethod
     def _ev(**kv: object) -> tuple[tuple[str, str], ...]:
@@ -111,9 +133,14 @@ class RiskEngine:
 
     def _run_checks(self, c: object, ctx: RiskContext) -> tuple[list[RiskCheckResult], int]:
         if isinstance(c, CandidateTrade) and c.action is Action.HOLD:
-            return [RiskCheckResult("RR-NO-EXECUTION", False,
-                                    "HOLD requests no execution; there is nothing to approve",
-                                    self._ev(action="HOLD"))], 0  # fmt: skip
+            return [
+                RiskCheckResult(
+                    "RR-NO-EXECUTION",
+                    False,
+                    "HOLD requests no execution; there is nothing to approve",
+                    self._ev(action="HOLD"),
+                )
+            ], 0
         out: list[RiskCheckResult] = []
         out.append(self._guard("RR-CONFIG", lambda: self._chk_config()))
         out.append(self._guard("RR-8", lambda: self._chk_kill(ctx)))
@@ -160,12 +187,20 @@ class RiskEngine:
         try:
             return fn()
         except Exception as e:  # noqa: BLE001
-            return RiskCheckResult(check_id, False, f"could not be evaluated ({type(e).__name__}: {e})",
-                                   self._ev(error_type=type(e).__name__), False)  # fmt: skip
+            return RiskCheckResult(
+                check_id,
+                False,
+                f"could not be evaluated ({type(e).__name__}: {e})",
+                self._ev(error_type=type(e).__name__),
+                False,
+            )
 
     def _chk_config(self) -> RiskCheckResult:
-        ev = self._ev(label=getattr(self._config, "label", None), config_error_count=len(self._config_errors),
-                      risk_rule_version_id=self.risk_rule_version_id)  # fmt: skip
+        ev = self._ev(
+            label=getattr(self._config, "label", None),
+            config_error_count=len(self._config_errors),
+            risk_rule_version_id=self.risk_rule_version_id,
+        )
         if self._config_errors:
             return RiskCheckResult(
                 "RR-CONFIG", False, "invalid risk config: " + "; ".join(self._config_errors), ev
@@ -201,9 +236,12 @@ class RiskEngine:
         for ch in ctx.requested_changes:
             if str(ch.target).lower() in PROTECTED_TARGETS:
                 issues.append(f"attempt by {ch.requester!r} to alter protected item {ch.target!r}")
-        ev = self._ev(config_hash_verified=hash_ok, engine_risk_rule_version_id=self.risk_rule_version_id,
-                      expected_risk_rule_version_id=ctx.expected_risk_rule_version_id,
-                      change_requests=len(ctx.requested_changes))  # fmt: skip
+        ev = self._ev(
+            config_hash_verified=hash_ok,
+            engine_risk_rule_version_id=self.risk_rule_version_id,
+            expected_risk_rule_version_id=ctx.expected_risk_rule_version_id,
+            change_requests=len(ctx.requested_changes),
+        )
         return self._res(
             "RR-9",
             tuple(issues),
@@ -237,11 +275,15 @@ class RiskEngine:
         if ctx.evaluated_at is None or c.timestamp != ctx.evaluated_at:
             issues.append("candidate timestamp does not match evaluation cycle")
         ev = self._ev(
-            strategy_version_id=c.strategy_version_id, candidate_input_snapshot_id=c.input_snapshot_id,
-            cycle_snapshot_id=(ctx.snapshot_ids or {}).get(c.instrument_id), candidate_timestamp=c.timestamp.isoformat(),
-            evaluated_at=ctx.evaluated_at.isoformat() if ctx.evaluated_at else None, research_run_id=ctx.research_run_id,
-            config_version_id=ctx.config_version_id, rationale_present=bool(str(c.rationale or "").strip()),
-        )  # fmt: skip
+            strategy_version_id=c.strategy_version_id,
+            candidate_input_snapshot_id=c.input_snapshot_id,
+            cycle_snapshot_id=(ctx.snapshot_ids or {}).get(c.instrument_id),
+            candidate_timestamp=c.timestamp.isoformat(),
+            evaluated_at=ctx.evaluated_at.isoformat() if ctx.evaluated_at else None,
+            research_run_id=ctx.research_run_id,
+            config_version_id=ctx.config_version_id,
+            rationale_present=bool(str(c.rationale or "").strip()),
+        )
         return self._res(
             "RR-7",
             tuple(issues),
@@ -258,9 +300,13 @@ class RiskEngine:
                 self._ev(candidate_type=type(c).__name__),
             )
         u = ctx.permitted_instrument_ids
-        base = dict(instrument_id=c.instrument_id, action=c.action.value, universe_size=len(u) if u else 0,
-                    universe_version=ctx.universe_version,
-                    allow_exit_of_removed_instruments=self._config.allow_exit_of_removed_instruments)  # fmt: skip
+        base = dict(
+            instrument_id=c.instrument_id,
+            action=c.action.value,
+            universe_size=len(u) if u else 0,
+            universe_version=ctx.universe_version,
+            allow_exit_of_removed_instruments=self._config.allow_exit_of_removed_instruments,
+        )
         if not u:
             return RiskCheckResult(
                 "RR-4",
@@ -281,8 +327,16 @@ class RiskEngine:
                 and ctx.portfolio.position_for(c.instrument_id) is not None
             )
             if held:
-                return RiskCheckResult("RR-4", True, f"exit of held instrument {c.instrument_id} removed from universe (allowed by config)",
-                                       self._ev(**base, in_universe=False, held=True))  # fmt: skip
+                return RiskCheckResult(
+                    "RR-4",
+                    True,
+                    (
+                        f"exit of held instrument "
+                        f"{c.instrument_id}"
+                        f" removed from universe (allowed by config)"
+                    ),
+                    self._ev(**base, in_universe=False, held=True),
+                )
         return RiskCheckResult(
             "RR-4",
             False,
@@ -301,7 +355,12 @@ class RiskEngine:
             return RiskCheckResult(
                 "RR-6",
                 False,
-                f"account scope {ctx.account_scope!r} is not the permitted scope {self._config.permitted_account_scope!r}",
+                (
+                    f"account scope "
+                    f"{ctx.account_scope!r}"
+                    f" is not the permitted scope "
+                    f"{self._config.permitted_account_scope!r}"
+                ),
                 ev,
             )
         return RiskCheckResult("RR-6", True, f"account scope {ctx.account_scope!r} permitted", ev)
@@ -322,8 +381,13 @@ class RiskEngine:
                 self._ev(action=c.action.value, applicable=False),
             )
         eq, pk = ctx.equity, ctx.peak_equity
-        base = dict(equity=eq, peak_equity=pk, max_drawdown_fraction=self._config.max_drawdown_fraction,
-                    drawdown_halt_latched=ctx.drawdown_halt_latched, applicable=True)  # fmt: skip
+        base = dict(
+            equity=eq,
+            peak_equity=pk,
+            max_drawdown_fraction=self._config.max_drawdown_fraction,
+            drawdown_halt_latched=ctx.drawdown_halt_latched,
+            applicable=True,
+        )
         if eq is None or pk is None or not (pk > 0) or eq < 0:
             return RiskCheckResult(
                 "RR-3",
@@ -369,7 +433,13 @@ class RiskEngine:
             return RiskCheckResult(
                 "RR-5",
                 False,
-                f"{n} orders in the last {self._config.order_rate_window_seconds}s >= limit {self._config.max_orders_per_window}",
+                (
+                    f"{n}"
+                    f" orders in the last "
+                    f"{self._config.order_rate_window_seconds}"
+                    f"s >= limit "
+                    f"{self._config.max_orders_per_window}"
+                ),
                 ev,
             )
         return RiskCheckResult(
@@ -409,10 +479,7 @@ class RiskEngine:
             d = buy_q if pi.side is Action.BUY else sell_q
             d[pi.instrument_id] = d.get(pi.instrument_id, 0) + pi.quantity
         insts = set(held) | set(buy_q) | set(sell_q) | {c.instrument_id}
-        proj = {
-            i: max(ZERO, (held.get(i, ZERO) + Decimal(buy_q.get(i, 0))) * px(i))
-            for i in insts
-        }  # fmt: skip
+        proj = {i: max(ZERO, (held.get(i, ZERO) + Decimal(buy_q.get(i, 0))) * px(i)) for i in insts}
         # An independently resting sale may never fill. It encumbers shares for
         # further SELLs, but cannot release BUY headroom until the fill is booked.
         gross = sum(proj.values(), ZERO)
@@ -426,10 +493,23 @@ class RiskEngine:
                 if avail >= 1
                 else (f"no sellable position in {c.instrument_id} (available {avail})",)
             )
-            ev = self._ev(action="SELL", instrument_id=c.instrument_id, held_quantity=held.get(c.instrument_id, ZERO),
-                          pending_sell_quantity=sell_q.get(c.instrument_id, 0), sellable=avail, equity=eq)  # fmt: skip
-            return _Exposure(issues, (), max(avail, 0),
-                             f"SELL reduces exposure; sellable {avail}", "SELL does not add leverage", ev, ev)  # fmt: skip
+            ev = self._ev(
+                action="SELL",
+                instrument_id=c.instrument_id,
+                held_quantity=held.get(c.instrument_id, ZERO),
+                pending_sell_quantity=sell_q.get(c.instrument_id, 0),
+                sellable=avail,
+                equity=eq,
+            )
+            return _Exposure(
+                issues,
+                (),
+                max(avail, 0),
+                f"SELL reduces exposure; sellable {avail}",
+                "SELL does not add leverage",
+                ev,
+                ev,
+            )
         if c.action is not Action.BUY:
             raise ValueError(f"unsupported action {c.action!r}")
 
@@ -465,11 +545,30 @@ class RiskEngine:
         if lev_head < 1:
             rr2.append("no leverage headroom for one share")
         ceiling = max(min(pos_head, gross_head, lev_head), 0)
-        common = dict(action="BUY", instrument_id=c.instrument_id, equity=eq, gross_exposure=gross,
-                      reference_price=p, size_hint=hd, target_notional=target, incremental_notional=incr)  # fmt: skip
-        ev1 = self._ev(**common, max_position_fraction=max_pos, max_gross_exposure_fraction=max_gross,
-                       position_headroom_shares=pos_head, gross_headroom_shares=gross_head)  # fmt: skip
+        common = dict(
+            action="BUY",
+            instrument_id=c.instrument_id,
+            equity=eq,
+            gross_exposure=gross,
+            reference_price=p,
+            size_hint=hd,
+            target_notional=target,
+            incremental_notional=incr,
+        )
+        ev1 = self._ev(
+            **common,
+            max_position_fraction=max_pos,
+            max_gross_exposure_fraction=max_gross,
+            position_headroom_shares=pos_head,
+            gross_headroom_shares=gross_head,
+        )
         ev2 = self._ev(**common, max_leverage=max_lev, leverage_headroom_shares=lev_head)
-        return _Exposure(tuple(rr1), tuple(rr2), ceiling,
-                         f"within exposure limits; ceiling {ceiling} shares",
-                         f"leverage within limit {max_lev}", ev1, ev2)  # fmt: skip
+        return _Exposure(
+            tuple(rr1),
+            tuple(rr2),
+            ceiling,
+            f"within exposure limits; ceiling {ceiling} shares",
+            f"leverage within limit {max_lev}",
+            ev1,
+            ev2,
+        )

@@ -1,7 +1,8 @@
 """ExternalMirror: mirror an approved intent to a paper platform with its OWN ledger.
 
 Guarantees: the intent is never modified; no exception escapes into the caller's internal path; an
-UNKNOWN submission is resolved by status read-back BEFORE any retry; the internal result is never read
+UNKNOWN submission is resolved by status read-back BEFORE any retry; the internal result is never\
+ read
 or overwritten. External cash/positions/costs live only in `ExternalLedger`."""
 
 from __future__ import annotations
@@ -9,9 +10,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from risk_execution.external_paper.contract import (
-    ApprovedIntent, ExternalFill, ExternalOrderStatus, ExternalPaperAdapter, ExternalState, IntegrationMode,
+    ApprovedIntent,
+    ExternalFill,
+    ExternalOrderStatus,
+    ExternalPaperAdapter,
+    ExternalState,
+    IntegrationMode,
     client_order_id,
-)  # fmt: skip
+)
 
 
 @dataclass(frozen=True)
@@ -61,30 +67,46 @@ class ExternalMirror:
             detail = f"{type(e).__name__}"
             status, resolution = self._read_back(cid)
         fills: tuple[ExternalFill, ...] = ()
-        if status is not None and status.external_order_id and status.state in (
-            ExternalState.FILLED, ExternalState.PARTIALLY_FILLED
+        if (
+            status is not None
+            and status.external_order_id
+            and status.state in (ExternalState.FILLED, ExternalState.PARTIALLY_FILLED)
         ):
             try:
                 fills = tuple(self.adapter.get_fills(status.external_order_id))
             except Exception as e:  # noqa: BLE001
                 detail += f";fills-unavailable:{type(e).__name__}"
         if status is None:
-            status = ExternalOrderStatus(None, cid, ExternalState.UNKNOWN, reason="unresolved after read-back")
-        rec = ExternalOrderRecord(self.adapter.platform_id, self.adapter.mode.value, cid, intent.internal_order_id,
-                                  status.external_order_id, status.state, status.filled_quantity, fills,
-                                  detail or status.reason, resolution)  # fmt: skip
+            status = ExternalOrderStatus(
+                None, cid, ExternalState.UNKNOWN, reason="unresolved after read-back"
+            )
+        rec = ExternalOrderRecord(
+            self.adapter.platform_id,
+            self.adapter.mode.value,
+            cid,
+            intent.internal_order_id,
+            status.external_order_id,
+            status.state,
+            status.filled_quantity,
+            fills,
+            detail or status.reason,
+            resolution,
+        )
         self.ledger.apply(rec, intent.side, intent.instrument_id)
         return rec
 
     def _read_back(self, cid: str):
-        """Documented status read-back by client id. Only a confirmed absence may allow a later resubmit,
+        """Documented status read-back by client id. Only a confirmed absence may allow a later\
+ resubmit,
         and even then NOT automatically: this method never resubmits."""
         try:
             found = self.adapter.get_order_by_client_id(cid)
         except Exception:  # noqa: BLE001
             return None, "UNRESOLVED"
         if found is None:
-            return ExternalOrderStatus(None, cid, ExternalState.UNKNOWN, reason="read-back: not found"), "READBACK_NOT_FOUND"
+            return ExternalOrderStatus(
+                None, cid, ExternalState.UNKNOWN, reason="read-back: not found"
+            ), "READBACK_NOT_FOUND"
         return found, "READBACK_FOUND"
 
 

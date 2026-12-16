@@ -1,18 +1,22 @@
 """Execution reconciliation (Slice 7) — extends the Slice 6 two-ledger cash/position check.
 
-`compare_cash_positions` is the ORIGINAL cash/position comparison (simulation.reconcile now delegates
+`compare_cash_positions` is the ORIGINAL cash/position comparison (simulation.reconcile now\
+ delegates
 to it, so there is one implementation, not two). `reconcile_execution` adds, on top of it:
   orders (identity / status / filled & outstanding quantity), fills (identity, missing, extra,
   contradictory), positions & cash three ways, quarantined evidence, unresolved submissions and
   portfolio-application lag.
 
 INDEPENDENCE (stated honestly): three representations are compared —
-  (1) LIFECYCLE-IMPLIED: opening state + the fills the OrderLifecycleManager accepted from the event stream;
+  (1) LIFECYCLE-IMPLIED: opening state + the fills the OrderLifecycleManager accepted from the\
+ event stream;
   (2) INTERNAL PORTFOLIO: the system's own books (supplied by the caller);
   (3) BROKER LEDGER: the broker's own books and fill history.
-(1)/(3) are accumulated independently of (2). In the OFFLINE SIMULATION the per-fill charges come from the
-same cost model in all three, so charge *rates* are NOT independently verified here — only that the same
-charges were booked everywhere. A mismatch is never "fixed" by inventing an adjustment.
+(1)/(3) are accumulated independently of (2). In the OFFLINE SIMULATION the per-fill charges come\
+ from the
+same cost model in all three, so charge *rates* are NOT independently verified here — only that\
+ the same
+charges were booked everywhere. A mismatch is never \"fixed\" by inventing an adjustment.
 This module never creates approvals, orders or fills and never clears a halt.
 """
 
@@ -22,17 +26,21 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import Enum
+from typing import cast
 
 from domain.models.enums import OrderState
+from risk_execution.broker.interface import OrderStatus
 from risk_execution.order_lifecycle.events import BrokerEvent, EventKind
 from risk_execution.order_lifecycle.manager import OrderLifecycleManager
 from shared.versioning.content_hash import hash_json_stable
 
-
-# --- comparison policy (documented in docs/order-state-machine-reconciliation.md §6) -----------------------
-# * Cash, per-fill prices, per-fill charge totals/components and quantities are compared EXACTLY (Decimal).
-# * Position AVERAGE COST is a derived quotient (cost basis / quantity); the three sources reach it by
-#   mathematically equivalent but differently-ordered arithmetic. Comparison is therefore ABSOLUTE and
+# --- comparison policy (documented in docs/order-state-machine-reconciliation.md §6)
+# -----------------------
+# * Cash, per-fill prices, per-fill charge totals/components and quantities are compared EXACTLY
+# (Decimal).
+# * Position AVERAGE COST is a derived quotient (cost basis / quantity); the three sources reach it
+# by
+# mathematically equivalent but differently-ordered arithmetic. Comparison is therefore ABSOLUTE and
 #   INCLUSIVE within AVG_COST_TOLERANCE = 1e-9 INR. At Decimal's default 28 significant digits the
 #   order-of-operations noise is far below this (~1e-20), while the tolerance sits ~1000x below the
 #   smallest economically meaningful discrepancy (1e-6 INR), so it cannot hide a real error.
@@ -145,7 +153,10 @@ def _implied(
                     t = Decimal(f.quantity) * f.price
                     cash += (-(t + f.charges_total)) if sign == 1 else (t - f.charges_total)
     pos = {k: v for k, v in pos.items() if v != 0}
-    avg = {i: (None if basis.get(i) is None else basis[i] / Decimal(q)) for i, q in pos.items()}
+    avg = {
+        i: (None if basis.get(i) is None else cast(Decimal, basis[i]) / Decimal(q))
+        for i, q in pos.items()
+    }
     return cash, pos, avg
 
 
@@ -187,7 +198,8 @@ def _compare_fill(mm: list, r, f, rep) -> None:  # noqa: ANN001
             )
         )
     if bc is None or f.charges_total is None:
-        return  # never substitute zero or a recomputed (today's-schedule) value for missing broker evidence
+        # never substitute zero or a recomputed (today's-schedule) value for missing broker evidence
+        return
     if Decimal(bc.total_cost) != f.charges_total:
         mm.append(
             Mismatch("FILL_CHARGES", fid, f"lifecycle={f.charges_total}", f"broker={bc.total_cost}")
@@ -247,7 +259,7 @@ def reconcile_execution(
     opening: LedgerView,
     internal: LedgerView,
     broker: LedgerView,
-    broker_orders: Mapping[str, object] | None,
+    broker_orders: Mapping[str, OrderStatus] | None,
     broker_fills: tuple | None,
 ) -> ReconciliationResult:
     mm: list[Mismatch] = []
@@ -362,10 +374,11 @@ def reconcile_execution(
     )
     for inst in sorted({i for _l, p, _a in views for i in p}):
         known: list[tuple[str, Decimal]] = []
-        for lab, p, a in views:
+        for lab, p, average_costs in views:
             if p.get(inst, 0) == 0:
-                continue  # not held in this source: quantity mismatch (if any) is already reported above
-            v = None if a is None else a.get(inst)
+                # not held in this source: quantity mismatch (if any) is already reported above
+                continue
+            v = None if average_costs is None else average_costs.get(inst)
             if v is None:
                 mm.append(
                     Mismatch(
@@ -407,9 +420,9 @@ def reconcile_execution(
     # de-duplicate identical mismatches while keeping order
     seen, uniq = set(), []
     for m in mm:
-        k = (m.kind, m.subject, m.expected, m.actual)
-        if k not in seen:
-            seen.add(k)
+        mismatch_key = (m.kind, m.subject, m.expected, m.actual)
+        if mismatch_key not in seen:
+            seen.add(mismatch_key)
             uniq.append(m)
     dups = sum(
         1
@@ -463,12 +476,16 @@ def reconcile_from_broker_evidence(
     broker_fills: tuple,
     book_evidence=None,
 ) -> ReconciliationResult:  # noqa: ANN001
-    """Ingest broker-reported fills missing from the lifecycle (as ordinary events, with all the usual
+    """Ingest broker-reported fills missing from the lifecycle (as ordinary events, with all the\
+ usual
     safeguards) and re-reconcile. Anything contradictory stays quarantined and halts.
 
-    `book_evidence(report) -> LedgerView` lets the caller apply an ingested fill to its own portfolio and
-    return the updated internal view; without it the internal books are (truthfully) still behind and the
-    result stays a mismatch/unresolved. Fills are only marked portfolio-applied after the caller booked them."""
+    `book_evidence(report) -> LedgerView` lets the caller apply an ingested fill to its own\
+ portfolio and
+    return the updated internal view; without it the internal books are (truthfully) still behind\
+ and the
+    result stays a mismatch/unresolved. Fills are only marked portfolio-applied after the caller\
+ booked them."""
     first = reconcile_execution(mgr, opening, internal, broker, broker_orders, broker_fills)
     missing = [m.subject for m in first.mismatches if m.kind == "FILL_MISSING_IN_LIFECYCLE"]
     if not missing:
