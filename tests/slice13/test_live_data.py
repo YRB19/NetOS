@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from dataclasses import replace
 from datetime import timedelta
-from pathlib import Path
+from pathlib import Path as Path
 
 from data.live.adapters import ReplayAdapter, SourceNotVerified, UnverifiedSourceAdapter
 from data.live.observation import FeedEvent, FeedEventKind
@@ -45,12 +45,16 @@ class Quality(unittest.TestCase):
 
     def test_invalid_timestamp(self):
         o = obs()
-        self.assertEqual(self.q.assess(replace(o, available_time=o.event_time - timedelta(seconds=1))).verdict,
-                         V.INVALID_TIMESTAMP)
+        self.assertEqual(
+            self.q.assess(replace(o, available_time=o.event_time - timedelta(seconds=1))).verdict,
+            V.INVALID_TIMESTAMP,
+        )
 
     def test_unsupported_wrong_lane_currency(self):
         self.assertEqual(self.q.assess(obs(inst="ZZZ")).verdict, V.UNSUPPORTED_INSTRUMENT)
-        self.assertEqual(self.q.assess(obs(lane=MarketLane.IN_EQUITIES, inst="AAA")).verdict, V.WRONG_LANE)
+        self.assertEqual(
+            self.q.assess(obs(lane=MarketLane.IN_EQUITIES, inst="AAA")).verdict, V.WRONG_LANE
+        )
         self.assertEqual(self.q.assess(replace(obs(), currency="INR")).verdict, V.CURRENCY_MISMATCH)
 
     def test_health_blocks_on_missing_required_and_never_fills(self):
@@ -68,7 +72,9 @@ class Quality(unittest.TestCase):
     def test_long_disconnect_blocks(self):
         self.q.assess(obs(inst="AAA"))
         self.q.assess(obs(inst="BBB"))
-        self.q.record_feed_event(FeedEvent(MarketLane.US_EQUITIES, "P", FeedEventKind.DISCONNECT, T0))
+        self.q.record_feed_event(
+            FeedEvent(MarketLane.US_EQUITIES, "P", FeedEventKind.DISCONNECT, T0)
+        )
         self.assertEqual(self.q.health(T0 + timedelta(seconds=200))[0], SessionHealth.BLOCKED)
 
 
@@ -114,7 +120,11 @@ class Store(unittest.TestCase):
     def test_point_in_time_hides_future_and_latest_revision_wins(self):
         with tempfile.TemporaryDirectory() as d:
             s, q = ObservationStore(d, MarketLane.US_EQUITIES), QualityEngine(policy())
-            for o in (obs(close=100), obs(close=101, revision=1, lag=30), obs(t=T0 + timedelta(minutes=9), close=5)):
+            for o in (
+                obs(close=100),
+                obs(close=101, revision=1, lag=30),
+                obs(t=T0 + timedelta(minutes=9), close=5),
+            ):
                 s.append(o, q.assess(o))
             r = ObservationReader(d, MarketLane.US_EQUITIES)
             self.assertEqual([x.close for x in r.usable_as_of(T0 + timedelta(seconds=10))], [100])
@@ -125,10 +135,14 @@ class Store(unittest.TestCase):
             s = ObservationStore(d, MarketLane.US_EQUITIES)
             with self.assertRaises(StoreError):
                 s.append(obs(lane=MarketLane.IN_EQUITIES), QualityEngine(policy()).assess(obs()))
-            self.assertNotEqual(ObservationStore(d, MarketLane.IN_EQUITIES).path.parent, s.path.parent)
+            self.assertNotEqual(
+                ObservationStore(d, MarketLane.IN_EQUITIES).path.parent, s.path.parent
+            )
 
     def test_reader_has_no_mutation_api(self):
-        self.assertFalse(any(m in dir(ObservationReader) for m in ("append", "write", "delete", "update")))
+        self.assertFalse(
+            any(m in dir(ObservationReader) for m in ("append", "write", "delete", "update"))
+        )
 
 
 class Adapters(unittest.TestCase):
@@ -141,7 +155,9 @@ class Adapters(unittest.TestCase):
             ReplayAdapter(MarketLane.US_EQUITIES, "R", [], DataProvenance.LIVE)
 
     def test_replay_relabels_provenance(self):
-        a = ReplayAdapter(MarketLane.US_EQUITIES, "R", [obs(prov=DataProvenance.LIVE)], DataProvenance.REPLAY)
+        a = ReplayAdapter(
+            MarketLane.US_EQUITIES, "R", [obs(prov=DataProvenance.LIVE)], DataProvenance.REPLAY
+        )
         self.assertEqual(a.poll()[0].provenance, DataProvenance.REPLAY)
         self.assertEqual(a.poll(), [])
 

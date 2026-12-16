@@ -39,11 +39,23 @@ class SpecValidation(unittest.TestCase):
         self.assertTrue(any(PRIMARY_METRIC in e for e in errs))
 
     def test_overlapping_windows_are_rejected(self):
-        s = dataclasses.replace(self.spec, configuration_selection_window=(self.spec.development_window[0], self.spec.confirmatory_window[0]))
+        s = dataclasses.replace(
+            self.spec,
+            configuration_selection_window=(
+                self.spec.development_window[0],
+                self.spec.confirmatory_window[0],
+            ),
+        )
         self.assertTrue(any("non-overlapping" in e for e in s.validate()))
 
     def test_confirmatory_before_selection_is_rejected(self):
-        s = dataclasses.replace(self.spec, confirmatory_window=(datetime(2025, 1, 1, tzinfo=UTC), datetime(2025, 2, 1, tzinfo=UTC)))
+        s = dataclasses.replace(
+            self.spec,
+            confirmatory_window=(
+                datetime(2025, 1, 1, tzinfo=UTC),
+                datetime(2025, 2, 1, tzinfo=UTC),
+            ),
+        )
         self.assertTrue(s.validate())
 
     def test_missing_exclusion_criteria_and_bad_thresholds(self):
@@ -90,7 +102,9 @@ class Freezing(unittest.TestCase):
 
     def test_invalid_spec_cannot_be_frozen(self):
         with self.assertRaises(SpecError):
-            FrozenSpecRegistry(tempfile.mkdtemp()).freeze(dataclasses.replace(self.spec, exclusion_criteria=()), T)
+            FrozenSpecRegistry(tempfile.mkdtemp()).freeze(
+                dataclasses.replace(self.spec, exclusion_criteria=()), T
+            )
 
 
 class Statistics(unittest.TestCase):
@@ -101,18 +115,31 @@ class Statistics(unittest.TestCase):
             adjusted_confidence_level(Decimal("0.95"), 0)
 
     def test_identical_paths_are_zero_variance_not_significant(self):
-        ci = block_bootstrap_mean_ci([0.0] * 30, confidence=Decimal("0.95"), resamples=200, block_length=3, seed=1)
+        ci = block_bootstrap_mean_ci(
+            [0.0] * 30, confidence=Decimal("0.95"), resamples=200, block_length=3, seed=1
+        )
         self.assertEqual(ci.status, "ZERO_VARIANCE_IDENTICAL_PATHS")
         self.assertEqual((ci.lower, ci.upper), (0.0, 0.0))
 
     def test_insufficient_sample(self):
-        self.assertEqual(block_bootstrap_mean_ci([0.1], confidence=Decimal("0.95"), resamples=100, block_length=1, seed=1).status, "INSUFFICIENT_SAMPLE")
+        self.assertEqual(
+            block_bootstrap_mean_ci(
+                [0.1], confidence=Decimal("0.95"), resamples=100, block_length=1, seed=1
+            ).status,
+            "INSUFFICIENT_SAMPLE",
+        )
 
     def test_bootstrap_is_deterministic_and_brackets_the_mean(self):
         xs = [0.01 * ((i * 7) % 5 - 2) + 0.002 for i in range(60)]
-        a = block_bootstrap_mean_ci(xs, confidence=Decimal("0.95"), resamples=500, block_length=4, seed=7)
-        b = block_bootstrap_mean_ci(xs, confidence=Decimal("0.95"), resamples=500, block_length=4, seed=7)
-        c = block_bootstrap_mean_ci(xs, confidence=Decimal("0.95"), resamples=500, block_length=4, seed=8)
+        a = block_bootstrap_mean_ci(
+            xs, confidence=Decimal("0.95"), resamples=500, block_length=4, seed=7
+        )
+        b = block_bootstrap_mean_ci(
+            xs, confidence=Decimal("0.95"), resamples=500, block_length=4, seed=7
+        )
+        c = block_bootstrap_mean_ci(
+            xs, confidence=Decimal("0.95"), resamples=500, block_length=4, seed=8
+        )
         self.assertEqual(a, b)
         self.assertNotEqual((a.lower, a.upper), (c.lower, c.upper))
         self.assertLessEqual(a.lower, a.mean)
@@ -120,7 +147,12 @@ class Statistics(unittest.TestCase):
 
     def test_clear_positive_effect_has_positive_lower_bound(self):
         xs = [0.01 + 0.001 * (i % 3) for i in range(40)]
-        self.assertGreater(block_bootstrap_mean_ci(xs, confidence=Decimal("0.95"), resamples=500, block_length=3, seed=3).lower, 0)
+        self.assertGreater(
+            block_bootstrap_mean_ci(
+                xs, confidence=Decimal("0.95"), resamples=500, block_length=3, seed=3
+            ).lower,
+            0,
+        )
 
     def test_paired_differences_and_misalignment(self):
         a, b = curve([100, 110, 121]), curve([100, 105, 110])

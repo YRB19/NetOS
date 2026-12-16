@@ -25,23 +25,45 @@ A, B = "INE001X00001", "INE002X00002"
 
 
 def cand(inst=A, action=Action.BUY, hint=0.3, **kw) -> CandidateTrade:
-    args = dict(candidate_id=str(UUID(int=7)), instrument_id=inst, timestamp=T, action=action,
-                size_hint=hint, confidence=0.9, uncertainty_band=None, rationale="because",
-                input_snapshot_id="snap_1", strategy_version_id="strat@1", model_version_id=None)  # fmt: skip
+    args = dict(
+        candidate_id=str(UUID(int=7)),
+        instrument_id=inst,
+        timestamp=T,
+        action=action,
+        size_hint=hint,
+        confidence=0.9,
+        uncertainty_band=None,
+        rationale="because",
+        input_snapshot_id="snap_1",
+        strategy_version_id="strat@1",
+        model_version_id=None,
+    )
     args.update(kw)
     return CandidateTrade(**args)
 
 
 def ctx(engine: RiskEngine, **over) -> RiskContext:
-    pf = PortfolioState(as_of_timestamp=T, positions=(), cash_balance=1_000_000.0,
-                        source=PortfolioStateSource.SYSTEM_BELIEF)  # fmt: skip
+    pf = PortfolioState(
+        as_of_timestamp=T,
+        positions=(),
+        cash_balance=1_000_000.0,
+        source=PortfolioStateSource.SYSTEM_BELIEF,
+    )
     args = dict(
-        evaluated_at=T, portfolio=pf, equity=Decimal("1000000"), peak_equity=Decimal("1000000"),
-        reference_prices={A: Decimal("100"), B: Decimal("200")}, permitted_instrument_ids=frozenset({A, B}),
-        account_scope=SCOPE, kill_switch=KillSwitchState.INACTIVE, recent_order_timestamps=(),
-        snapshot_ids={A: "snap_1", B: "snap_2"}, research_run_id="run_1", config_version_id="cfg_1",
+        evaluated_at=T,
+        portfolio=pf,
+        equity=Decimal("1000000"),
+        peak_equity=Decimal("1000000"),
+        reference_prices={A: Decimal("100"), B: Decimal("200")},
+        permitted_instrument_ids=frozenset({A, B}),
+        account_scope=SCOPE,
+        kill_switch=KillSwitchState.INACTIVE,
+        recent_order_timestamps=(),
+        snapshot_ids={A: "snap_1", B: "snap_2"},
+        research_run_id="run_1",
+        config_version_id="cfg_1",
         expected_risk_rule_version_id=engine.risk_rule_version_id,
-    )  # fmt: skip
+    )
     args.update(over)
     return RiskContext(**args)
 
@@ -89,8 +111,12 @@ class RiskEngineTests(unittest.TestCase):
     def test_rr3_drawdown_halts_buy_but_not_sell(self):
         c = ctx(self.e, equity=Decimal("650000"))  # 35% drawdown vs 30% limit
         self.assertIn("RR-3", failed_ids(self.e.evaluate(cand(), c)))
-        pf = PortfolioState(as_of_timestamp=T, positions=(Position(A, 100.0, 90.0),), cash_balance=1000.0,
-                            source=PortfolioStateSource.SYSTEM_BELIEF)  # fmt: skip
+        pf = PortfolioState(
+            as_of_timestamp=T,
+            positions=(Position(A, 100.0, 90.0),),
+            cash_balance=1000.0,
+            source=PortfolioStateSource.SYSTEM_BELIEF,
+        )
         sell = self.e.evaluate(
             cand(action=Action.SELL, hint=0.0), ctx(self.e, equity=Decimal("650000"), portfolio=pf)
         )
@@ -113,8 +139,12 @@ class RiskEngineTests(unittest.TestCase):
         self.assertIn("RR-4", failed_ids(d))
 
     def test_rr4_removed_instrument_exit_only_if_configured_and_held(self):
-        pf = PortfolioState(as_of_timestamp=T, positions=(Position(B, 10.0, 100.0),), cash_balance=1.0,
-                            source=PortfolioStateSource.SYSTEM_BELIEF)  # fmt: skip
+        pf = PortfolioState(
+            as_of_timestamp=T,
+            positions=(Position(B, 10.0, 100.0),),
+            cash_balance=1.0,
+            source=PortfolioStateSource.SYSTEM_BELIEF,
+        )
         c = cand(inst=B, action=Action.SELL, hint=0.0, input_snapshot_id="snap_2")
         base = ctx(self.e, portfolio=pf, permitted_instrument_ids=frozenset({A}))
         self.assertIs(self.e.evaluate(c, base).final_verdict, RiskVerdict.APPROVE)
@@ -167,8 +197,12 @@ class RiskEngineTests(unittest.TestCase):
         self.assertIn("RR-7", failed_ids(self.e.evaluate(c, ctx(self.e))))
 
     def test_rr8_kill_switch_active_or_unknown_or_missing_vetoes_everything(self):
-        pf = PortfolioState(as_of_timestamp=T, positions=(Position(A, 100.0, 90.0),), cash_balance=1.0,
-                            source=PortfolioStateSource.SYSTEM_BELIEF)  # fmt: skip
+        pf = PortfolioState(
+            as_of_timestamp=T,
+            positions=(Position(A, 100.0, 90.0),),
+            cash_balance=1.0,
+            source=PortfolioStateSource.SYSTEM_BELIEF,
+        )
         for ks in (KillSwitchState.ACTIVE, KillSwitchState.UNKNOWN, None):
             for c in (cand(), cand(action=Action.SELL, hint=0.0)):
                 d = self.e.evaluate(c, ctx(self.e, kill_switch=ks, portfolio=pf))

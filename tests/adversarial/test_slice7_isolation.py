@@ -1,19 +1,21 @@
-"""Slice 7 (Group E) — architecture and safety: import direction (ADR-9/ADR-10), no approval/order/fill
-manufacture by lifecycle or reconciliation, removed-instrument flag semantics, Slice 5/6 tests intact."""
+"""Slice 7 (Group E) — architecture and safety: import direction (ADR-9/ADR-10), no\
+ approval/order/fill
+manufacture by lifecycle or reconciliation, removed-instrument flag semantics, Slice 5/6 tests\
+ intact."""
 
 from __future__ import annotations
 
 import ast
 import unittest
-from pathlib import Path
+from pathlib import Path as Path
 
 from domain.models.enums import Action, PortfolioStateSource, RiskVerdict
 from domain.models.portfolio import PortfolioState, Position
 from risk_execution.risk_engine import RiskEngine
-from scripts.check_import_graph import check_import_graph
+from shared.arch_lint.api import check_import_graph
 from tests.adversarial.test_slice6_isolation import ROOT, imported_modules, plant, py_files
-from tests.unit.test_risk_engine import A, B, T, cand, ctx, failed_ids
 from tests.unit._pipeline_helpers import risk_config
+from tests.unit.test_risk_engine import A, B, T, cand, ctx, failed_ids
 
 NEW = ("risk_execution/order_lifecycle", "risk_execution/reconciliation")
 
@@ -137,7 +139,7 @@ class AuthorityTests(unittest.TestCase):
 
 
 class RemovedInstrumentFlagTests(unittest.TestCase):
-    """Slice 6 flag semantics preserved (Slice 7 chooses no live policy). Both configurations tested."""
+    "Slice 6 flag semantics preserved (Slice 7 chooses no live policy). Both configurations tested."
 
     def _pf(self):
         return PortfolioState(

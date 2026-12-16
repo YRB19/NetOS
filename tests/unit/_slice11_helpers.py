@@ -9,25 +9,45 @@ from pathlib import Path
 
 from data.adapters.disclosure_local_import import InstrumentMap, LocalDisclosureImport
 from data.disclosures.store import ContextConfig, DisclosureStore
-from intelligence.llm_component.model_version import CutoffBasis, CutoffDeclaration, build_model_version
+from intelligence.llm_component.model_version import (
+    CutoffBasis,
+    CutoffDeclaration,
+    build_model_version,
+)
 from intelligence.llm_component.overlay import ConfidenceAdjustmentConfig
 from intelligence.llm_component.provider import StubProvider, stub_signal
 from intelligence.llm_component.signals import SignalConfig, SignalService
 
 T0 = datetime(2024, 3, 1, 10, 0, tzinfo=UTC)
 INGEST = datetime(2024, 3, 1, 9, 0, tzinfo=UTC)
-CUTOFF = CutoffDeclaration(CutoffBasis.PROVIDER_DOCUMENTED, datetime(2023, 6, 30, tzinfo=UTC),
-                           "SYNTHETIC TEST DECLARATION - not a real provider statement")  # fmt: skip
+CUTOFF = CutoffDeclaration(
+    CutoffBasis.PROVIDER_DOCUMENTED,
+    datetime(2023, 6, 30, tzinfo=UTC),
+    "SYNTHETIC TEST DECLARATION - not a real provider statement",
+)
 
 
 def imap(instrument_id: str = "INE000A01001") -> InstrumentMap:
-    return InstrumentMap(by_isin={"INE000A01001": instrument_id},
-                         by_exchange_symbol={("NSE", "AAA"): instrument_id})  # fmt: skip
+    return InstrumentMap(
+        by_isin={"INE000A01001": instrument_id}, by_exchange_symbol={("NSE", "AAA"): instrument_id}
+    )
 
 
-def item(src="DOC-1", text="Company reports record quarterly profit.", published="2024-02-28T10:00:00+00:00", **kw):
-    d = {"source_document_id": src, "exchange": "NSE", "symbol": "AAA", "isin": "INE000A01001",
-         "published_at": published, "text": text, "title": "Results"}  # fmt: skip
+def item(
+    src="DOC-1",
+    text="Company reports record quarterly profit.",
+    published="2024-02-28T10:00:00+00:00",
+    **kw,
+):
+    d = {
+        "source_document_id": src,
+        "exchange": "NSE",
+        "symbol": "AAA",
+        "isin": "INE000A01001",
+        "published_at": published,
+        "text": text,
+        "title": "Results",
+    }
     d.update(kw)
     return d
 
@@ -47,7 +67,9 @@ def context(store, instrument="INE000A01001", ts=T0, snap="snap-1", cfg=None):
 
 def service(responder=None, enabled=True, **cfg):
     prov = StubProvider(responder)
-    return SignalService(prov, SignalConfig(enabled=enabled, **cfg), clock=lambda: T0, sleep=lambda s: None), prov
+    return SignalService(
+        prov, SignalConfig(enabled=enabled, **cfg), clock=lambda: T0, sleep=lambda s: None
+    ), prov
 
 
 def mv(parent="tier2_x", provider="STUB", model="stub-model-v1", cutoff=CUTOFF):
@@ -55,4 +77,17 @@ def mv(parent="tier2_x", provider="STUB", model="stub-model-v1", cutoff=CUTOFF):
 
 
 ADJ = ConfidenceAdjustmentConfig()
-__all__ = ["ADJ", "CUTOFF", "INGEST", "T0", "context", "imap", "item", "load", "mv", "service", "stub_signal", "timedelta"]
+__all__ = [
+    "ADJ",
+    "CUTOFF",
+    "INGEST",
+    "T0",
+    "context",
+    "imap",
+    "item",
+    "load",
+    "mv",
+    "service",
+    "stub_signal",
+    "timedelta",
+]

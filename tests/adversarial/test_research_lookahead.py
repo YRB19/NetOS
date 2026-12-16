@@ -20,7 +20,7 @@ from tests.unit._research_helpers import (
     day,
     make_bars,
     universe,
-)  # fmt: skip
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 H = ResearchHarness()
@@ -39,8 +39,10 @@ class LookaheadTests(unittest.TestCase):
         strat = ThresholdStrategy(500.0)
         cfg = config(
             split=two_way_split(day(-30), day(-1), day(0), day(13)),
-            order_rejection_policy=__import__("research.harness.config", fromlist=["x"]).OrderRejectionPolicy.REJECT_AND_CONTINUE,
-        )  # fmt: skip
+            order_rejection_policy=__import__(
+                "research.harness.config", fromlist=["x"]
+            ).OrderRejectionPolicy.REJECT_AND_CONTINUE,
+        )
         return H.run(cfg, strat, data, [universe()]), strat
 
     def test_future_spike_does_not_change_earlier_decisions(self):
@@ -51,7 +53,7 @@ class LookaheadTests(unittest.TestCase):
         early_b = [d for d in flat.decisions if d["decision_timestamp"] < day(6)]
         self.assertEqual(len(early_a), len(early_b))
         self.assertTrue(early_a)
-        for a, b in zip(early_a, early_b):
+        for a, b in zip(early_a, early_b, strict=False):
             self.assertEqual(a["action"], "HOLD")
             self.assertEqual(a["snapshot_id"], b["snapshot_id"])  # identical inputs at t
             self.assertEqual(a["candidate_id"], b["candidate_id"])
@@ -127,9 +129,12 @@ class LookaheadTests(unittest.TestCase):
         from data.features.context_builder import build_feature_snapshots
 
         s = build_feature_snapshots(
-            [bar(ISINS[0], 0, 100.0)], universe(ISINS[:1]), day(0),
-            market_data_snapshot_version="v", feature_set_id=config().feature_set_id,
-        )[0]  # fmt: skip
+            [bar(ISINS[0], 0, 100.0)],
+            universe(ISINS[:1]),
+            day(0),
+            market_data_snapshot_version="v",
+            feature_set_id=config().feature_set_id,
+        )[0]
         with self.assertRaises(ResearchRunFailure):
             guards.check_snapshots_not_from_future([s], day(-1))
 
@@ -198,10 +203,26 @@ class SplitContaminationTests(unittest.TestCase):
 
 class ResearchHarnessSourceIsolationTests(unittest.TestCase):
     FORBIDDEN_PREFIXES = (
-        "risk_execution", "governance", "data.adapters", "observability",
-        "kiteconnect", "upstox", "fyers", "smartapi", "requests", "urllib", "http", "socket",
-        "httpx", "aiohttp", "websocket", "ftplib", "smtplib", "subprocess", "boto3",
-    )  # fmt: skip
+        "risk_execution",
+        "governance",
+        "data.adapters",
+        "observability",
+        "kiteconnect",
+        "upstox",
+        "fyers",
+        "smartapi",
+        "requests",
+        "urllib",
+        "http",
+        "socket",
+        "httpx",
+        "aiohttp",
+        "websocket",
+        "ftplib",
+        "smtplib",
+        "subprocess",
+        "boto3",
+    )
 
     def _imports(self):
         for p in (REPO_ROOT / "research").rglob("*.py"):
@@ -222,7 +243,7 @@ class ResearchHarnessSourceIsolationTests(unittest.TestCase):
         self.assertEqual(bad, [])
 
     def test_import_graph_checker_reports_zero_violations(self):
-        from scripts.check_import_graph import check_import_graph
+        from shared.arch_lint.api import check_import_graph
 
         self.assertEqual(check_import_graph(REPO_ROOT), [])
 

@@ -28,7 +28,7 @@ from tests.unit._research_helpers import (
     day,
     make_bars,
     universe,
-)  # fmt: skip
+)
 
 H = ResearchHarness()
 
@@ -67,17 +67,27 @@ class SyntheticEndToEnd(unittest.TestCase):
         t0 = [d for d in self.result.decisions if d["decision_timestamp"] == day(0)][0]
         visible = [m for m in self.data if m.timestamp <= day(0)]
         snaps = build_feature_snapshots(
-            visible, universe(), day(0),
+            visible,
+            universe(),
+            day(0),
             market_data_snapshot_version=compute_market_data_snapshot_version(visible),
             feature_set_id=config().feature_set_id,
-        )  # fmt: skip
+        )
         self.assertIn(t0["snapshot_id"], {s.snapshot_id for s in snaps})
 
     def test_trade_provenance_answers_why(self):
         for t in self.result.trades:
-            for k in ("decision_timestamp", "snapshot_id", "feature_set_version", "strategy_version_id",
-                      "candidate_id", "execution_assumption", "cost_estimate", "portfolio_change",
-                      "rationale"):  # fmt: skip
+            for k in (
+                "decision_timestamp",
+                "snapshot_id",
+                "feature_set_version",
+                "strategy_version_id",
+                "candidate_id",
+                "execution_assumption",
+                "cost_estimate",
+                "portfolio_change",
+                "rationale",
+            ):
                 self.assertIn(k, t)
             self.assertEqual(t["execution_assumption"], "NEXT_BAR_OPEN")
             self.assertIn("Tier-1", t["rationale"])
@@ -85,7 +95,7 @@ class SyntheticEndToEnd(unittest.TestCase):
     def test_canonical_decision_records_for_fills(self):
         recs = self.result.decision_records
         self.assertEqual(len(recs), 3)
-        for rec, tr in zip(recs, self.result.trades):
+        for rec, tr in zip(recs, self.result.trades, strict=False):
             self.assertIsInstance(rec, DecisionRecord)
             self.assertIs(rec.terminal_state, TerminalState.FILLED)
             self.assertEqual(rec.candidate_trade_id, tr["candidate_id"])

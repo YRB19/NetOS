@@ -1,4 +1,5 @@
 """Minimal Protobuf ENCODER used only to build test frames (the production code only decodes)."""
+
 import struct
 
 
@@ -34,8 +35,8 @@ def quote(bq, bp, aq, ap):
     return v(1, bq) + d(2, bp) + v(3, aq) + d(4, ap)
 
 
-def ohlc(interval, o, h, l, c, vol, ts):
-    return b(1, interval) + d(2, o) + d(3, h) + d(4, l) + d(5, c) + v(6, vol) + v(7, ts)
+def ohlc(interval, o, h, low, c, vol, ts):
+    return b(1, interval) + d(2, o) + d(3, h) + d(4, low) + d(5, c) + v(6, vol) + v(7, ts)
 
 
 def feed(ltp, ltt, depth=(), candles=(), atp=100.5, vtt=5000, tbq=11.0, tsq=12.0, ltq=7):

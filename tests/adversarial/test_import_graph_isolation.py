@@ -18,13 +18,13 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 class TestImportGraphIsolation(unittest.TestCase):
     def test_real_repository_has_zero_violations(self):
-        from scripts.check_import_graph import check_import_graph
+        from shared.arch_lint.api import check_import_graph
 
         violations = check_import_graph(REPO_ROOT)
         self.assertEqual(violations, [], f"Unexpected import-graph violations: {violations}")
 
     def test_checker_detects_a_planted_forbidden_import(self):
-        from scripts.check_import_graph import check_import_graph
+        from shared.arch_lint.api import check_import_graph
 
         with tempfile.TemporaryDirectory() as tmp:
             tmp_root = Path(tmp)
@@ -42,7 +42,7 @@ class TestImportGraphIsolation(unittest.TestCase):
         self.assertIn("data", violations[0])
 
     def test_checker_ignores_allowed_domain_and_shared_imports(self):
-        from scripts.check_import_graph import check_import_graph
+        from shared.arch_lint.api import check_import_graph
 
         with tempfile.TemporaryDirectory() as tmp:
             tmp_root = Path(tmp)
@@ -58,7 +58,7 @@ class TestImportGraphIsolation(unittest.TestCase):
     def test_checker_detects_nested_forbidden_target(self):
         """Forbidding 'risk_execution' must also forbid 'risk_execution.broker' specifically —
         this is the exact scenario the historical adapter must never be able to reach into."""
-        from scripts.check_import_graph import check_import_graph
+        from shared.arch_lint.api import check_import_graph
 
         with tempfile.TemporaryDirectory() as tmp:
             tmp_root = Path(tmp)

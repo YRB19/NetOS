@@ -19,7 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 class TestImportGraphChecker(unittest.TestCase):
     def test_current_repository_has_zero_violations(self):
         result = subprocess.run(
-            [sys.executable, str(REPO_ROOT / "tools" / "check_import_graph.py")],
+            [sys.executable, "-m", "shared.arch_lint.cli", str(REPO_ROOT)],
             cwd=REPO_ROOT,
             capture_output=True,
             text=True,
@@ -43,7 +43,6 @@ class TestImportGraphChecker(unittest.TestCase):
                 "observability",
                 "governance",
                 "shared",
-                "tools",
             ):
                 src = REPO_ROOT / name
                 if src.exists():
@@ -58,7 +57,7 @@ class TestImportGraphChecker(unittest.TestCase):
                 )
             )
             result = subprocess.run(
-                [sys.executable, str(tmp_path / "tools" / "check_import_graph.py")],
+                [sys.executable, "-m", "shared.arch_lint.cli", str(tmp_path)],
                 cwd=tmp_path,
                 capture_output=True,
                 text=True,

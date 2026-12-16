@@ -1,4 +1,5 @@
-"""Slice 10: Operator Console read API / read-model tests (ADR-21). Uses the SYNTHETIC demo set built once per module."""
+"""Slice 10: Operator Console read API / read-model tests (ADR-21). Uses the SYNTHETIC demo set\
+ built once per module."""
 
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import build_ui_demo_fixtures as demo  # noqa: E402
+
 from console_api import readmodel as R  # noqa: E402
 from console_api.errors import ApiError, valid_id  # noqa: E402
 from console_api.exports import to_csv  # noqa: E402
@@ -415,7 +417,8 @@ class JournalIntegrity(unittest.TestCase):
         self.assertIsNone(R.overview(store, research)["decisions"])
 
     def test_missing_reference_surfaces_on_decision_detail(self):
-        # incomplete decision: the finalized record the chain expects is absent -> explicit, not hidden
+        # incomplete decision: the finalized record the chain expects is absent -> explicit, not
+        # hidden
         store = ArtifactStore(DEMO)
         did = R.list_decisions(store, IDS["incomplete_blocked"], {}, 1, 0)["items"][0][
             "decision_id"
@@ -499,7 +502,8 @@ class IdentifiersAndExports(unittest.TestCase):
         p = next((root / "runs").glob("run_*/result.json"))
         d = json.loads(p.read_text())
         d["failure"] = (
-            "failed using api_key=sk-LIVE1234567890abcdef Bearer abcdefghijklmnop12345 in /home/claude/private/x.py"
+            "failed using api_key=sk-LIVE1234567890abcdef Bearer abcdefghij"
+            "klmnop12345 in /home/claude/private/x.py"
         )
         d["broker_password"] = "hunter2"
         p.write_text(json.dumps(d))
@@ -642,10 +646,12 @@ class HttpBoundary(unittest.TestCase):
 class NoTradingAuthority(unittest.TestCase):
     def test_console_api_imports_no_execution_code(self):
         code = (
-            "import sys, console_api.server, console_api.readmodel, console_api.exports\n"
-            "bad=[m for m in sys.modules if m.split('.')[0] in ('simulation','risk_execution','intelligence','governance','data','domain')"
-            " or m=='observability.decision_log.recorder' or (m.startswith('research') and m!='research' and not m.startswith('research.harness'))]\n"
-            "print(','.join(sorted(bad)))"
+            "import sys, console_api.server, console_api.readmodel, console"
+            "_api.exports\nbad=[m for m in sys.modules if m.split('.')[0] i"
+            "n ('simulation','risk_execution','intelligence','governance','"
+            "data','domain') or m=='observability.decision_log.recorder' or"
+            " (m.startswith('research') and m!='research' and not m.startsw"
+            "ith('research.harness'))]\nprint(','.join(sorted(bad)))"
         )
         out = subprocess.run(
             [sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=60

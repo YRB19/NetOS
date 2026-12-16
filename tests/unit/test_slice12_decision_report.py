@@ -1,4 +1,4 @@
-"""Slice 12 - outcome classifier, attribution, replay provider, artifact hygiene. SYNTHETIC fixtures."""
+"Slice 12 - outcome classifier, attribution, replay provider, artifact hygiene. SYNTHETIC fixtures."
 
 from __future__ import annotations
 
@@ -15,14 +15,27 @@ from research.ai_eval.attribution import canonical_trades, incremental_trades, i
 from research.ai_eval.decision import DecisionInputs, classify_outcome
 from research.ai_eval.report import SecretLeakError, assert_no_secrets, finalize_artifact
 from research.ai_eval.spec import CONFIRMATORY_GRADE
-from tools.ai_vs_baseline_synthetic import build_scenario, build_spec
 from tests.unit._slice11_helpers import context, item, load
+from tools.ai_vs_baseline_synthetic import build_scenario, build_spec
 
 SCN, _ = build_scenario()
 SPEC = build_spec(SCN)
-GOOD = DecisionInputs(evidence_class=CONFIRMATORY_GRADE, effective_confirmatory=True, integrity_breaches=0, n_valid_signals=100,
-                      signal_coverage=0.95, n_cycles=60, arm_paths_identical=False, incremental_trades=4, delta_net_return=0.01,
-                      ci_lower=0.005, ci_upper=0.015, ci_status="OK", drawdown_regression=0.0, cost_increase_fraction=0.01)  # fmt: skip
+GOOD = DecisionInputs(
+    evidence_class=CONFIRMATORY_GRADE,
+    effective_confirmatory=True,
+    integrity_breaches=0,
+    n_valid_signals=100,
+    signal_coverage=0.95,
+    n_cycles=60,
+    arm_paths_identical=False,
+    incremental_trades=4,
+    delta_net_return=0.01,
+    ci_lower=0.005,
+    ci_upper=0.015,
+    ci_status="OK",
+    drawdown_regression=0.0,
+    cost_increase_fraction=0.01,
+)
 
 
 def out(**kw):
@@ -34,10 +47,16 @@ class DecisionRules(unittest.TestCase):
         self.assertEqual(out(), "A")
 
     def test_integrity_breach_is_harm_regardless_of_evidence_class(self):
-        self.assertEqual(out(integrity_breaches=1, evidence_class="SYNTHETIC_DATA_OFFLINE_FIXTURE_SIGNALS"), "D")
+        self.assertEqual(
+            out(integrity_breaches=1, evidence_class="SYNTHETIC_DATA_OFFLINE_FIXTURE_SIGNALS"), "D"
+        )
 
     def test_weak_evidence_class_caps_at_b_even_with_great_numbers(self):
-        for ec in ("SYNTHETIC_DATA_OFFLINE_FIXTURE_SIGNALS", "REAL_DATA_OFFLINE_FIXTURE_SIGNALS", "REAL_DATA_RETROSPECTIVE_PROVIDER_SIGNALS"):
+        for ec in (
+            "SYNTHETIC_DATA_OFFLINE_FIXTURE_SIGNALS",
+            "REAL_DATA_OFFLINE_FIXTURE_SIGNALS",
+            "REAL_DATA_RETROSPECTIVE_PROVIDER_SIGNALS",
+        ):
             self.assertEqual(out(evidence_class=ec), "B")
         self.assertEqual(out(effective_confirmatory=False), "B")
 
@@ -66,27 +85,62 @@ class DecisionRules(unittest.TestCase):
 
 class Attribution(unittest.TestCase):
     def test_identical_trades_ignoring_identity_and_ai_provenance_keys(self):
-        a = [{"instrument_id": "X", "side": "BUY", "quantity": 5, "price": "10", "order_id": "o1", "candidate_id": "c1"}]
-        b = [{"instrument_id": "X", "side": "BUY", "quantity": 5, "price": "10", "order_id": "o9", "candidate_id": "c9"}]
+        a = [
+            {
+                "instrument_id": "X",
+                "side": "BUY",
+                "quantity": 5,
+                "price": "10",
+                "order_id": "o1",
+                "candidate_id": "c1",
+            }
+        ]
+        b = [
+            {
+                "instrument_id": "X",
+                "side": "BUY",
+                "quantity": 5,
+                "price": "10",
+                "order_id": "o9",
+                "candidate_id": "c9",
+            }
+        ]
         self.assertTrue(incremental_trades(a, b)["identical"])
         self.assertEqual(canonical_trades(a), canonical_trades(b))
 
     def test_difference_is_counted_both_ways(self):
         a = [{"instrument_id": "X", "side": "BUY", "quantity": 5}]
-        b = [{"instrument_id": "X", "side": "BUY", "quantity": 6}, {"instrument_id": "Y", "side": "BUY", "quantity": 1}]
+        b = [
+            {"instrument_id": "X", "side": "BUY", "quantity": 6},
+            {"instrument_id": "Y", "side": "BUY", "quantity": 1},
+        ]
         r = incremental_trades(a, b)
-        self.assertEqual((r["trades_only_in_ai_arm"], r["trades_only_in_baseline_arm"], r["identical"]), (2, 1, False))
+        self.assertEqual(
+            (r["trades_only_in_ai_arm"], r["trades_only_in_baseline_arm"], r["identical"]),
+            (2, 1, False),
+        )
 
     def test_information_content_known_answer_and_insufficient_sample(self):
-        t0, t1, t2 = (datetime(2026, 4, 1, 10, tzinfo=UTC) + timedelta(days=7 * k) for k in range(3))
-        bars = [SimpleNamespace(instrument_id="X", timestamp=t + timedelta(days=1), open=o) for t, o in ((t0, 100.0), (t1, 110.0), (t2, 99.0))]
-        rows = [{"instrument_id": "X", "decision_timestamp": t0, "direction": 1, "applied": True},
-                {"instrument_id": "X", "decision_timestamp": t1, "direction": -1, "applied": True}]  # fmt: skip
+        t0, t1, t2 = (
+            datetime(2026, 4, 1, 10, tzinfo=UTC) + timedelta(days=7 * k) for k in range(3)
+        )
+        bars = [
+            SimpleNamespace(instrument_id="X", timestamp=t + timedelta(days=1), open=o)
+            for t, o in ((t0, 100.0), (t1, 110.0), (t2, 99.0))
+        ]
+        rows = [
+            {"instrument_id": "X", "decision_timestamp": t0, "direction": 1, "applied": True},
+            {"instrument_id": "X", "decision_timestamp": t1, "direction": -1, "applied": True},
+        ]
         from decimal import Decimal
 
-        r = information_content(rows, bars, [t0, t1, t2], confidence=Decimal("0.95"), resamples=100, seed=1, min_n=5)
+        r = information_content(
+            rows, bars, [t0, t1, t2], confidence=Decimal("0.95"), resamples=100, seed=1, min_n=5
+        )
         self.assertEqual(r["n_influenced"], 2)
-        self.assertEqual(r["hit_rate_direction_aligned"], 1.0)  # +10% with long call, -10% with short call: both aligned
+        self.assertEqual(
+            r["hit_rate_direction_aligned"], 1.0
+        )  # +10% with long call, -10% with short call: both aligned
         self.assertEqual(r["direction_aligned_return"]["status"], "INSUFFICIENT_SAMPLE")
 
 
@@ -127,8 +181,12 @@ class ReplayProviderTests(unittest.TestCase):
 
 class ArtifactHygiene(unittest.TestCase):
     def test_credential_like_keys_and_values_are_refused(self):
-        for bad in ({"api_key": "abc"}, {"x": {"Authorization": "Bearer abcdefghijklmnop"}}, {"note": "key sk-abcdefghijklmnopqrstuv"},
-                    {"nested": [{"password": "p"}]}):  # fmt: skip
+        for bad in (
+            {"api_key": "abc"},
+            {"x": {"Authorization": "Bearer abcdefghijklmnop"}},
+            {"note": "key sk-abcdefghijklmnopqrstuv"},
+            {"nested": [{"password": "p"}]},
+        ):
             with self.assertRaises(SecretLeakError):
                 assert_no_secrets(bad)
         assert_no_secrets({"api_key": None, "usage_input_units": 5, "note": "clean"})

@@ -1,4 +1,5 @@
-"""Slice 7 — lifecycle + reconciliation inside the end-to-end pipeline. SYNTHETIC; infrastructure only."""
+"""Slice 7 — lifecycle + reconciliation inside the end-to-end pipeline. SYNTHETIC; infrastructure\
+ only."""
 
 from __future__ import annotations
 
@@ -8,10 +9,15 @@ from unittest import mock
 from research.harness.failures import FailureCategory, RunStatus
 from risk_execution.broker.adapters.simulated import SimulatedBrokerAdapter
 from risk_execution.order_lifecycle import OrderLifecycleManager
-from simulation import PipelineHarness
-from tests.unit._pipeline_helpers import config, pipeline, tier2, universe, weekly_bars
-
-from tests.unit._pipeline_helpers import JournaledHarness  # noqa: E402
+from simulation import PipelineHarness as PipelineHarness
+from tests.unit._pipeline_helpers import (
+    JournaledHarness,  # noqa: E402
+    config,
+    pipeline,
+    tier2,
+    universe,
+    weekly_bars,
+)
 
 PH = JournaledHarness
 

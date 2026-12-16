@@ -21,13 +21,21 @@ from research.harness.config import OrderRejectionPolicy
 from research.harness.failures import FailureCategory, RunStatus
 from risk_execution.broker.adapters.simulated import SimulatedBrokerAdapter
 from risk_execution.risk_engine.config import KillSwitchState
-from simulation import PipelineHarness
+from simulation import PipelineHarness as PipelineHarness
 from simulation.artifacts import write_pipeline_run
 from tests.unit._pipeline_helpers import (
-    ISINS, TEST_START, broker_config, config, pipeline, risk_config, sizing_config, tier2, universe, weekly_bars,
-)  # fmt: skip
-
-from tests.unit._pipeline_helpers import JournaledHarness  # noqa: E402
+    ISINS,
+    TEST_START,
+    JournaledHarness,  # noqa: E402
+    broker_config,
+    config,
+    pipeline,
+    risk_config,
+    sizing_config,
+    tier2,
+    universe,
+    weekly_bars,
+)
 
 PH = JournaledHarness
 
@@ -145,7 +153,8 @@ class IdentityTests(unittest.TestCase):
         ]
         ids = {v.run.experiment_id for v in variants} | {base.run.experiment_id}
         self.assertEqual(len(ids), 6)
-        # fingerprint = comparison ENVIRONMENT (risk/sizing/broker/scope); the strategy fraction is not part of it
+        # fingerprint = comparison ENVIRONMENT (risk/sizing/broker/scope); the strategy fraction is
+        # not part of it
         fps = {v.run.comparison_fingerprint for v in variants} | {base.run.comparison_fingerprint}
         self.assertEqual(len(fps), 5)
         self.assertEqual(variants[3].run.comparison_fingerprint, base.run.comparison_fingerprint)
@@ -360,11 +369,14 @@ class BrokerFaultTests(unittest.TestCase):
             else b
             for b in bars
         ]
-        pc = lambda: pipeline(
-            ContextFeatureBuilder(),
-            sizing=sizing_config(cash_buffer=Decimal("0")),  # noqa: E731
-            risk=risk_config(max_position_fraction=Decimal("1.0")),
-        )
+
+        def pc():
+            return pipeline(
+                ContextFeatureBuilder(),
+                sizing=sizing_config(cash_buffer=Decimal("0")),
+                risk=risk_config(max_position_fraction=Decimal("1.0")),
+            )
+
         strat = Tier1EqualWeightBuyHold()
         failed = PH().run(config(), strat, bars, u1, pc())
         self.assertIs(failed.run.status, RunStatus.FAILED)

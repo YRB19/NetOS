@@ -2,9 +2,16 @@ import unittest
 from decimal import Decimal
 
 from markets import (
-    CurrencyMismatch, LaneMoney, LaneStatus, MarketLane, SourceVerification, compute_lane_readiness,
-    default_external_verification, default_source_verification, lane_spec,
-)  # fmt: skip
+    CurrencyMismatch,
+    LaneMoney,
+    LaneStatus,
+    MarketLane,
+    SourceVerification,
+    compute_lane_readiness,
+    default_external_verification,
+    default_source_verification,
+    lane_spec,
+)
 from markets.readiness import REQUIRED_SOURCE_CHECKS, BranchStatus, CheckResult, VerificationStatus
 from markets.us_costs import estimate_us_cost
 from simulation.multi_market.report import build_lane_report, combined_index
@@ -12,9 +19,14 @@ from simulation.multi_market.sessions import Branch, build_session_matrix
 
 
 def rd(lane, **kw):
-    a = dict(internal_execution_integrated=lane is MarketLane.IN_EQUITIES, cost_schedule_fully_verified=False)
+    a = dict(
+        internal_execution_integrated=lane is MarketLane.IN_EQUITIES,
+        cost_schedule_fully_verified=False,
+    )
     a.update(kw)
-    return compute_lane_readiness(lane, default_source_verification(lane), default_external_verification(lane), **a)
+    return compute_lane_readiness(
+        lane, default_source_verification(lane), default_external_verification(lane), **a
+    )
 
 
 class LaneIdentity(unittest.TestCase):
@@ -31,7 +43,9 @@ class LaneIdentity(unittest.TestCase):
             LaneMoney(Decimal(1), "USD") + LaneMoney(Decimal(1), "INR")
         with self.assertRaises(CurrencyMismatch):
             LaneMoney(Decimal(1), "USD") + 1
-        self.assertEqual((LaneMoney(Decimal(1), "USD") + LaneMoney(Decimal(2), "USD")).amount, Decimal(3))
+        self.assertEqual(
+            (LaneMoney(Decimal(1), "USD") + LaneMoney(Decimal(2), "USD")).amount, Decimal(3)
+        )
 
 
 class ReadinessIsPerLane(unittest.TestCase):
@@ -45,29 +59,44 @@ class ReadinessIsPerLane(unittest.TestCase):
         self.assertEqual(r.external_branch_status, BranchStatus.BLOCKED)
 
     def test_fully_verified_us_source_does_not_lift_india(self):
-        checks = {n: CheckResult(VerificationStatus.VERIFIED, "https://primary.example/doc", "2026-11-10")
-                  for n in REQUIRED_SOURCE_CHECKS}
+        checks = {
+            n: CheckResult(VerificationStatus.VERIFIED, "https://primary.example/doc", "2026-11-10")
+            for n in REQUIRED_SOURCE_CHECKS
+        }
         us_src = SourceVerification(MarketLane.US_EQUITIES, "P", "prod", "n", checks)
         self.assertEqual(us_src.status, VerificationStatus.VERIFIED)
-        us = compute_lane_readiness(MarketLane.US_EQUITIES, us_src, default_external_verification(MarketLane.US_EQUITIES),
-                                    internal_execution_integrated=True, cost_schedule_fully_verified=True)
+        us = compute_lane_readiness(
+            MarketLane.US_EQUITIES,
+            us_src,
+            default_external_verification(MarketLane.US_EQUITIES),
+            internal_execution_integrated=True,
+            cost_schedule_fully_verified=True,
+        )
         self.assertEqual(us.overall, LaneStatus.OPERATIONAL)
         self.assertNotEqual(rd(MarketLane.IN_EQUITIES).overall, LaneStatus.OPERATIONAL)
 
     def test_cross_lane_records_rejected(self):
         with self.assertRaises(ValueError):
-            compute_lane_readiness(MarketLane.IN_EQUITIES, default_source_verification(MarketLane.US_EQUITIES),
-                                   default_external_verification(MarketLane.IN_EQUITIES),
-                                   internal_execution_integrated=True, cost_schedule_fully_verified=True)
+            compute_lane_readiness(
+                MarketLane.IN_EQUITIES,
+                default_source_verification(MarketLane.US_EQUITIES),
+                default_external_verification(MarketLane.IN_EQUITIES),
+                internal_execution_integrated=True,
+                cost_schedule_fully_verified=True,
+            )
 
     def test_verified_requires_primary_source_and_date(self):
         checks = {n: CheckResult(VerificationStatus.VERIFIED) for n in REQUIRED_SOURCE_CHECKS}
-        self.assertEqual(SourceVerification(MarketLane.US_EQUITIES, "P", "p", "n", checks).status,
-                         VerificationStatus.UNVERIFIED)
+        self.assertEqual(
+            SourceVerification(MarketLane.US_EQUITIES, "P", "p", "n", checks).status,
+            VerificationStatus.UNVERIFIED,
+        )
 
     def test_external_mock_is_not_platform_integration(self):
         self.assertEqual(rd(MarketLane.US_EQUITIES).external_branch_status, BranchStatus.MOCK_ONLY)
-        self.assertNotEqual(rd(MarketLane.US_EQUITIES).external_branch_status, BranchStatus.AVAILABLE)
+        self.assertNotEqual(
+            rd(MarketLane.US_EQUITIES).external_branch_status, BranchStatus.AVAILABLE
+        )
 
     def test_us_internal_blocked_until_cost_model_integrated(self):
         self.assertEqual(rd(MarketLane.US_EQUITIES).internal_execution_status, LaneStatus.BLOCKED)
@@ -99,7 +128,9 @@ class MatrixAndReports(unittest.TestCase):
 
     def test_report_rejects_combined_keys(self):
         with self.assertRaises(ValueError):
-            build_lane_report(MarketLane.US_EQUITIES, self.r[MarketLane.US_EQUITIES], {"x": {"combined_pnl": 1}})
+            build_lane_report(
+                MarketLane.US_EQUITIES, self.r[MarketLane.US_EQUITIES], {"x": {"combined_pnl": 1}}
+            )
 
 
 class UsCosts(unittest.TestCase):

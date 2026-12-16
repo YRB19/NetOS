@@ -1,8 +1,11 @@
 """Slice 7 final closure (ADR-13) — idempotent, durable portfolio settlement. SYNTHETIC / offline.
 
-Expected values come from hand-written literals and an independent plain-Decimal reference ledger (`reference`),
-never from `ResearchPortfolio`. A "restart" here means: a new OrderLifecycleManager built from its checkpoint file AND a
-new ResearchPortfolio built from its checkpoint file; the simulated broker (an external system) survives.
+Expected values come from hand-written literals and an independent plain-Decimal reference ledger\
+ (`reference`),
+never from `ResearchPortfolio`. A \"restart\" here means: a new OrderLifecycleManager built from\
+ its checkpoint file AND a
+new ResearchPortfolio built from its checkpoint file; the simulated broker (an external system)\
+ survives.
 """
 
 from __future__ import annotations
@@ -25,7 +28,8 @@ from tests.unit.test_restart_recovery import Base
 
 
 def reference(capital: D, fills: list[tuple[str, int, D, D]]) -> dict:
-    """Independent plain-Decimal ledger: (side, qty, price, cost) -> cash, qty, avg_cost, costs, turnover, realized."""
+    """Independent plain-Decimal ledger: (side, qty, price, cost) -> cash, qty, avg_cost, costs,\
+ turnover, realized."""
     cash, qty, basis, costs, turn, real = capital, 0, D(0), D(0), D(0), D(0)
     for side, q, p, c in fills:
         gross = q * p

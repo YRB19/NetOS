@@ -4,8 +4,12 @@ from datetime import UTC, datetime, timedelta
 from data.live.feed_contract import FeedFrame
 from data.live.quote import candle_to_live_observation, quote_problems
 from data.live.upstox_v3 import (
-    InstrumentRef, UpstoxV3Mapper, build_subscribe_message, count_unknown, decode_frame,
-)  # fmt: skip
+    InstrumentRef,
+    UpstoxV3Mapper,
+    build_subscribe_message,
+    count_unknown,
+    decode_frame,
+)
 from markets.lane import DataProvenance, SessionPhase
 from tests.slice13b import pb
 
@@ -23,9 +27,19 @@ def frame(payload, seq=1, recv=RECV):
     return FeedFrame(recv, payload, "run1", seq)
 
 
-FULL = pb.response({KEY: pb.feed(1234.5, LTT_MS, depth=[(10, 1234.0, 12, 1234.5), (0, 0.0, 0, 0.0)],
-                                 candles=[("1d", 1200.0, 1240.0, 1195.0, 1234.5, 900000, LTT_MS),
-                                          ("I1", 1233.0, 1235.0, 1232.0, 1234.5, 1500, LTT_MS - 60000)])})
+FULL = pb.response(
+    {
+        KEY: pb.feed(
+            1234.5,
+            LTT_MS,
+            depth=[(10, 1234.0, 12, 1234.5), (0, 0.0, 0, 0.0)],
+            candles=[
+                ("1d", 1200.0, 1240.0, 1195.0, 1234.5, 900000, LTT_MS),
+                ("I1", 1233.0, 1235.0, 1232.0, 1234.5, 1500, LTT_MS - 60000),
+            ],
+        )
+    }
+)
 
 
 class Decoder(unittest.TestCase):
@@ -56,12 +70,25 @@ class Mapping(unittest.TestCase):
         res = mapper().map_frame(frame(FULL))
         self.assertEqual((len(res.quotes), len(res.rejections)), (1, 0))
         q = res.quotes[0]
-        self.assertEqual((q.instrument_id, q.provider_instrument_key, q.venue, q.currency), ("RELIANCE", KEY, "NSE", "INR"))
+        self.assertEqual(
+            (q.instrument_id, q.provider_instrument_key, q.venue, q.currency),
+            ("RELIANCE", KEY, "NSE", "INR"),
+        )
         self.assertEqual(q.event_time, datetime(2026, 11, 16, 5, 0, 0, tzinfo=UTC))
         self.assertEqual(q.available_time, RECV)
         self.assertEqual(q.ingestion_time, NOW())
-        self.assertEqual((q.ltp, q.ltq, q.prev_close, q.avg_traded_price, q.volume, q.total_buy_qty, q.total_sell_qty),
-                         (1234.5, 7, 100.0, 100.5, 5000, 11.0, 12.0))
+        self.assertEqual(
+            (
+                q.ltp,
+                q.ltq,
+                q.prev_close,
+                q.avg_traded_price,
+                q.volume,
+                q.total_buy_qty,
+                q.total_sell_qty,
+            ),
+            (1234.5, 7, 100.0, 100.5, 5000, 11.0, 12.0),
+        )
         self.assertEqual(q.source_ref, "run1:1")
         self.assertEqual(len(q.frame_sha256), 64)
         self.assertEqual(quote_problems(q), [])
@@ -81,7 +108,10 @@ class Mapping(unittest.TestCase):
     def test_session_status_event_and_stateful_session(self):
         m = mapper()
         info = m.map_frame(frame(pb.response(info={"NSE_EQ": 5}, ts=0), seq=1))
-        self.assertEqual((info.session_events[0].provider_status, info.session_events[0].session), ("CLOSING_END", "CLOSED"))
+        self.assertEqual(
+            (info.session_events[0].provider_status, info.session_events[0].session),
+            ("CLOSING_END", "CLOSED"),
+        )
         self.assertEqual(m.map_frame(frame(FULL, seq=2)).quotes[0].session, SessionPhase.CLOSED)
         m.map_frame(frame(pb.response(info={"NSE_EQ": 2}, ts=0), seq=3))
         self.assertEqual(m.map_frame(frame(FULL, seq=4)).quotes[0].session, SessionPhase.REGULAR)
@@ -124,9 +154,23 @@ class Mapping(unittest.TestCase):
     def test_invalid_values_reach_problem_list(self):
         q = mapper().map_frame(frame(pb.response({KEY: pb.feed(0.0, LTT_MS)}))).quotes[0]
         self.assertIn("LTP_INVALID", quote_problems(q))
-        bad = mapper().map_frame(frame(pb.response({KEY: pb.feed(5.0, LTT_MS, candles=[("I1", 5.0, 4.0, 6.0, 5.0, 1, LTT_MS)])}))).quotes[0]
+        bad = (
+            mapper()
+            .map_frame(
+                frame(
+                    pb.response(
+                        {KEY: pb.feed(5.0, LTT_MS, candles=[("I1", 5.0, 4.0, 6.0, 5.0, 1, LTT_MS)])}
+                    )
+                )
+            )
+            .quotes[0]
+        )
         self.assertTrue(any(p.startswith("CANDLE_INVALID") for p in quote_problems(bad)))
-        crossed = mapper().map_frame(frame(pb.response({KEY: pb.feed(5.0, LTT_MS, depth=[(1, 6.0, 1, 5.0)])}))).quotes[0]
+        crossed = (
+            mapper()
+            .map_frame(frame(pb.response({KEY: pb.feed(5.0, LTT_MS, depth=[(1, 6.0, 1, 5.0)])})))
+            .quotes[0]
+        )
         self.assertIn("CROSSED_TOP_OF_BOOK", quote_problems(crossed))
 
     def test_quote_is_provider_neutral(self):
@@ -137,7 +181,9 @@ class Mapping(unittest.TestCase):
     def test_candle_bridge_to_live_observation(self):
         q = mapper().map_frame(frame(FULL)).quotes[0]
         o = candle_to_live_observation(q, "I1")
-        self.assertEqual((o.open, o.close, o.volume, o.provenance), (1233.0, 1234.5, 1500, DataProvenance.LIVE))
+        self.assertEqual(
+            (o.open, o.close, o.volume, o.provenance), (1233.0, 1234.5, 1500, DataProvenance.LIVE)
+        )
         self.assertIsNone(candle_to_live_observation(q, "nope"))
 
     def test_mapping_is_deterministic(self):

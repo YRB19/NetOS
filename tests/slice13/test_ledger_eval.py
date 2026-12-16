@@ -9,13 +9,22 @@ from data.live.store import ObservationStore
 from markets.lane import DataProvenance, MarketLane
 from observability.prediction_ledger.ledger import LedgerError, PredictionLedger
 from prediction_ledger.models import (
-    ConfidenceSemantics, Direction, PredictionEventType, PredictionRecord, PredictionStatus,
-)  # fmt: skip
+    ConfidenceSemantics,
+    Direction,
+    PredictionEventType,
+    PredictionRecord,
+    PredictionStatus,
+)
 from prediction_ledger.reader import LedgerReader, LedgerReadError, verify_ledger
 from research.prediction_eval.claims import Claim, ClaimKind, ClaimStatus, check_claim
 from research.prediction_eval.evaluator import (
-    CoverageInputs, OutcomeEvaluator, Unscored, coverage_report, evidence_class, summarize,
-)  # fmt: skip
+    CoverageInputs,
+    OutcomeEvaluator,
+    Unscored,
+    coverage_report,
+    evidence_class,
+    summarize,
+)
 from research.prediction_eval.metrics import brier, spearman_ic, wilson_interval
 from tests.slice13.helpers import T0, obs, policy, pred
 
@@ -42,7 +51,9 @@ class LedgerTests(unittest.TestCase):
     def test_late_commit_preserved_but_not_scoreable(self):
         with tempfile.TemporaryDirectory() as d:
             led = PredictionLedger(d, L)
-            self.assertEqual(led.record(pred(), T0 + timedelta(minutes=5)), PredictionEventType.REJECTED_LATE)
+            self.assertEqual(
+                led.record(pred(), T0 + timedelta(minutes=5)), PredictionEventType.REJECTED_LATE
+            )
             v = LedgerReader(d, L).views()[0]
             self.assertTrue(v.late_rejected)
             self.assertFalse(v.scoreable)
@@ -64,8 +75,10 @@ class LedgerTests(unittest.TestCase):
                 led.record(pred(), REC)
             led.correct(pred(direction=Direction.DOWN), REC, "typo")
             v = LedgerReader(d, L).views()[0]
-            self.assertEqual((v.original.direction, v.record.direction, v.corrections),
-                             (Direction.UP, Direction.DOWN, 1))
+            self.assertEqual(
+                (v.original.direction, v.record.direction, v.corrections),
+                (Direction.UP, Direction.DOWN, 1),
+            )
             self.assertEqual(verify_ledger(led.path).count, 2)
 
     def test_no_hindsight_corrections(self):
@@ -118,7 +131,12 @@ class EvaluatorTests(unittest.TestCase):
     @staticmethod
     def rows(inst_end=103.0, bench_end=100.0):
         t1, t2 = T0 + timedelta(minutes=1), T0 + timedelta(minutes=61)
-        return [("AAA", t1, 100.0), ("AAA", t2, inst_end), ("SPY", t1, 100.0), ("SPY", t2, bench_end)]
+        return [
+            ("AAA", t1, 100.0),
+            ("AAA", t2, inst_end),
+            ("SPY", t1, 100.0),
+            ("SPY", t2, bench_end),
+        ]
 
     def test_scored_hit_up_vs_benchmark(self):
         with tempfile.TemporaryDirectory() as d:
@@ -156,7 +174,9 @@ class EvaluatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             ev = self.mk(d, self.rows())
             ev.corporate_actions = lambda inst, a, b: inst == "AAA"
-            self.assertEqual(ev.evaluate(T0 + timedelta(hours=2))[0].reason, Unscored.CORPORATE_ACTION_IN_WINDOW)
+            self.assertEqual(
+                ev.evaluate(T0 + timedelta(hours=2))[0].reason, Unscored.CORPORATE_ACTION_IN_WINDOW
+            )
 
     def test_second_source_cross_check(self):
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as d2:
@@ -172,7 +192,9 @@ class EvaluatorTests(unittest.TestCase):
             ev = self.mk(d, self.rows())
             feed(d2, self.rows(inst_end=120.0), provider="SYNTH_B")
             ev.second_source = ObservationReader(d2, L)
-            self.assertEqual(ev.evaluate(T0 + timedelta(hours=2))[0].reason, Unscored.SOURCE_DISAGREEMENT)
+            self.assertEqual(
+                ev.evaluate(T0 + timedelta(hours=2))[0].reason, Unscored.SOURCE_DISAGREEMENT
+            )
 
     def test_same_provider_not_independent(self):
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as d2:
@@ -185,16 +207,28 @@ class EvaluatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             feed(d, [])
             with self.assertRaises(ValueError):
-                OutcomeEvaluator(MarketLane.IN_EQUITIES, LedgerReader(d, L), ObservationReader(d, L))
+                OutcomeEvaluator(
+                    MarketLane.IN_EQUITIES, LedgerReader(d, L), ObservationReader(d, L)
+                )
 
     def test_evaluator_imports_no_writers(self):
         from pathlib import Path
 
         import research.prediction_eval.evaluator as m
 
-        imports = [ln for ln in Path(m.__file__).read_text().splitlines() if ln.startswith(("from ", "import "))]
+        imports = [
+            ln
+            for ln in Path(m.__file__).read_text().splitlines()
+            if ln.startswith(("from ", "import "))
+        ]
         text = "\n".join(imports)
-        for banned in ("PredictionLedger", "ObservationStore", "external_paper", "broker", "prediction_ledger.ledger"):
+        for banned in (
+            "PredictionLedger",
+            "ObservationStore",
+            "external_paper",
+            "broker",
+            "prediction_ledger.ledger",
+        ):
             self.assertNotIn(banned, text)
 
     def test_evidence_class_requires_live_and_verified_source(self):
@@ -202,7 +236,9 @@ class EvaluatorTests(unittest.TestCase):
             outs = self.mk(d, self.rows()).evaluate(T0 + timedelta(hours=2))
             self.assertEqual(evidence_class(outs, True), "SYNTHETIC_ENGINEERING")
         with tempfile.TemporaryDirectory() as d:
-            outs = self.mk(d, self.rows(), prov=DataProvenance.LIVE).evaluate(T0 + timedelta(hours=2))
+            outs = self.mk(d, self.rows(), prov=DataProvenance.LIVE).evaluate(
+                T0 + timedelta(hours=2)
+            )
             self.assertEqual(evidence_class(outs, False), "ENGINEERING_REPLAY_OR_UNVERIFIED_SOURCE")
             self.assertEqual(evidence_class(outs, True), "COMMIT_TIME_UNVERIFIED")
 
@@ -216,8 +252,16 @@ class EvaluatorTests(unittest.TestCase):
             ev = OutcomeEvaluator(L, LedgerReader(d, L), ObservationReader(d, L))
             outs = ev.evaluate(T0 + timedelta(hours=2))
             cov = coverage_report(L, ev.ledger, outs, CoverageInputs(eligible_opportunities=10))
-            self.assertEqual((cov["eligible_opportunities"], cov["predictions_generated"], cov["no_signal"],
-                              cov["provider_failures"], cov["matured_scored"]), (10, 1, 1, 1, 1))
+            self.assertEqual(
+                (
+                    cov["eligible_opportunities"],
+                    cov["predictions_generated"],
+                    cov["no_signal"],
+                    cov["provider_failures"],
+                    cov["matured_scored"],
+                ),
+                (10, 1, 1, 1, 1),
+            )
             s = summarize(L, ev.ledger, outs, min_n=30)
             self.assertEqual(s["status"], "INSUFFICIENT_SAMPLE")
             self.assertNotIn("hit_rate", s)
@@ -227,8 +271,14 @@ class EvaluatorTests(unittest.TestCase):
             feed(d, self.rows())
             led = PredictionLedger(d, L)
             led.record(pred(pid="a", confidence=0.7), REC)
-            led.record(pred(pid="b", confidence=0.9,
-                            confidence_semantics=ConfidenceSemantics.CALIBRATED_PROBABILITY_CLAIMED), REC)
+            led.record(
+                pred(
+                    pid="b",
+                    confidence=0.9,
+                    confidence_semantics=ConfidenceSemantics.CALIBRATED_PROBABILITY_CLAIMED,
+                ),
+                REC,
+            )
             ev = OutcomeEvaluator(L, LedgerReader(d, L), ObservationReader(d, L))
             s = summarize(L, ev.ledger, ev.evaluate(T0 + timedelta(hours=2)), min_n=1)
             self.assertEqual(s["probabilistic_n"], 1)
@@ -245,12 +295,24 @@ class MetricsAndClaims(unittest.TestCase):
 
     def test_fact_vs_inference(self):
         idx = {"d1": T0}
-        self.assertEqual(check_claim(Claim("c1", ClaimKind.FACT, "x", "d1", T0), idx), ClaimStatus.VERIFIED_AGAINST_SOURCE)
-        self.assertEqual(check_claim(Claim("c2", ClaimKind.FACT, "x", "zz"), idx), ClaimStatus.UNSUPPORTED)
-        self.assertEqual(check_claim(Claim("c3", ClaimKind.FACT, "x"), idx), ClaimStatus.UNSUPPORTED)
-        self.assertEqual(check_claim(Claim("c4", ClaimKind.INFERENCE, "will rise", "d1"), idx), ClaimStatus.HYPOTHESIS)
-        self.assertEqual(check_claim(Claim("c5", ClaimKind.FACT, "x", "d1", T0 + timedelta(days=1)), idx),
-                         ClaimStatus.UNSUPPORTED)
+        self.assertEqual(
+            check_claim(Claim("c1", ClaimKind.FACT, "x", "d1", T0), idx),
+            ClaimStatus.VERIFIED_AGAINST_SOURCE,
+        )
+        self.assertEqual(
+            check_claim(Claim("c2", ClaimKind.FACT, "x", "zz"), idx), ClaimStatus.UNSUPPORTED
+        )
+        self.assertEqual(
+            check_claim(Claim("c3", ClaimKind.FACT, "x"), idx), ClaimStatus.UNSUPPORTED
+        )
+        self.assertEqual(
+            check_claim(Claim("c4", ClaimKind.INFERENCE, "will rise", "d1"), idx),
+            ClaimStatus.HYPOTHESIS,
+        )
+        self.assertEqual(
+            check_claim(Claim("c5", ClaimKind.FACT, "x", "d1", T0 + timedelta(days=1)), idx),
+            ClaimStatus.UNSUPPORTED,
+        )
 
 
 if __name__ == "__main__":

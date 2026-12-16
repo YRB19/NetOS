@@ -1,8 +1,10 @@
 """Slice 7 closure — restart/recovery at the critical boundaries. SYNTHETIC / offline.
 
-The simulated broker stands in for an EXTERNAL broker: it is deliberately RETAINED across the simulated
-process death (only the lifecycle manager is rebuilt from disk). Crash = a BaseException that the manager's
-`except Exception` cannot absorb, i.e. the process "dies" at that exact point.
+The simulated broker stands in for an EXTERNAL broker: it is deliberately RETAINED across the\
+ simulated
+process death (only the lifecycle manager is rebuilt from disk). Crash = a BaseException that the\
+ manager's
+`except Exception` cannot absorb, i.e. the process \"dies\" at that exact point.
 """
 
 from __future__ import annotations
@@ -28,7 +30,7 @@ from risk_execution.order_lifecycle import (
 )
 from risk_execution.reconciliation import LedgerView, reconcile_execution
 from shared.versioning.content_hash import hash_json_stable
-from tests.unit._lifecycle_helpers import A, RRV, T0, Rig, decision, request_for
+from tests.unit._lifecycle_helpers import RRV, T0, A, Rig, decision, request_for
 from tests.unit.test_execution_reconciliation import recon
 
 
@@ -68,7 +70,8 @@ class Base(unittest.TestCase):
         self.addCleanup(self._td.cleanup)
         self.path = Path(self._td.name) / "lifecycle.json"
         self.store = CheckpointStore(self.path)
-        self.requests: dict = {}  # stands in for the sizing-owned store of the ORIGINAL OrderRequests
+        # stands in for the sizing-owned store of the ORIGINAL OrderRequests
+        self.requests: dict = {}
         self.rig = Rig(max_fill_fraction_per_bar=Decimal("0.5"))
         self.rig.mgr = OrderLifecycleManager(RRV, lambda: self.rig.now["t"], self.store)
 
@@ -344,8 +347,10 @@ class RestoreValidationAndAtomicity(Base):
         self.assertFalse(self.path.with_name(self.path.name + ".tmp").exists())
 
     def test_fresh_empty_broker_is_NOT_a_survivor__recovery_trusts_retained_external_state(self):
-        """Documents the dependency: recovery asks the broker. If the 'external broker' lost its state
-        (here: a brand-new simulated broker) the lookup honestly reports ABSENT. The guarantee therefore
+        """Documents the dependency: recovery asks the broker. If the 'external broker' lost its\
+ state
+        (here: a brand-new simulated broker) the lookup honestly reports ABSENT. The guarantee\
+ therefore
         holds only when broker-side records survive, as a real broker's do."""
         req, rd = self.new_order()
         with self.assertRaises(Crash):

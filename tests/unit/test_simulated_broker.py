@@ -24,8 +24,14 @@ A = "INE001X00001"
 
 
 def req(key="k1", side=Action.BUY, qty=100.0, otype=OrderType.MARKET, inst=A) -> OrderRequest:
-    return OrderRequest(instrument_id=inst, side=side, quantity=qty, order_type=otype,
-                        risk_decision_id="risk_1", idempotency_key=key)  # fmt: skip
+    return OrderRequest(
+        instrument_id=inst,
+        side=side,
+        quantity=qty,
+        order_type=otype,
+        risk_decision_id="risk_1",
+        idempotency_key=key,
+    )
 
 
 def broker(**cfg):
@@ -174,8 +180,10 @@ class SimulatedBrokerTests(unittest.TestCase):
         )  # no illegal self-transition
 
     def test_cancel_of_unfilled_acknowledged_order_is_confirmed_cancelled_after_adr_11(self):
-        # SUPERSEDES the Slice 6 assertion that this was an invalid transition. Rationale (ADR-11): FR-3 (Must)
-        # and the Stage 3 broker interface require cancellation; a resting unfilled order must be cancellable.
+        # SUPERSEDES the Slice 6 assertion that this was an invalid transition. Rationale (ADR-11):
+        # FR-3 (Must)
+        # and the Stage 3 broker interface require cancellation; a resting unfilled order must be
+        # cancellable.
         b, s = broker()
         st = b.place_order(s, req())
         self.assertIs(b.cancel_order(s, st.broker_order_id).state, OrderState.CANCELLED)

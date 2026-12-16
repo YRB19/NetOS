@@ -24,11 +24,12 @@ from tests.remediation.test_paper_operator_preflight import setup as setup
 from tests.slice13c.test_internal_paper_broker import at
 
 
-def prepare(setup):
+def prepare(setup, *, daily_loss=False):
     p = feature_policy()
     p = replace(
         p,
         execution=True,
+        daily_loss_limit=Decimal(200) if daily_loss else None,
         spec=replace(
             p.spec,
             plan=replace(
@@ -89,12 +90,17 @@ def files(v):
     }
 
 
-@pytest.mark.parametrize("scenario", ["target_flat", "stop_partial", "operator_stop"])
+@pytest.mark.parametrize(
+    "scenario", ["target_flat", "stop_partial", "operator_stop", "daily_loss_partial"]
+)
 def test_supervised_orb_first_start_exit_stop_and_fresh_account_inspection(
     setup, tmp_path, scenario
 ):
-    v = prepare(setup)
-    quote(v, 964, bid=110 if scenario == "target_flat" else 98, ask=111)
+    v = prepare(setup, daily_loss=scenario == "daily_loss_partial")
+    quote(v, 964, bid={"target_flat": 110, "daily_loss_partial": 76}.get(scenario, 98), ask=111)
+    if scenario == "daily_loss_partial":
+        assert v.driver.status()["daily_loss_state"]["latched"]
+        assert Decimal(v.driver.status()["daily_loss_state"]["latest"]["loss_INR"]) > 200
     if scenario == "operator_stop":
         v.rig.append("STOP", {"reason": "TEST-ONLY operator rehearsal STOP"})
         v.driver.pulse()
@@ -104,7 +110,7 @@ def test_supervised_orb_first_start_exit_stop_and_fresh_account_inspection(
         assert fill(
             v,
             965,
-            bid=108 if scenario == "target_flat" else 90,
+            bid={"target_flat": 108, "daily_loss_partial": 70}.get(scenario, 90),
             ask=110,
             bid_qty=8 if scenario == "target_flat" else 2,
         ).fills
@@ -152,7 +158,7 @@ print(json.dumps({'orb':json.loads(v.risk.orb_execution),
     assert not recovered["reopen"]
     assert recovered["outcome"]["positions"] == expected
     assert recovered["orb"]["trigger"]["kind"] == (
-        "TARGET" if scenario == "target_flat" else "STOP"
+        {"target_flat": "TARGET", "daily_loss_partial": "DAILY_LOSS"}.get(scenario, "STOP")
     )
     assert files(v) == before
     with pytest.raises(SessionRecoveryRequired):
@@ -166,6 +172,7 @@ print(json.dumps({'orb':json.loads(v.risk.orb_execution),
                 "operating_lane_qualified": False,
                 "scenario": scenario,
                 "initial_virtual_cash_INR": "10000",
+                "daily_loss_state": status["daily_loss_state"],
                 "entry_fill_quantities": [4, 4],
                 "entry_prices_INR": ["102", "103"],
                 "entry_total_share_ceilings": v.entry_caps,

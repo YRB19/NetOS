@@ -11,12 +11,18 @@ from data.live.upstox_v3 import InstrumentRef, UpstoxV3Mapper
 from domain.models.enums import Action, FillType, OrderState
 from domain.models.order_request import OrderRequest, OrderType
 from markets.cost_registry import UsNeutralCostModel, neutral_cost_model
-from markets.lane import DataProvenance, MarketLane
-from markets.lane import SessionPhase
+from markets.lane import DataProvenance, MarketLane, SessionPhase
 from risk_execution.broker.adapters.paper_internal import (
-    INDICATIVE_PAPER_ASSUMPTIONS_V1 as DEFAULTS, BookLevel, InternalPaperBroker, InternalPaperConfig, MarketTick,
-    PaperAssumptions, verify_ledger_from_fills,
-)  # fmt: skip
+    INDICATIVE_PAPER_ASSUMPTIONS_V1 as DEFAULTS,
+)
+from risk_execution.broker.adapters.paper_internal import (
+    BookLevel,
+    InternalPaperBroker,
+    InternalPaperConfig,
+    MarketTick,
+    PaperAssumptions,
+    verify_ledger_from_fills,
+)
 from risk_execution.broker.interface import BrokerOperationNotSupported
 from risk_execution.broker.quote_policy import ExecutionQuotePolicy
 from shared.costs.models import TradeType
@@ -26,11 +32,18 @@ from tests.slice13b.test_upstox_mapper import KEY, LTT_MS, RECV
 
 T0 = datetime(2026, 11, 16, 5, 0, 0, tzinfo=UTC)
 A = "RELIANCE"
-A0 = PaperAssumptions("t-assump", D("1"), D("0"), D("1"), None)  # zero slippage, full participation: easy arithmetic
+A0 = PaperAssumptions(
+    "t-assump", D("1"), D("0"), D("1"), None
+)  # zero slippage, full participation: easy arithmetic
 TEST_QUOTE_POLICY = ExecutionQuotePolicy(
-    "synthetic-execution-quotes-v1", frozenset({A, "TCS"}), frozenset({"NSE", "XTST"}),
+    "synthetic-execution-quotes-v1",
+    frozenset({A, "TCS"}),
+    frozenset({"NSE", "XTST"}),
     frozenset({"SYNTHETIC_DECLARED", "SOURCE_BOOK_UPDATE"}),
-    timedelta(seconds=30), timedelta(seconds=30), timedelta(seconds=30), timedelta(seconds=30),
+    timedelta(seconds=30),
+    timedelta(seconds=30),
+    timedelta(seconds=30),
+    timedelta(seconds=30),
 )
 
 
@@ -38,8 +51,10 @@ class FixturePaperBroker(InternalPaperBroker):
     """TEST ONLY: inject the fixture's processing time; production has no time default."""
 
     def on_tick(self, quote, *, now=None):
-        processing_time = now if now is not None else max(
-            quote.available_time, quote.ingestion_time or quote.available_time
+        processing_time = (
+            now
+            if now is not None
+            else max(quote.available_time, quote.ingestion_time or quote.available_time)
         )
         return super().on_tick(quote, now=processing_time)
 
@@ -54,8 +69,18 @@ def lv(bq, bp, aq, ap):
 
 def tick(s, levels, inst=A, ccy="INR", ltp="100", prov="SYNTHETIC"):
     return MarketTick(
-        inst, ccy, at(s) - timedelta(milliseconds=5), at(s), D(ltp), tuple(levels), prov,
-        f"t{s}", venue="NSE", lane="IN_EQUITIES", session="REGULAR", ingestion_time=at(s),
+        inst,
+        ccy,
+        at(s) - timedelta(milliseconds=5),
+        at(s),
+        D(ltp),
+        tuple(levels),
+        prov,
+        f"t{s}",
+        venue="NSE",
+        lane="IN_EQUITIES",
+        session="REGULAR",
+        ingestion_time=at(s),
         book_time=at(s) - timedelta(milliseconds=5),
         book_time_basis=("SYNTHETIC_DECLARED" if prov == "SYNTHETIC" else "SOURCE_BOOK_UPDATE"),
     )
@@ -98,11 +123,15 @@ class PricingAndLiquidity(unittest.TestCase):
         a = PaperAssumptions("t", D("0"), D("2"), D("0.5"), None)
         b, s = broker(a)
         b.place_order(s, req("k1", qty=12.0))
-        rep = b.on_tick(tick(1, [lv(10, 99.9, 10, 100.00), lv(10, 99.8, 20, 100.10), lv(10, 99.7, 50, 100.20)]))[0]
+        rep = b.on_tick(
+            tick(1, [lv(10, 99.9, 10, 100.00), lv(10, 99.8, 20, 100.10), lv(10, 99.7, 50, 100.20)])
+        )[0]
         r = b.paper_fills[0]
         self.assertEqual(r.levels_consumed, ((D("100.00"), 5), (D("100.10"), 7)))
         self.assertEqual(r.book_vwap, D("100.0583"))
-        self.assertEqual(r.fill_price, D("100.08"))  # 100.058333*(1.0002)=100.07834 -> ceil to paisa
+        self.assertEqual(
+            r.fill_price, D("100.08")
+        )  # 100.058333*(1.0002)=100.07834 -> ceil to paisa
         self.assertEqual(rep.fill.fill_type, FillType.FULL)
 
     def test_sell_walks_bids_and_rounds_down(self):
@@ -115,7 +144,9 @@ class PricingAndLiquidity(unittest.TestCase):
         r = b.paper_fills[-1]
         self.assertEqual(r.side, "SELL")
         self.assertEqual(r.levels_consumed, ((D("100.00"), 4), (D("99.90"), 6)))
-        self.assertEqual(r.fill_price, D("99.92"))  # vwap 99.94 * 0.9998 = 99.920012 -> floor to paisa
+        self.assertEqual(
+            r.fill_price, D("99.92")
+        )  # vwap 99.94 * 0.9998 = 99.920012 -> floor to paisa
 
     def test_liquidity_is_shared_between_orders_on_one_tick(self):
         b, s = broker()
@@ -129,7 +160,9 @@ class PricingAndLiquidity(unittest.TestCase):
         b, s = broker()
         st = b.place_order(s, req("k1", qty=10.0))
         b.on_tick(tick(1, [lv(1, 99, 4, 100)]))
-        self.assertEqual(b.get_order_status(s, st.broker_order_id).state, OrderState.PARTIALLY_FILLED)
+        self.assertEqual(
+            b.get_order_status(s, st.broker_order_id).state, OrderState.PARTIALLY_FILLED
+        )
         b.on_tick(tick(2, [lv(1, 99, 20, 100.5)]))
         self.assertEqual(b.get_order_status(s, st.broker_order_id).state, OrderState.FILLED)
         self.assertEqual([r.quantity for r in b.paper_fills], [4, 6])
@@ -173,14 +206,18 @@ class RejectionsAndExpiry(unittest.TestCase):
         b, s = broker(a)
         un = b.place_order(s, req("k1", qty=5.0))
         pa = b.place_order(s, req("k2", qty=50.0))
-        b.on_tick(tick(1, [lv(1, 99, 3, 100)]))  # k1 gets 3 (partial), k2 gets nothing left -> both resting
+        b.on_tick(
+            tick(1, [lv(1, 99, 3, 100)])
+        )  # k1 gets 3 (partial), k2 gets nothing left -> both resting
         b.on_tick(tick(12, [lv(1, 99, 100, 100)]))
         self.assertEqual(b.get_order_status(s, un.broker_order_id).state, OrderState.CANCELLED)
         self.assertEqual(b.get_order_status(s, pa.broker_order_id).state, OrderState.REJECTED)
 
     def test_limit_orders_rejected(self):
         b, s = broker()
-        r = OrderRequest(A, Action.BUY, 1.0, OrderType.LIMIT, "risk_1", limit_price=100.0, idempotency_key="kl")
+        r = OrderRequest(
+            A, Action.BUY, 1.0, OrderType.LIMIT, "risk_1", limit_price=100.0, idempotency_key="kl"
+        )
         self.assertEqual(b.place_order(s, r).state, OrderState.REJECTED)
 
     def test_duplicate_submission_is_idempotent(self):
@@ -225,7 +262,12 @@ class LedgerAndCosts(unittest.TestCase):
             t = D(f.quantity) * f.fill_price
             exp += (t - f.cost.total_cost) if f.side == "SELL" else -(t + f.cost.total_cost)
         self.assertEqual(b.ledger_snapshot()["cash"], exp)
-        self.assertTrue(all(f.cost.currency == "INR" and f.cost.component_total() == f.cost.total_cost for f in b.paper_fills))
+        self.assertTrue(
+            all(
+                f.cost.currency == "INR" and f.cost.component_total() == f.cost.total_cost
+                for f in b.paper_fills
+            )
+        )
 
     def test_tampered_ledger_is_detected(self):
         b, s = broker(DEFAULTS)
@@ -255,7 +297,9 @@ class LedgerAndCosts(unittest.TestCase):
         for _ in range(2):
             b, s = broker(DEFAULTS)
             self.trade(b, s)
-            runs.append([(f.fill_id, f.fill_price, f.quantity, f.cost.total_cost) for f in b.paper_fills])
+            runs.append(
+                [(f.fill_id, f.fill_price, f.quantity, f.cost.total_cost) for f in b.paper_fills]
+            )
         self.assertEqual(runs[0], runs[1])
 
 
@@ -263,12 +307,22 @@ class ConfigAndIsolation(unittest.TestCase):
     def test_assumptions_are_required_and_validated(self):
         with self.assertRaises(TypeError):
             InternalPaperConfig("x", D(1))  # noqa
-        for bad in (replace(A0, max_participation=D(0)), replace(A0, max_participation=D(2)), replace(A0, latency_seconds=D(-1)),
-                    replace(A0, extra_slippage_bps=D(-1)), replace(A0, order_ttl_seconds=D(0))):
+        for bad in (
+            replace(A0, max_participation=D(0)),
+            replace(A0, max_participation=D(2)),
+            replace(A0, latency_seconds=D(-1)),
+            replace(A0, extra_slippage_bps=D(-1)),
+            replace(A0, order_ttl_seconds=D(0)),
+        ):
             with self.assertRaises(ValueError):
-                InternalPaperBroker(InternalPaperConfig("x", D(1000), bad), neutral_cost_model(MarketLane.IN_EQUITIES))
+                InternalPaperBroker(
+                    InternalPaperConfig("x", D(1000), bad),
+                    neutral_cost_model(MarketLane.IN_EQUITIES),
+                )
         with self.assertRaises(ValueError):
-            InternalPaperBroker(InternalPaperConfig("x", D(0), A0), neutral_cost_model(MarketLane.IN_EQUITIES))
+            InternalPaperBroker(
+                InternalPaperConfig("x", D(0), A0), neutral_cost_model(MarketLane.IN_EQUITIES)
+            )
 
     def test_indicative_assumptions_are_labelled_uncalibrated(self):
         self.assertFalse(DEFAULTS.calibrated)
@@ -299,20 +353,38 @@ class ConfigAndIsolation(unittest.TestCase):
 
     def test_module_has_no_network_or_clock_dependencies(self):
         root = Path(__file__).resolve().parents[2]
-        code = ("import sys, risk_execution.broker.adapters.paper_internal;"
-                "sys.exit(1 if any(m in sys.modules for m in ('requests','websockets','socket','random')) else 0)")
+        code = (
+            "import sys, risk_execution.broker.adapters.paper_internal;sys."
+            "exit(1 if any(m in sys.modules for m in ('requests','websocket"
+            "s','socket','random')) else 0)"
+        )
         self.assertEqual(subprocess.run([sys.executable, "-c", code], cwd=root).returncode, 0)
-        self.assertNotIn("datetime.now", (root / "risk_execution/broker/adapters/paper_internal.py").read_text())
+        self.assertNotIn(
+            "datetime.now", (root / "risk_execution/broker/adapters/paper_internal.py").read_text()
+        )
 
 
 class EndToEnd(unittest.TestCase):
     def test_synthetic_enriched_feed_frames_to_paper_fill_and_reconcile(self):
-        mapper = UpstoxV3Mapper({KEY: InstrumentRef("RELIANCE")}, DataProvenance.REPLAY, clock=lambda: RECV)
-        payload = pb.response({KEY: pb.feed(1234.5, LTT_MS, depth=[(10, 1234.0, 30, 1234.5), (10, 1233.5, 50, 1235.0)])})
+        mapper = UpstoxV3Mapper(
+            {KEY: InstrumentRef("RELIANCE")}, DataProvenance.REPLAY, clock=lambda: RECV
+        )
+        payload = pb.response(
+            {
+                KEY: pb.feed(
+                    1234.5, LTT_MS, depth=[(10, 1234.0, 30, 1234.5), (10, 1233.5, 50, 1235.0)]
+                )
+            }
+        )
         q = mapper.map_frame(FeedFrame(RECV, payload, "run1", 1)).quotes[0]
         # Test-only metadata, not evidence of a qualified Upstox book clock/session.
-        q = replace(q, provenance=DataProvenance.SYNTHETIC, session=SessionPhase.REGULAR,
-                    book_time=RECV, book_time_basis="SYNTHETIC_DECLARED")
+        q = replace(
+            q,
+            provenance=DataProvenance.SYNTHETIC,
+            session=SessionPhase.REGULAR,
+            book_time=RECV,
+            book_time_basis="SYNTHETIC_DECLARED",
+        )
         b, s = broker(DEFAULTS)
         b.place_order(s, req("e2e", qty=20.0))
         reps = b.on_tick(quote_to_tick(q, policy=TEST_QUOTE_POLICY, now=q.ingestion_time))
@@ -322,9 +394,16 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(b.verify_ledger(), [])
 
     def test_us_quote_refused_by_india_composition(self):
-        mapper = UpstoxV3Mapper({KEY: InstrumentRef("X")}, DataProvenance.LIVE, lane=MarketLane.US_EQUITIES, currency="USD",
-                                clock=lambda: RECV)
-        q = mapper.map_frame(FeedFrame(RECV, pb.response({KEY: pb.feed(10.0, LTT_MS)}), "r", 1)).quotes[0]
+        mapper = UpstoxV3Mapper(
+            {KEY: InstrumentRef("X")},
+            DataProvenance.LIVE,
+            lane=MarketLane.US_EQUITIES,
+            currency="USD",
+            clock=lambda: RECV,
+        )
+        q = mapper.map_frame(
+            FeedFrame(RECV, pb.response({KEY: pb.feed(10.0, LTT_MS)}), "r", 1)
+        ).quotes[0]
         with self.assertRaises(LaneMismatch):
             quote_to_tick(q)
 

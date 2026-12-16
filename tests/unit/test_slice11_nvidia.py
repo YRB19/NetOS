@@ -1,4 +1,5 @@
-"""NVIDIA hosted provider + explicit provider selection. OFFLINE: every call goes through an injected
+"""NVIDIA hosted provider + explicit provider selection. OFFLINE: every call goes through an\
+ injected
 transport; urlopen is patched to fail the test if it is ever reached. No credentials, no cost."""
 
 from __future__ import annotations
@@ -14,14 +15,23 @@ from unittest import mock
 
 from intelligence.llm_component.prompt import render_request
 from intelligence.llm_component.provider import (
-    ProviderError, ProviderRateLimited, ProviderTimeout, ProviderUnavailable, StubProvider, stub_signal,
-)  # fmt: skip
+    ProviderError,
+    ProviderRateLimited,
+    ProviderTimeout,
+    ProviderUnavailable,
+    StubProvider,
+    stub_signal,
+)
 from intelligence.llm_component.signals import ProviderStatus, SignalConfig, SignalService
 from model_providers.anthropic_provider import AnthropicProvider
 from model_providers.factory import select_provider
 from model_providers.nvidia_provider import (
-    DEFAULT_BASE_URL, DEFAULT_MODEL, SUPPORTED_THINKING_MODEL, NvidiaProvider, chat_completions_url,
-)  # fmt: skip
+    DEFAULT_BASE_URL,
+    DEFAULT_MODEL,
+    SUPPORTED_THINKING_MODEL,
+    NvidiaProvider,
+    chat_completions_url,
+)
 from tests.unit._slice11_helpers import T0
 from tests.unit.test_slice11_ai_component import ctx_one
 
@@ -30,8 +40,14 @@ KEY = "nvapi-SECRET-KEY-123456"
 
 
 def envelope(text, model="moonshotai/kimi-k2-instruct", usage=None):
-    return {"id": "chatcmpl-1", "model": model, "choices": [{"index": 0, "message": {"role": "assistant", "content": text}}],
-            "usage": {"prompt_tokens": 120, "completion_tokens": 40, "total_tokens": 160} if usage is None else usage}  # fmt: skip
+    return {
+        "id": "chatcmpl-1",
+        "model": model,
+        "choices": [{"index": 0, "message": {"role": "assistant", "content": text}}],
+        "usage": {"prompt_tokens": 120, "completion_tokens": 40, "total_tokens": 160}
+        if usage is None
+        else usage,
+    }
 
 
 def make(status=200, body=None, exc=None, **kw):
@@ -55,8 +71,13 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(DEFAULT_BASE_URL, "https://integrate.api.nvidia.com/v1")
 
     def test_thinking_model_and_base_url_by_configuration(self):
-        p = NvidiaProvider.from_env({"NVIDIA_API_KEY": "k", "NVIDIA_MODEL": SUPPORTED_THINKING_MODEL,
-                                     "NVIDIA_BASE_URL": "https://example.test/v1/"})  # fmt: skip
+        p = NvidiaProvider.from_env(
+            {
+                "NVIDIA_API_KEY": "k",
+                "NVIDIA_MODEL": SUPPORTED_THINKING_MODEL,
+                "NVIDIA_BASE_URL": "https://example.test/v1/",
+            }
+        )
         self.assertEqual(p.model_identifier, "moonshotai/kimi-k2-thinking")
         self.assertEqual(p.url, "https://example.test/v1/chat/completions")
 
@@ -66,7 +87,14 @@ class ConfigurationTests(unittest.TestCase):
                 NvidiaProvider.from_env(env)
 
     def test_base_url_must_be_plain_https(self):
-        for bad in ("http://integrate.api.nvidia.com/v1", "ftp://x/v1", "https://user:pw@host/v1", "https://h/v1?x=1", "https:///v1", "x"):
+        for bad in (
+            "http://integrate.api.nvidia.com/v1",
+            "ftp://x/v1",
+            "https://user:pw@host/v1",
+            "https://h/v1?x=1",
+            "https:///v1",
+            "x",
+        ):
             with self.assertRaises(ProviderUnavailable, msg=bad):
                 chat_completions_url(bad)
 
@@ -81,7 +109,10 @@ class RequestAndResponseTests(unittest.TestCase):
         url, headers, body, timeout = calls[0]
         self.assertEqual(url, "https://integrate.api.nvidia.com/v1/chat/completions")
         self.assertEqual(headers["authorization"], f"Bearer {KEY}")
-        self.assertEqual((body["model"], body["temperature"], body["stream"], timeout), ("moonshotai/kimi-k2-instruct", 0, False, 7))
+        self.assertEqual(
+            (body["model"], body["temperature"], body["stream"], timeout),
+            ("moonshotai/kimi-k2-instruct", 0, False, 7),
+        )
         self.assertEqual([m["role"] for m in body["messages"]], ["system", "user"])
         for forbidden in ("tools", "tool_choice", "functions"):
             self.assertNotIn(forbidden, body)
@@ -89,8 +120,12 @@ class RequestAndResponseTests(unittest.TestCase):
     def test_returned_model_and_usage_are_retained(self):
         p, _ = make(body=envelope("{}", model="moonshotai/kimi-k2-instruct-0905"))
         r = p.complete(self.req)
-        self.assertEqual(r.model_identifier, "moonshotai/kimi-k2-instruct-0905")  # resolved id, not the configured one
-        self.assertEqual((r.input_tokens, r.output_tokens, r.provider_request_id), (120, 40, "chatcmpl-1"))
+        self.assertEqual(
+            r.model_identifier, "moonshotai/kimi-k2-instruct-0905"
+        )  # resolved id, not the configured one
+        self.assertEqual(
+            (r.input_tokens, r.output_tokens, r.provider_request_id), (120, 40, "chatcmpl-1")
+        )
 
     def test_unreturned_model_is_none_not_copied_from_config(self):
         body = envelope("{}")
@@ -98,14 +133,25 @@ class RequestAndResponseTests(unittest.TestCase):
         self.assertIsNone(make(body=body)[0].complete(self.req).model_identifier)
 
     def test_http_error_mapping(self):
-        for status, exc in ((429, ProviderRateLimited), (408, ProviderTimeout), (504, ProviderTimeout), (500, ProviderError), (401, ProviderError)):
+        for status, exc in (
+            (429, ProviderRateLimited),
+            (408, ProviderTimeout),
+            (504, ProviderTimeout),
+            (500, ProviderError),
+            (401, ProviderError),
+        ):
             with self.assertRaises(exc):
                 make(status=status)[0].complete(self.req)
         with self.assertRaises(ProviderTimeout):
             make(exc=TimeoutError())[0].complete(self.req)
 
     def test_malformed_envelopes(self):
-        for body in ({"weird": 1}, {"choices": []}, {"choices": [{"message": {"content": None}}]}, {"choices": [{"message": {}}]}):
+        for body in (
+            {"weird": 1},
+            {"choices": []},
+            {"choices": [{"message": {"content": None}}]},
+            {"choices": [{"message": {}}]},
+        ):
             with self.assertRaises(ProviderError) as cm:
                 make(body=body)[0].complete(self.req)
             self.assertIn("malformed", str(cm.exception))
@@ -119,7 +165,9 @@ class RequestAndResponseTests(unittest.TestCase):
     def test_think_block_discarded_and_reasoning_field_never_read(self):
         c = ctx_one()
         good = json.dumps(stub_signal(c, "POSITIVE"))
-        body = envelope("<think>private chain of thought</think>\n" + good, model="moonshotai/kimi-k2-thinking")
+        body = envelope(
+            "<think>private chain of thought</think>\n" + good, model="moonshotai/kimi-k2-thinking"
+        )
         body["choices"][0]["message"]["reasoning_content"] = "SECRET REASONING"
         r = make(body=body)[0].complete(self.req)
         self.assertEqual(r.text, good)
@@ -128,14 +176,21 @@ class RequestAndResponseTests(unittest.TestCase):
 
 
 class ReusesExistingPipeline(unittest.TestCase):
-    """Same canonical schema, provenance, timeout handling, budget and failure-to-NO_SIGNAL behaviour."""
+    """Same canonical schema, provenance, timeout handling, budget and failure-to-NO_SIGNAL\
+ behaviour."""
 
     def svc(self, provider, **cfg):
-        return SignalService(provider, SignalConfig(enabled=True, **cfg), clock=lambda: T0, sleep=lambda s: None)
+        return SignalService(
+            provider, SignalConfig(enabled=True, **cfg), clock=lambda: T0, sleep=lambda s: None
+        )
 
     def test_valid_classification_with_full_provenance(self):
         c = ctx_one()
-        p, _ = make(body=envelope(json.dumps(stub_signal(c, "POSITIVE")), model="moonshotai/kimi-k2-instruct-0905"))
+        p, _ = make(
+            body=envelope(
+                json.dumps(stub_signal(c, "POSITIVE")), model="moonshotai/kimi-k2-instruct-0905"
+            )
+        )
         rec = self.svc(p).evaluate(c)
         self.assertEqual(rec.provider_status, ProviderStatus.OK)
         self.assertTrue(rec.has_signal)
@@ -149,15 +204,23 @@ class ReusesExistingPipeline(unittest.TestCase):
 
     def test_same_schema_rejection_forbidden_fields(self):
         c = ctx_one()
-        p, _ = make(body=envelope(json.dumps({**stub_signal(c, "POSITIVE"), "action": "BUY", "quantity": 10})))
+        p, _ = make(
+            body=envelope(
+                json.dumps({**stub_signal(c, "POSITIVE"), "action": "BUY", "quantity": 10})
+            )
+        )
         rec = self.svc(p).evaluate(c)
         self.assertEqual(rec.provider_status, ProviderStatus.MALFORMED_OUTPUT)
         self.assertFalse(rec.has_signal)
 
     def test_failures_become_explicit_no_signal_states(self):
         c = ctx_one()
-        for kw, st in (({"status": 429}, "RATE_LIMITED"), ({"exc": TimeoutError()}, "TIMEOUT"), ({"status": 500}, "PROVIDER_ERROR"),
-                       ({"body": envelope("not json")}, "MALFORMED_OUTPUT")):  # fmt: skip
+        for kw, st in (
+            ({"status": 429}, "RATE_LIMITED"),
+            ({"exc": TimeoutError()}, "TIMEOUT"),
+            ({"status": 500}, "PROVIDER_ERROR"),
+            ({"body": envelope("not json")}, "MALFORMED_OUTPUT"),
+        ):
             p, _ = make(**kw)
             rec = self.svc(p, max_retries=0).evaluate(c)
             self.assertEqual(rec.provider_status.value, st)
@@ -183,22 +246,33 @@ class ExplicitSelectionNoFallback(unittest.TestCase):
         self.assertIsInstance(select_provider("stub", {}), StubProvider)
 
     def test_never_silently_falls_back_to_another_provider(self):
-        # nvidia requested, only the OTHER paid provider is configured -> unavailable, not substituted
+        # nvidia requested, only the OTHER paid provider is configured -> unavailable, not
+        # substituted
         with self.assertRaises(ProviderUnavailable):
             select_provider("nvidia", {"ANTHROPIC_API_KEY": "a", "ANTHROPIC_MODEL": "m"})
         with self.assertRaises(ProviderUnavailable):
             select_provider("anthropic", {"NVIDIA_API_KEY": "n"})
         with self.assertRaises(ProviderUnavailable):
-            select_provider("", {"NVIDIA_API_KEY": "n", "ANTHROPIC_API_KEY": "a", "ANTHROPIC_MODEL": "m"})
+            select_provider(
+                "", {"NVIDIA_API_KEY": "n", "ANTHROPIC_API_KEY": "a", "ANTHROPIC_MODEL": "m"}
+            )
         with self.assertRaises(ProviderUnavailable):
             select_provider("openai", {})
 
     def test_provider_names_are_distinct_for_journal_and_console(self):
-        self.assertEqual({NvidiaProvider("k").provider_name, AnthropicProvider("k", "m").provider_name, StubProvider().provider_name},
-                         {"NVIDIA", "ANTHROPIC", "STUB"})  # fmt: skip
+        self.assertEqual(
+            {
+                NvidiaProvider("k").provider_name,
+                AnthropicProvider("k", "m").provider_name,
+                StubProvider().provider_name,
+            },
+            {"NVIDIA", "ANTHROPIC", "STUB"},
+        )
 
     def test_urlopen_never_reached_by_the_suite(self):
-        with mock.patch("urllib.request.urlopen", side_effect=AssertionError("network call in test")):
+        with mock.patch(
+            "urllib.request.urlopen", side_effect=AssertionError("network call in test")
+        ):
             make()[0].complete(render_request(ctx_one()))
 
 
@@ -208,12 +282,38 @@ class SmokeCommand(unittest.TestCase):
     def run_cmd(self, *args, env_extra=None):
         d = tempfile.mkdtemp()
         f = Path(d) / "d.jsonl"
-        f.write_text(json.dumps({"source_document_id": "S-1", "isin": "I1", "published_at": "2026-04-01T09:00:00+00:00",
-                                 "ingested_at": "2026-04-01T09:30:00+00:00", "text": "SYNTHETIC announcement."}))  # fmt: skip
+        f.write_text(
+            json.dumps(
+                {
+                    "source_document_id": "S-1",
+                    "isin": "I1",
+                    "published_at": "2026-04-01T09:00:00+00:00",
+                    "ingested_at": "2026-04-01T09:30:00+00:00",
+                    "text": "SYNTHETIC announcement.",
+                }
+            )
+        )
         env = {"PATH": os.environ.get("PATH", ""), **(env_extra or {})}
-        return subprocess.run([sys.executable, str(ROOT / "scripts" / "slice11_smoke.py"), "--disclosures", str(f), "--instrument", "I1",
-                               "--decision-time", "2026-04-06T10:00:00+00:00", "--isin-map", "I1=I1", *args],
-                              capture_output=True, text=True, env=env, cwd=ROOT, timeout=60)  # fmt: skip
+        return subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / "slice11_smoke.py"),
+                "--disclosures",
+                str(f),
+                "--instrument",
+                "I1",
+                "--decision-time",
+                "2026-04-06T10:00:00+00:00",
+                "--isin-map",
+                "I1=I1",
+                *args,
+            ],
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=ROOT,
+            timeout=60,
+        )
 
     def test_stub_default_is_offline_and_succeeds(self):
         r = self.run_cmd()
@@ -222,19 +322,36 @@ class SmokeCommand(unittest.TestCase):
 
     def test_real_provider_requires_confirm_live(self):
         for prov in ("nvidia", "anthropic"):
-            r = self.run_cmd("--provider", prov, env_extra={"NVIDIA_API_KEY": "x", "ANTHROPIC_API_KEY": "y", "ANTHROPIC_MODEL": "m"})
+            r = self.run_cmd(
+                "--provider",
+                prov,
+                env_extra={"NVIDIA_API_KEY": "x", "ANTHROPIC_API_KEY": "y", "ANTHROPIC_MODEL": "m"},
+            )
             self.assertEqual(r.returncode, 2)
             self.assertIn("--confirm-live", r.stderr)
             self.assertEqual(r.stdout, "")
 
     def test_nvidia_without_its_key_stops_and_does_not_use_another_provider(self):
-        r = self.run_cmd("--provider", "nvidia", "--confirm-live", env_extra={"ANTHROPIC_API_KEY": "y", "ANTHROPIC_MODEL": "m"})
+        r = self.run_cmd(
+            "--provider",
+            "nvidia",
+            "--confirm-live",
+            env_extra={"ANTHROPIC_API_KEY": "y", "ANTHROPIC_MODEL": "m"},
+        )
         self.assertEqual(r.returncode, 2)
         self.assertIn("NVIDIA_API_KEY is not set", r.stderr)
         self.assertEqual(r.stdout, "")
 
     def test_no_secret_in_output(self):
-        r = self.run_cmd("--provider", "nvidia", "--confirm-live", env_extra={"NVIDIA_API_KEY": "should-not-appear", "NVIDIA_BASE_URL": "http://insecure/v1"})
+        r = self.run_cmd(
+            "--provider",
+            "nvidia",
+            "--confirm-live",
+            env_extra={
+                "NVIDIA_API_KEY": "should-not-appear",
+                "NVIDIA_BASE_URL": "http://insecure/v1",
+            },
+        )
         self.assertEqual(r.returncode, 2)  # non-https base URL rejected before any call
         self.assertNotIn("should-not-appear", r.stdout + r.stderr)
 

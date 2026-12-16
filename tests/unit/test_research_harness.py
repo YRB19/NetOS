@@ -30,7 +30,7 @@ from tests.unit._research_helpers import (
     day,
     make_bars,
     universe,
-)  # fmt: skip
+)
 
 H = ResearchHarness()
 T1 = Tier1EqualWeightBuyHold
@@ -55,9 +55,14 @@ class IdentityTests(unittest.TestCase):
             "strategy": run(strat=ThresholdStrategy(0.0)),
             "data": run(data=make_bars(days=9)),
             "universe": run(uni=[universe(ISINS[:2])]),
-            "window": run(config(split=config().split.__class__(
-                day(-30), day(-1), day(-1), day(-1), day(0), day(8)))),
-        }  # fmt: skip
+            "window": run(
+                config(
+                    split=config().split.__class__(
+                        day(-30), day(-1), day(-1), day(-1), day(0), day(8)
+                    )
+                )
+            ),
+        }
         for name, r in variants.items():
             self.assertNotEqual(r.experiment_id, base.experiment_id, name)
         ids = {r.experiment_id for r in variants.values()} | {base.experiment_id}
@@ -116,9 +121,13 @@ class PortfolioTests(unittest.TestCase):
 
     def test_non_integer_and_bad_inputs_rejected(self):
         p = ResearchPortfolio(Decimal("1000"))
-        for q, pr, co in [(1.5, Decimal("1"), Decimal("0")), (0, Decimal("1"), Decimal("0")),
-                          (1, Decimal("-1"), Decimal("0")), (1, Decimal("1"), Decimal("-1")),
-                          (True, Decimal("1"), Decimal("0"))]:  # fmt: skip
+        for q, pr, co in [
+            (1.5, Decimal("1"), Decimal("0")),
+            (0, Decimal("1"), Decimal("0")),
+            (1, Decimal("-1"), Decimal("0")),
+            (1, Decimal("1"), Decimal("-1")),
+            (True, Decimal("1"), Decimal("0")),
+        ]:
             with self.assertRaises(ResearchRunFailure):
                 p.buy("X", q, pr, co)
 
@@ -141,9 +150,12 @@ class TranslationTests(unittest.TestCase):
 
         bars = [bar(ISINS[0], 0, price)]
         return build_feature_snapshots(
-            bars, u(ISINS[:1]), day(0), market_data_snapshot_version="v",
+            bars,
+            u(ISINS[:1]),
+            day(0),
+            market_data_snapshot_version="v",
             feature_set_id=config().feature_set_id,
-        )[0]  # fmt: skip
+        )[0]
 
     def test_integer_floor_and_residual_cash(self):
         from domain.models.enums import Action
@@ -170,8 +182,12 @@ class TranslationTests(unittest.TestCase):
         from tests.unit._research_helpers import _cand
 
         s = self._snap()
-        self.assertEqual(translate_candidate(_cand(s, Action.HOLD, None, "v"), s, 5,
-                                             Decimal("1000"), Decimal("0")).outcome, "HOLD")  # fmt: skip
+        self.assertEqual(
+            translate_candidate(
+                _cand(s, Action.HOLD, None, "v"), s, 5, Decimal("1000"), Decimal("0")
+            ).outcome,
+            "HOLD",
+        )
         sell = _cand(s, Action.SELL, 0.0, "v")
         self.assertEqual(translate_candidate(sell, s, 7, Decimal("1000"), Decimal("0")).quantity, 7)
         self.assertEqual(
@@ -241,8 +257,10 @@ class TradingAccountingTests(unittest.TestCase):
             t["fill_price"] * t["quantity"] + t["cost_estimate"].total_cost for t in r.trades
         )
         self.assertEqual(r.equity_curve[-1]["cash"], Decimal("1000000") - spent)
-        self.assertEqual(r.metrics["total_transaction_costs"],
-                         sum(t["cost_estimate"].total_cost for t in r.trades).quantize(Decimal("0.01")))  # fmt: skip
+        self.assertEqual(
+            r.metrics["total_transaction_costs"],
+            sum(t["cost_estimate"].total_cost for t in r.trades).quantize(Decimal("0.01")),
+        )
 
     def test_gross_equals_net_plus_costs(self):
         m = run().metrics
@@ -365,8 +383,15 @@ class PersistenceTests(unittest.TestCase):
             a = write_run(run(created_at=day(50)), d1)
             b = write_run(run(created_at=day(99)), d2)
             self.assertEqual(digest_of_run_dir(a), digest_of_run_dir(b))
-            for name in ("experiment.json", "result.json", "trades.jsonl", "decisions.jsonl",
-                         "equity_curve.jsonl", "decision_records.jsonl", "evaluation_run.json"):  # fmt: skip
+            for name in (
+                "experiment.json",
+                "result.json",
+                "trades.jsonl",
+                "decisions.jsonl",
+                "equity_curve.jsonl",
+                "decision_records.jsonl",
+                "evaluation_run.json",
+            ):
                 self.assertEqual((a / name).read_bytes(), (b / name).read_bytes(), name)
             self.assertNotEqual((a / "meta.json").read_bytes(), (b / "meta.json").read_bytes())
             self.assertEqual(list_runs(d1), [a.name])
@@ -399,9 +424,17 @@ class PersistenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = write_run(run(), d)
             e = json.loads((p / "experiment.json").read_text())
-            for k in ("strategy_version_id", "feature_set_version", "cost_schedule_version",
-                      "data_snapshot_version", "universe_schedule", "window_start", "window_end",
-                      "initial_capital", "config"):  # fmt: skip
+            for k in (
+                "strategy_version_id",
+                "feature_set_version",
+                "cost_schedule_version",
+                "data_snapshot_version",
+                "universe_schedule",
+                "window_start",
+                "window_end",
+                "initial_capital",
+                "config",
+            ):
                 self.assertIn(k, e)
             self.assertEqual(e["cost_schedule_version"], V2)
 

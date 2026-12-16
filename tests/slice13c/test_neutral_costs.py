@@ -3,12 +3,22 @@ from decimal import Decimal
 from itertools import product
 
 from markets.cost_registry import (
-    CostJurisdictionMismatch, UsNeutralCostModel, cost_schedule_fully_verified, internal_execution_integrated,
+    CostJurisdictionMismatch,
+    UsNeutralCostModel,
+    cost_schedule_fully_verified,
+    internal_execution_integrated,
     neutral_cost_model,
-)  # fmt: skip
+)
 from markets.lane import MarketLane
-from shared.costs import CostInputs, CostModel, TradeType as T, TransactionSide as S
-from shared.costs.neutral import ComponentCategory, CostComponent, IndiaNeutralCostModel, NeutralCostBreakdown
+from shared.costs import CostInputs, CostModel
+from shared.costs import TradeType as T
+from shared.costs import TransactionSide as S
+from shared.costs.neutral import (
+    ComponentCategory,
+    CostComponent,
+    IndiaNeutralCostModel,
+    NeutralCostBreakdown,
+)
 
 V1, V2 = "india-equity-v1-unverified", "india-equity-v2-2026-03-verified"
 # Golden values captured from the UNCHANGED legacy calculator on 2026-11-13 (37 sh @ 2481.35):
@@ -37,7 +47,9 @@ class IndiaRegression(unittest.TestCase):
 
     def test_neutral_equals_legacy_across_a_grid(self):
         legacy = CostModel()
-        for v, s, t, q, p in product((V1, V2), S, T, (0, 1, 7, 100, 12345), ("0.05", "1", "99.95", "2481.35", "99999.99")):
+        for v, s, t, q, p in product(
+            (V1, V2), S, T, (0, 1, 7, 100, 12345), ("0.05", "1", "99.95", "2481.35", "99999.99")
+        ):
             nb = IndiaNeutralCostModel(v).estimate(s, t, q, Decimal(p)) if q else None
             le = legacy.estimate(CostInputs(s, t, q, Decimal(p), v))
             if nb is None:
@@ -54,11 +66,17 @@ class IndiaRegression(unittest.TestCase):
     def test_versions_remain_distinct_and_flagged(self):
         self.assertFalse(IndiaNeutralCostModel(V1).schedule_verified)
         self.assertTrue(IndiaNeutralCostModel(V2).schedule_verified)
-        self.assertNotEqual(IndiaNeutralCostModel(V1).estimate(S.BUY, T.DELIVERY, 37, Decimal("2481.35")).total_cost,
-                            IndiaNeutralCostModel(V2).estimate(S.BUY, T.DELIVERY, 37, Decimal("2481.35")).total_cost)
+        self.assertNotEqual(
+            IndiaNeutralCostModel(V1)
+            .estimate(S.BUY, T.DELIVERY, 37, Decimal("2481.35"))
+            .total_cost,
+            IndiaNeutralCostModel(V2)
+            .estimate(S.BUY, T.DELIVERY, 37, Decimal("2481.35"))
+            .total_cost,
+        )
 
     def test_unknown_schedule_rejected(self):
-        with self.assertRaises(Exception):
+        with self.assertRaises(ValueError):
             IndiaNeutralCostModel("india-equity-v9")
 
     def test_registry_default_lane_schedule_is_v2(self):
@@ -76,12 +94,36 @@ class NeutralInvariants(unittest.TestCase):
     def test_total_must_equal_component_sum(self):
         c = (CostComponent("X_A", ComponentCategory.BROKERAGE, Decimal("1.00")),)
         with self.assertRaises(ValueError):
-            NeutralCostBreakdown("XX", "XXX", "v", False, S.BUY, T.DELIVERY, 1, Decimal(1), Decimal(1), c, Decimal("2.00"))
+            NeutralCostBreakdown(
+                "XX",
+                "XXX",
+                "v",
+                False,
+                S.BUY,
+                T.DELIVERY,
+                1,
+                Decimal(1),
+                Decimal(1),
+                c,
+                Decimal("2.00"),
+            )
 
     def test_duplicate_codes_and_bad_amounts_rejected(self):
         a = CostComponent("X_A", ComponentCategory.BROKERAGE, Decimal("1"))
         with self.assertRaises(ValueError):
-            NeutralCostBreakdown("XX", "XXX", "v", False, S.BUY, T.DELIVERY, 1, Decimal(1), Decimal(1), (a, a), Decimal(2))
+            NeutralCostBreakdown(
+                "XX",
+                "XXX",
+                "v",
+                False,
+                S.BUY,
+                T.DELIVERY,
+                1,
+                Decimal(1),
+                Decimal(1),
+                (a, a),
+                Decimal(2),
+            )
         for bad in (Decimal("-1"), Decimal("NaN"), 1.5):
             with self.assertRaises(ValueError):
                 CostComponent("X", ComponentCategory.BROKERAGE, bad)
@@ -91,10 +133,16 @@ class UsAndIsolation(unittest.TestCase):
     def test_us_components_are_us_named_and_unverified(self):
         m = neutral_cost_model(MarketLane.US_EQUITIES)
         sell = m.estimate(S.SELL, T.DELIVERY, 1000, Decimal("50"))
-        self.assertEqual({c.code for c in sell.components}, {"US_COMMISSION", "US_SEC_FEE", "US_FINRA_TAF"})
-        self.assertEqual((sell.currency, sell.jurisdiction, sell.schedule_verified), ("USD", "US", False))
+        self.assertEqual(
+            {c.code for c in sell.components}, {"US_COMMISSION", "US_SEC_FEE", "US_FINRA_TAF"}
+        )
+        self.assertEqual(
+            (sell.currency, sell.jurisdiction, sell.schedule_verified), ("USD", "US", False)
+        )
         self.assertGreater(sell.amount("US_FINRA_TAF"), 0)
-        self.assertEqual(m.estimate(S.BUY, T.DELIVERY, 1000, Decimal("50")).amount("US_FINRA_TAF"), 0)
+        self.assertEqual(
+            m.estimate(S.BUY, T.DELIVERY, 1000, Decimal("50")).amount("US_FINRA_TAF"), 0
+        )
         self.assertFalse(any(c.code.startswith("IN_") for c in sell.components))
 
     def test_us_breakdown_has_no_indian_fields(self):
@@ -105,14 +153,17 @@ class UsAndIsolation(unittest.TestCase):
     def test_schedules_cannot_cross_lanes(self):
         with self.assertRaises(CostJurisdictionMismatch):
             neutral_cost_model(MarketLane.US_EQUITIES, V2)
-        with self.assertRaises(Exception):
+        with self.assertRaises(ValueError):
             neutral_cost_model(MarketLane.IN_EQUITIES, "us-equity-v1-unverified")
 
     def test_total_matches_standalone_us_estimator(self):
         from markets.us_costs import estimate_us_cost
 
         e = estimate_us_cost("SELL", 1000, Decimal("50"))
-        self.assertEqual(UsNeutralCostModel().estimate(S.SELL, T.DELIVERY, 1000, Decimal("50")).total_cost, e.total_cost)
+        self.assertEqual(
+            UsNeutralCostModel().estimate(S.SELL, T.DELIVERY, 1000, Decimal("50")).total_cost,
+            e.total_cost,
+        )
 
 
 if __name__ == "__main__":

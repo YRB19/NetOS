@@ -29,8 +29,17 @@ CLOCK = lambda: T0  # noqa: E731
 
 
 def put(j, i: int, payload: dict | None = None, et=EventType.OPERATIONAL_FAILURE, did="d1", **kw):
-    return j.append(et, f"evt_{i}", payload or {"error_code": "X", "message": f"m{i}"}, decision_id=did,
-                    correlation_id="c", producer="t", producer_version="1", event_time=T0, **kw)  # fmt: skip
+    return j.append(
+        et,
+        f"evt_{i}",
+        payload or {"error_code": "X", "message": f"m{i}"},
+        decision_id=did,
+        correlation_id="c",
+        producer="t",
+        producer_version="1",
+        event_time=T0,
+        **kw,
+    )
 
 
 class FailingFile(FileDecisionJournal):
@@ -219,12 +228,15 @@ class VerifyCommand(unittest.TestCase):
         j = FileDecisionJournal(d, "r", CLOCK)
         put(j, 1), put(j, 2)
         root = Path(__file__).resolve().parents[2]
-        run = lambda: subprocess.run(
-            [sys.executable, "-m", "observability.decision_log.verify", d, "r"],  # noqa: E731
-            capture_output=True,
-            text=True,
-            cwd=root,
-        )
+
+        def run():
+            return subprocess.run(
+                [sys.executable, "-m", "observability.decision_log.verify", d, "r"],
+                capture_output=True,
+                text=True,
+                cwd=root,
+            )
+
         self.assertEqual(run().returncode, 0)
         p = journal_path(d, "r")
         p.write_bytes(p.read_bytes()[:-10])
@@ -239,10 +251,19 @@ class Redaction(unittest.TestCase):
     def test_secrets_never_reach_file_or_errors(self):
         d = tempfile.mkdtemp()
         j = FileDecisionJournal(d, "r", CLOCK)
-        j.append(EventType.OPERATIONAL_FAILURE, "e1",
-                 {"error_code": "X", "message": f"call failed with {self.FAKE[1]} and token={self.FAKE[0]}",
-                  "api_token": self.FAKE[0], "nested": {"password": self.FAKE[2]}},
-                 correlation_id="c", producer="p", producer_version="1")  # fmt: skip
+        j.append(
+            EventType.OPERATIONAL_FAILURE,
+            "e1",
+            {
+                "error_code": "X",
+                "message": f"call failed with {self.FAKE[1]} and token={self.FAKE[0]}",
+                "api_token": self.FAKE[0],
+                "nested": {"password": self.FAKE[2]},
+            },
+            correlation_id="c",
+            producer="p",
+            producer_version="1",
+        )
         text = journal_path(d, "r").read_text()
         for s in self.FAKE:
             self.assertNotIn(s, text)
@@ -262,11 +283,21 @@ class QueryLayer(unittest.TestCase):
     def test_pagination_is_stable_and_bounded_and_missing_ids_are_explicit(self):
         j = InMemoryJournal("r", CLOCK)
         for i in range(5):
-            j.append(EventType.DECISION_STARTED, f"s{i}", {"instrument_id": f"I{i}", "cycle_timestamp": T0, "run_context": {}},
-                     decision_id=f"d{i}", correlation_id="c", producer="p", producer_version="1")  # fmt: skip
+            j.append(
+                EventType.DECISION_STARTED,
+                f"s{i}",
+                {"instrument_id": f"I{i}", "cycle_timestamp": T0, "run_context": {}},
+                decision_id=f"d{i}",
+                correlation_id="c",
+                producer="p",
+                producer_version="1",
+            )
         r = JournalReader.from_journal(j)
-        a = [x.decision_id for x in r.list_decisions(2, 0)] + [x.decision_id for x in r.list_decisions(2, 2)] \
-            + [x.decision_id for x in r.list_decisions(2, 4)]  # fmt: skip
+        a = (
+            [x.decision_id for x in r.list_decisions(2, 0)]
+            + [x.decision_id for x in r.list_decisions(2, 2)]
+            + [x.decision_id for x in r.list_decisions(2, 4)]
+        )
         self.assertEqual(a, [f"d{i}" for i in range(5)])
         self.assertEqual([x.status for x in r.list_decisions()], ["INCOMPLETE"] * 5)
         with self.assertRaises(JournalError):
@@ -289,9 +320,11 @@ class QueryLayer(unittest.TestCase):
                 if n.startswith(("append", "write", "delete", "update", "set", "resolve", "submit"))
             }
         )
-        code = ("import sys; import observability.decision_log.query;"
-                "bad=[m for m in sys.modules if m.split('.')[0] in ('risk_execution','simulation','intelligence','governance')];"
-                "print(bad)")  # fmt: skip
+        code = (
+            "import sys; import observability.decision_log.query;bad=[m for"
+            " m in sys.modules if m.split('.')[0] in ('risk_execution','sim"
+            "ulation','intelligence','governance')];print(bad)"
+        )
         out = subprocess.run(
             [sys.executable, "-c", code],
             capture_output=True,

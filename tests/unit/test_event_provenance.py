@@ -1,4 +1,5 @@
-"""Slice 7 closure — event identity & provenance, snapshot versioning, sensitive-data hygiene. SYNTHETIC."""
+"""Slice 7 closure — event identity & provenance, snapshot versioning, sensitive-data hygiene.\
+ SYNTHETIC."""
 
 from __future__ import annotations
 

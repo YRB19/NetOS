@@ -61,9 +61,16 @@ def go(fraction=0.3, pc_over=None, factory=None, harness=None, strat_wrap=None, 
     strat, b = tier2(fraction)
     if strat_wrap:
         strat = strat_wrap(strat)
-    res = (harness or PipelineHarness)().run(config(**kw.pop("cfg", {})), strat, weekly_bars(), [universe()],
-                                              pipeline(b, **(pc_over or {})), journal_factory=f,
-                                              evidence_class="SYNTHETIC_INTEGRATION", **kw)  # fmt: skip
+    res = (harness or PipelineHarness)().run(
+        config(**kw.pop("cfg", {})),
+        strat,
+        weekly_bars(),
+        [universe()],
+        pipeline(b, **(pc_over or {})),
+        journal_factory=f,
+        evidence_class="SYNTHETIC_INTEGRATION",
+        **kw,
+    )
     return res, box["j"], JournalReader.from_journal(box["j"])
 
 
@@ -86,9 +93,21 @@ class EndToEndReconstruction(unittest.TestCase):
         d = next(s for s in self.r.list_decisions(1000) if s.terminal_state == "FILLED")
         c = self.r.decision_chain(d.decision_id)
         kinds = [e.event_type for e in c.events]
-        for need in (ET.DECISION_STARTED, ET.INPUT_SNAPSHOT_LINKED, ET.CANDIDATE_EMITTED, ET.RISK_EVALUATED, ET.SIZING_EVALUATED,
-                     ET.ORDER_INTENT, ET.SUBMISSION_RESULT, ET.ORDER_TRANSITION, ET.BROKER_EVENT, ET.FILL_RECORDED,
-                     ET.PORTFOLIO_SETTLED, ET.DECISION_FINALIZED, ET.RECONCILIATION_RESULT):  # fmt: skip
+        for need in (
+            ET.DECISION_STARTED,
+            ET.INPUT_SNAPSHOT_LINKED,
+            ET.CANDIDATE_EMITTED,
+            ET.RISK_EVALUATED,
+            ET.SIZING_EVALUATED,
+            ET.ORDER_INTENT,
+            ET.SUBMISSION_RESULT,
+            ET.ORDER_TRANSITION,
+            ET.BROKER_EVENT,
+            ET.FILL_RECORDED,
+            ET.PORTFOLIO_SETTLED,
+            ET.DECISION_FINALIZED,
+            ET.RECONCILIATION_RESULT,
+        ):
             self.assertIn(need, kinds)
         # causal order within the decision's own events
         own = [e.event_type for e in c.events if e.decision_id == d.decision_id]
@@ -103,8 +122,15 @@ class EndToEndReconstruction(unittest.TestCase):
         self.assertTrue(fill["charges"], "itemised charges persisted with the fill")
         settled = c.sections["portfolio_settled"][0].payload["portfolio_snapshot"]
         self.assertIsNone(settled["equity"], "unmarked stage reports unknown, never a guess")
-        for k in ("strategy_version_id", "risk_rule_version_id", "config_version_id", "data_snapshot_version",
-                  "feature_set_version", "cost_schedule_version", "evidence_class"):  # fmt: skip
+        for k in (
+            "strategy_version_id",
+            "risk_rule_version_id",
+            "config_version_id",
+            "data_snapshot_version",
+            "feature_set_version",
+            "cost_schedule_version",
+            "evidence_class",
+        ):
             self.assertTrue(c.versions.get(k), k)
         self.assertEqual(c.versions["evidence_class"], "SYNTHETIC_INTEGRATION")
         rec = decision_record_from_dict(c.decision_record)
@@ -200,20 +226,34 @@ class NoTradeAndFailureOutcomes(unittest.TestCase):
         import dataclasses
 
         from data.features.builders import ContextFeatureBuilder
-        from research.harness.config import OrderRejectionPolicy
         from intelligence.baseline.tier1_equal_weight import Tier1EqualWeightBuyHold
+        from research.harness.config import OrderRejectionPolicy
         from tests.unit._pipeline_helpers import ISINS, TEST_START, sizing_config
 
         u1, bars = [universe(ISINS[:1])], weekly_bars(ISINS[:1])
         spike = sorted(b.timestamp for b in bars if b.timestamp >= TEST_START)[1]
-        bars = [dataclasses.replace(b, open=b.open * 1.5, high=b.high * 1.5, low=b.low * 1.5, close=b.close * 1.5)
-                if b.timestamp == spike else b for b in bars]  # fmt: skip
-        pc = pipeline(ContextFeatureBuilder(), sizing=sizing_config(cash_buffer=Decimal("0")),
-                      risk=risk_config(max_position_fraction=Decimal("1.0")))  # fmt: skip
+        bars = [
+            dataclasses.replace(
+                b, open=b.open * 1.5, high=b.high * 1.5, low=b.low * 1.5, close=b.close * 1.5
+            )
+            if b.timestamp == spike
+            else b
+            for b in bars
+        ]
+        pc = pipeline(
+            ContextFeatureBuilder(),
+            sizing=sizing_config(cash_buffer=Decimal("0")),
+            risk=risk_config(max_position_fraction=Decimal("1.0")),
+        )
         box = {}
-        res = PipelineHarness().run(config(order_rejection_policy=OrderRejectionPolicy.REJECT_AND_CONTINUE),
-                                    Tier1EqualWeightBuyHold(), bars, u1, pc,
-                                    journal_factory=lambda rid: box.setdefault("j", InMemoryJournal(rid)))  # fmt: skip
+        res = PipelineHarness().run(
+            config(order_rejection_policy=OrderRejectionPolicy.REJECT_AND_CONTINUE),
+            Tier1EqualWeightBuyHold(),
+            bars,
+            u1,
+            pc,
+            journal_factory=lambda rid: box.setdefault("j", InMemoryJournal(rid)),
+        )
         self.assertIs(res.run.status, RunStatus.COMPLETED, res.run.failure)
         r = JournalReader.from_journal(box["j"])
         rj = next(s for s in r.list_decisions(1000) if s.terminal_state == "REJECTED_BY_BROKER")
@@ -297,8 +337,14 @@ class JournalFailureSafety(unittest.TestCase):
 
     def test_journal_for_a_different_run_is_rejected(self):
         strat, b = tier2(0.3)
-        res = PipelineHarness().run(config(), strat, weekly_bars(), [universe()], pipeline(b),
-                                    journal_factory=lambda rid: InMemoryJournal("some_other_run"))  # fmt: skip
+        res = PipelineHarness().run(
+            config(),
+            strat,
+            weekly_bars(),
+            [universe()],
+            pipeline(b),
+            journal_factory=lambda rid: InMemoryJournal("some_other_run"),
+        )
         self.assertIs(res.run.failure.category, FailureCategory.JOURNAL_FAILURE)
 
     def test_pre_submission_write_failure_means_broker_is_never_called(self):
@@ -324,8 +370,10 @@ class JournalFailureSafety(unittest.TestCase):
             seen["halts"].append((code, key))
             return halt(self, code, detail, key)
 
-        with mock.patch.object(SimulatedBrokerAdapter, "place_order", spy), \
-             mock.patch.object(OrderLifecycleManager, "halt_external", hspy):  # fmt: skip
+        with (
+            mock.patch.object(SimulatedBrokerAdapter, "place_order", spy),
+            mock.patch.object(OrderLifecycleManager, "halt_external", hspy),
+        ):
             res, j, _ = go(factory=lambda rid: FailAt(rid, ET.SUBMISSION_RESULT))
         self.assertIs(res.run.failure.category, FailureCategory.JOURNAL_FAILURE)
         self.assertEqual(
@@ -392,7 +440,8 @@ class EvidenceAndCompatibility(unittest.TestCase):
         recs = [decision_record_from_dict(json.loads(x)) for x in lines]
         self.assertEqual(len(recs), 3)
         self.assertEqual(
-            "".join(dumps(record, indent=None) for record in recs), fx.read_text(),
+            "".join(dumps(record, indent=None) for record in recs),
+            fx.read_text(),
             "Legacy artifacts must round-trip byte-for-byte independently of runner version",
         )
 
@@ -442,7 +491,11 @@ class EvidenceAndCompatibility(unittest.TestCase):
             ),
         ):
             res = PipelineHarness().run(
-                config(), strat, weekly_bars(), [universe()], pipeline(b),
+                config(),
+                strat,
+                weekly_bars(),
+                [universe()],
+                pipeline(b),
                 journal_factory=lambda rid: InMemoryJournal(rid),
             )
         now = [dumps(x, indent=None) for x in res.run.decision_records[:3]]
@@ -482,8 +535,12 @@ class EvidenceAndCompatibility(unittest.TestCase):
                 return getattr(self._i, n)
 
             def generate_candidate_trades(self, snaps, uni, prev):
-                return [dataclasses.replace(c, rationale=c.rationale + " api_key=sk-FAKEFAKEFAKE12345678")
-                        for c in self._i.generate_candidate_trades(snaps, uni, prev)]  # fmt: skip
+                return [
+                    dataclasses.replace(
+                        c, rationale=c.rationale + " api_key=sk-FAKEFAKEFAKE12345678"
+                    )
+                    for c in self._i.generate_candidate_trades(snaps, uni, prev)
+                ]
 
         _, j, _ = go(strat_wrap=Leaky)
         blob = "".join(j.lines)

@@ -1,15 +1,26 @@
 import tempfile
 import unittest
+from dataclasses import FrozenInstanceError
 from datetime import UTC, datetime, timedelta
 
 from markets.lane import MarketLane
 from prediction_ledger.models import Designation
 from research.confirmatory.protocol import (
-    ConfirmatoryProtocol, ConfirmatoryHoldoutRegistry, ProtocolDrift, ConfirmatoryProtocolError, ConfirmatoryProtocolRegistry, VariantLedger,
-    confirmatory_verdict, holm_adjust,
-)  # fmt: skip
+    ConfirmatoryHoldoutRegistry,
+    ConfirmatoryProtocol,
+    ConfirmatoryProtocolError,
+    ConfirmatoryProtocolRegistry,
+    ProtocolDrift,
+    VariantLedger,
+    confirmatory_verdict,
+    holm_adjust,
+)
 from risk_execution.external_paper.contract import ApprovedIntent, ExternalState, client_order_id
-from risk_execution.external_paper.guard import LiveEndpointRefused, PaperCredentials, PaperEndpointPolicy
+from risk_execution.external_paper.guard import (
+    LiveEndpointRefused,
+    PaperCredentials,
+    PaperEndpointPolicy,
+)
 from risk_execution.external_paper.mirror import ExternalLedger, ExternalMirror
 from risk_execution.external_paper.mock import Fault, MockExternalPaperAdapter
 from simulation.multi_market.comparison import compare_execution
@@ -18,13 +29,30 @@ US, IN = MarketLane.US_EQUITIES, MarketLane.IN_EQUITIES
 D = lambda m, d: datetime(2026, m, d, tzinfo=UTC)  # noqa: E731
 
 
-def proto(lane=US, designation=Designation.CONFIRMATORY, start=D(12, 1), cfg="cfg1", **kw):
-    a = dict(lane=lane, protocol_id="p1", designation=designation, window_start=start,
-             window_end=start + timedelta(days=60), universe_version="u1", horizons=("1d",), benchmark_id="B",
-             primary_metrics=("hit_rate",), secondary_metrics=("rank_ic",), exclusion_criteria=("halted",),
-             min_duration_days=30, min_coverage_ratio=0.8, min_scored_predictions=100,
-             statistical_method="descriptive+holm", trial_accounting="variant_ledger",
-             decision_criteria=("hit_rate CI excludes 0.5",), config_hash=cfg)  # fmt: skip
+_PROTOCOL_START = D(12, 1)
+
+
+def proto(lane=US, designation=Designation.CONFIRMATORY, start=_PROTOCOL_START, cfg="cfg1", **kw):
+    a = dict(
+        lane=lane,
+        protocol_id="p1",
+        designation=designation,
+        window_start=start,
+        window_end=start + timedelta(days=60),
+        universe_version="u1",
+        horizons=("1d",),
+        benchmark_id="B",
+        primary_metrics=("hit_rate",),
+        secondary_metrics=("rank_ic",),
+        exclusion_criteria=("halted",),
+        min_duration_days=30,
+        min_coverage_ratio=0.8,
+        min_scored_predictions=100,
+        statistical_method="descriptive+holm",
+        trial_accounting="variant_ledger",
+        decision_criteria=("hit_rate CI excludes 0.5",),
+        config_hash=cfg,
+    )
     a.update(kw)
     return ConfirmatoryProtocol(**a)
 
@@ -60,7 +88,9 @@ class Confirmatory(unittest.TestCase):
             hu.mark_exposed("h1", "informed a threshold change")
             with self.assertRaises(ConfirmatoryProtocolError):
                 ConfirmatoryProtocolRegistry(d, US).freeze(proto(), D(11, 20), hu)
-            ConfirmatoryProtocolRegistry(d, IN).freeze(proto(lane=IN), D(11, 20), hi)  # India unaffected
+            ConfirmatoryProtocolRegistry(d, IN).freeze(
+                proto(lane=IN), D(11, 20), hi
+            )  # India unaffected
 
     def test_predeclaration_required(self):
         with self.assertRaises(ValueError):
@@ -86,8 +116,12 @@ class Confirmatory(unittest.TestCase):
         v = confirmatory_verdict(proto(), elapsed_days=5, coverage_ratio=0.5, scored_n=3)
         self.assertEqual(v["verdict"], "INSUFFICIENT_SAMPLE")
         self.assertEqual(len(v["reasons"]), 3)
-        self.assertEqual(confirmatory_verdict(proto(), elapsed_days=40, coverage_ratio=0.9, scored_n=200)["verdict"],
-                         "UNVERIFIED_COMMIT_TIME")
+        self.assertEqual(
+            confirmatory_verdict(proto(), elapsed_days=40, coverage_ratio=0.9, scored_n=200)[
+                "verdict"
+            ],
+            "UNVERIFIED_COMMIT_TIME",
+        )
 
 
 def intent(i=1, lane=US, inst="AAA", qty=10, px=100.0):
@@ -110,7 +144,7 @@ class External(unittest.TestCase):
 
     def test_intent_cannot_be_modified(self):
         i = intent()
-        with self.assertRaises(Exception):
+        with self.assertRaises(FrozenInstanceError):
             i.quantity = 99  # frozen dataclass
         self.m.mirror(i)
         self.assertEqual(i.quantity, 10)
@@ -169,7 +203,15 @@ class External(unittest.TestCase):
     def test_comparison_preserves_disagreement_not_overwrite(self):
         self.ad.fill_price_offset_bps = 50
         rec = self.m.mirror(intent())
-        orders = [{"order_id": "ord1", "instrument_id": "AAA", "side": "BUY", "quantity": 10, "final_state": "FILLED"}]
+        orders = [
+            {
+                "order_id": "ord1",
+                "instrument_id": "AAA",
+                "side": "BUY",
+                "quantity": 10,
+                "final_state": "FILLED",
+            }
+        ]
         fills = [{"order_id": "ord1", "quantity": 10, "fill_price": 100.0}]
         c = compare_execution(orders, fills, [rec])
         self.assertEqual(c["disagreements"], 1)
@@ -179,7 +221,15 @@ class External(unittest.TestCase):
         self.assertFalse(c["reconciled_by_overwrite"])
 
     def test_missing_external_counts_as_difference(self):
-        orders = [{"order_id": "ord9", "instrument_id": "AAA", "side": "BUY", "quantity": 1, "final_state": "FILLED"}]
+        orders = [
+            {
+                "order_id": "ord9",
+                "instrument_id": "AAA",
+                "side": "BUY",
+                "quantity": 1,
+                "final_state": "FILLED",
+            }
+        ]
         c = compare_execution(orders, [], [])
         self.assertEqual((c["disagreements"], c["rows"][0]["external"]), (1, None))
 

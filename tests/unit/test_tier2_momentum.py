@@ -182,7 +182,7 @@ class NoLookaheadTests(unittest.TestCase):
 
 class RebalanceTests(unittest.TestCase):
     def test_only_first_observation_of_month_is_rebalance(self):
-        bars, (strat, b) = weekly_bars(), tier2(0.3)
+        bars, (_unused_strat, b) = weekly_bars(), tier2(0.3)
         flags = []
         for w in range(60, 78):
             _, ss, _ = snaps(bars, w, b)

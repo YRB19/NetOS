@@ -17,7 +17,7 @@ from risk_execution.reconciliation import (
 from tests.unit._lifecycle_helpers import A, Rig
 from tests.unit.test_execution_reconciliation import book, kinds, recon
 
-O = ReconciliationOutcome
+Outcome = ReconciliationOutcome
 
 
 def two_fill_rig():
@@ -42,7 +42,7 @@ class PerFillCharges(unittest.TestCase):
     def test_consistent_fees_and_average_cost(self):
         r, _ = two_fill_rig()
         res = recon(r)
-        self.assertIs(res.outcome, O.CONSISTENT, res.mismatches)
+        self.assertIs(res.outcome, Outcome.CONSISTENT, res.mismatches)
 
     def test_per_fill_charge_mismatch_is_caught_even_when_aggregate_cash_matches(self):
         r, reps = two_fill_rig()
@@ -61,7 +61,7 @@ class PerFillCharges(unittest.TestCase):
             {m.subject for m in res.mismatches if m.kind == "FILL_CHARGES"},
             {x.fill.fill_id for x in reps},
         )
-        self.assertIs(res.outcome, O.MISMATCH_DETECTED)
+        self.assertIs(res.outcome, Outcome.MISMATCH_DETECTED)
         self.assertIsNotNone(r.mgr.record_reconciliation(res))  # material => halt
         with self.assertRaises(ExecutionHalted):
             r.submit()
@@ -85,7 +85,7 @@ class PerFillCharges(unittest.TestCase):
         self.assertNotIn(
             "FILL_CHARGES", kinds(res)
         )  # not compared against zero / a recomputed value
-        self.assertIs(res.outcome, O.UNRESOLVED)
+        self.assertIs(res.outcome, Outcome.UNRESOLVED)
         self.assertFalse(res.consistent)
         self.assertIsNotNone(r.mgr.record_reconciliation(res))
 
@@ -137,7 +137,7 @@ class AverageCost(unittest.TestCase):
         self.assertEqual(
             [m.kind for m in res.mismatches].count("AVG_COST"), 2
         )  # vs lifecycle and vs broker
-        self.assertIs(res.outcome, O.MISMATCH_DETECTED)
+        self.assertIs(res.outcome, Outcome.MISMATCH_DETECTED)
         self.assertEqual({m.subject for m in res.mismatches}, {A})
         self.assertIsNotNone(r.mgr.record_reconciliation(res))
 
@@ -146,7 +146,7 @@ class AverageCost(unittest.TestCase):
         b = r.broker_view()
         res = recon(r, internal=LedgerView(b.cash, b.positions, None))
         self.assertEqual(kinds(res), ["AVG_COST_UNAVAILABLE"])
-        self.assertIs(res.outcome, O.UNRESOLVED)
+        self.assertIs(res.outcome, Outcome.UNRESOLVED)
         self.assertFalse(res.consistent)
         res2 = recon(
             r, internal=LedgerView(b.cash, b.positions, {})
@@ -176,7 +176,7 @@ class AverageCost(unittest.TestCase):
         r.submit(40.0, Action.SELL)
         book(r, r.advance(2, "55"))
         res = recon(r)
-        self.assertIs(res.outcome, O.CONSISTENT, res.mismatches)
+        self.assertIs(res.outcome, Outcome.CONSISTENT, res.mismatches)
         self.assertEqual(res.implied_positions, {A: 60})
 
     def test_unknown_opening_average_cost_makes_the_implied_value_unverifiable(self):

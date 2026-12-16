@@ -31,7 +31,8 @@ RISK_EFFECTIVE = datetime(2026, 1, 1, tzinfo=UTC)
 def weekly_bars(
     isins=ISINS, weeks=78, growth=lambda i: 0.001 * (i + 1), override=None, start=HIST_START
 ) -> list[MarketData]:
-    """close_i(w) = 100 * (1+g_i)^w ; open = 0.995*close. `override[(isin, w)] = close` edits one bar."""
+    """close_i(w) = 100 * (1+g_i)^w ; open = 0.995*close. `override[(isin, w)] = close` edits one\
+ bar."""
     out: list[MarketData] = []
     for w in range(weeks):
         ts = start + timedelta(days=7 * w)
@@ -63,8 +64,12 @@ def universe(isins=ISINS, effective=TEST_START - timedelta(days=400)):
 
 
 def config(**over) -> ResearchConfig:
-    split = two_way_split(TEST_START - timedelta(days=30), TEST_START - timedelta(days=1),
-                          TEST_START, TEST_START + timedelta(days=150))  # fmt: skip
+    split = two_way_split(
+        TEST_START - timedelta(days=30),
+        TEST_START - timedelta(days=1),
+        TEST_START,
+        TEST_START + timedelta(days=150),
+    )
     args = dict(
         hypothesis="SYNTHETIC: pipeline plumbing check, not a performance claim",
         pre_registered_criteria="SYNTHETIC: none; infrastructure verification only",
@@ -79,12 +84,17 @@ def config(**over) -> ResearchConfig:
 
 def risk_config(**over) -> RiskConfig:
     args = dict(
-        label="risk_rules_v1", effective_from=RISK_EFFECTIVE,
-        max_position_fraction=Decimal("0.40"), max_gross_exposure_fraction=Decimal("1.05"),
-        max_leverage=Decimal("1.05"), max_drawdown_fraction=Decimal("0.30"),
-        order_rate_window_seconds=86400, max_orders_per_window=100,
-        permitted_account_scope=SCOPE, allow_exit_of_removed_instruments=True,
-    )  # fmt: skip
+        label="risk_rules_v1",
+        effective_from=RISK_EFFECTIVE,
+        max_position_fraction=Decimal("0.40"),
+        max_gross_exposure_fraction=Decimal("1.05"),
+        max_leverage=Decimal("1.05"),
+        max_drawdown_fraction=Decimal("0.30"),
+        order_rate_window_seconds=86400,
+        max_orders_per_window=100,
+        permitted_account_scope=SCOPE,
+        allow_exit_of_removed_instruments=True,
+    )
     args.update(over)
     return RiskConfig(**args)
 
@@ -103,10 +113,13 @@ def broker_config(**over) -> SimulatedBrokerConfig:
 
 def pipeline(builder=None, **over) -> PipelineConfig:
     args = dict(
-        risk=risk_config(), sizing=sizing_config(), broker=broker_config(),
-        feature_builder=builder or ContextFeatureBuilder(), account_scope=SCOPE,
+        risk=risk_config(),
+        sizing=sizing_config(),
+        broker=broker_config(),
+        feature_builder=builder or ContextFeatureBuilder(),
+        account_scope=SCOPE,
         kill_switch=KillSwitchState.INACTIVE,
-    )  # fmt: skip
+    )
     args.update(over)
     return PipelineConfig(**args)
 
@@ -117,8 +130,10 @@ def tier2(fraction=0.3, **fcfg) -> tuple[Tier2Momentum12_1, MomentumFeatureBuild
     return strat, MomentumFeatureBuilder(mc)
 
 
-# ---- Slice 8: the real PipelineHarness REQUIRES a journal. Existing pipeline tests use this TEST-ONLY subclass,
-# which injects an explicit in-memory test double (never the production durable backend) when none is given.
+# ---- Slice 8: the real PipelineHarness REQUIRES a journal. Existing pipeline tests use this
+# TEST-ONLY subclass,
+# which injects an explicit in-memory test double (never the production durable backend) when none
+# is given.
 from observability.decision_log.journal import InMemoryJournal  # noqa: E402
 from simulation import PipelineHarness  # noqa: E402
 

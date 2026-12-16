@@ -8,9 +8,18 @@ from pathlib import Path
 
 from data.live.capture import CaptureError, FrameCaptureWriter, read_capture, verify_capture
 from data.live.feed_contract import (
-    FeedFrame, FeedState, FeedSupervisor, ReconnectPolicy, TransportEvent, TransportEventKind as K,
-    Unrecoverable, reconnecting_items, to_quality_feed_event,
-)  # fmt: skip
+    FeedFrame,
+    FeedState,
+    FeedSupervisor,
+    ReconnectPolicy,
+    TransportEvent,
+    Unrecoverable,
+    reconnecting_items,
+    to_quality_feed_event,
+)
+from data.live.feed_contract import (
+    TransportEventKind as K,
+)
 from data.live.feed_pipeline import FeedPipeline
 from data.live.quality import QualityEngine, QualityPolicy, QualityVerdict, SessionHealth
 from data.live.quote import candle_to_live_observation
@@ -26,7 +35,15 @@ ONE_TIME = "wss://wsfeeder-api.upstox.com/feeds?requestId=r1&code=SECRETCODE"
 
 
 def frames(n=3):
-    return [FeedFrame(RECV + timedelta(seconds=i), pb.response({KEY: pb.feed(1000.0 + i, LTT_MS + i * 1000)}), "run1", i + 1) for i in range(n)]
+    return [
+        FeedFrame(
+            RECV + timedelta(seconds=i),
+            pb.response({KEY: pb.feed(1000.0 + i, LTT_MS + i * 1000)}),
+            "run1",
+            i + 1,
+        )
+        for i in range(n)
+    ]
 
 
 def mapper(prov):
@@ -72,7 +89,9 @@ class Capture(unittest.TestCase):
             rec["body"]["payload_sha256"] = "0" * 64
             from data.live.reader import line_hash
 
-            rec["hash"] = line_hash(rec["prev"], rec["body"])  # attacker re-chains but cannot fix digest
+            rec["hash"] = line_hash(
+                rec["prev"], rec["body"]
+            )  # attacker re-chains but cannot fix digest
             p.write_text(json.dumps(rec, sort_keys=True) + "\n")
             self.assertFalse(verify_capture(p).ok)
 
@@ -102,18 +121,34 @@ class ReplayParity(unittest.TestCase):
     def test_live_path_and_replay_path_produce_identical_observations(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "c.ndjson"
-            live = FeedPipeline(mapper(DataProvenance.LIVE), FeedSupervisor(timedelta(seconds=5)), FrameCaptureWriter(p))
-            live.run([TransportEvent(K.CONNECTED, T, "run1"), *frames(), FeedFrame(RECV, FULL, "run1", 9),
-                      FeedFrame(RECV, b"\x07garbage", "run1", 10)])
-            replay = FeedPipeline(mapper(DataProvenance.REPLAY), FeedSupervisor(timedelta(seconds=5)))
+            live = FeedPipeline(
+                mapper(DataProvenance.LIVE),
+                FeedSupervisor(timedelta(seconds=5)),
+                FrameCaptureWriter(p),
+            )
+            live.run(
+                [
+                    TransportEvent(K.CONNECTED, T, "run1"),
+                    *frames(),
+                    FeedFrame(RECV, FULL, "run1", 9),
+                    FeedFrame(RECV, b"\x07garbage", "run1", 10),
+                ]
+            )
+            replay = FeedPipeline(
+                mapper(DataProvenance.REPLAY), FeedSupervisor(timedelta(seconds=5))
+            )
             replay.run(read_capture(p))
             a = [q.comparable_dict() for r in live.results for q in r.quotes]
             b = [q.comparable_dict() for r in replay.results for q in r.quotes]
             self.assertEqual(len(a), 4)
             self.assertEqual(a, b)
-            self.assertEqual([[x.reason for x in r.rejections] for r in live.results],
-                             [[x.reason for x in r.rejections] for r in replay.results])
-            self.assertTrue(all(q.provenance is DataProvenance.REPLAY for r in replay.results for q in r.quotes))
+            self.assertEqual(
+                [[x.reason for x in r.rejections] for r in live.results],
+                [[x.reason for x in r.rejections] for r in replay.results],
+            )
+            self.assertTrue(
+                all(q.provenance is DataProvenance.REPLAY for r in replay.results for q in r.quotes)
+            )
 
 
 class Supervisor(unittest.TestCase):
@@ -179,8 +214,22 @@ class Reconnect(unittest.TestCase):
             raise OSError("down")
             yield  # pragma: no cover
 
-        out = list(reconnecting_items(connect, ReconnectPolicy(2, (1.0, 5.0)), "r", sleep=sleeps.append, clock=lambda: T))
-        self.assertEqual([e.kind for e in out], [K.DISCONNECTED, K.RECONNECTING, K.DISCONNECTED, K.RECONNECTING, K.DISCONNECTED, K.FAILED])
+        out = list(
+            reconnecting_items(
+                connect, ReconnectPolicy(2, (1.0, 5.0)), "r", sleep=sleeps.append, clock=lambda: T
+            )
+        )
+        self.assertEqual(
+            [e.kind for e in out],
+            [
+                K.DISCONNECTED,
+                K.RECONNECTING,
+                K.DISCONNECTED,
+                K.RECONNECTING,
+                K.DISCONNECTED,
+                K.FAILED,
+            ],
+        )
         self.assertEqual(sleeps, [1.0, 5.0])
 
     def test_zero_budget_fails_immediately(self):
@@ -188,7 +237,11 @@ class Reconnect(unittest.TestCase):
             raise OSError("x")
             yield  # pragma: no cover
 
-        out = list(reconnecting_items(connect, ReconnectPolicy(0, ()), "r", sleep=lambda s: None, clock=lambda: T))
+        out = list(
+            reconnecting_items(
+                connect, ReconnectPolicy(0, ()), "r", sleep=lambda s: None, clock=lambda: T
+            )
+        )
         self.assertEqual([e.kind for e in out], [K.DISCONNECTED, K.FAILED])
 
     def test_budget_resets_after_a_frame(self):
@@ -201,7 +254,11 @@ class Reconnect(unittest.TestCase):
                 yield fr
             raise OSError("drop")
 
-        out = list(reconnecting_items(connect, ReconnectPolicy(1, (0.0,)), "r", sleep=lambda s: None, clock=lambda: T))
+        out = list(
+            reconnecting_items(
+                connect, ReconnectPolicy(1, (0.0,)), "r", sleep=lambda s: None, clock=lambda: T
+            )
+        )
         self.assertEqual(calls["n"], 5)  # would have died on the 2nd drop without the reset
         self.assertEqual(out[-1].kind, K.FAILED)
 
@@ -210,7 +267,15 @@ class Reconnect(unittest.TestCase):
             raise Unrecoverable("nope")
             yield  # pragma: no cover
 
-        out = list(reconnecting_items(connect, ReconnectPolicy(5, (1.0,)), "r", sleep=lambda s: self.fail("slept"), clock=lambda: T))
+        out = list(
+            reconnecting_items(
+                connect,
+                ReconnectPolicy(5, (1.0,)),
+                "r",
+                sleep=lambda s: self.fail("slept"),
+                clock=lambda: T,
+            )
+        )
         self.assertEqual([e.kind for e in out], [K.AUTH_FAILED])
 
 
@@ -237,9 +302,16 @@ class Transport(unittest.TestCase):
     def make(self, sockets, token="TOKEN123", authorize=None, stop=lambda: False, policy=None):
         it = iter(sockets)
         return UpstoxV3Transport(
-            lambda: token, [KEY], policy or ReconnectPolicy(1, (0.0,)),
-            authorize=authorize or (lambda t: ONE_TIME), connect=lambda url: next(it), clock=lambda: T,
-            sleep=lambda s: None, should_stop=stop, run_id="run1")  # fmt: skip
+            lambda: token,
+            [KEY],
+            policy or ReconnectPolicy(1, (0.0,)),
+            authorize=authorize or (lambda t: ONE_TIME),
+            connect=lambda url: next(it),
+            clock=lambda: T,
+            sleep=lambda s: None,
+            should_stop=stop,
+            run_id="run1",
+        )
 
     def test_subscribe_binary_frames_text_ignored_and_timeouts_tolerated(self):
         sock = FakeSocket(["text-ack", TimeoutError(), b"AA", b"BB"])
@@ -251,15 +323,25 @@ class Transport(unittest.TestCase):
 
         out = list(self.make([sock], stop=should_stop).items())
         self.assertEqual([getattr(i, "kind", None) for i in out[:2]], [K.CONNECTED, K.SUBSCRIBED])
-        self.assertEqual([(f.seq, f.payload) for f in out if isinstance(f, FeedFrame)], [(1, b"AA"), (2, b"BB")])
+        self.assertEqual(
+            [(f.seq, f.payload) for f in out if isinstance(f, FeedFrame)], [(1, b"AA"), (2, b"BB")]
+        )
         self.assertIsInstance(sock.sent[0], bytes)
         self.assertIn(KEY.encode(), sock.sent[0])
         self.assertTrue(sock.closed)
 
     def test_missing_token_fails_closed_without_connecting(self):
         calls = []
-        t = UpstoxV3Transport(lambda: None, [KEY], ReconnectPolicy(3, (0.0,)), authorize=lambda x: calls.append(1) or "u",
-                              connect=lambda u: calls.append(2), clock=lambda: T, sleep=lambda s: None, run_id="r")
+        t = UpstoxV3Transport(
+            lambda: None,
+            [KEY],
+            ReconnectPolicy(3, (0.0,)),
+            authorize=lambda x: calls.append(1) or "u",
+            connect=lambda u: calls.append(2),
+            clock=lambda: T,
+            sleep=lambda s: None,
+            run_id="r",
+        )
         self.assertEqual([e.kind for e in t.items()], [K.AUTH_FAILED])
         self.assertEqual(calls, [])
 
@@ -274,8 +356,16 @@ class Transport(unittest.TestCase):
         def connect_fail(url):
             raise ConnectionError(f"failed to open {url}")
 
-        t = UpstoxV3Transport(lambda: "T", [KEY], ReconnectPolicy(1, (0.0,)), authorize=lambda x: ONE_TIME,
-                              connect=connect_fail, clock=lambda: T, sleep=lambda s: None, run_id="run1")
+        t = UpstoxV3Transport(
+            lambda: "T",
+            [KEY],
+            ReconnectPolicy(1, (0.0,)),
+            authorize=lambda x: ONE_TIME,
+            connect=connect_fail,
+            clock=lambda: T,
+            sleep=lambda s: None,
+            run_id="run1",
+        )
         out = list(t.items())
         with tempfile.TemporaryDirectory() as d:
             w = FrameCaptureWriter(Path(d) / "c.ndjson")
@@ -286,7 +376,9 @@ class Transport(unittest.TestCase):
         self.assertNotIn("wsfeeder", repr(out) + blob)
 
     def test_token_never_in_events(self):
-        out = list(self.make([FakeSocket([OSError("Bearer TOKEN123 rejected")])], token="TOKEN123").items())
+        out = list(
+            self.make([FakeSocket([OSError("Bearer TOKEN123 rejected")])], token="TOKEN123").items()
+        )
         self.assertNotIn("TOKEN123", repr(out))
 
     def test_reconnect_resubscribes_and_marks_gap(self):
@@ -299,10 +391,15 @@ class Transport(unittest.TestCase):
 
         out = list(self.make([s1, s2], stop=should_stop).items())
         kinds = [i.kind for i in out if isinstance(i, TransportEvent)]
-        self.assertEqual(kinds, [K.CONNECTED, K.SUBSCRIBED, K.DISCONNECTED, K.RECONNECTING, K.CONNECTED, K.SUBSCRIBED])
+        self.assertEqual(
+            kinds,
+            [K.CONNECTED, K.SUBSCRIBED, K.DISCONNECTED, K.RECONNECTING, K.CONNECTED, K.SUBSCRIBED],
+        )
         self.assertEqual(len(s1.sent), 1)
         self.assertEqual(len(s2.sent), 1)
-        self.assertEqual([f.seq for f in out if isinstance(f, FeedFrame)], [1, 2])  # seq continues across reconnect
+        self.assertEqual(
+            [f.seq for f in out if isinstance(f, FeedFrame)], [1, 2]
+        )  # seq continues across reconnect
 
     def test_redact_helper(self):
         self.assertNotIn("SECRETCODE", redact(f"x {ONE_TIME} y"))
@@ -311,23 +408,43 @@ class Transport(unittest.TestCase):
 
 class QualityIntegration(unittest.TestCase):
     def policy(self):
-        return QualityPolicy(MarketLane.IN_EQUITIES, "INR", frozenset({"RELIANCE"}), frozenset({"RELIANCE"}),
-                             timedelta(seconds=120), timedelta(seconds=300), 0.5, 1.0, timedelta(seconds=30))  # fmt: skip
-        # lag limit 120s: an I1 candle timestamp (start) is up to ~60s older than the tick that completes it
+        return QualityPolicy(
+            MarketLane.IN_EQUITIES,
+            "INR",
+            frozenset({"RELIANCE"}),
+            frozenset({"RELIANCE"}),
+            timedelta(seconds=120),
+            timedelta(seconds=300),
+            0.5,
+            1.0,
+            timedelta(seconds=30),
+        )
+        # lag limit 120s: an I1 candle timestamp (start) is up to ~60s older than the tick that
+        # completes it
 
     def test_candle_flows_through_existing_quality_engine(self):
         q = mapper(DataProvenance.LIVE).map_frame(FeedFrame(RECV, FULL, "run1", 1)).quotes[0]
         eng = QualityEngine(self.policy())
-        self.assertEqual(eng.assess(candle_to_live_observation(q, "I1")).verdict, QualityVerdict.ACCEPTED)
+        self.assertEqual(
+            eng.assess(candle_to_live_observation(q, "I1")).verdict, QualityVerdict.ACCEPTED
+        )
 
     def test_disconnect_blocks_session_after_gap(self):
         eng = QualityEngine(self.policy())
-        pipe = FeedPipeline(mapper(DataProvenance.LIVE), FeedSupervisor(timedelta(seconds=10)), quality=eng)
+        pipe = FeedPipeline(
+            mapper(DataProvenance.LIVE), FeedSupervisor(timedelta(seconds=10)), quality=eng
+        )
         pipe.process(TransportEvent(K.DISCONNECTED, T, "r"))
         health, detail = eng.health(T + timedelta(seconds=31))
         self.assertEqual(health, SessionHealth.BLOCKED)
-        self.assertIsNotNone(to_quality_feed_event(TransportEvent(K.DISCONNECTED, T, "r"), MarketLane.IN_EQUITIES, "P"))
-        self.assertIsNone(to_quality_feed_event(TransportEvent(K.FAILED, T, "r"), MarketLane.IN_EQUITIES, "P"))
+        self.assertIsNotNone(
+            to_quality_feed_event(
+                TransportEvent(K.DISCONNECTED, T, "r"), MarketLane.IN_EQUITIES, "P"
+            )
+        )
+        self.assertIsNone(
+            to_quality_feed_event(TransportEvent(K.FAILED, T, "r"), MarketLane.IN_EQUITIES, "P")
+        )
 
 
 class Boundaries(unittest.TestCase):
@@ -342,24 +459,52 @@ class Boundaries(unittest.TestCase):
             return scan_directory(Path(d))
 
     def test_provider_schema_cannot_leak_into_strategy_risk_research(self):
-        for pkg in ("intelligence", "risk_execution", "research", "simulation", "observability", "console_api"):
+        for pkg in (
+            "intelligence",
+            "risk_execution",
+            "research",
+            "simulation",
+            "observability",
+            "console_api",
+        ):
             v = self.violations({f"{pkg}/x.py": "import data.live.upstox_v3\n"})
             self.assertTrue(v, pkg)
 
     def test_no_plane_may_import_transports(self):
-        for pkg in ("intelligence", "risk_execution", "research", "data", "governance", "console_api", "model_providers"):
-            self.assertTrue(self.violations({f"{pkg}/x.py": "import feed_transports.upstox_v3\n"}), pkg)
+        for pkg in (
+            "intelligence",
+            "risk_execution",
+            "research",
+            "data",
+            "governance",
+            "console_api",
+            "model_providers",
+        ):
+            self.assertTrue(
+                self.violations({f"{pkg}/x.py": "import feed_transports.upstox_v3\n"}), pkg
+            )
 
     def test_transports_cannot_reach_execution_or_strategy(self):
         for tgt in ("risk_execution", "intelligence", "research", "governance", "simulation"):
             self.assertTrue(self.violations({"feed_transports/x.py": f"import {tgt}.y\n"}), tgt)
 
     def test_transports_may_use_neutral_contracts(self):
-        self.assertEqual(self.violations({"feed_transports/x.py": "from data.live import feed_contract\nimport markets.lane\n"}), [])
+        self.assertEqual(
+            self.violations(
+                {
+                    ("feed_transports/x.py"): (
+                        "from data.live import feed_contract\nimport markets.lane\n"
+                    )
+                }
+            ),
+            [],
+        )
 
     def test_data_live_import_has_no_network_dependency(self):
-        code = ("import sys, data.live.upstox_v3, data.live.feed_pipeline, data.live.capture;"
-                "sys.exit(1 if ('requests' in sys.modules or 'websockets' in sys.modules) else 0)")
+        code = (
+            "import sys, data.live.upstox_v3, data.live.feed_pipeline, data.live.capture;"
+            "sys.exit(1 if ('requests' in sys.modules or 'websockets' in sys.modules) else 0)"
+        )
         self.assertEqual(subprocess.run([sys.executable, "-c", code], cwd=self.ROOT).returncode, 0)
 
     def test_real_tree_clean(self):

@@ -1,4 +1,5 @@
-"""Slice 7 — execution reconciliation (orders, fills, positions, cash, halts). SYNTHETIC / offline."""
+"""Slice 7 — execution reconciliation (orders, fills, positions, cash, halts). SYNTHETIC /\
+ offline."""
 
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ from risk_execution.reconciliation import (
 )
 from tests.unit._lifecycle_helpers import A, Rig, decision, fill_event, request_for, synthetic_fill
 
-O = ReconciliationOutcome
+Outcome = ReconciliationOutcome
 
 
 def recon(
@@ -50,7 +51,7 @@ class GroupD_Reconciliation(unittest.TestCase):
         r.submit()
         book(r, r.advance(1))
         res = recon(r)
-        self.assertIs(res.outcome, O.CONSISTENT, res.mismatches)
+        self.assertIs(res.outcome, Outcome.CONSISTENT, res.mismatches)
         self.assertEqual(res.implied_positions, {A: 100})
         self.assertEqual(res.implied_cash, r.broker_view().cash)
         self.assertIsNone(r.mgr.record_reconciliation(res))
@@ -63,7 +64,7 @@ class GroupD_Reconciliation(unittest.TestCase):
         book(r, reps)
         r.mgr.apply_event(r.fill_events(reps)[0])
         res = recon(r)
-        self.assertIs(res.outcome, O.CONSISTENT_AFTER_SAFE_DUPLICATES)
+        self.assertIs(res.outcome, Outcome.CONSISTENT_AFTER_SAFE_DUPLICATES)
         self.assertEqual(res.safe_duplicates_ignored, 1)
         self.assertEqual(res.implied_positions, {A: 100})
 
@@ -78,17 +79,17 @@ class GroupD_Reconciliation(unittest.TestCase):
             )
         )
         res = recon(r)
-        self.assertIs(res.outcome, O.CONSISTENT, res.mismatches)
+        self.assertIs(res.outcome, Outcome.CONSISTENT, res.mismatches)
         self.assertEqual(res.implied_positions, {A: 40})
 
     def test_missing_fill_in_lifecycle_is_detected_then_reconciled_from_broker_evidence(self):
         r = Rig()
         r.submit()
-        reps = r.advance(1)  # broker filled; the event was never delivered to us
+        _unused_reps = r.advance(1)  # broker filled; the event was never delivered to us
         res = recon(r)
         self.assertIn("FILL_MISSING_IN_LIFECYCLE", kinds(res))
         self.assertIn("POSITION", kinds(res))
-        self.assertIs(res.outcome, O.MISMATCH_DETECTED)
+        self.assertIs(res.outcome, Outcome.MISMATCH_DETECTED)
         stale_books = LedgerView(
             r.opening.cash, {}, {}
         )  # internal portfolio never saw the fill either
@@ -114,7 +115,7 @@ class GroupD_Reconciliation(unittest.TestCase):
             tuple(r2.broker.get_fills(r2.session)),
             book_evidence=lambda rep: r2.broker_view(),
         )
-        self.assertIs(fixed.outcome, O.RECONCILED_FROM_BROKER_EVIDENCE, fixed.mismatches)
+        self.assertIs(fixed.outcome, Outcome.RECONCILED_FROM_BROKER_EVIDENCE, fixed.mismatches)
         self.assertEqual(fixed.evidence_fill_ids, (reps2[0].fill.fill_id,))
         self.assertEqual(r2.mgr.fills_pending_portfolio_application(), ())
 
@@ -149,7 +150,7 @@ class GroupD_Reconciliation(unittest.TestCase):
         )
         cash = recon(r, internal=LedgerView(b.cash + Decimal("0.01"), b.positions, b.avg_costs))
         self.assertIn("CASH", kinds(cash))
-        self.assertIs(cash.outcome, O.MISMATCH_DETECTED)
+        self.assertIs(cash.outcome, Outcome.MISMATCH_DETECTED)
 
     def test_outstanding_order_mismatch(self):
         r = Rig(max_fill_fraction_per_bar=Decimal("0.4"))
@@ -175,7 +176,7 @@ class GroupD_Reconciliation(unittest.TestCase):
         r.broker.place_order(r.session, request_for(rd, 10.0))  # placed behind the lifecycle's back
         res = recon(r)
         self.assertIn("UNKNOWN_BROKER_ORDER", kinds(res))
-        self.assertIs(res.outcome, O.UNRESOLVED)
+        self.assertIs(res.outcome, Outcome.UNRESOLVED)
         self.assertFalse(res.consistent)
 
     def test_uncertain_submission_is_unresolved_not_consistent(self):

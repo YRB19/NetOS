@@ -75,8 +75,14 @@ class ThresholdStrategy:
         w = 1.0 / len(universe.instrument_ids)
         for s in snapshots:
             buy = s.is_complete and s.reference_price > self.threshold
-            out.append(_cand(s, Action.BUY if buy else Action.HOLD, w if buy else None,
-                             self.strategy_version_id))  # fmt: skip
+            out.append(
+                _cand(
+                    s,
+                    Action.BUY if buy else Action.HOLD,
+                    w if buy else None,
+                    self.strategy_version_id,
+                )
+            )
         return out
 
 

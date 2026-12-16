@@ -25,7 +25,7 @@ from tests.unit._research_helpers import (
     day,
     make_bars,
     universe,
-)  # fmt: skip
+)
 
 H = ResearchHarness()
 T1 = Tier1EqualWeightBuyHold
@@ -33,8 +33,12 @@ CONT = OrderRejectionPolicy.REJECT_AND_CONTINUE
 
 
 def run(cfg=None, strat=None, data=None, uni=None):
-    return H.run(cfg or config(), strat or T1(), data if data is not None else make_bars(),
-                 uni if uni is not None else [universe()])  # fmt: skip
+    return H.run(
+        cfg or config(),
+        strat or T1(),
+        data if data is not None else make_bars(),
+        uni if uni is not None else [universe()],
+    )
 
 
 class FailedRunContract(unittest.TestCase):
@@ -68,11 +72,15 @@ class ConfigurationFaults(FailedRunContract):
 
     def test_other_invalid_config(self):
         for over in (
-            {"hypothesis": ""}, {"pre_registered_criteria": "  "}, {"currency": "USD"},
-            {"execution_assumption": "SAME_BAR_CLOSE"}, {"allocation_cash_buffer": "1"},
-            {"allocation_cash_buffer": "-0.1"}, {"max_staleness_days": -1},
+            {"hypothesis": ""},
+            {"pre_registered_criteria": "  "},
+            {"currency": "USD"},
+            {"execution_assumption": "SAME_BAR_CLOSE"},
+            {"allocation_cash_buffer": "1"},
+            {"allocation_cash_buffer": "-0.1"},
+            {"max_staleness_days": -1},
             {"carry_forward_marks": "yes"},
-        ):  # fmt: skip
+        ):
             with self.subTest(over=over):
                 self.assertFailedClosed(run(config(**over)), FC.INVALID_CONFIGURATION)
 
@@ -169,13 +177,14 @@ class StrategyFaults(FailedRunContract):
         self.assertFailedClosed(run(strat=CallbackStrategy(wrongv)), FC.INVALID_CANDIDATE)
 
     def test_buy_outside_universe_rejected(self):
-        u = universe(ISINS[:2])
+        _unused_u = universe(ISINS[:2])
         data = make_bars()
 
         def buy_c(snaps, uni, p):
             return [_cand(s, Action.BUY, 0.3, "test_callback_strategy_v1") for s in snaps]
 
-        # snapshots only cover the universe, so craft an out-of-universe BUY through a removed instrument
+        # snapshots only cover the universe, so craft an out-of-universe BUY through a removed
+        # instrument
         u0, u1 = universe(), universe(ISINS[:2], effective=3)
         r = run(
             strat=CallbackStrategy(buy_c),

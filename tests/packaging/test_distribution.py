@@ -10,10 +10,15 @@ import json
 import os
 import subprocess
 import tarfile
+import tomllib
 import zipfile
+from email.parser import Parser
 from pathlib import Path
 
 import pytest
+from packaging.specifiers import SpecifierSet
+
+from scripts.lock_dependencies import pins
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -187,3 +192,35 @@ finally:
 def test_installed_console_module_entry_point(distribution, tmp_path):
     _, _, python = distribution
     assert "read-only" in probe(python, tmp_path, "-m", "console_api", "--help")
+
+
+def test_distribution_pins_runtime_and_bounds_python(distribution):
+    wheel, _, _ = distribution
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+    with zipfile.ZipFile(wheel) as archive:
+        metadata = Parser().parsestr(
+            archive.read("trading_system-0.1.0.dist-info/METADATA").decode()
+        )
+    assert set(metadata.get_all("Requires-Dist")) == set(project["dependencies"]) | {
+        f'{requirement}; extra == "dev"' for requirement in project["optional-dependencies"]["dev"]
+    }
+    support = SpecifierSet(metadata["Requires-Python"])
+    assert all(v in support for v in ("3.12.0", "3.13.0", "3.14.0"))
+    assert all(v not in support for v in ("3.11.9", "3.15.0", "4.0.0"))
+
+
+def test_installed_dependency_closure_matches_runtime_lock(distribution, tmp_path):
+    _, _, python = distribution
+    actual = json.loads(
+        probe(
+            python,
+            tmp_path,
+            "-c",
+            "import importlib.metadata as m, json, re; "
+            "print(json.dumps({re.sub(r'[-_.]+', '-', d.metadata['Name']).lower(): d.version "
+            "for d in m.distributions()}))",
+        )
+    )
+    actual.pop("pip")  # Interpreter-provided bootstrap, outside the application lock.
+    assert actual.pop("trading-system") == "0.1.0"
+    assert actual == pins((ROOT / "requirements/runtime.txt").read_text())

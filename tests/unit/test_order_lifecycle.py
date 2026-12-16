@@ -21,15 +21,17 @@ from risk_execution.order_lifecycle import (
 )
 from shared.versioning.identifiers import new_id
 from tests.unit._lifecycle_helpers import (
-    A,
     RRV,
-    Rig,
     T0,
-    day,
+    A,
+    Rig,
     decision,
     fill_event,
     request_for,
     synthetic_fill,
+)
+from tests.unit._lifecycle_helpers import (
+    day as day,
 )
 
 S = OrderState
@@ -214,7 +216,8 @@ class GroupA_StateMachine(unittest.TestCase):
         self.assertTrue(r.mgr.halted)
         self.assertEqual(len(rec.quarantined), 1)
 
-    # (superseded by ADR-11: 'cancel confirmed on unfilled ACK escalates' is now 'applied'; see the cancel tests above)
+    # (superseded by ADR-11: 'cancel confirmed on unfilled ACK escalates' is now 'applied'; see the
+    # cancel tests above)
 
     def test_cancel_confirmed_on_filled_order_is_a_conflict(self):
         r = Rig()

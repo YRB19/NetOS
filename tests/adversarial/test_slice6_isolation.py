@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.check_import_graph import check_import_graph
+from shared.arch_lint.api import check_import_graph
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -76,8 +76,22 @@ class ArchitectureTests(unittest.TestCase):
 
 
 class ExecutionPathSafetyTests(unittest.TestCase):
-    FORBIDDEN_MODULES = {"socket", "ssl", "http", "urllib", "requests", "httpx", "aiohttp", "websocket",
-                         "websockets", "kiteconnect", "upstox_client", "fyers_apiv3", "dotenv", "keyring"}  # fmt: skip
+    FORBIDDEN_MODULES = {
+        "socket",
+        "ssl",
+        "http",
+        "urllib",
+        "requests",
+        "httpx",
+        "aiohttp",
+        "websocket",
+        "websockets",
+        "kiteconnect",
+        "upstox_client",
+        "fyers_apiv3",
+        "dotenv",
+        "keyring",
+    }
 
     def test_no_network_broker_sdk_or_secret_modules_imported_in_execution_path(self):
         for f in py_files("risk_execution", "simulation", "intelligence", "data/features"):

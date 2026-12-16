@@ -218,7 +218,11 @@ def governed(tmp_path, operator_key):
 
     def start(**options):
         rig = JournalRig(tmp_path / str(len(created)) / "controls", operator_key)
-        rig.config = replace(rig.config, trade_type=TradeType.INTRADAY)
+        rig.config = replace(
+            rig.config,
+            trade_type=TradeType.INTRADAY,
+            initial_cash_inr=D(options.get("capital", rig.config.initial_cash_inr)),
+        )
         rig.scope["expires_at"] = at(2000).isoformat()
         source, fp = TimeSource(), options.get("features", feature_policy())
         intraday = intraday_policy(

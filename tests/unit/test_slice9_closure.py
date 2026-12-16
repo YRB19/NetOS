@@ -13,7 +13,11 @@ from pathlib import Path
 from intelligence.baseline.tier1_equal_weight import STRATEGY_VERSION_ID, Tier1EqualWeightBuyHold
 from research.contamination.point_in_time import (
     AvailabilityBasis as AB,
+)
+from research.contamination.point_in_time import (
     AvailabilityLedger,
+)
+from research.contamination.point_in_time import (
     VersionedObservation as VO,
 )
 from research.harness.runner import ResearchHarness
@@ -29,7 +33,8 @@ from research.trials.ledger import TrialLedger, TrialOutcome
 from research.validity.evaluation import build_report, build_verified_report
 from research.validity.quality import DatasetProvenance
 from research.validity.service import ResearchEvaluationService, compute_dataset_hash
-from tests.unit._research_helpers import V1, V2, config, day, make_bars, universe
+from tests.unit._research_helpers import V1, config, day, make_bars, universe
+from tests.unit._research_helpers import V2 as V2
 from tests.unit.test_slice9_validity import proto as base_proto
 
 REG_TIME = datetime(2026, 1, 1, tzinfo=UTC)
@@ -57,19 +62,45 @@ class Ctx:
             self.avail = AvailabilityLedger(obs)
         self.dhash = compute_dataset_hash(self.data, self.avail)
         self.cfg = config(strategy_configured_through=CFG_CUTOFF)
-        self.hid = holdout_id_for(dataset_id="synthetic", dataset_hash=self.dhash, universe_versions=(self.uni[0].version,),
-                                  test_start=self.cfg.split.test_start, test_end=self.cfg.split.test_end)  # fmt: skip
-        args = dict(dataset_version=self.dhash, holdout_id=self.hid, strategy_version_ids=(STRATEGY_VERSION_ID,),
-                    benchmark_version_ids=("b1",), universe_versions=(self.uni[0].version,), data_start=day(0), data_end=day(9),
-                    strategy_configured_through=CFG_CUTOFF, hypothesis=self.cfg.hypothesis, split=self.cfg.split,
-                    links={"information_horizon_justification": "daily bars; label closed at t"},
-                    acceptance_criteria=(AcceptanceCriterion("max_drawdown", Comparator.GT, "0.5", "adverse if >50%", adverse=True),),
-                    primary_metrics=("net_return",), secondary_metrics=("max_drawdown", "annualised_volatility"))  # fmt: skip
+        self.hid = holdout_id_for(
+            dataset_id="synthetic",
+            dataset_hash=self.dhash,
+            universe_versions=(self.uni[0].version,),
+            test_start=self.cfg.split.test_start,
+            test_end=self.cfg.split.test_end,
+        )
+        args = dict(
+            dataset_version=self.dhash,
+            holdout_id=self.hid,
+            strategy_version_ids=(STRATEGY_VERSION_ID,),
+            benchmark_version_ids=("b1",),
+            universe_versions=(self.uni[0].version,),
+            data_start=day(0),
+            data_end=day(9),
+            strategy_configured_through=CFG_CUTOFF,
+            hypothesis=self.cfg.hypothesis,
+            split=self.cfg.split,
+            links={"information_horizon_justification": "daily bars; label closed at t"},
+            acceptance_criteria=(
+                AcceptanceCriterion(
+                    "max_drawdown", Comparator.GT, "0.5", "adverse if >50%", adverse=True
+                ),
+            ),
+            primary_metrics=("net_return",),
+            secondary_metrics=("max_drawdown", "annualised_volatility"),
+        )
         args.update(proto_over)
         self.protocol = base_proto(**args)
-        self.prov = DatasetProvenance("synthetic", "v1", "synthetic fixture", not historical, source_verified=historical,
-                                      point_in_time_verified=historical, survivorship_free_claimed=historical,
-                                      corporate_actions_source="fixture" if historical else None)  # fmt: skip
+        self.prov = DatasetProvenance(
+            "synthetic",
+            "v1",
+            "synthetic fixture",
+            not historical,
+            source_verified=historical,
+            point_in_time_verified=historical,
+            survivorship_free_claimed=historical,
+            corporate_actions_source="fixture" if historical else None,
+        )
 
     def register(self, protocol=None, at=REG_TIME):
         return ProtocolRegistry(self.root, clock=lambda: at).register(protocol or self.protocol)
@@ -78,8 +109,16 @@ class Ctx:
         return ResearchEvaluationService(self.root, clock=lambda: at, **kw)
 
     def run(self, svc=None, protocol=None, **kw):
-        args = dict(protocol=protocol or self.protocol, config=self.cfg, strategy=Tier1EqualWeightBuyHold(), market_data=self.data,
-                    universe_schedule=self.uni, provenance=self.prov, availability=self.avail, baseline_ids=("b1",))  # fmt: skip
+        args = dict(
+            protocol=protocol or self.protocol,
+            config=self.cfg,
+            strategy=Tier1EqualWeightBuyHold(),
+            market_data=self.data,
+            universe_schedule=self.uni,
+            provenance=self.prov,
+            availability=self.avail,
+            baseline_ids=("b1",),
+        )
         args.update(kw)
         return (svc or self.service()).evaluate(**args)
 
@@ -133,7 +172,7 @@ class ProtocolEnforcementTests(unittest.TestCase):
                         day(8),
                     ),
                 )
-            ),  # fmt: skip
+            ),
             "baselines": dict(baseline_ids=("not-in-protocol",)),
             "universe": dict(universe_schedule=[universe(("INE000A00001", "INE000B00002"))]),
             "hypothesis": dict(

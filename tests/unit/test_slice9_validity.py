@@ -4,7 +4,7 @@ Expected values are hand-calculated in comments/literals, not produced by the co
 """
 
 import dataclasses
-import json
+import json as json
 import math
 import random
 import statistics
@@ -15,31 +15,50 @@ from decimal import Decimal
 from pathlib import Path
 
 from data.features.universe import make_permitted_universe
-from domain.models.market_data import MarketData
+from domain.models.market_data import MarketData as MarketData
 from intelligence.baseline.tier1_equal_weight import Tier1EqualWeightBuyHold
 from research.contamination.point_in_time import (
     AvailabilityBasis as AB,
+)
+from research.contamination.point_in_time import (
     AvailabilityLedger,
     PitStatus,
     UnknownAvailabilityPolicy,
+)
+from research.contamination.point_in_time import (
     VersionedObservation as VO,
 )
 from research.experiments.store import write_run
 from research.harness.failures import ResearchRunFailure
 from research.harness.runner import ResearchHarness
 from research.protocol.protocol import (
-    AcceptanceCriterion, Comparator, ExperimentMode, ExperimentProtocol, HoldoutReusePolicy,
-)  # fmt: skip
+    AcceptanceCriterion,
+    Comparator,
+    ExperimentMode,
+    ExperimentProtocol,
+    HoldoutReusePolicy,
+)
 from research.protocol.registry import (
-    ProtocolConflict, ProtocolError, ProtocolNotRegistered, ProtocolRegistry,
-)  # fmt: skip
+    ProtocolConflict,
+    ProtocolError,
+    ProtocolNotRegistered,
+    ProtocolRegistry,
+)
 from research.splits.plan import (
-    WalkForwardMode, WalkForwardPlan, purge_boundary, run_walk_forward, validate_split_with_horizon,
-)  # fmt: skip
+    WalkForwardMode,
+    WalkForwardPlan,
+    purge_boundary,
+    run_walk_forward,
+    validate_split_with_horizon,
+)
 from research.stats.pbo import PboStatus, compute_pbo
 from research.stats.regimes import (
-    RegimeDefinition, RegimeDimension, classify, equal_weight_index, segment_equity,
-)  # fmt: skip
+    RegimeDefinition,
+    RegimeDimension,
+    classify,
+    equal_weight_index,
+    segment_equity,
+)
 from research.trials.holdout import (
     HoldoutRegistry,
     HoldoutReuseError,
@@ -49,13 +68,19 @@ from research.trials.holdout import (
 from research.trials.ledger import TrialLedger, TrialLedgerError, TrialOutcome
 from research.validity.assumptions import AssumptionStatus, ExecutionAssumptions
 from research.validity.evaluation import (
-    ReproducibilityFailure, assess_criteria, build_report, reproduce_run, write_report,
-)  # fmt: skip
+    ReproducibilityFailure,
+    assess_criteria,
+    build_report,
+    reproduce_run,
+    write_report,
+)
 from research.validity.metrics import compute_extended_metrics, final_marks_from_market_data
 from research.validity.quality import DatasetProvenance, assess_quality
 from shared.costs import CostModel
 from tests.unit._research_helpers import (
-    BASE,
+    BASE as BASE,
+)
+from tests.unit._research_helpers import (
     ISINS,
     V1,
     V2,
@@ -73,21 +98,40 @@ CLOCK0 = datetime(2026, 1, 1, tzinfo=UTC)
 def proto(**over) -> ExperimentProtocol:
     cfg = config()
     args = dict(
-        protocol_id="syn-proto", version=1, mode=ExperimentMode.CONFIRMATORY,
-        hypothesis="SYNTHETIC plumbing", research_question="SYNTHETIC q", universe_policy="fixed",
-        universe_versions=("u1",), dataset_id="synthetic", dataset_version="synthetic-v1",
-        data_start=day(-30), data_end=day(9), sampling_frequency="DAILY",
-        availability_requirement="NOT_REQUIRED_SYNTHETIC", split=cfg.split,
-        strategy_version_ids=("s1",), benchmark_version_ids=("b1",), cost_schedule_version=V2,
+        protocol_id="syn-proto",
+        version=1,
+        mode=ExperimentMode.CONFIRMATORY,
+        hypothesis="SYNTHETIC plumbing",
+        research_question="SYNTHETIC q",
+        universe_policy="fixed",
+        universe_versions=("u1",),
+        dataset_id="synthetic",
+        dataset_version="synthetic-v1",
+        data_start=day(-30),
+        data_end=day(9),
+        sampling_frequency="DAILY",
+        availability_requirement="NOT_REQUIRED_SYNTHETIC",
+        split=cfg.split,
+        strategy_version_ids=("s1",),
+        benchmark_version_ids=("b1",),
+        cost_schedule_version=V2,
         entry_exit_cost_assumption="booked per fill; terminal estimated separately",
-        execution_assumptions={"fill": "NEXT_BAR_OPEN"}, unverified_elements=("brokerage",),
-        primary_metrics=("net_return",), secondary_metrics=("max_drawdown",),
+        execution_assumptions={"fill": "NEXT_BAR_OPEN"},
+        unverified_elements=("brokerage",),
+        primary_metrics=("net_return",),
+        secondary_metrics=("max_drawdown",),
         metric_definitions_version="metrics-v2-slice9",
-        acceptance_criteria=(AcceptanceCriterion("max_drawdown", Comparator.GT, "0.5", "adverse if > 50%", adverse=True),),
-        negative_result_definition="criteria not met or adverse", holdout_id="h1",
-        holdout_reuse_policy=HoldoutReusePolicy.REJECT, strategy_configured_through=day(-31),
+        acceptance_criteria=(
+            AcceptanceCriterion(
+                "max_drawdown", Comparator.GT, "0.5", "adverse if > 50%", adverse=True
+            ),
+        ),
+        negative_result_definition="criteria not met or adverse",
+        holdout_id="h1",
+        holdout_reuse_policy=HoldoutReusePolicy.REJECT,
+        strategy_configured_through=day(-31),
         information_horizon_days=0,
-    )  # fmt: skip
+    )
     args.update(over)
     return ExperimentProtocol(**args)
 
@@ -137,8 +181,12 @@ class ProtocolTests(unittest.TestCase):
             self.assertTrue(any("not numeric" in e for e in bad.validate()))
 
     def test_criteria_assessment_structured_only(self):
-        p = proto(acceptance_criteria=(AcceptanceCriterion("net_return", Comparator.GT, "0.01", "r"),
-                                       AcceptanceCriterion("max_drawdown", Comparator.GT, "0.2", "adv", adverse=True)))  # fmt: skip
+        p = proto(
+            acceptance_criteria=(
+                AcceptanceCriterion("net_return", Comparator.GT, "0.01", "r"),
+                AcceptanceCriterion("max_drawdown", Comparator.GT, "0.2", "adv", adverse=True),
+            )
+        )
         ok = {
             "net_return": {"value": "0.05", "status": "OK"},
             "max_drawdown": {"value": "0.1", "status": "OK"},
@@ -159,10 +207,23 @@ class TrialAndHoldoutTests(unittest.TestCase):
     def test_every_trial_retained_and_chain_verifies(self):
         with tempfile.TemporaryDirectory() as d:
             led = TrialLedger(d, clock=lambda: CLOCK0)
-            for i, o in enumerate((TrialOutcome.COMPLETED, TrialOutcome.FAILED, TrialOutcome.COMPLETED_WORSE_THAN_BASELINE,
-                                   TrialOutcome.INVALID_CONFIGURATION, TrialOutcome.UNSUPPORTED)):  # fmt: skip
-                led.record(protocol_id="p", protocol_hash="h", strategy_id=f"s{i}", mode="EXPLORATORY", outcome=o,
-                           reason=None if "COMPLETED" in o.value else "controlled reason")  # fmt: skip
+            for i, o in enumerate(
+                (
+                    TrialOutcome.COMPLETED,
+                    TrialOutcome.FAILED,
+                    TrialOutcome.COMPLETED_WORSE_THAN_BASELINE,
+                    TrialOutcome.INVALID_CONFIGURATION,
+                    TrialOutcome.UNSUPPORTED,
+                )
+            ):
+                led.record(
+                    protocol_id="p",
+                    protocol_hash="h",
+                    strategy_id=f"s{i}",
+                    mode="EXPLORATORY",
+                    outcome=o,
+                    reason=None if "COMPLETED" in o.value else "controlled reason",
+                )
             self.assertEqual(led.count(protocol_id="p"), 5)
             self.assertEqual(len(led.select(outcome=TrialOutcome.FAILED)), 1)
             self.assertEqual(led.verify(), [])
@@ -202,8 +263,17 @@ class TrialAndHoldoutTests(unittest.TestCase):
                 test_end=day(9),
             )
             self.assertIs(hr.status(hid), HoldoutStatus.UNTOUCHED)
-            self.assertIs(hr.expose(holdout_id=hid, protocol_id="a", protocol_hash="1", run_id="r1", mode="CONFIRMATORY",
-                                    policy=HoldoutReusePolicy.REJECT), HoldoutStatus.UNTOUCHED)  # fmt: skip
+            self.assertIs(
+                hr.expose(
+                    holdout_id=hid,
+                    protocol_id="a",
+                    protocol_hash="1",
+                    run_id="r1",
+                    mode="CONFIRMATORY",
+                    policy=HoldoutReusePolicy.REJECT,
+                ),
+                HoldoutStatus.UNTOUCHED,
+            )
             with self.assertRaises(HoldoutReuseError):
                 hr.expose(
                     holdout_id=hid,
@@ -213,8 +283,14 @@ class TrialAndHoldoutTests(unittest.TestCase):
                     mode="CONFIRMATORY",
                     policy=HoldoutReusePolicy.REJECT,
                 )
-            st = hr.expose(holdout_id=hid, protocol_id="b", protocol_hash="2", run_id="r3", mode="CONFIRMATORY",
-                           policy=HoldoutReusePolicy.DOWNGRADE_TO_NON_CONFIRMATORY)  # fmt: skip
+            st = hr.expose(
+                holdout_id=hid,
+                protocol_id="b",
+                protocol_hash="2",
+                run_id="r3",
+                mode="CONFIRMATORY",
+                policy=HoldoutReusePolicy.DOWNGRADE_TO_NON_CONFIRMATORY,
+            )
             self.assertIs(st, HoldoutStatus.REUSED_NON_CONFIRMATORY)
             self.assertEqual(
                 len(hr.exposures(hid)), 2
@@ -232,8 +308,14 @@ class TrialAndHoldoutTests(unittest.TestCase):
     def test_exploratory_exposure_spoils_untouched(self):
         with tempfile.TemporaryDirectory() as d:
             hr = HoldoutRegistry(d, clock=lambda: CLOCK0)
-            hr.expose(holdout_id="h", protocol_id="a", protocol_hash=None, run_id=None, mode="EXPLORATORY",
-                      policy=HoldoutReusePolicy.DOWNGRADE_TO_NON_CONFIRMATORY)  # fmt: skip
+            hr.expose(
+                holdout_id="h",
+                protocol_id="a",
+                protocol_hash=None,
+                run_id=None,
+                mode="EXPLORATORY",
+                policy=HoldoutReusePolicy.DOWNGRADE_TO_NON_CONFIRMATORY,
+            )
             self.assertIs(hr.status("h"), HoldoutStatus.REUSED_NON_CONFIRMATORY)
 
 
@@ -292,7 +374,12 @@ class PointInTimeTests(unittest.TestCase):
 
     def test_fingerprint_changes_with_revision(self):
         a = AvailabilityLedger([VO(bar(ISINS[0], 1, 10.0), 0, day(1), AB.SYNTHETIC_DECLARED)])
-        b = AvailabilityLedger([VO(bar(ISINS[0], 1, 10.0), 0, day(1), AB.SYNTHETIC_DECLARED), VO(bar(ISINS[0], 1, 20.0), 1, day(3), AB.SYNTHETIC_DECLARED)])  # fmt: skip
+        b = AvailabilityLedger(
+            [
+                VO(bar(ISINS[0], 1, 10.0), 0, day(1), AB.SYNTHETIC_DECLARED),
+                VO(bar(ISINS[0], 1, 20.0), 1, day(3), AB.SYNTHETIC_DECLARED),
+            ]
+        )
         self.assertNotEqual(a.fingerprint(), b.fingerprint())
 
     def test_harness_decisions_unchanged_by_late_poisoned_revision(self):
@@ -309,11 +396,14 @@ class PointInTimeTests(unittest.TestCase):
         )
         self.assertTrue(clean.succeeded, clean.failure)
         self.assertTrue(dirty.succeeded, dirty.failure)
-        early = lambda r: [
-            (d["decision_timestamp"], d["instrument_id"], d["action"])
-            for d in r.decisions
-            if d["decision_timestamp"] < day(8)
-        ]  # noqa: E731
+
+        def early(r):
+            return [
+                (d["decision_timestamp"], d["instrument_id"], d["action"])
+                for d in r.decisions
+                if d["decision_timestamp"] < day(8)
+            ]  # noqa: E731
+
         self.assertEqual(early(clean), early(dirty))
         self.assertEqual(clean.contamination_report["point_in_time"]["status"], "SYNTHETIC")
         self.assertNotEqual(clean.data_snapshot_version, dirty.data_snapshot_version)
@@ -345,7 +435,10 @@ class SplitTests(unittest.TestCase):
     def test_zero_horizon_needs_justification_and_none_is_not_declared(self):
         with self.assertRaises(ValueError):
             purge_boundary(day(1), day(2), 0, 0)
-        self.assertEqual(purge_boundary(day(1), day(2), 0, 0, "daily bars, one-day label closed at t").status, "NOT_REQUIRED_JUSTIFIED")  # fmt: skip
+        self.assertEqual(
+            purge_boundary(day(1), day(2), 0, 0, "daily bars, one-day label closed at t").status,
+            "NOT_REQUIRED_JUSTIFIED",
+        )
         self.assertEqual(purge_boundary(day(1), day(2), None).status, "NOT_DECLARED")
 
     def test_split_report_with_empty_validation(self):
@@ -358,7 +451,7 @@ class SplitTests(unittest.TestCase):
         self.assertEqual(
             len(w), 3
         )  # tests start d10,15,20; a d25 window would end after data_end d29
-        self.assertTrue(all(a.test_end < b.test_start for a, b in zip(w, w[1:])))
+        self.assertTrue(all(a.test_end < b.test_start for a, b in zip(w, w[1:], strict=False)))
         self.assertTrue(all(x.train_end < x.test_start for x in w))
         self.assertFalse(w[0].earlier_test_windows_in_training)
         self.assertTrue(w[1].earlier_test_windows_in_training)
@@ -398,7 +491,12 @@ class SplitTests(unittest.TestCase):
         self.assertIn(out.status, ("COMPLETED", "FAILED"))
         self.assertEqual(out.refit, "NOT_APPLICABLE_FIXED_CONFIGURATION")
         self.assertEqual(len(out.window_results), 3)
-        self.assertEqual(run_walk_forward(ResearchHarness(), plan, config(), None, data, [universe()], refit_required=True).status, "UNSUPPORTED")  # fmt: skip
+        self.assertEqual(
+            run_walk_forward(
+                ResearchHarness(), plan, config(), None, data, [universe()], refit_required=True
+            ).status,
+            "UNSUPPORTED",
+        )
 
 
 class PboTests(unittest.TestCase):
@@ -460,7 +558,7 @@ class RegimeTests(unittest.TestCase):
     def test_trend_labels_hand_calculated(self):
         t = [day(i) for i in range(6)]
         levels = [Decimal(x) for x in (100, 110, 121, 110, 100, 100)]
-        series = list(zip(t, levels))
+        series = list(zip(t, levels, strict=False))
         d = RegimeDefinition(
             "syn", 1, RegimeDimension.TREND, 2, Decimal("0.05"), Decimal("0.05"), 1
         )
@@ -473,7 +571,9 @@ class RegimeTests(unittest.TestCase):
 
     def test_labels_use_only_past_data(self):
         t = [day(i) for i in range(8)]
-        a = list(zip(t, [Decimal(x) for x in (100, 101, 102, 103, 104, 105, 106, 107)]))
+        a = list(
+            zip(t, [Decimal(x) for x in (100, 101, 102, 103, 104, 105, 106, 107)], strict=False)
+        )
         b = a[:5] + [(x, Decimal(1)) for x, _ in a[5:]]  # change only the future
         d = RegimeDefinition(
             "syn", 1, RegimeDimension.TREND, 2, Decimal("0.01"), Decimal("0.01"), 1
@@ -486,7 +586,8 @@ class RegimeTests(unittest.TestCase):
     def test_segment_counts_and_insufficient_sample(self):
         t = [day(i) for i in range(5)]
         eq = [
-            {"timestamp": x, "equity": Decimal(e)} for x, e in zip(t, (100, 110, 121, 121, 133.1))
+            {"timestamp": x, "equity": Decimal(e)}
+            for x, e in zip(t, (100, 110, 121, 121, 133.1), strict=False)
         ]
         labels = {
             t[0]: "RISING",
@@ -560,8 +661,13 @@ class MetricTests(unittest.TestCase):
         )  # no justified convention
 
     def test_annualisation_only_with_justification(self):
-        x = compute_extended_metrics(self._with_equity([100, 110, 99, 121]), cost_model=self.cm, final_marks={},
-                                     annualisation_periods_per_year=252, annualisation_justification="NSE ~252 sessions; daily cycles")  # fmt: skip
+        x = compute_extended_metrics(
+            self._with_equity([100, 110, 99, 121]),
+            cost_model=self.cm,
+            final_marks={},
+            annualisation_periods_per_year=252,
+            annualisation_justification="NSE ~252 sessions; daily cycles",
+        )
         self.assertAlmostEqual(
             float(x["annualised_volatility"]["value"]),
             statistics.stdev([0.1, -0.1, 121 / 99 - 1]) * math.sqrt(252),
@@ -594,7 +700,8 @@ class MetricTests(unittest.TestCase):
         )
 
     def test_terminal_liquidation_hand_calculated_both_schedules(self):
-        # SELL 100 @ 200 = 20,000: STT 20.00 + exch(0.0000297|0.0000307 -> .59|.61) + SEBI .02 + GST 18%*(exch+sebi)=.11
+        # SELL 100 @ 200 = 20,000: STT 20.00 + exch(0.0000297|0.0000307 -> .59|.61) + SEBI .02 + GST
+        # 18%*(exch+sebi)=.11
         _, v1 = self._term(V1)
         _, v2 = self._term(V2)
         self.assertEqual(v1["terminal_liquidation"]["estimated_cost"], "20.72")
@@ -602,7 +709,8 @@ class MetricTests(unittest.TestCase):
         self.assertEqual(v2["terminal_liquidation"]["status"], "ESTIMATED_ASSUMPTION_BASED")
 
     def test_terminal_slippage_assumption(self):
-        # 10 bps on 200 -> 199.80; turnover 19,980: STT 19.98 + exch .61 + sebi .02 + gst .11 = 20.72; slippage 100*0.20 = 20.00
+        # 10 bps on 200 -> 199.80; turnover 19,980: STT 19.98 + exch .61 + sebi .02 + gst .11 =
+        # 20.72; slippage 100*0.20 = 20.00
         r, x = self._term(V2, Decimal(10))
         t = x["terminal_liquidation"]
         self.assertEqual(t["estimated_cost"], "20.72")
@@ -631,7 +739,8 @@ class MetricTests(unittest.TestCase):
         )  # buy-and-hold made no sell in window
 
     def test_entry_costs_hand_calculated(self):
-        # Tier-1 buys on day0 fills at day1 open; entry cost per fill must equal STT+exch+sebi+gst+stamp on the fill turnover
+        # Tier-1 buys on day0 fills at day1 open; entry cost per fill must equal
+        # STT+exch+sebi+gst+stamp on the fill turnover
         buys = [t for t in self.r.trades if t["side"] == "BUY"]
         self.assertTrue(buys)
         for t in buys:
@@ -661,7 +770,14 @@ class MetricTests(unittest.TestCase):
         )
         m = final_marks_from_market_data(r, make_bars())
         self.assertEqual(m[ISINS[0]], Decimal(str(100.0 + 9)))
-        self.assertIsNone(final_marks_from_market_data(dataclasses.replace(r, final_positions=({"instrument_id": "NOPE", "quantity": 1, "avg_cost": "1"},)), make_bars()))  # fmt: skip
+        self.assertIsNone(
+            final_marks_from_market_data(
+                dataclasses.replace(
+                    r, final_positions=({"instrument_id": "NOPE", "quantity": 1, "avg_cost": "1"},)
+                ),
+                make_bars(),
+            )
+        )
 
 
 class QualityTests(unittest.TestCase):
@@ -708,7 +824,15 @@ class QualityTests(unittest.TestCase):
         self.assertIn("MISSING_BARS", codes)
         self.assertIn("IDENTITY_MAPPING_GAP", codes)
         flat = [bar(ISINS[0], i, 100.0, open_=100.0) for i in range(4)]
-        self.assertIn("STALE_OBSERVATIONS", {w["code"] for w in assess_quality(flat, [universe(ISINS[:1])], DatasetProvenance("s", "v", "x", True))["warnings"]})  # fmt: skip
+        self.assertIn(
+            "STALE_OBSERVATIONS",
+            {
+                w["code"]
+                for w in assess_quality(
+                    flat, [universe(ISINS[:1])], DatasetProvenance("s", "v", "x", True)
+                )["warnings"]
+            },
+        )
 
 
 class EvaluationIntegrationTests(unittest.TestCase):
@@ -732,11 +856,22 @@ class EvaluationIntegrationTests(unittest.TestCase):
         q = assess_quality(
             data, [universe()], DatasetProvenance("syn", "v", "synthetic", synthetic)
         )
-        rep = build_report(protocol=p, protocol_hash=p.protocol_hash(), protocol_registered_at=mode_reg, result=r,
-                           extended_metrics=ext, quality=q, holdout_status=holdout, trial_count=3, ledger_head_hash="abc",
-                           pbo=None, regimes=None, walk_forward=None,
-                           purge=validate_split_with_horizon(p.split, p.information_horizon_days, 0, "justified"),
-                           journal_refs={"run": "ref-1"})  # fmt: skip
+        rep = build_report(
+            protocol=p,
+            protocol_hash=p.protocol_hash(),
+            protocol_registered_at=mode_reg,
+            result=r,
+            extended_metrics=ext,
+            quality=q,
+            holdout_status=holdout,
+            trial_count=3,
+            ledger_head_hash="abc",
+            pbo=None,
+            regimes=None,
+            walk_forward=None,
+            purge=validate_split_with_horizon(p.split, p.information_horizon_days, 0, "justified"),
+            journal_refs={"run": "ref-1"},
+        )
         return r, data, rep
 
     def test_synthetic_verdict_and_no_profit_claim(self):
@@ -771,8 +906,15 @@ class EvaluationIntegrationTests(unittest.TestCase):
             path = write_report(rep, d)
             self.assertEqual(write_report(rep, d), path)  # idempotent
             self.assertEqual(rep["report_hash"], build_hash(rep))
-            out = reproduce_run(d, path, harness=ResearchHarness(availability=_ledger(data)), config=config(),
-                                strategy=Tier1EqualWeightBuyHold(), market_data=data, universe_schedule=[universe()])  # fmt: skip
+            out = reproduce_run(
+                d,
+                path,
+                harness=ResearchHarness(availability=_ledger(data)),
+                config=config(),
+                strategy=Tier1EqualWeightBuyHold(),
+                market_data=data,
+                universe_schedule=[universe()],
+            )
             self.assertTrue(out["reproduced"])
             with self.assertRaises(ReproducibilityFailure) as c:
                 reproduce_run(
@@ -823,14 +965,33 @@ class EvaluationIntegrationTests(unittest.TestCase):
         self.assertFalse(r.succeeded)
         with tempfile.TemporaryDirectory() as d:
             led = TrialLedger(d, clock=lambda: CLOCK0)
-            led.record(protocol_id="p", protocol_hash="h", strategy_id=r.strategy_version_id, mode="CONFIRMATORY",
-                       outcome=TrialOutcome.EXCLUDED_VALIDITY_FAILURE, run_id=r.run_id, reason=r.failure.message)  # fmt: skip
+            led.record(
+                protocol_id="p",
+                protocol_hash="h",
+                strategy_id=r.strategy_version_id,
+                mode="CONFIRMATORY",
+                outcome=TrialOutcome.EXCLUDED_VALIDITY_FAILURE,
+                run_id=r.run_id,
+                reason=r.failure.message,
+            )
             self.assertEqual(led.count(), 1)
             write_run(r, d)  # failed runs persist
             self.assertTrue((Path(d) / "runs" / r.run_id / "failure.json").exists())
-            rep = build_report(protocol=proto(), protocol_hash="h", protocol_registered_at="x", result=r, extended_metrics={"status": "UNAVAILABLE"},
-                               quality=assess_quality(data, [universe()], DatasetProvenance("s", "v", "x", True)), holdout_status="UNTOUCHED",
-                               trial_count=1, ledger_head_hash=led.head_hash(), pbo=None, regimes=None, walk_forward=None, purge=None)  # fmt: skip
+            rep = build_report(
+                protocol=proto(),
+                protocol_hash="h",
+                protocol_registered_at="x",
+                result=r,
+                extended_metrics={"status": "UNAVAILABLE"},
+                quality=assess_quality(data, [universe()], DatasetProvenance("s", "v", "x", True)),
+                holdout_status="UNTOUCHED",
+                trial_count=1,
+                ledger_head_hash=led.head_hash(),
+                pbo=None,
+                regimes=None,
+                walk_forward=None,
+                purge=None,
+            )
             self.assertEqual(rep["verdict"], "INVALID")
 
 
