@@ -79,15 +79,28 @@ class TrialLedger:
 
     # ------------------------------------------------------------------ write
     def record(
-        self, *, protocol_id: str, protocol_hash: str | None, strategy_id: str, mode: str,
-        outcome: TrialOutcome, run_id: str | None = None, parent_trial_id: str | None = None,
-        parameters: dict | None = None, dataset_hash: str | None = None,
-        window: str | None = None, universe: str | None = None,
-        cost_schedule_version: str | None = None, reason: str | None = None,
-        holdout_id: str | None = None, holdout_exposed: bool = False,
-        holdout_reused: bool = False, artifact_refs: dict | None = None,
-        lifecycle: str | None = None, attempt_id: str | None = None,
-    ) -> TrialEntry:  # fmt: skip
+        self,
+        *,
+        protocol_id: str,
+        protocol_hash: str | None,
+        strategy_id: str,
+        mode: str,
+        outcome: TrialOutcome,
+        run_id: str | None = None,
+        parent_trial_id: str | None = None,
+        parameters: dict | None = None,
+        dataset_hash: str | None = None,
+        window: str | None = None,
+        universe: str | None = None,
+        cost_schedule_version: str | None = None,
+        reason: str | None = None,
+        holdout_id: str | None = None,
+        holdout_exposed: bool = False,
+        holdout_reused: bool = False,
+        artifact_refs: dict | None = None,
+        lifecycle: str | None = None,
+        attempt_id: str | None = None,
+    ) -> TrialEntry:
         if lifecycle not in (None, "START", "TERMINAL"):
             raise TrialLedgerError("lifecycle must be START, TERMINAL or None")
         if (lifecycle is None) != (attempt_id is None):
@@ -154,17 +167,31 @@ class TrialLedger:
     @staticmethod
     def _to_entry(d: dict) -> TrialEntry:
         return TrialEntry(
-            trial_id=d["trial_id"], sequence=d["sequence"], protocol_id=d["protocol_id"],
-            protocol_hash=d["protocol_hash"], run_id=d["run_id"],
-            parent_trial_id=d["parent_trial_id"], strategy_id=d["strategy_id"],
-            parameters=d["parameters"], dataset_hash=d["dataset_hash"], window=d["window"],
-            universe=d["universe"], cost_schedule_version=d["cost_schedule_version"],
-            mode=d["mode"], outcome=TrialOutcome(d["outcome"]), reason=d["reason"],
-            holdout_id=d["holdout_id"], holdout_exposed=d["holdout_exposed"],
-            holdout_reused=d["holdout_reused"], artifact_refs=d["artifact_refs"],
-            recorded_at=datetime.fromisoformat(d["recorded_at"]), prev_hash=d["prev_hash"],
-            entry_hash=d["entry_hash"], lifecycle=d.get("lifecycle"), attempt_id=d.get("attempt_id"),
-        )  # fmt: skip
+            trial_id=d["trial_id"],
+            sequence=d["sequence"],
+            protocol_id=d["protocol_id"],
+            protocol_hash=d["protocol_hash"],
+            run_id=d["run_id"],
+            parent_trial_id=d["parent_trial_id"],
+            strategy_id=d["strategy_id"],
+            parameters=d["parameters"],
+            dataset_hash=d["dataset_hash"],
+            window=d["window"],
+            universe=d["universe"],
+            cost_schedule_version=d["cost_schedule_version"],
+            mode=d["mode"],
+            outcome=TrialOutcome(d["outcome"]),
+            reason=d["reason"],
+            holdout_id=d["holdout_id"],
+            holdout_exposed=d["holdout_exposed"],
+            holdout_reused=d["holdout_reused"],
+            artifact_refs=d["artifact_refs"],
+            recorded_at=datetime.fromisoformat(d["recorded_at"]),
+            prev_hash=d["prev_hash"],
+            entry_hash=d["entry_hash"],
+            lifecycle=d.get("lifecycle"),
+            attempt_id=d.get("attempt_id"),
+        )
 
     def entries(self) -> list[TrialEntry]:
         if not self._path.exists():
@@ -233,30 +260,56 @@ class TrialLedger:
         """Classify every unfinished attempt as INTERRUPTED. Never fabricates results."""
         out = []
         for e in self.unresolved():
-            out.append(self.record(
-                protocol_id=e.protocol_id, protocol_hash=e.protocol_hash, strategy_id=e.strategy_id,
-                mode=e.mode, outcome=TrialOutcome.INTERRUPTED, reason=reason, lifecycle="TERMINAL",
-                attempt_id=e.attempt_id, parameters=e.parameters, holdout_id=e.holdout_id,
-                holdout_exposed=e.holdout_exposed,
-            ))  # fmt: skip
+            out.append(
+                self.record(
+                    protocol_id=e.protocol_id,
+                    protocol_hash=e.protocol_hash,
+                    strategy_id=e.strategy_id,
+                    mode=e.mode,
+                    outcome=TrialOutcome.INTERRUPTED,
+                    reason=reason,
+                    lifecycle="TERMINAL",
+                    attempt_id=e.attempt_id,
+                    parameters=e.parameters,
+                    holdout_id=e.holdout_id,
+                    holdout_exposed=e.holdout_exposed,
+                )
+            )
         return out
 
     def event_count(self) -> int:
         return len(self.entries())
 
-    def count(self, *, protocol_id: str | None = None, strategy_id: str | None = None,
-              mode: str | None = None) -> int:  # fmt: skip
+    def count(
+        self,
+        *,
+        protocol_id: str | None = None,
+        strategy_id: str | None = None,
+        mode: str | None = None,
+    ) -> int:
         """Number of LOGICAL trials (not lifecycle events)."""
-        return len([e for e in self.logical_trials(protocol_id=protocol_id)
-                    if (strategy_id is None or e.strategy_id == strategy_id)
-                    and (mode is None or e.mode == mode)])  # fmt: skip
+        return len(
+            [
+                e
+                for e in self.logical_trials(protocol_id=protocol_id)
+                if (strategy_id is None or e.strategy_id == strategy_id)
+                and (mode is None or e.mode == mode)
+            ]
+        )
 
-    def select(self, *, protocol_id: str | None = None, strategy_id: str | None = None,
-               mode: str | None = None, outcome: TrialOutcome | None = None) -> list[TrialEntry]:  # fmt: skip
+    def select(
+        self,
+        *,
+        protocol_id: str | None = None,
+        strategy_id: str | None = None,
+        mode: str | None = None,
+        outcome: TrialOutcome | None = None,
+    ) -> list[TrialEntry]:
         return [
-            e for e in self.entries()
+            e
+            for e in self.entries()
             if (protocol_id is None or e.protocol_id == protocol_id)
             and (strategy_id is None or e.strategy_id == strategy_id)
             and (mode is None or e.mode == mode)
             and (outcome is None or e.outcome is outcome)
-        ]  # fmt: skip
+        ]

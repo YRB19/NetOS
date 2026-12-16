@@ -28,9 +28,16 @@ from research.harness.result import ResearchRunResult
 from shared.versioning.content_hash import hash_json_stable
 
 DETERMINISTIC_FILES = (
-    "experiment.json", "result.json", "decisions.jsonl", "trades.jsonl", "rejections.jsonl",
-    "equity_curve.jsonl", "decision_records.jsonl", "evaluation_run.json", "failure.json",
-)  # fmt: skip
+    "experiment.json",
+    "result.json",
+    "decisions.jsonl",
+    "trades.jsonl",
+    "rejections.jsonl",
+    "equity_curve.jsonl",
+    "decision_records.jsonl",
+    "evaluation_run.json",
+    "failure.json",
+)
 
 
 class ArtifactConflict(RuntimeError):
@@ -82,12 +89,16 @@ def _files_for(r: ResearchRunResult) -> dict[str, str]:
         files["evaluation_run.json"] = dumps(_without_created_at(r.evaluation_run))
     if r.failure is not None:
         files["failure.json"] = dumps(
-            {"run_id": r.run_id, "experiment_id": r.experiment_id, **r.failure.to_dict(),
-             "strategy_version_id": r.strategy_version_id,
-             "data_snapshot_version": r.data_snapshot_version,
-             "cost_schedule_version": r.cost_schedule_version,
-             "config": r.config}
-        )  # fmt: skip
+            {
+                "run_id": r.run_id,
+                "experiment_id": r.experiment_id,
+                **r.failure.to_dict(),
+                "strategy_version_id": r.strategy_version_id,
+                "data_snapshot_version": r.data_snapshot_version,
+                "cost_schedule_version": r.cost_schedule_version,
+                "config": r.config,
+            }
+        )
     return files
 
 

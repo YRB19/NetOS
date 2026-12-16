@@ -84,9 +84,11 @@ def translate_candidate(
             return Translation(Action.SELL, held_quantity, "ORDER_CREATED", "full exit (target 0)")
         if ref is None:
             return Translation(
-                None, 0, "REJECTED_NO_REFERENCE_PRICE",
+                None,
+                0,
+                "REJECTED_NO_REFERENCE_PRICE",
                 "partial SELL needs a reference price; snapshot has none",
-            )  # fmt: skip
+            )
         qty = max(held_quantity - _floor_int(target_notional / ref), 0)
         if qty == 0:
             return Translation(None, 0, "NO_TRADE", "holding already at/below target")

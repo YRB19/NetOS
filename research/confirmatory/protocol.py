@@ -1,4 +1,4 @@
-"""Confirmatory protocol freezing, variant accounting, holdout exposure, multiple-testing (per lane)."""
+"Confirmatory protocol freezing, variant accounting, holdout exposure, multiple-testing (per lane)."
 
 from __future__ import annotations
 
@@ -46,7 +46,12 @@ class ConfirmatoryProtocol:
     def __post_init__(self) -> None:
         if self.window_end <= self.window_start:
             raise ValueError("window_end must follow window_start")
-        if not (self.primary_metrics and self.decision_criteria and self.horizons and self.exclusion_criteria is not None):
+        if not (
+            self.primary_metrics
+            and self.decision_criteria
+            and self.horizons
+            and self.exclusion_criteria is not None
+        ):
             raise ValueError("primary metrics, horizons and decision criteria must be pre-declared")
         if not 0 < self.min_coverage_ratio <= 1 or self.min_scored_predictions < 1:
             raise ValueError("coverage ratio in (0,1] and min_scored_predictions >= 1 required")
@@ -54,7 +59,15 @@ class ConfirmatoryProtocol:
     def to_dict(self) -> dict:
         d = {}
         for k, v in self.__dict__.items():
-            d[k] = v.isoformat() if isinstance(v, datetime) else v.value if hasattr(v, "value") else list(v) if isinstance(v, tuple) else v
+            d[k] = (
+                v.isoformat()
+                if isinstance(v, datetime)
+                else v.value
+                if hasattr(v, "value")
+                else list(v)
+                if isinstance(v, tuple)
+                else v
+            )
         return d
 
     def protocol_hash(self) -> str:
@@ -62,15 +75,21 @@ class ConfirmatoryProtocol:
 
 
 class ConfirmatoryProtocolRegistry:
-    def __init__(self, root: Path | str, lane: MarketLane,
-                 *, time_evidence: TimestampEvidence | None = None):
+    def __init__(
+        self, root: Path | str, lane: MarketLane, *, time_evidence: TimestampEvidence | None = None
+    ):
         self.lane = lane
         self.time_evidence = time_evidence
         self._holdouts = HoldoutStore(root)
         self.dir = Path(root) / lane.value / "protocols"
         self.dir.mkdir(parents=True, exist_ok=True)
 
-    def freeze(self, p: ConfirmatoryProtocol, frozen_at: datetime, holdouts: ConfirmatoryHoldoutRegistry | None = None) -> str:
+    def freeze(
+        self,
+        p: ConfirmatoryProtocol,
+        frozen_at: datetime,
+        holdouts: ConfirmatoryHoldoutRegistry | None = None,
+    ) -> str:
         if p.lane is not self.lane:
             raise ConfirmatoryProtocolError("protocol lane mismatch")
         if holdouts is not None and (
@@ -97,12 +116,15 @@ class ConfirmatoryProtocolRegistry:
             if json.loads(path.read_text())["protocol_hash"] != h:
                 raise ProtocolDrift("protocol already frozen with different content")
             return h
-        write_json_atomic(path, {"protocol_hash": h, "frozen_at": frozen_at.isoformat(),
-                                 "protocol": p.to_dict()})
+        write_json_atomic(
+            path, {"protocol_hash": h, "frozen_at": frozen_at.isoformat(), "protocol": p.to_dict()}
+        )
         return h
 
     def frozen_at(self, protocol_id: str) -> datetime:
-        return datetime.fromisoformat(json.loads((self.dir / f"{protocol_id}.json").read_text())["frozen_at"])
+        return datetime.fromisoformat(
+            json.loads((self.dir / f"{protocol_id}.json").read_text())["frozen_at"]
+        )
 
     @staticmethod
     def commitment(p: ConfirmatoryProtocol) -> Commitment:
@@ -113,8 +135,10 @@ class ConfirmatoryProtocolRegistry:
         if not path.exists():
             raise ConfirmatoryProtocolError("protocol not frozen")
         stored = json.loads(path.read_text())
-        if (stored["protocol_hash"] != p.protocol_hash()
-                or hash_json_stable(stored["protocol"]) != p.protocol_hash()):
+        if (
+            stored["protocol_hash"] != p.protocol_hash()
+            or hash_json_stable(stored["protocol"]) != p.protocol_hash()
+        ):
             raise ProtocolDrift("protocol content differs from the frozen protocol")
         if current_config_hash != p.config_hash:
             raise ProtocolDrift("configuration differs from the frozen confirmatory configuration")
@@ -127,24 +151,40 @@ class ConfirmatoryProtocolRegistry:
 
 
 class VariantLedger:
-    """Every model/prompt/feature/threshold/horizon/strategy variant tried — including abandoned ones."""
+    """Every model/prompt/feature/threshold/horizon/strategy variant tried — including abandoned\
+ ones."""
 
     def __init__(self, root: Path | str, lane: MarketLane):
         self.lane = lane
         self.path = Path(root) / lane.value / "variants.jsonl"
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.rows = [json.loads(x) for x in self.path.read_text().splitlines()] if self.path.exists() else []
+        self.rows = (
+            [json.loads(x) for x in self.path.read_text().splitlines()]
+            if self.path.exists()
+            else []
+        )
         prev = "0" * 64
         for r in self.rows:
-            if r["prev"] != prev or hash_json_stable({"prev": r["prev"], "body": r["body"]}) != r["hash"]:
+            if (
+                r["prev"] != prev
+                or hash_json_stable({"prev": r["prev"], "body": r["body"]}) != r["hash"]
+            ):
                 raise ConfirmatoryProtocolError("variant ledger failed verification")
             prev = r["hash"]
         self._head = prev
 
-    def register(self, variant_id: str, kind: str, params: dict, status: str, note: str = "") -> None:
+    def register(
+        self, variant_id: str, kind: str, params: dict, status: str, note: str = ""
+    ) -> None:
         if status not in ("TRIED", "ABANDONED", "ADOPTED"):
             raise ValueError("status must be TRIED, ABANDONED or ADOPTED")
-        body = {"variant_id": variant_id, "kind": kind, "params": params, "status": status, "note": note}
+        body = {
+            "variant_id": variant_id,
+            "kind": kind,
+            "params": params,
+            "status": status,
+            "note": note,
+        }
         h = hash_json_stable({"prev": self._head, "body": body})
         row = {"prev": self._head, "hash": h, "body": body}
         with open(self.path, "a", encoding="utf-8") as f:
@@ -220,6 +260,9 @@ def confirmatory_verdict(
         except ConfirmatoryProtocolError as exc:
             verdict = "UNVERIFIED_COMMIT_TIME"
             reasons.append(str(exc))
-    return {"lane": p.lane.value, "protocol_id": p.protocol_id,
-            "verdict": verdict,
-            "reasons": reasons}  # fmt: skip
+    return {
+        "lane": p.lane.value,
+        "protocol_id": p.protocol_id,
+        "verdict": verdict,
+        "reasons": reasons,
+    }

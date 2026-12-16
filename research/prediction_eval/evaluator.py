@@ -1,7 +1,9 @@
 """Independent outcome evaluator. Reads frozen predictions + independently captured observations.
 
-It cannot modify predictions, observations, strategies or execution state: it imports only the READ-ONLY
-ledger reader and observation reader. Simulated/external-paper fills are never consulted for market truth.
+It cannot modify predictions, observations, strategies or execution state: it imports only the\
+ READ-ONLY
+ledger reader and observation reader. Simulated/external-paper fills are never consulted for\
+ market truth.
 """
 
 from __future__ import annotations
@@ -64,7 +66,11 @@ def _ref(obs: list[LiveObservation], t: datetime, max_gap_s: float):
 
 
 def _end(obs: list[LiveObservation], t: datetime, after: datetime, max_gap_s: float):
-    c = [o for o in obs if after < o.event_time <= t and (t - o.event_time).total_seconds() <= max_gap_s]
+    c = [
+        o
+        for o in obs
+        if after < o.event_time <= t and (t - o.event_time).total_seconds() <= max_gap_s
+    ]
     return c[-1] if c else None
 
 
@@ -74,7 +80,9 @@ class OutcomeEvaluator:
     ledger: LedgerReader
     observations: ObservationReader
     second_source: ObservationReader | None = None
-    corporate_actions: Callable[[str, datetime, datetime], bool] | None = None  # True if action in window
+    corporate_actions: Callable[[str, datetime, datetime], bool] | None = (
+        None  # True if action in window
+    )
     cross_check_tolerance_bps: float = 25.0
     time_evidence: TimestampEvidence | None = None
 
@@ -93,10 +101,19 @@ class OutcomeEvaluator:
         The original hash/receipt is checked independently of any amendment. This
         descriptive audit does not undo invalidation or grant confirmatory eligibility.
         """
-        return [self._one(replace(
-            view, record=view.original, event_hash=view.original_event_hash,
-            invalidated=False, corrections=0,
-        ), as_of) for view in self.ledger.views()]
+        return [
+            self._one(
+                replace(
+                    view,
+                    record=view.original,
+                    event_hash=view.original_event_hash,
+                    invalidated=False,
+                    corrections=0,
+                ),
+                as_of,
+            )
+            for view in self.ledger.views()
+        ]
 
     def _one(self, v: PredictionView, as_of: datetime) -> PredictionOutcome:
         r = v.record
@@ -105,7 +122,10 @@ class OutcomeEvaluator:
         if r.valid_until > as_of:
             return PredictionOutcome(r.prediction_id, False, Unscored.NOT_MATURED)
         od = r.outcome_definition
-        ref_gap, end_gap = float(od.get("max_ref_gap_seconds", 0)), float(od.get("max_end_gap_seconds", 0))
+        ref_gap, end_gap = (
+            float(od.get("max_ref_gap_seconds", 0)),
+            float(od.get("max_end_gap_seconds", 0)),
+        )
         band = float(od.get("flat_band_bps", 0)) / 1e4
 
         def series(inst: str, rd: ObservationReader):
@@ -130,11 +150,15 @@ class OutcomeEvaluator:
             return PredictionOutcome(r.prediction_id, False, Unscored.CURRENCY_MISMATCH)
         ca = "NOT_VERIFIED"
         if self.corporate_actions is not None:
-            if self.corporate_actions(r.instrument_id, ia.event_time, ib.event_time) or self.corporate_actions(
-                r.benchmark_instrument_id, ba.event_time, bb.event_time
-            ):
-                return PredictionOutcome(r.prediction_id, False, Unscored.CORPORATE_ACTION_IN_WINDOW,
-                                         corporate_action_check="ACTION_IN_WINDOW")  # fmt: skip
+            if self.corporate_actions(
+                r.instrument_id, ia.event_time, ib.event_time
+            ) or self.corporate_actions(r.benchmark_instrument_id, ba.event_time, bb.event_time):
+                return PredictionOutcome(
+                    r.prediction_id,
+                    False,
+                    Unscored.CORPORATE_ACTION_IN_WINDOW,
+                    corporate_action_check="ACTION_IN_WINDOW",
+                )
             ca = "NO_ACTION_IN_WINDOW"
         cross, indep = "NOT_AVAILABLE", "SINGLE_SOURCE"
         if self.second_source is not None:
@@ -147,9 +171,15 @@ class OutcomeEvaluator:
                     diff = abs(sb.close / ib.close - 1) * 1e4
                     cross = "MATCH" if diff <= self.cross_check_tolerance_bps else "MISMATCH"
                     if cross == "MISMATCH":
-                        return PredictionOutcome(r.prediction_id, False, Unscored.SOURCE_DISAGREEMENT,
-                                                 cross_check=cross, independence=indep)  # fmt: skip
-        # Outcome uses ONLY the declared price field (close) from independently captured observations.
+                        return PredictionOutcome(
+                            r.prediction_id,
+                            False,
+                            Unscored.SOURCE_DISAGREEMENT,
+                            cross_check=cross,
+                            independence=indep,
+                        )
+        # Outcome uses ONLY the declared price field (close) from independently captured
+        # observations.
         ri = ib.close / ia.close - 1
         rb = bb.close / ba.close - 1
         rel = ri - rb
@@ -157,10 +187,23 @@ class OutcomeEvaluator:
         obs = (ia, ib, ba, bb)
         timing = verify_commit_time(self.time_evidence, v.commitment(), r.valid_from)
         return PredictionOutcome(
-            r.prediction_id, True, None, realized, realized == r.direction, ri, rb, rel,
-            tuple(sorted({o.provenance.value for o in obs})), tuple(o.content_hash() for o in obs),
-            cross, indep, ca, timing.verified, timing.reason, timing.commitment_digest,
-        )  # fmt: skip
+            r.prediction_id,
+            True,
+            None,
+            realized,
+            realized == r.direction,
+            ri,
+            rb,
+            rel,
+            tuple(sorted({o.provenance.value for o in obs})),
+            tuple(o.content_hash() for o in obs),
+            cross,
+            indep,
+            ca,
+            timing.verified,
+            timing.reason,
+            timing.commitment_digest,
+        )
 
 
 def evidence_class(outcomes: Iterable[PredictionOutcome], source_verified: bool) -> str:
@@ -187,20 +230,26 @@ class CoverageInputs:
     late_or_unavailable_data_events: int = 0
 
 
-def coverage_report(lane: MarketLane, ledger: LedgerReader, outcomes: list[PredictionOutcome], inp: CoverageInputs) -> dict:
+def coverage_report(
+    lane: MarketLane, ledger: LedgerReader, outcomes: list[PredictionOutcome], inp: CoverageInputs
+) -> dict:
     by_status = Counter(v.record.status.value for v in ledger.views())
     reasons = Counter(o.reason.value for o in outcomes if not o.scored and o.reason)
     return {
-        "lane": lane.value, "category": ResultCategory.PREDICTION.value,
+        "lane": lane.value,
+        "category": ResultCategory.PREDICTION.value,
         "eligible_opportunities": inp.eligible_opportunities,
-        "predictions_generated": by_status.get("ISSUED", 0), "no_signal": by_status.get("NO_SIGNAL", 0),
-        "invalid_outputs": by_status.get("INVALID_OUTPUT", 0), "rejected_outputs": by_status.get("REJECTED_OUTPUT", 0),
+        "predictions_generated": by_status.get("ISSUED", 0),
+        "no_signal": by_status.get("NO_SIGNAL", 0),
+        "invalid_outputs": by_status.get("INVALID_OUTPUT", 0),
+        "rejected_outputs": by_status.get("REJECTED_OUTPUT", 0),
         "provider_failures": by_status.get("PROVIDER_FAILED", 0),
         "data_unavailable_predictions": by_status.get("DATA_UNAVAILABLE", 0),
         "late_or_unavailable_data_events": inp.late_or_unavailable_data_events,
         "late_committed_rejected": sum(1 for v in ledger.views() if v.late_rejected),
         "invalidated": sum(1 for v in ledger.views() if v.invalidated),
-        "unscored": sum(1 for o in outcomes if not o.scored), "unscored_reasons": dict(sorted(reasons.items())),
+        "unscored": sum(1 for o in outcomes if not o.scored),
+        "unscored_reasons": dict(sorted(reasons.items())),
         "matured_scored": sum(1 for o in outcomes if o.scored),
         "commit_time_verified_scored": sum(
             1 for o in outcomes if o.scored and o.commit_time_verified
@@ -208,12 +257,15 @@ def coverage_report(lane: MarketLane, ledger: LedgerReader, outcomes: list[Predi
         "commit_time_unverified_scored": sum(
             1 for o in outcomes if o.scored and not o.commit_time_verified
         ),
-        "mirrored_external_orders": inp.mirrored_external_orders, "platform_rejections": inp.platform_rejections,
+        "mirrored_external_orders": inp.mirrored_external_orders,
+        "platform_rejections": inp.platform_rejections,
         "unreconciled_platform_events": inp.unreconciled_platform_events,
-    }  # fmt: skip
+    }
 
 
-def summarize(lane: MarketLane, ledger: LedgerReader, outcomes: list[PredictionOutcome], min_n: int) -> dict:
+def summarize(
+    lane: MarketLane, ledger: LedgerReader, outcomes: list[PredictionOutcome], min_n: int
+) -> dict:
     views = {v.record.prediction_id: v.record for v in ledger.views()}
     sc = [o for o in outcomes if o.scored]
     n, hits = len(sc), sum(1 for o in sc if o.hit)
@@ -234,12 +286,23 @@ def summarize(lane: MarketLane, ledger: LedgerReader, outcomes: list[PredictionO
     out["hit_rate"] = hits / n
     out["hit_rate_wilson_95"] = M.wilson_interval(hits, n)
     out["mean_relative_return"] = sum(o.relative_return for o in sc) / n
-    pairs = [(views[o.prediction_id].score, o.relative_return) for o in sc if views[o.prediction_id].score is not None]
+    pairs = [
+        (views[o.prediction_id].score, o.relative_return)
+        for o in sc
+        if views[o.prediction_id].score is not None
+    ]
     out["rank_ic"] = M.spearman_ic([p[0] for p in pairs], [p[1] for p in pairs]) if pairs else None
-    cal = [o for o in sc if views[o.prediction_id].confidence_semantics is ConfidenceSemantics.CALIBRATED_PROBABILITY_CLAIMED]
+    cal = [
+        o
+        for o in sc
+        if views[o.prediction_id].confidence_semantics
+        is ConfidenceSemantics.CALIBRATED_PROBABILITY_CLAIMED
+    ]
     ps = [views[o.prediction_id].confidence for o in cal]
     ys = [1 if o.hit else 0 for o in cal]
     out["brier"], out["log_loss"] = M.brier(ps, ys), M.log_loss(ps, ys)
     out["probabilistic_n"] = len(cal)
-    out["probabilistic_note"] = "Brier/log-loss use only predictions that CLAIM calibrated-probability semantics"
-    return out  # fmt: skip
+    out["probabilistic_note"] = (
+        "Brier/log-loss use only predictions that CLAIM calibrated-probability semantics"
+    )
+    return out

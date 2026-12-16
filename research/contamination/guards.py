@@ -95,9 +95,14 @@ def check_cost_schedule_not_from_future(
     is_future = effective > window_start.date()
     if is_future and not acknowledged:
         raise _fail(
-            f"cost schedule {schedule_version!r} is effective {schedule_effective_date}, after "
-            f"the evaluation window start {window_start.date().isoformat()}; set "
-            f"acknowledge_future_cost_schedule=True to model a known-future configuration explicitly"
+            f"cost schedule "
+            f"{schedule_version!r}"
+            f" is effective "
+            f"{schedule_effective_date}"
+            f", after the evaluation window start "
+            f"{window_start.date().isoformat()}"
+            f"; set acknowledge_future_cost_schedule=True to model "
+            f"a known-future configuration explicitly"
         )
     return {
         "cost_schedule_effective_date": schedule_effective_date,

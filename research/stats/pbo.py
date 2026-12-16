@@ -46,8 +46,10 @@ class PboResult:
     prob_oos_loss_of_selected: float | None
 
     def to_dict(self) -> dict:
-        return {k: (list(v) if isinstance(v, tuple) else (v.value if isinstance(v, Enum) else v))
-                for k, v in self.__dict__.items()}  # fmt: skip
+        return {
+            k: (list(v) if isinstance(v, tuple) else (v.value if isinstance(v, Enum) else v))
+            for k, v in self.__dict__.items()
+        }
 
 
 def _metric(vals: list[float], metric: str) -> float | None:
@@ -73,14 +75,25 @@ def _avg_rank(values: list[float], idx: int) -> float:
     return below + (ties + 1) / 2.0
 
 
-def compute_pbo(returns: dict[str, Sequence[Decimal | float | None]], n_partitions: int = 8,
-                metric: str = "SHARPE") -> PboResult:  # fmt: skip
+def compute_pbo(
+    returns: dict[str, Sequence[Decimal | float | None]],
+    n_partitions: int = 8,
+    metric: str = "SHARPE",
+) -> PboResult:
     ids = list(returns)
     n_sup = len(ids)
 
     def bad(status: PboStatus, reason: str, **kw) -> PboResult:
-        base = dict(n_trials_used=0, n_periods=0, n_partitions=n_partitions, n_combinations=0,
-                    duplicate_trial_ids=(), is_ties=0, mean_logit=None, prob_oos_loss_of_selected=None)  # fmt: skip
+        base = dict(
+            n_trials_used=0,
+            n_periods=0,
+            n_partitions=n_partitions,
+            n_combinations=0,
+            duplicate_trial_ids=(),
+            is_ties=0,
+            mean_logit=None,
+            prob_oos_loss_of_selected=None,
+        )
         base.update(kw)
         return PboResult(status, reason, None, n_sup, metric=metric, **base)
 
@@ -100,8 +113,12 @@ def compute_pbo(returns: dict[str, Sequence[Decimal | float | None]], n_partitio
             return bad(PboStatus.UNSUPPORTED, f"missing return segment in trial {k!r}", n_periods=T)
         cols[k] = [float(x) for x in series]  # type: ignore[arg-type]
     if T % n_partitions:
-        return bad(PboStatus.UNSUPPORTED, f"{T} periods not divisible by {n_partitions} partitions "
-                   f"(no rows are silently dropped)", n_periods=T)  # fmt: skip
+        return bad(
+            PboStatus.UNSUPPORTED,
+            f"{T} periods not divisible by {n_partitions} partitions "
+            f"(no rows are silently dropped)",
+            n_periods=T,
+        )
     rows = T // n_partitions
     if (n_partitions // 2) * rows < 2:
         return bad(PboStatus.INSUFFICIENT_SAMPLE, "fewer than 2 observations per half", n_periods=T)
@@ -116,8 +133,13 @@ def compute_pbo(returns: dict[str, Sequence[Decimal | float | None]], n_partitio
             seen[t] = k
     used = [k for k in ids if k not in dups]
     if len(used) < 2:
-        return bad(PboStatus.INSUFFICIENT_SAMPLE, "fewer than 2 distinct trials after removing identical candidates",
-                   n_periods=T, duplicate_trial_ids=tuple(dups), n_trials_used=len(used))  # fmt: skip
+        return bad(
+            PboStatus.INSUFFICIENT_SAMPLE,
+            "fewer than 2 distinct trials after removing identical candidates",
+            n_periods=T,
+            duplicate_trial_ids=tuple(dups),
+            n_trials_used=len(used),
+        )
     parts = [list(range(i * rows, (i + 1) * rows)) for i in range(n_partitions)]
     logits: list[float] = []
     is_ties = 0
@@ -131,8 +153,13 @@ def compute_pbo(returns: dict[str, Sequence[Decimal | float | None]], n_partitio
             a = _metric([cols[k][r] for r in is_rows], metric)
             b = _metric([cols[k][r] for r in oos_rows], metric)
             if a is None or b is None:
-                return bad(PboStatus.UNSUPPORTED, f"metric {metric} undefined (zero variance) for trial {k!r}",
-                           n_periods=T, duplicate_trial_ids=tuple(dups), n_trials_used=len(used))  # fmt: skip
+                return bad(
+                    PboStatus.UNSUPPORTED,
+                    f"metric {metric} undefined (zero variance) for trial {k!r}",
+                    n_periods=T,
+                    duplicate_trial_ids=tuple(dups),
+                    n_trials_used=len(used),
+                )
             is_perf.append(a)
             oos_perf.append(b)
         best = max(is_perf)
@@ -145,5 +172,18 @@ def compute_pbo(returns: dict[str, Sequence[Decimal | float | None]], n_partitio
         if oos_perf[star] < 0:
             oos_loss += 1
     pbo = sum(1 for lam in logits if lam <= TIE_TOL * 0) / len(logits)
-    return PboResult(PboStatus.OK, None, pbo, n_sup, len(used), T, n_partitions, len(combos),
-                     tuple(dups), is_ties, metric, sum(logits) / len(logits), oos_loss / len(combos))  # fmt: skip
+    return PboResult(
+        PboStatus.OK,
+        None,
+        pbo,
+        n_sup,
+        len(used),
+        T,
+        n_partitions,
+        len(combos),
+        tuple(dups),
+        is_ties,
+        metric,
+        sum(logits) / len(logits),
+        oos_loss / len(combos),
+    )

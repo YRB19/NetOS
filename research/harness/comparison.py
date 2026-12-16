@@ -18,9 +18,14 @@ from research.harness.result import ResearchRunResult
 from research.harness.runner import ResearchHarness
 
 _DIFF_KEYS = (
-    "final_equity", "net_pnl", "gross_pnl", "total_transaction_costs", "total_return",
-    "number_of_transactions", "turnover",
-)  # fmt: skip
+    "final_equity",
+    "net_pnl",
+    "gross_pnl",
+    "total_transaction_costs",
+    "total_return",
+    "number_of_transactions",
+    "turnover",
+)
 
 
 class ComparisonError(ValueError):
@@ -69,9 +74,16 @@ def compare_runs(strategy: ResearchRunResult, baseline: ResearchRunResult) -> Co
         diffs[k] = a - b
     shared = {
         k: strategy.config[k]
-        for k in ("initial_capital", "cost_schedule_version", "split", "evaluation_period",
-                  "execution_assumption", "allocation_cash_buffer", "feature_set_id")
-    }  # fmt: skip
+        for k in (
+            "initial_capital",
+            "cost_schedule_version",
+            "split",
+            "evaluation_period",
+            "execution_assumption",
+            "allocation_cash_buffer",
+            "feature_set_id",
+        )
+    }
     shared["data_snapshot_version"] = strategy.data_snapshot_version
     shared["universe_schedule"] = [list(u) for u in strategy.universe_schedule]
     return ComparisonResult(

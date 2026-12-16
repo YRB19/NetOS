@@ -71,14 +71,28 @@ class VersionedObservation:
 
 def _fp(o: VersionedObservation) -> list:
     m = o.market_data
-    return [m.instrument_id, m.timestamp.isoformat(), m.source, o.revision,
-            o.available_at.isoformat() if o.available_at else None, o.basis.value,
-            m.open, m.high, m.low, m.close, m.volume, m.adjusted]  # fmt: skip
+    return [
+        m.instrument_id,
+        m.timestamp.isoformat(),
+        m.source,
+        o.revision,
+        o.available_at.isoformat() if o.available_at else None,
+        o.basis.value,
+        m.open,
+        m.high,
+        m.low,
+        m.close,
+        m.volume,
+        m.adjusted,
+    ]
 
 
 class AvailabilityLedger:
-    def __init__(self, observations: Iterable[VersionedObservation],
-                 unknown_policy: UnknownAvailabilityPolicy = UnknownAvailabilityPolicy.EXCLUDE) -> None:  # fmt: skip
+    def __init__(
+        self,
+        observations: Iterable[VersionedObservation],
+        unknown_policy: UnknownAvailabilityPolicy = UnknownAvailabilityPolicy.EXCLUDE,
+    ) -> None:
         obs = list(observations)
         if not obs:
             raise ResearchRunFailure(FailureCategory.MISSING_DATA, "availability ledger is empty")
@@ -195,7 +209,11 @@ class PointInTimeReplay:
         if missing:
             raise ResearchRunFailure(
                 FailureCategory.MISSING_DATA,
-                f"instruments present in the universe schedule have no available market data: {missing}",
+                (
+                    f"instruments present in the universe schedule have no "
+                    f"available market data: "
+                    f"{missing}"
+                ),
                 instruments=missing,
             )
 

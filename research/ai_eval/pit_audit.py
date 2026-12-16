@@ -9,7 +9,8 @@ after-the-fact detector for any applied signal that should not have been eligibl
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from dataclasses import field as field
 from datetime import datetime
 from enum import Enum
 
@@ -18,19 +19,34 @@ from shared.time.clock import ensure_utc
 
 
 class Provenance(str, Enum):  # noqa: UP042
-    OFFLINE_FIXTURE = "OFFLINE_FIXTURE"  # deterministic stub / recorded test fixture; not a model response
+    OFFLINE_FIXTURE = (
+        "OFFLINE_FIXTURE"  # deterministic stub / recorded test fixture; not a model response
+    )
     LIVE_CAPTURED = "LIVE_CAPTURED"  # real provider response recorded at/before the decision time
-    RETROSPECTIVE_REPLAY = "RETROSPECTIVE_REPLAY"  # real provider run AFTER the decision time on old documents
+    RETROSPECTIVE_REPLAY = (
+        "RETROSPECTIVE_REPLAY"  # real provider run AFTER the decision time on old documents
+    )
     NO_PROVIDER_OUTPUT = "NO_PROVIDER_OUTPUT"  # disabled / failed / empty: nothing to classify
 
 
 BLOCKING = (
-    "SNAPSHOT_ID_MISSING", "SNAPSHOT_ID_MISMATCH", "DOC_UNKNOWN", "DOC_AVAILABILITY_MISSING",
-    "DOC_NOT_AVAILABLE_AT_DECISION", "DOC_PUBLISHED_AFTER_DECISION", "DOC_TIMESTAMPS_INCONSISTENT",
-    "DOC_STATUS_UNUSABLE", "MODEL_CUTOFF_UNDECLARED", "MODEL_CUTOFF_OVERLAP", "MODEL_ID_UNRESOLVED",
-    "OUTSIDE_EVALUATION_WINDOW", "SCHEMA_VERSION_MISMATCH", "PROMPT_HASH_MISMATCH",
-    "CONTRADICTORY_DUPLICATE", "DUPLICATE_SIGNAL",
-)  # fmt: skip
+    "SNAPSHOT_ID_MISSING",
+    "SNAPSHOT_ID_MISMATCH",
+    "DOC_UNKNOWN",
+    "DOC_AVAILABILITY_MISSING",
+    "DOC_NOT_AVAILABLE_AT_DECISION",
+    "DOC_PUBLISHED_AFTER_DECISION",
+    "DOC_TIMESTAMPS_INCONSISTENT",
+    "DOC_STATUS_UNUSABLE",
+    "MODEL_CUTOFF_UNDECLARED",
+    "MODEL_CUTOFF_OVERLAP",
+    "MODEL_ID_UNRESOLVED",
+    "OUTSIDE_EVALUATION_WINDOW",
+    "SCHEMA_VERSION_MISMATCH",
+    "PROMPT_HASH_MISMATCH",
+    "CONTRADICTORY_DUPLICATE",
+    "DUPLICATE_SIGNAL",
+)
 
 
 def _ts(v: object) -> datetime | None:
@@ -51,10 +67,15 @@ class SignalAuditEntry:
     document_ids: tuple[str, ...]
 
     def to_dict(self) -> dict:
-        return {"instrument_id": self.key[0], "decision_timestamp": self.key[1],
-                "provenance": self.provenance.value, "provider_status": self.provider_status,
-                "eligible": self.eligible, "reasons": list(self.reasons),
-                "document_ids": list(self.document_ids)}  # fmt: skip
+        return {
+            "instrument_id": self.key[0],
+            "decision_timestamp": self.key[1],
+            "provenance": self.provenance.value,
+            "provider_status": self.provider_status,
+            "eligible": self.eligible,
+            "reasons": list(self.reasons),
+            "document_ids": list(self.document_ids),
+        }
 
 
 @dataclass(frozen=True)
@@ -78,15 +99,21 @@ class PitAuditReport:
             by_prov[e.provenance.value] = by_prov.get(e.provenance.value, 0) + 1
             for r in e.reasons:
                 by_reason[r] = by_reason.get(r, 0) + 1
-        return {"signals_audited": len(self.entries), "eligible": len(self.eligible_keys),
-                "excluded": sum(1 for e in self.entries if not e.eligible),
-                "exclusions_by_reason": dict(sorted(by_reason.items())),
-                "by_provenance": dict(sorted(by_prov.items()))}  # fmt: skip
+        return {
+            "signals_audited": len(self.entries),
+            "eligible": len(self.eligible_keys),
+            "excluded": sum(1 for e in self.entries if not e.eligible),
+            "exclusions_by_reason": dict(sorted(by_reason.items())),
+            "by_provenance": dict(sorted(by_prov.items())),
+        }
 
     def to_dict(self) -> dict:
-        return {"counts": self.counts(), "run_level_findings": list(self.run_level_findings),
-                "resolved_model_identifiers": list(self.resolved_model_identifiers),
-                "entries": [e.to_dict() for e in self.entries]}  # fmt: skip
+        return {
+            "counts": self.counts(),
+            "run_level_findings": list(self.run_level_findings),
+            "resolved_model_identifiers": list(self.resolved_model_identifiers),
+            "entries": [e.to_dict() for e in self.entries],
+        }
 
 
 def classify_provenance(sig: Mapping, decision_ts: datetime) -> Provenance:
@@ -101,10 +128,15 @@ def classify_provenance(sig: Mapping, decision_ts: datetime) -> Provenance:
 
 
 def audit_signals(
-    signals: Iterable[Mapping], *, documents: Mapping[str, DisclosureRecord],
-    expected_snapshot_ids: Mapping[tuple[str, str], str], model_cutoff: datetime | None,
-    window: tuple[datetime, datetime], expected_schema_version: str, expected_prompt_hash: str,
-) -> PitAuditReport:  # fmt: skip
+    signals: Iterable[Mapping],
+    *,
+    documents: Mapping[str, DisclosureRecord],
+    expected_snapshot_ids: Mapping[tuple[str, str], str],
+    model_cutoff: datetime | None,
+    window: tuple[datetime, datetime],
+    expected_schema_version: str,
+    expected_prompt_hash: str,
+) -> PitAuditReport:
     """Audit every signal. `expected_snapshot_ids[(instrument, decision_ts_iso)]` is the id of the
     FeatureSnapshot of the candidate the signal would adjust (taken from the baseline run, never
     inferred from the signal itself)."""
@@ -123,7 +155,9 @@ def audit_signals(
         # duplicates
         fingerprint = str(s.get("response_hash") or s.get("context_hash"))
         if key in seen:
-            reasons.append("DUPLICATE_SIGNAL" if seen[key] == fingerprint else "CONTRADICTORY_DUPLICATE")
+            reasons.append(
+                "DUPLICATE_SIGNAL" if seen[key] == fingerprint else "CONTRADICTORY_DUPLICATE"
+            )
         else:
             seen[key] = fingerprint
         # snapshot provenance (exact; never inferred)
@@ -161,7 +195,9 @@ def audit_signals(
             reasons.append("MODEL_CUTOFF_OVERLAP")
         # requested vs returned model identifier (a real provider must return one)
         if prov is not Provenance.OFFLINE_FIXTURE and s.get("provider_status") == "OK":
-            if s.get("resolved_model_identifier_status") != "RETURNED" or not s.get("resolved_model_identifier"):
+            if s.get("resolved_model_identifier_status") != "RETURNED" or not s.get(
+                "resolved_model_identifier"
+            ):
                 reasons.append("MODEL_ID_UNRESOLVED")
         if s.get("provider_status") == "OK" and s.get("resolved_model_identifier"):
             resolved_ok.add(str(s["resolved_model_identifier"]))
@@ -172,17 +208,34 @@ def audit_signals(
         if s.get("prompt_hash") != expected_prompt_hash:
             reasons.append("PROMPT_HASH_MISMATCH")
         uniq = tuple(dict.fromkeys(reasons))
-        entries.append(SignalAuditEntry(key, prov, str(s.get("provider_status")), not uniq, uniq,
-                                        tuple(s.get("document_ids") or ())))  # fmt: skip
+        entries.append(
+            SignalAuditEntry(
+                key,
+                prov,
+                str(s.get("provider_status")),
+                not uniq,
+                uniq,
+                tuple(s.get("document_ids") or ()),
+            )
+        )
     findings: list[str] = []
     if len(resolved_ok) > 1:
-        findings.append(f"MODEL_ID_DRIFT: {len(resolved_ok)} distinct provider-returned identifiers across the run")
+        findings.append(
+            f"MODEL_ID_DRIFT: "
+            f"{len(resolved_ok)}"
+            f" distinct provider-returned identifiers across the ru"
+            f"n"
+        )
     return PitAuditReport(tuple(entries), tuple(findings), tuple(sorted(resolved_ok)))
 
 
-def applied_but_ineligible(ai_events: Iterable[Mapping], eligible_keys: frozenset[tuple[str, str]]) -> list[dict]:
-    """Journal-side detector: AI_SIGNAL_EVALUATED payloads with applied=True whose signal key is not
-    in the eligible set. Any entry is an integrity breach (an ineligible signal influenced a decision)."""
+def applied_but_ineligible(
+    ai_events: Iterable[Mapping], eligible_keys: frozenset[tuple[str, str]]
+) -> list[dict]:
+    """Journal-side detector: AI_SIGNAL_EVALUATED payloads with applied=True whose signal key is\
+ not
+    in the eligible set. Any entry is an integrity breach (an ineligible signal influenced a\
+ decision)."""
     bad = []
     for p in ai_events:
         if str(p.get("applied")).lower() != "true":
@@ -193,5 +246,11 @@ def applied_but_ineligible(ai_events: Iterable[Mapping], eligible_keys: frozense
             continue
         key = (str(sig["instrument_id"]), _ts(sig["decision_timestamp"]).isoformat())  # type: ignore[union-attr]
         if key not in eligible_keys:
-            bad.append({"reason": "APPLIED_INELIGIBLE_SIGNAL", "instrument_id": key[0], "decision_timestamp": key[1]})
+            bad.append(
+                {
+                    "reason": "APPLIED_INELIGIBLE_SIGNAL",
+                    "instrument_id": key[0],
+                    "decision_timestamp": key[1],
+                }
+            )
     return bad

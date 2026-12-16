@@ -1,9 +1,13 @@
 """Atomic single-file checkpoint for `ResearchPortfolio` (Slice 7 final closure, ADR-13).
 
-Same conventions as the lifecycle checkpoint (temp file in the same directory, flush + fsync, os.replace,
-best-effort directory fsync) but deliberately a SEPARATE implementation: `research/` must never import
-`risk_execution/` (ADR-6). It stores the portfolio's checksummed snapshot and nothing else. A failed write
-raises `ResearchRunFailure(PORTFOLIO_CHECKPOINT_ERROR)`; callers must treat that as "state not durable".
+Same conventions as the lifecycle checkpoint (temp file in the same directory, flush + fsync,\
+ os.replace,
+best-effort directory fsync) but deliberately a SEPARATE implementation: `research/` must never\
+ import
+`risk_execution/` (ADR-6). It stores the portfolio's checksummed snapshot and nothing else. A\
+ failed write
+raises `ResearchRunFailure(PORTFOLIO_CHECKPOINT_ERROR)`; callers must treat that as \"state not\
+ durable\".
 """
 
 from __future__ import annotations

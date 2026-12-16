@@ -124,9 +124,11 @@ def config_payload(config: ResearchConfig) -> dict:
         "feature_set_id": _canon(config.feature_set_id),
     }
     if config.intraday is not None:
-        payload["intraday"] = ({k: _canon(v) for k, v in config.intraday.payload().items()}
-                               if isinstance(config.intraday, IntradayPolicy)
-                               else _canon(config.intraday))
+        payload["intraday"] = (
+            {k: _canon(v) for k, v in config.intraday.payload().items()}
+            if isinstance(config.intraday, IntradayPolicy)
+            else _canon(config.intraday)
+        )
     return payload
 
 
@@ -265,9 +267,13 @@ def validate_config(config: ResearchConfig, known_schedule_versions: set[str]) -
     if config.trade_type is TradeType.INTRADAY and isinstance(config.intraday, IntradayPolicy):
         errors.extend(config.intraday.errors())
         orb = config.intraday.orb15
-        if orb is not None and not errors and (
-            orb.plan.capital != parse_money(config.initial_capital, "initial_capital", [])
-            or orb.plan.cost_schedule_version != config.cost_schedule_version
+        if (
+            orb is not None
+            and not errors
+            and (
+                orb.plan.capital != parse_money(config.initial_capital, "initial_capital", [])
+                or orb.plan.cost_schedule_version != config.cost_schedule_version
+            )
         ):
             errors.append("ORB-15 capital and cost schedule must match run configuration")
         if config.execution_assumption != ASSUMPTION or config.carry_forward_marks:
@@ -328,7 +334,7 @@ def window_bounds(config: ResearchConfig) -> tuple[datetime, datetime]:
 def two_way_split(
     train_start: datetime, train_end: datetime, test_start: datetime, test_end: datetime
 ) -> SplitSpec:
-    """Build a SplitSpec with no validation window (encoded as validation == [train_end, train_end])."""
+    "Build a SplitSpec with no validation window (encoded as validation == [train_end, train_end])."
     return SplitSpec(
         train_start=train_start,
         train_end=train_end,

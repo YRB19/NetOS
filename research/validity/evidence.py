@@ -46,7 +46,10 @@ class EvaluationEvidence:
     def verify(
         self, protocol: ExperimentProtocol, time_evidence: TimestampEvidence | None = None
     ) -> dict:
-        from research.validity.evaluation import ReproducibilityFailure, verify_stored_run  # noqa: PLC0415
+        from research.validity.evaluation import (  # noqa: PLC0415
+            ReproducibilityFailure,
+            verify_stored_run,
+        )
 
         root = Path(self.root)
         problems: list[str] = []
@@ -81,7 +84,8 @@ class EvaluationEvidence:
         else:
             if ensure_utc(start.recorded_at) != ensure_utc(self.evaluation_started_at):
                 problems.append(
-                    "EVALUATION_START_MISMATCH: evidence start time differs from the ledger START record"
+                    "EVALUATION_START_MISMATCH: evidence start time differs from th"
+                    "e ledger START record"
                 )
             if start.protocol_hash != self.protocol_hash:
                 problems.append("ATTEMPT_PROTOCOL_MISMATCH")
@@ -125,9 +129,11 @@ class EvaluationEvidence:
             event_count=led.event_count(),
             ledger_head_hash=led.head_hash(),
             trial_denominator=(
-                "logical trials with protocol_id == this protocol family (all versions): one per attempt_id "
-                "(latest lifecycle event) plus each legacy single-event entry; lifecycle events are not counted separately"
-            ),  # fmt: skip
+                "logical trials with protocol_id == this protocol family (all v"
+                "ersions): one per attempt_id (latest lifecycle event) plus eac"
+                "h legacy single-event entry; lifecycle events are not counted "
+                "separately"
+            ),
         )
         # run artifact
         if self.run_id and self.run_artifact_digest:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime as datetime
 
 from data.features.universe import PermittedUniverse
 from domain.models.market_data import MarketData
@@ -23,12 +23,24 @@ class DatasetProvenance:
     delisted_instruments: frozenset[str] = frozenset()  # explicitly recorded delistings
 
 
-def assess_quality(market_data: list[MarketData], universes: list[PermittedUniverse],
-                   provenance: DatasetProvenance, *, stale_run_length: int = 3) -> dict:  # fmt: skip
+def assess_quality(
+    market_data: list[MarketData],
+    universes: list[PermittedUniverse],
+    provenance: DatasetProvenance,
+    *,
+    stale_run_length: int = 3,
+) -> dict:
     warnings: list[dict] = []
 
     def warn(code: str, severity: str, detail: str, instruments: list[str] | None = None):
-        warnings.append({"code": code, "severity": severity, "detail": detail, "instruments": sorted(instruments or [])})  # fmt: skip
+        warnings.append(
+            {
+                "code": code,
+                "severity": severity,
+                "detail": detail,
+                "instruments": sorted(instruments or []),
+            }
+        )
 
     by_inst: dict[str, list[MarketData]] = defaultdict(list)
     for m in market_data:
@@ -75,15 +87,30 @@ def assess_quality(market_data: list[MarketData], universes: list[PermittedUnive
     universe_ids = {i for u in universes for i in u.instrument_ids}
     unknown = set(by_inst) - universe_ids
     if unknown:
-        warn("IDENTITY_MAPPING_GAP", "WARNING", "instruments in data but in no universe version (symbol change / mapping gap?)", list(unknown))  # fmt: skip
+        warn(
+            "IDENTITY_MAPPING_GAP",
+            "WARNING",
+            "instruments in data but in no universe version (symbol change / mapping gap?)",
+            list(unknown),
+        )
     ordered = sorted(universes, key=lambda u: u.effective_from)
     for a, b in zip(ordered, ordered[1:], strict=False):
         dropped = set(a.instrument_ids) - set(b.instrument_ids)
         if dropped:
             undocumented = dropped - provenance.delisted_instruments
             if undocumented:
-                warn("POSSIBLE_SURVIVORSHIP_BIAS", "WARNING",
-                     f"instruments removed between {a.version} and {b.version} with no recorded delisting", list(undocumented))  # fmt: skip
+                warn(
+                    "POSSIBLE_SURVIVORSHIP_BIAS",
+                    "WARNING",
+                    (
+                        f"instruments removed between "
+                        f"{a.version}"
+                        f" and "
+                        f"{b.version}"
+                        f" with no recorded delisting"
+                    ),
+                    list(undocumented),
+                )
     if not provenance.survivorship_free_claimed:
         warn(
             "SURVIVORSHIP_NOT_ESTABLISHED",
@@ -112,5 +139,10 @@ def assess_quality(market_data: list[MarketData], universes: list[PermittedUnive
         evidence = "HISTORICAL_VERIFIED_FOR_STATED_CHECKS"
     else:
         evidence = "HISTORICAL_UNVERIFIED"
-    return {"dataset_id": provenance.dataset_id, "version": provenance.version, "evidence_class": evidence,
-            "warnings": warnings, "blocking_errors": sum(1 for w in warnings if w["severity"] == "ERROR")}  # fmt: skip
+    return {
+        "dataset_id": provenance.dataset_id,
+        "version": provenance.version,
+        "evidence_class": evidence,
+        "warnings": warnings,
+        "blocking_errors": sum(1 for w in warnings if w["severity"] == "ERROR"),
+    }

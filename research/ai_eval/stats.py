@@ -60,20 +60,45 @@ class BootstrapCI:
         return dict(self.__dict__)
 
 
-def block_bootstrap_mean_ci(xs: Sequence[float], *, confidence: Decimal, resamples: int, block_length: int,
-                            seed: int, min_n: int = 2) -> BootstrapCI:  # fmt: skip
+def block_bootstrap_mean_ci(
+    xs: Sequence[float],
+    *,
+    confidence: Decimal,
+    resamples: int,
+    block_length: int,
+    seed: int,
+    min_n: int = 2,
+) -> BootstrapCI:
     """Seeded circular moving-block bootstrap percentile CI for the mean."""
     n = len(xs)
     meth = "circular moving-block bootstrap, percentile interval"
-    base = dict(n=n, confidence_level=str(confidence), method=meth, seed=seed, resamples=resamples,
-                block_length=block_length)  # fmt: skip
+    base = dict(
+        n=n,
+        confidence_level=str(confidence),
+        method=meth,
+        seed=seed,
+        resamples=resamples,
+        block_length=block_length,
+    )
     if n < min_n:
-        return BootstrapCI("INSUFFICIENT_SAMPLE", mean=None, lower=None, upper=None,
-                           reason=f"need at least {min_n} observations, have {n}", **base)  # fmt: skip
+        return BootstrapCI(
+            "INSUFFICIENT_SAMPLE",
+            mean=None,
+            lower=None,
+            upper=None,
+            reason=f"need at least {min_n} observations, have {n}",
+            **base,
+        )
     mean = math.fsum(xs) / n
     if all(x == 0.0 for x in xs):
-        return BootstrapCI("ZERO_VARIANCE_IDENTICAL_PATHS", mean=0.0, lower=0.0, upper=0.0,
-                           reason="every paired difference is exactly zero: the two paths are identical", **base)  # fmt: skip
+        return BootstrapCI(
+            "ZERO_VARIANCE_IDENTICAL_PATHS",
+            mean=0.0,
+            lower=0.0,
+            upper=0.0,
+            reason="every paired difference is exactly zero: the two paths are identical",
+            **base,
+        )
     rng = random.Random(seed)
     L = max(1, min(block_length, n))
     n_blocks = math.ceil(n / L)
@@ -95,7 +120,10 @@ def block_bootstrap_mean_ci(xs: Sequence[float], *, confidence: Decimal, resampl
     return BootstrapCI("OK", mean=mean, lower=lo, upper=hi, **base)
 
 
-def mean_ci_iid(xs: Sequence[float], *, confidence: Decimal, resamples: int, seed: int, min_n: int) -> BootstrapCI:
+def mean_ci_iid(
+    xs: Sequence[float], *, confidence: Decimal, resamples: int, seed: int, min_n: int
+) -> BootstrapCI:
     """iid bootstrap for cross-sectional signal-level samples (block length 1)."""
-    return block_bootstrap_mean_ci(xs, confidence=confidence, resamples=resamples, block_length=1,
-                                   seed=seed, min_n=min_n)  # fmt: skip
+    return block_bootstrap_mean_ci(
+        xs, confidence=confidence, resamples=resamples, block_length=1, seed=seed, min_n=min_n
+    )

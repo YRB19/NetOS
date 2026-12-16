@@ -25,14 +25,26 @@ class HoldoutStatus(str, Enum):  # noqa: UP042
     REUSED_NON_CONFIRMATORY = "REUSED_NON_CONFIRMATORY"
 
 
-def holdout_id_for(*, dataset_id: str, dataset_hash: str, universe_versions: tuple[str, ...],
-                   test_start: datetime, test_end: datetime) -> str:  # fmt: skip
-    return "holdout_" + hash_json_stable({
-        "dataset_id": dataset_id, "dataset_hash": dataset_hash,
-        "universe_versions": sorted(universe_versions),
-        "test_start": ensure_utc(test_start).isoformat(),
-        "test_end": ensure_utc(test_end).isoformat(),
-    })[:32]  # fmt: skip
+def holdout_id_for(
+    *,
+    dataset_id: str,
+    dataset_hash: str,
+    universe_versions: tuple[str, ...],
+    test_start: datetime,
+    test_end: datetime,
+) -> str:
+    return (
+        "holdout_"
+        + hash_json_stable(
+            {
+                "dataset_id": dataset_id,
+                "dataset_hash": dataset_hash,
+                "universe_versions": sorted(universe_versions),
+                "test_start": ensure_utc(test_start).isoformat(),
+                "test_end": ensure_utc(test_end).isoformat(),
+            }
+        )[:32]
+    )
 
 
 class HoldoutRegistry:
@@ -52,10 +64,19 @@ class HoldoutRegistry:
             else HoldoutStatus.UNTOUCHED
         )
 
-    def expose(self, *, holdout_id: str, protocol_id: str, protocol_hash: str | None,
-               run_id: str | None, mode: str, policy: HoldoutReusePolicy,
-               lane: MarketLane | None = None, start: datetime | None = None,
-               end: datetime | None = None) -> HoldoutStatus:  # fmt: skip
+    def expose(
+        self,
+        *,
+        holdout_id: str,
+        protocol_id: str,
+        protocol_hash: str | None,
+        run_id: str | None,
+        mode: str,
+        policy: HoldoutReusePolicy,
+        lane: MarketLane | None = None,
+        start: datetime | None = None,
+        end: datetime | None = None,
+    ) -> HoldoutStatus:
         """Record an exposure. Any prior exposure (exploratory or confirmatory) means the
         holdout is no longer untouched: REJECT refuses, otherwise the new use is recorded as
         REUSED_NON_CONFIRMATORY. History is never erased. Supply lane/start/end for

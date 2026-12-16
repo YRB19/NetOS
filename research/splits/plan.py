@@ -41,37 +41,67 @@ class PurgeReport:
 
     def to_dict(self) -> dict:
         return {
-            "status": self.status, "horizon_days": self.horizon_days,
-            "embargo_days": self.embargo_days, "justification": self.justification,
+            "status": self.status,
+            "horizon_days": self.horizon_days,
+            "embargo_days": self.embargo_days,
+            "justification": self.justification,
             "train_cutoff_exclusive": self.train_cutoff_exclusive.isoformat(),
             "declared_train_end": self.declared_train_end.isoformat(),
-            "excluded_interval": [x.isoformat() for x in self.excluded_interval] if self.excluded_interval else None,
-        }  # fmt: skip
+            "excluded_interval": [x.isoformat() for x in self.excluded_interval]
+            if self.excluded_interval
+            else None,
+        }
 
 
-def purge_boundary(train_end: datetime, test_start: datetime, horizon_days: int | None,
-                   embargo_days: int = 0, justification: str | None = None) -> PurgeReport:  # fmt: skip
+def purge_boundary(
+    train_end: datetime,
+    test_start: datetime,
+    horizon_days: int | None,
+    embargo_days: int = 0,
+    justification: str | None = None,
+) -> PurgeReport:
     if horizon_days is None:
-        return PurgeReport("NOT_DECLARED", None, embargo_days, justification, train_end, train_end,
-                           None, (test_start - train_end).total_seconds() / 86400)  # fmt: skip
+        return PurgeReport(
+            "NOT_DECLARED",
+            None,
+            embargo_days,
+            justification,
+            train_end,
+            train_end,
+            None,
+            (test_start - train_end).total_seconds() / 86400,
+        )
     if horizon_days < 0 or embargo_days < 0:
         raise ValueError("horizon_days and embargo_days must be >= 0")
     if horizon_days == 0 and embargo_days == 0:
         if not justification:
             raise ValueError(
-                "horizon 0 / embargo 0 requires a written justification (no arbitrary gap, no silent skip)"
+                "horizon 0 / embargo 0 requires a written justification (no arb"
+                "itrary gap, no silent skip)"
             )
         status = "NOT_REQUIRED_JUSTIFIED"
     else:
         status = "APPLIED"
     cutoff = test_start - timedelta(days=horizon_days + embargo_days)
     excluded = (cutoff, train_end) if cutoff <= train_end else None
-    return PurgeReport(status, horizon_days, embargo_days, justification, cutoff, train_end,
-                       excluded, (test_start - train_end).total_seconds() / 86400)  # fmt: skip
+    return PurgeReport(
+        status,
+        horizon_days,
+        embargo_days,
+        justification,
+        cutoff,
+        train_end,
+        excluded,
+        (test_start - train_end).total_seconds() / 86400,
+    )
 
 
-def validate_split_with_horizon(split: SplitSpec, horizon_days: int | None, embargo_days: int = 0,
-                                justification: str | None = None) -> dict:  # fmt: skip
+def validate_split_with_horizon(
+    split: SplitSpec,
+    horizon_days: int | None,
+    embargo_days: int = 0,
+    justification: str | None = None,
+) -> dict:
     """Boundary-by-boundary purge report for a declared SplitSpec."""
     empty_val = split.validation_start == split.validation_end == split.train_end
     out = {"train_to_test" if empty_val else "train_to_validation": None}
@@ -102,11 +132,14 @@ class WalkForwardWindow:
 
     def to_dict(self) -> dict:
         return {
-            "index": self.index, "train_start": self.train_start.isoformat(),
-            "train_end": self.train_end.isoformat(), "test_start": self.test_start.isoformat(),
-            "test_end": self.test_end.isoformat(), "purge": self.purge.to_dict(),
+            "index": self.index,
+            "train_start": self.train_start.isoformat(),
+            "train_end": self.train_end.isoformat(),
+            "test_start": self.test_start.isoformat(),
+            "test_end": self.test_end.isoformat(),
+            "purge": self.purge.to_dict(),
             "earlier_test_windows_in_training": self.earlier_test_windows_in_training,
-        }  # fmt: skip
+        }
 
 
 @dataclass(frozen=True)
@@ -181,19 +214,37 @@ class WalkForwardOutcome:
     refit: str  # NOT_APPLICABLE_FIXED_CONFIGURATION
 
     def to_dict(self) -> dict:
-        return {"status": self.status, "reason": self.reason, "plan_hash": self.plan_hash,
-                "window_results": list(self.window_results), "refit": self.refit}  # fmt: skip
+        return {
+            "status": self.status,
+            "reason": self.reason,
+            "plan_hash": self.plan_hash,
+            "window_results": list(self.window_results),
+            "refit": self.refit,
+        }
 
 
-def run_walk_forward(harness, plan: WalkForwardPlan, base_config: ResearchConfig, strategy,
-                     market_data, universe_schedule, refit_required: bool = False) -> WalkForwardOutcome:  # fmt: skip
+def run_walk_forward(
+    harness,
+    plan: WalkForwardPlan,
+    base_config: ResearchConfig,
+    strategy,
+    market_data,
+    universe_schedule,
+    refit_required: bool = False,
+) -> WalkForwardOutcome:
     """Evaluate a FIXED-configuration strategy over sequential out-of-sample windows.
 
     Existing strategies (Tier-1, Tier-2) have no fit step, so no re-fitting happens and this
     is recorded explicitly. A strategy that needs re-fitting is UNSUPPORTED here (no safe
     re-fit contract exists yet) rather than evaluated misleadingly."""
     if refit_required:
-        return WalkForwardOutcome("UNSUPPORTED", "per-window re-fitting is not supported by the current strategy contracts", None, (), "UNSUPPORTED")  # fmt: skip
+        return WalkForwardOutcome(
+            "UNSUPPORTED",
+            "per-window re-fitting is not supported by the current strategy contracts",
+            None,
+            (),
+            "UNSUPPORTED",
+        )
     try:
         wins = plan.windows()
     except ValueError as e:
@@ -201,7 +252,13 @@ def run_walk_forward(harness, plan: WalkForwardPlan, base_config: ResearchConfig
             "UNSUPPORTED", str(e), None, (), "NOT_APPLICABLE_FIXED_CONFIGURATION"
         )
     if not wins:
-        return WalkForwardOutcome("UNSUPPORTED", "no complete walk-forward window fits the data range", None, (), "NOT_APPLICABLE_FIXED_CONFIGURATION")  # fmt: skip
+        return WalkForwardOutcome(
+            "UNSUPPORTED",
+            "no complete walk-forward window fits the data range",
+            None,
+            (),
+            "NOT_APPLICABLE_FIXED_CONFIGURATION",
+        )
     results = []
     for w in wins:
         split = two_way_split(w.train_start, w.train_end, w.test_start, w.test_end)
@@ -213,10 +270,20 @@ def run_walk_forward(harness, plan: WalkForwardPlan, base_config: ResearchConfig
         except ResearchRunFailure as f:  # pragma: no cover - harness returns FAILED results
             results.append({"window": w.to_dict(), "status": "FAILED", "reason": str(f)})
             continue
-        results.append({
-            "window": w.to_dict(), "run_id": r.run_id, "status": r.status.value if hasattr(r.status, "value") else str(r.status),
-            "net_return": str(r.metrics["total_return"]) if r.metrics else None,
-            "failure": r.failure.to_dict() if r.failure else None,
-        })  # fmt: skip
+        results.append(
+            {
+                "window": w.to_dict(),
+                "run_id": r.run_id,
+                "status": r.status.value if hasattr(r.status, "value") else str(r.status),
+                "net_return": str(r.metrics["total_return"]) if r.metrics else None,
+                "failure": r.failure.to_dict() if r.failure else None,
+            }
+        )
     status = "COMPLETED" if all(x["status"] == "COMPLETED" for x in results) else "FAILED"
-    return WalkForwardOutcome(status, None if status == "COMPLETED" else "one or more windows failed", plan.plan_hash(), tuple(results), "NOT_APPLICABLE_FIXED_CONFIGURATION")  # fmt: skip
+    return WalkForwardOutcome(
+        status,
+        None if status == "COMPLETED" else "one or more windows failed",
+        plan.plan_hash(),
+        tuple(results),
+        "NOT_APPLICABLE_FIXED_CONFIGURATION",
+    )

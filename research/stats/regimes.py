@@ -95,8 +95,12 @@ def segment_equity(
 ) -> dict:
     """Per-regime compounded return and counts over the run's equity curve."""
     if d.dimension is RegimeDimension.LIQUIDITY:
-        return {"status": "UNSUPPORTED", "reason": "no verified liquidity/depth input exists",
-                "regime_set_id": d.regime_set_id, "version": d.version}  # fmt: skip
+        return {
+            "status": "UNSUPPORTED",
+            "reason": "no verified liquidity/depth input exists",
+            "regime_set_id": d.regime_set_id,
+            "version": d.version,
+        }
     buckets: dict[str, list[Decimal]] = defaultdict(list)
     for a, b in zip(equity_curve, equity_curve[1:], strict=False):
         ea, eb = Decimal(a["equity"]), Decimal(b["equity"])
@@ -115,10 +119,23 @@ def segment_equity(
             status = "INSUFFICIENT_SAMPLE"
         else:
             status = "OK"
-        out[lab] = {"status": status, "samples": len(rs),
-                    "compounded_return": str(comp - 1) if status == "OK" else None,
-                    "caveat": "regime labels classified " + ("retrospectively" if d.retrospective else "at decision time")}  # fmt: skip
-    return {"status": "OK", "regime_set_id": d.regime_set_id, "version": d.version,
-            "dimension": d.dimension.value, "lookback": d.lookback,
-            "thresholds": {"up": str(d.up_threshold), "down": str(d.down_threshold) if d.down_threshold is not None else None},
-            "min_samples": d.min_samples, "regimes": out}  # fmt: skip
+        out[lab] = {
+            "status": status,
+            "samples": len(rs),
+            "compounded_return": str(comp - 1) if status == "OK" else None,
+            "caveat": "regime labels classified "
+            + ("retrospectively" if d.retrospective else "at decision time"),
+        }
+    return {
+        "status": "OK",
+        "regime_set_id": d.regime_set_id,
+        "version": d.version,
+        "dimension": d.dimension.value,
+        "lookback": d.lookback,
+        "thresholds": {
+            "up": str(d.up_threshold),
+            "down": str(d.down_threshold) if d.down_threshold is not None else None,
+        },
+        "min_samples": d.min_samples,
+        "regimes": out,
+    }

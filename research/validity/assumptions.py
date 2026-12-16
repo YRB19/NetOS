@@ -31,8 +31,10 @@ class ExecutionAssumptions:
             "version": self.version,
             "booked_fill_price": {
                 "status": "ASSUMED_UNVERIFIED",
-                "detail": "NEXT_BAR_OPEN fills at the bar open; no verified execution-quality evidence",
-            },  # fmt: skip
+                ("detail"): (
+                    "NEXT_BAR_OPEN fills at the bar open; no verified execution-quality evidence"
+                ),
+            },
             "slippage_booked_trades": AssumptionStatus.UNMODELLED.value,
             "spread": AssumptionStatus.UNMODELLED.value,
             "market_impact": AssumptionStatus.UNMODELLED.value,

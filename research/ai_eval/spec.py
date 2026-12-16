@@ -28,8 +28,13 @@ from shared.versioning.content_hash import hash_json_stable
 
 SPEC_SCHEMA_VERSION = "ai-eval-spec-v1"
 ARM_ORDER = (
-    "TIER1", "TIER2", "TIER2_AI_DISABLED", "TIER2_AI_NEUTRAL", "TIER2_AI_ENABLED", "TIER2_AI_UNAVAILABLE",
-)  # fmt: skip
+    "TIER1",
+    "TIER2",
+    "TIER2_AI_DISABLED",
+    "TIER2_AI_NEUTRAL",
+    "TIER2_AI_ENABLED",
+    "TIER2_AI_UNAVAILABLE",
+)
 # Evidence classes, weakest first. Only the last may support Outcome A.
 EVIDENCE_CLASSES = (
     "SYNTHETIC_DATA_OFFLINE_FIXTURE_SIGNALS",
@@ -101,10 +106,22 @@ class AIEvaluationSpec:
 
     def validate(self) -> list[str]:
         errs: list[str] = []
-        for n in ("spec_id", "hypothesis", "null_hypothesis", "alternative_hypothesis", "dataset_id",
-                  "dataset_version", "cost_schedule_version", "ai_provider", "ai_model_requested",
-                  "prompt_template_id", "prompt_hash", "output_schema_version", "statistical_procedure",
-                  "rebalance_frequency"):  # fmt: skip
+        for n in (
+            "spec_id",
+            "hypothesis",
+            "null_hypothesis",
+            "alternative_hypothesis",
+            "dataset_id",
+            "dataset_version",
+            "cost_schedule_version",
+            "ai_provider",
+            "ai_model_requested",
+            "prompt_template_id",
+            "prompt_hash",
+            "output_schema_version",
+            "statistical_procedure",
+            "rebalance_frequency",
+        ):
             v = getattr(self, n)
             if not isinstance(v, str) or not v.strip():
                 errs.append(f"{n} must be a non-empty string")
@@ -118,17 +135,21 @@ class AIEvaluationSpec:
             errs.append("universe_versions must not be empty")
         if not self.exclusion_criteria:
             errs.append("exclusion_criteria must be declared before the run")
-        wins = (("development_window", self.development_window),
-                ("configuration_selection_window", self.configuration_selection_window),
-                ("confirmatory_window", self.confirmatory_window))  # fmt: skip
+        wins = (
+            ("development_window", self.development_window),
+            ("configuration_selection_window", self.configuration_selection_window),
+            ("confirmatory_window", self.confirmatory_window),
+        )
         for n, (a, b) in wins:
             if a > b:
                 errs.append(f"{n} start is after end")
         # leakage between development, selection and confirmatory periods
         (d0, d1), (s0, s1), (c0, c1) = (w for _, w in wins)
         if not (d1 < s0 and s1 < c0):
-            errs.append("windows must be strictly ordered and non-overlapping: "
-                        "development < configuration-selection < confirmatory")  # fmt: skip
+            errs.append(
+                "windows must be strictly ordered and non-overlapping: "
+                "development < configuration-selection < confirmatory"
+            )
         try:
             conf = _dec(self.confidence_level, "confidence_level")
             if not (Decimal("0.5") < conf < Decimal(1)):
@@ -146,7 +167,13 @@ class AIEvaluationSpec:
                 _dec(m, "adjustment_magnitudes_tested")
         except SpecError as e:
             errs.append(str(e))
-        for n in ("random_seed", "bootstrap_resamples", "bootstrap_block_length", "min_valid_signals", "min_cycles"):
+        for n in (
+            "random_seed",
+            "bootstrap_resamples",
+            "bootstrap_block_length",
+            "min_valid_signals",
+            "min_cycles",
+        ):
             v = getattr(self, n)
             if isinstance(v, bool) or not isinstance(v, int) or (n != "random_seed" and v < 1):
                 errs.append(f"{n} must be an integer{' >= 1' if n != 'random_seed' else ''}")
@@ -156,7 +183,8 @@ class AIEvaluationSpec:
 
     @property
     def n_comparisons(self) -> int:
-        """Confirmatory comparisons that share the family-wise error budget (one per tested magnitude)."""
+        """Confirmatory comparisons that share the family-wise error budget (one per tested\
+ magnitude)."""
         return max(1, len(self.adjustment_magnitudes_tested))
 
     def payload(self) -> dict:
@@ -176,7 +204,8 @@ def signal_commitment(spec: AIEvaluationSpec, payload: dict) -> Commitment:
     """Bind a captured AI signal to its frozen experiment and decision opportunity."""
     value = jsonable(payload)
     return Commitment(
-        "ai-signal-v1", "IN_EQUITIES",
+        "ai-signal-v1",
+        "IN_EQUITIES",
         f"{spec.spec_id}:v{spec.version}:{value['instrument_id']}@{value['decision_timestamp']}",
         hash_json_stable({"spec_hash": spec.spec_hash(), "signal": value}),
     )
@@ -194,17 +223,22 @@ class FrozenSpecRegistry:
     @staticmethod
     def commitment(spec: AIEvaluationSpec) -> Commitment:
         return Commitment(
-            "ai-evaluation-spec-v1", "IN_EQUITIES",
-            f"{spec.spec_id}:v{spec.version}", spec.spec_hash(),
+            "ai-evaluation-spec-v1",
+            "IN_EQUITIES",
+            f"{spec.spec_id}:v{spec.version}",
+            spec.spec_hash(),
         )
 
     def verify_time(
-        self, spec: AIEvaluationSpec, started_at: datetime,
+        self,
+        spec: AIEvaluationSpec,
+        started_at: datetime,
         time_evidence: TimestampEvidence | None = None,
     ) -> TimeVerification:
         self.verify_frozen(spec, started_at)
         return verify_commit_time(
-            time_evidence, self.commitment(spec),
+            time_evidence,
+            self.commitment(spec),
             min(ensure_utc(started_at), ensure_utc(spec.confirmatory_window[0])),
         )
 
@@ -218,11 +252,17 @@ class FrozenSpecRegistry:
         if p.exists():
             existing = json.loads(p.read_text(encoding="utf-8"))
             if existing["spec_hash"] != h:
-                raise SpecTamperedError(f"{spec.spec_id} v{spec.version} is already frozen with a different spec")
+                raise SpecTamperedError(
+                    f"{spec.spec_id} v{spec.version} is already frozen with a different spec"
+                )
             return h  # idempotent
         self.dir.mkdir(parents=True, exist_ok=True)
-        body = json.dumps({"spec_hash": h, "frozen_at": at.isoformat(), "spec": spec.payload()},
-                          sort_keys=True, indent=2, default=str)  # fmt: skip
+        body = json.dumps(
+            {"spec_hash": h, "frozen_at": at.isoformat(), "spec": spec.payload()},
+            sort_keys=True,
+            indent=2,
+            default=str,
+        )
         fd, tmp = tempfile.mkstemp(dir=self.dir)
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(body)
@@ -235,8 +275,10 @@ class FrozenSpecRegistry:
         if not p.exists():
             raise SpecTamperedError("spec is not frozen: confirmatory evaluation refused")
         rec = json.loads(p.read_text(encoding="utf-8"))
-        if (rec["spec_hash"] != spec.spec_hash()
-                or hash_json_stable(rec["spec"]) != spec.spec_hash()):
+        if (
+            rec["spec_hash"] != spec.spec_hash()
+            or hash_json_stable(rec["spec"]) != spec.spec_hash()
+        ):
             raise SpecTamperedError("spec differs from the frozen version (silent change refused)")
         if datetime.fromisoformat(rec["frozen_at"]) > ensure_utc(started_at):
             raise SpecTamperedError("spec was frozen AFTER the evaluation started")

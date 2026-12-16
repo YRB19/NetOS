@@ -158,8 +158,10 @@ class ResearchHarness:
         if self._availability is not None:
             version = "pit_" + hash_json_stable([version, self._availability.fingerprint()])[:32]
         if self._execution_quotes is not None:
-            version = "intraday_" + hash_json_stable(
-                [version, [q.to_dict() for q in self._execution_quotes]])[:32]
+            version = (
+                "intraday_"
+                + hash_json_stable([version, [q.to_dict() for q in self._execution_quotes]])[:32]
+            )
         return version
 
     def _make_replay(
@@ -170,13 +172,18 @@ class ResearchHarness:
             report["point_in_time"] = self._availability.report()
             if config is not None and config.trade_type is TradeType.INTRADAY:
                 return IntradayReplay(
-                    self._availability, self._execution_quotes, config.intraday, report,
+                    self._availability,
+                    self._execution_quotes,
+                    config.intraday,
+                    report,
                     self._cost_model,
                 )
             return PointInTimeReplay(self._availability)
         if config is not None and config.trade_type is TradeType.INTRADAY:
-            raise ResearchRunFailure(FailureCategory.INVALID_CONFIGURATION,
-                                     "intraday requires an explicit availability ledger")
+            raise ResearchRunFailure(
+                FailureCategory.INVALID_CONFIGURATION,
+                "intraday requires an explicit availability ledger",
+            )
         report["point_in_time"] = {
             "status": "UNVERIFIABLE",
             "reason": "no source-availability provenance supplied; event time only is enforced",
@@ -232,9 +239,19 @@ class ResearchHarness:
             )
 
         return self._assemble(
-            config, payload, experiment_id, run_id, strategy_version_id, baselines, data_version,
-            uni_sched, status, failure, state, created,
-        )  # fmt: skip
+            config,
+            payload,
+            experiment_id,
+            run_id,
+            strategy_version_id,
+            baselines,
+            data_version,
+            uni_sched,
+            status,
+            failure,
+            state,
+            created,
+        )
 
     # ---------------------------------------------------------------- internals
     def _failure_record(self, f: ResearchRunFailure, state: _RunState) -> ResearchFailureRecord:
@@ -338,10 +355,15 @@ class ResearchHarness:
                     if p.side is Action.BUY and p.instrument_id in cancellations:
                         pending.remove(p)
                         p.decision_trace["outcome"] = "CANCELLED_INTRADAY_ENTRY_REMAINDER"
-                        replay.report["entry_cancellations"].append({
-                            "at": t, "instrument": p.instrument_id,
-                            "remaining": p.quantity, "order_id": p.order_id,
-                            "reason": replay.entry_cancel_reason(p.instrument_id, portfolio, t)})
+                        replay.report["entry_cancellations"].append(
+                            {
+                                "at": t,
+                                "instrument": p.instrument_id,
+                                "remaining": p.quantity,
+                                "order_id": p.order_id,
+                                "reason": replay.entry_cancel_reason(p.instrument_id, portfolio, t),
+                            }
+                        )
                 self._settle_intraday(
                     pending, t, replay, portfolio, config, strategy_version_id, st
                 )
@@ -380,8 +402,14 @@ class ResearchHarness:
             candidates = self._invoke(strategy, snapshots, universe_t, prev_universe)
             self._validate_candidates(candidates, snapshots, universe_t, t, strategy_version_id)
             if isinstance(replay, IntradayReplay):
-                candidates = replay.candidates(candidates, snapshots, portfolio, t,
-                    strategy_version_id, {p.instrument_id for p in pending})
+                candidates = replay.candidates(
+                    candidates,
+                    snapshots,
+                    portfolio,
+                    t,
+                    strategy_version_id,
+                    {p.instrument_id for p in pending},
+                )
                 self._validate_candidates(candidates, snapshots, universe_t, t, strategy_version_id)
 
             # 6. mark to market at close of t
@@ -401,9 +429,12 @@ class ResearchHarness:
                 st.decisions.append(trace)
                 if cand.action is not Action.HOLD and cand.instrument_id in pending_instruments:
                     self._reject(
-                        trace, "REJECTED_PENDING_ORDER_EXISTS",
-                        "an earlier order for this instrument is still unfilled", config, st,
-                    )  # fmt: skip
+                        trace,
+                        "REJECTED_PENDING_ORDER_EXISTS",
+                        "an earlier order for this instrument is still unfilled",
+                        config,
+                        st,
+                    )
                     continue
                 tr = translate_candidate(
                     cand, snap, portfolio.quantity(cand.instrument_id), equity, buffer
@@ -414,8 +445,10 @@ class ResearchHarness:
                     oid = research_order_id(run_id, cand.candidate_id, seq)
                     assert tr.side is not None
                     pending.append(
-                        PendingOrder(seq, oid, cand.instrument_id, tr.side, tr.quantity, t, cand, snap, trace)
-                    )  # fmt: skip
+                        PendingOrder(
+                            seq, oid, cand.instrument_id, tr.side, tr.quantity, t, cand, snap, trace
+                        )
+                    )
                     pending_instruments.add(cand.instrument_id)
                     trace.update(
                         outcome="PENDING",
@@ -514,7 +547,12 @@ class ResearchHarness:
             if c.timestamp != t:
                 raise ResearchRunFailure(
                     FailureCategory.INVALID_CANDIDATE,
-                    f"candidate timestamp {c.timestamp.isoformat()} != decision time {t.isoformat()}",
+                    (
+                        f"candidate timestamp "
+                        f"{c.timestamp.isoformat()}"
+                        f" != decision time "
+                        f"{t.isoformat()}"
+                    ),
                 )
             if c.input_snapshot_id != by_inst[c.instrument_id].snapshot_id:
                 raise ResearchRunFailure(
@@ -613,8 +651,9 @@ class ResearchHarness:
             if p.side is Action.BUY and not current_universe.contains(p.instrument_id):
                 pending.remove(p)
                 p.decision_trace["outcome"] = "CANCELLED_UNIVERSE_REMOVAL"
-                replay.report["entry_cancellations"].append({
-                    "at": t, "order_id": p.order_id, "reason": "UNIVERSE_REMOVAL"})
+                replay.report["entry_cancellations"].append(
+                    {"at": t, "order_id": p.order_id, "reason": "UNIVERSE_REMOVAL"}
+                )
                 continue
             price = replay.price(p.instrument_id, p.side, t)
             if price is None:
@@ -633,12 +672,24 @@ class ResearchHarness:
                     quantity, max(0, int(target / price) - portfolio.quantity(p.instrument_id))
                 )
                 held = portfolio.quantity(p.instrument_id)
-                position = next((x for x in portfolio.positions_snapshot()
-                                 if x["instrument_id"] == p.instrument_id), None)
+                position = next(
+                    (
+                        x
+                        for x in portfolio.positions_snapshot()
+                        if x["instrument_id"] == p.instrument_id
+                    ),
+                    None,
+                )
                 held_turnover = Decimal(position["avg_cost"]) * held if position else Decimal(0)
                 quantity = replay.entry_quantity(
-                    p.instrument_id, t, quantity, held, held_turnover, portfolio.cash,
-                    getattr(p, "booked_cost", None))
+                    p.instrument_id,
+                    t,
+                    quantity,
+                    held,
+                    held_turnover,
+                    portfolio.cash,
+                    getattr(p, "booked_cost", None),
+                )
             else:
                 quantity = min(quantity, portfolio.quantity(p.instrument_id))
             quantity = min(quantity, replay.capacity(p.instrument_id, p.side, t))
@@ -661,7 +712,8 @@ class ResearchHarness:
             if quantity <= 0:
                 continue
             change = (portfolio.buy if p.side is Action.BUY else portfolio.sell)(
-                p.instrument_id, quantity, price, estimate.total_cost)
+                p.instrument_id, quantity, price, estimate.total_cost
+            )
             replay.consume(p.instrument_id, p.side, t, quantity)
             p.booked_cost = cumulative
             p.quantity -= quantity
@@ -756,8 +808,12 @@ class ResearchHarness:
             quantity=float(p.quantity),
             price=float(price),
             timestamp=fill_ts,
-            fill_type=(FillType.PARTIAL if config.trade_type is TradeType.INTRADAY
-                       and p.decision_trace["outcome"] == "PARTIALLY_FILLED" else FillType.FULL),
+            fill_type=(
+                FillType.PARTIAL
+                if config.trade_type is TradeType.INTRADAY
+                and p.decision_trace["outcome"] == "PARTIALLY_FILLED"
+                else FillType.FULL
+            ),
             fill_id="fill_" + hash_json_stable({"o": p.order_id, "t": fill_ts.isoformat()})[:24],
         )
         return DecisionRecord(
@@ -801,9 +857,20 @@ class ResearchHarness:
         )
 
     def _assemble(
-        self, config, payload, experiment_id, run_id, strategy_version_id, baselines,
-        data_version, uni_sched, status, failure, st, created,
-    ) -> ResearchRunResult:  # fmt: skip
+        self,
+        config,
+        payload,
+        experiment_id,
+        run_id,
+        strategy_version_id,
+        baselines,
+        data_version,
+        uni_sched,
+        status,
+        failure,
+        st,
+        created,
+    ) -> ResearchRunResult:
         experiment = evaluation_run = None
         try:
             experiment = Experiment(
@@ -860,8 +927,8 @@ class ResearchHarness:
             universe_schedule=tuple(uni_sched),
             config=payload["config"],
             comparison_fingerprint=comparison_fingerprint(payload),
-            harness_version=HARNESS_VERSION + (
-                version_suffix(config.intraday) if config.trade_type is TradeType.INTRADAY else ""),
+            harness_version=HARNESS_VERSION
+            + (version_suffix(config.intraday) if config.trade_type is TradeType.INTRADAY else ""),
             window_start=w[0].isoformat() if w else None,
             window_end=w[1].isoformat() if w else None,
             initial_capital=cap,

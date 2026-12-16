@@ -25,7 +25,7 @@ _SIDES = ("BUY", "SELL")
 
 
 def _dstr(d: Decimal) -> str:
-    """Canonical plain-notation string (Decimal('50.0') and Decimal('50') fingerprint identically)."""
+    "Canonical plain-notation string (Decimal('50.0') and Decimal('50') fingerprint identically)."
     return format(d.normalize(), "f") if d != 0 else "0"
 
 
@@ -76,7 +76,8 @@ class PortfolioChange:
 
 @dataclass(frozen=True)
 class FillApplication:
-    """Outcome of `apply_fill`. `change` is None when the fill had already been booked (no effect this call)."""
+    """Outcome of `apply_fill`. `change` is None when the fill had already been booked (no effect\
+ this call)."""
 
     status: FillApplyStatus
     fill_id: str
@@ -115,7 +116,10 @@ class ResearchPortfolio:
         if checkpoint is not None:
             if checkpoint.exists():  # never overwrite durable state with an empty portfolio
                 raise _cp_err(
-                    "a portfolio checkpoint already exists; use ResearchPortfolio.restore_from_store",
+                    (
+                        "a portfolio checkpoint already exists; use ResearchPortfolio.r"
+                        "estore_from_store"
+                    ),
                     path=str(checkpoint.path),
                 )
             checkpoint.write(self.snapshot())
@@ -183,7 +187,10 @@ class ResearchPortfolio:
         if self._checkpoint is not None:
             raise ResearchRunFailure(
                 FailureCategory.ACCOUNTING_ERROR,
-                "direct buy/sell is not permitted on a checkpointed portfolio: use apply_fill (idempotent, durable)",
+                (
+                    "direct buy/sell is not permitted on a checkpointed portfolio: "
+                    "use apply_fill (idempotent, durable)"
+                ),
             )
 
     def buy(
@@ -220,9 +227,18 @@ class ResearchPortfolio:
         self.cash -= needed
         self._book(turnover, cost)
         return PortfolioChange(
-            instrument_id, "BUY", quantity, price, turnover, cost,
-            before_cash, self.cash, before_qty, h.quantity, ZERO,
-        )  # fmt: skip
+            instrument_id,
+            "BUY",
+            quantity,
+            price,
+            turnover,
+            cost,
+            before_cash,
+            self.cash,
+            before_qty,
+            h.quantity,
+            ZERO,
+        )
 
     def _sell(
         self, instrument_id: str, quantity: int, price: Decimal, cost: Decimal
@@ -259,9 +275,18 @@ class ResearchPortfolio:
         self.realized_pnl_gross += realized
         self._book(turnover, cost)
         return PortfolioChange(
-            instrument_id, "SELL", quantity, price, turnover, cost,
-            before_cash, self.cash, held, h.quantity, realized,
-        )  # fmt: skip
+            instrument_id,
+            "SELL",
+            quantity,
+            price,
+            turnover,
+            cost,
+            before_cash,
+            self.cash,
+            held,
+            h.quantity,
+            realized,
+        )
 
     def _book(self, turnover: Decimal, cost: Decimal) -> None:
         self.cumulative_costs += cost
@@ -272,7 +297,8 @@ class ResearchPortfolio:
                 FailureCategory.ACCOUNTING_ERROR, f"cash became negative: {self.cash}"
             )
 
-    # --- idempotent fill application + durable state (Slice 7 final closure, ADR-13) ---------------------------
+    # --- idempotent fill application + durable state (Slice 7 final closure, ADR-13)
+    # ---------------------------
     @staticmethod
     def fill_fingerprint(
         fill_id: str, instrument_id: str, side: str, quantity: int, price: Decimal, cost: Decimal
@@ -308,12 +334,17 @@ class ResearchPortfolio:
     ) -> FillApplication:
         """Book one fill's financial effect exactly once, keyed by its stable fill_id.
 
-        Same fill_id + same material payload  -> ALREADY_APPLIED, nothing changes (duplicate is not an error).
+        Same fill_id + same material payload  -> ALREADY_APPLIED, nothing changes (duplicate is\
+ not an error).
         Same fill_id + different payload      -> fail closed (ACCOUNTING_ERROR); nothing changes.
-        Otherwise the existing accounting rules (`_buy`/`_sell`) are run on a copy; if a checkpoint store is
-        configured the new state (financials + applied-fill ledger) is written as ONE atomic file; only after that
-        succeeds does the live object adopt the new state. A failed write raises and leaves this object, and the
-        fill's eligibility to be applied later, untouched. Cash/position/cost/turnover/realized-P&L effects and the
+        Otherwise the existing accounting rules (`_buy`/`_sell`) are run on a copy; if a\
+ checkpoint store is
+        configured the new state (financials + applied-fill ledger) is written as ONE atomic\
+ file; only after that
+        succeeds does the live object adopt the new state. A failed write raises and leaves this\
+ object, and the
+        fill's eligibility to be applied later, untouched.\
+ Cash/position/cost/turnover/realized-P&L effects and the
         ledger entry therefore commit together or not at all."""
         if not isinstance(fill_id, str) or not fill_id:
             raise ResearchRunFailure(
@@ -347,7 +378,12 @@ class ResearchPortfolio:
             if prior.fingerprint != fp:
                 raise ResearchRunFailure(
                     FailureCategory.ACCOUNTING_ERROR,
-                    f"fill_id {fill_id!r} was already applied with a DIFFERENT payload: refusing (reconciliation required)",
+                    (
+                        f"fill_id "
+                        f"{fill_id!r}"
+                        f" was already applied with a DIFFERENT payload: refusi"
+                        f"ng (reconciliation required)"
+                    ),
                     fill_id=fill_id,
                     applied_fingerprint=prior.fingerprint,
                     offered_fingerprint=fp,
@@ -392,11 +428,14 @@ class ResearchPortfolio:
         self._applied = other._applied
 
     def snapshot(self) -> dict:
-        """Checksummed, JSON-safe image of every field needed to restore this portfolio faithfully."""
+        "Checksummed, JSON-safe image of every field needed to restore this portfolio faithfully."
         if self.transaction_count != len(self._applied):
             raise ResearchRunFailure(
                 FailureCategory.ACCOUNTING_ERROR,
-                "portfolio holds transactions that were not applied via apply_fill: it cannot be checkpointed faithfully",
+                (
+                    "portfolio holds transactions that were not applied via apply_f"
+                    "ill: it cannot be checkpointed faithfully"
+                ),
                 transactions=self.transaction_count,
                 ledger=len(self._applied),
             )
@@ -435,9 +474,12 @@ class ResearchPortfolio:
     def restore(
         cls, snap: object, checkpoint: PortfolioCheckpointStore | None = None
     ) -> ResearchPortfolio:
-        """Rebuild a portfolio from a snapshot. Fails closed (PORTFOLIO_CHECKPOINT_ERROR) on a bad checksum, an
-        unsupported version, malformed fields, or any disagreement between the stored financial state and the state
-        obtained by independently replaying the stored applied-fill ledger from the initial capital."""
+        """Rebuild a portfolio from a snapshot. Fails closed (PORTFOLIO_CHECKPOINT_ERROR) on a\
+ bad checksum, an
+        unsupported version, malformed fields, or any disagreement between the stored financial\
+ state and the state
+        obtained by independently replaying the stored applied-fill ledger from the initial\
+ capital."""
         try:
             if (
                 not isinstance(snap, dict)
@@ -448,11 +490,15 @@ class ResearchPortfolio:
             body = snap["body"]
             if hash_json_stable(body) != snap["checksum"]:
                 raise _cp_err(
-                    "portfolio checkpoint checksum mismatch: refusing a tampered or corrupted checkpoint"
+                    "portfolio checkpoint checksum mismatch: refusing a tampered or"
+                    " corrupted checkpoint"
                 )
             if body.get("kind") != "research_portfolio" or body.get("version") != SNAPSHOT_VERSION:
                 raise _cp_err(
-                    f"unsupported portfolio checkpoint kind/version {body.get('kind')!r}/{body.get('version')!r}"
+                    f"unsupported portfolio checkpoint kind/version "
+                    f"{body.get('kind')!r}"
+                    f"/"
+                    f"{body.get('version')!r}"
                 )
             capital = Decimal(body["initial_capital"])
             replay = cls(capital)
@@ -483,7 +529,8 @@ class ResearchPortfolio:
                 )
             if replay.snapshot()["body"] != body:
                 raise _cp_err(
-                    "stored portfolio state disagrees with the state replayed from its applied-fill ledger"
+                    "stored portfolio state disagrees with the state replayed from "
+                    "its applied-fill ledger"
                 )
         except ResearchRunFailure as e:
             if e.category is FailureCategory.PORTFOLIO_CHECKPOINT_ERROR:

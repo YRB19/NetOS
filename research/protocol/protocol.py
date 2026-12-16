@@ -89,9 +89,17 @@ class ExperimentProtocol:
 
     def validate(self) -> list[str]:
         errs: list[str] = []
-        for n in ("protocol_id", "hypothesis", "research_question", "dataset_id",
-                  "dataset_version", "cost_schedule_version", "holdout_id",
-                  "metric_definitions_version", "negative_result_definition"):  # fmt: skip
+        for n in (
+            "protocol_id",
+            "hypothesis",
+            "research_question",
+            "dataset_id",
+            "dataset_version",
+            "cost_schedule_version",
+            "holdout_id",
+            "metric_definitions_version",
+            "negative_result_definition",
+        ):
             v = getattr(self, n)
             if not isinstance(v, str) or not v.strip():
                 errs.append(f"{n} must be a non-empty string")
@@ -126,8 +134,10 @@ class ExperimentProtocol:
                 float(c.threshold)
             except (TypeError, ValueError):
                 errs.append(f"criterion threshold for {c.metric!r} is not numeric: {c.threshold!r}")
-        for h, n in ((self.information_horizon_days, "information_horizon_days"),
-                     (self.embargo_days, "embargo_days")):  # fmt: skip
+        for h, n in (
+            (self.information_horizon_days, "information_horizon_days"),
+            (self.embargo_days, "embargo_days"),
+        ):
             if h is not None and (isinstance(h, bool) or not isinstance(h, int) or h < 0):
                 errs.append(f"{n} must be a non-negative int or None")
         return errs

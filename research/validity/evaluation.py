@@ -12,7 +12,7 @@ import json
 from decimal import Decimal
 from pathlib import Path
 
-from research.experiments.store import ArtifactConflict, content_digest, _files_for
+from research.experiments.store import ArtifactConflict, _files_for, content_digest
 from research.harness.jsonio import dumps, jsonable
 from research.harness.result import ResearchRunResult
 from research.protocol.protocol import Comparator, ExperimentMode, ExperimentProtocol
@@ -20,8 +20,12 @@ from shared.time.attestation import TimestampEvidence
 from shared.versioning.content_hash import hash_json_stable
 
 REPORT_SCHEMA = "validity-report-v3"
-_CMP = {Comparator.GT: lambda a, b: a > b, Comparator.GE: lambda a, b: a >= b,
-        Comparator.LT: lambda a, b: a < b, Comparator.LE: lambda a, b: a <= b}  # fmt: skip
+_CMP = {
+    Comparator.GT: lambda a, b: a > b,
+    Comparator.GE: lambda a, b: a >= b,
+    Comparator.LT: lambda a, b: a < b,
+    Comparator.LE: lambda a, b: a <= b,
+}
 
 
 def assess_criteria(protocol: ExperimentProtocol, extended_metrics: dict) -> dict:
@@ -41,28 +45,67 @@ def assess_criteria(protocol: ExperimentProtocol, extended_metrics: dict) -> dic
             any_inconclusive, all_pass = True, False
             continue
         met = _CMP[c.comparator](Decimal(m["value"]), Decimal(c.threshold))
-        rows.append({"metric": c.metric, "comparator": c.comparator.value, "threshold": c.threshold,
-                     "observed": m["value"], "satisfied": met, "adverse": c.adverse})  # fmt: skip
+        rows.append(
+            {
+                "metric": c.metric,
+                "comparator": c.comparator.value,
+                "threshold": c.threshold,
+                "observed": m["value"],
+                "satisfied": met,
+                "adverse": c.adverse,
+            }
+        )
         if c.adverse and met:
             any_adverse = True
         if not c.adverse and not met:
             all_pass = False
-    overall = ("ADVERSE" if any_adverse else "INCONCLUSIVE" if any_inconclusive
-               else "CRITERIA_MET" if (all_pass and rows) else "CRITERIA_NOT_MET")  # fmt: skip
+    overall = (
+        "ADVERSE"
+        if any_adverse
+        else "INCONCLUSIVE"
+        if any_inconclusive
+        else "CRITERIA_MET"
+        if (all_pass and rows)
+        else "CRITERIA_NOT_MET"
+    )
     return {"overall": overall, "criteria": rows, "free_text_assessed": False}
 
 
-def _assemble(*, protocol, protocol_hash, protocol_registered_at, result, extended_metrics, quality,
-              holdout_status, trial_accounting, pbo, regimes, walk_forward, purge, journal_refs,
-              verification, validity_override, reasons, model_provenance=None,
-              protocol_commit_time=None) -> dict:  # fmt: skip
+def _assemble(
+    *,
+    protocol,
+    protocol_hash,
+    protocol_registered_at,
+    result,
+    extended_metrics,
+    quality,
+    holdout_status,
+    trial_accounting,
+    pbo,
+    regimes,
+    walk_forward,
+    purge,
+    journal_refs,
+    verification,
+    validity_override,
+    reasons,
+    model_provenance=None,
+    protocol_commit_time=None,
+) -> dict:
     """Shared assembly. `validity_override` (verdict, reason) lets the caller cap the verdict."""
     contamination = result.contamination_report
     pit = contamination.get("point_in_time", {})
     completed = result.status.value == "COMPLETED"
-    criteria = assess_criteria(protocol, extended_metrics) if completed else {
-        "overall": "INCONCLUSIVE", "criteria": [], "free_text_assessed": False,
-        "reason": "run did not complete"}  # fmt: skip
+    criteria = (
+        assess_criteria(protocol, extended_metrics)
+        if completed
+        else {
+            "overall": "INCONCLUSIVE",
+            "criteria": [],
+            "free_text_assessed": False,
+            "reason": "run did not complete",
+        }
+    )
     if not completed:
         verdict = (
             "INVALID"
@@ -96,11 +139,13 @@ def _assemble(*, protocol, protocol_hash, protocol_registered_at, result, extend
             "hash": protocol_hash,
             "registered_at": protocol_registered_at,
             "mode": protocol.mode.value,
-        },  # fmt: skip
+        },
         # (1) research-validity verdict: do the controls support the stated evaluation claim?
         "research_validity_verdict": verdict,
         "verdict": verdict,  # `verdict` kept as an alias
-        "verdict_meaning": "research-validity checks only; NOT a statement about returns or criteria",
+        ("verdict_meaning"): (
+            "research-validity checks only; NOT a statement about returns or criteria"
+        ),
         "reasons": reasons,
         # (2) criterion outcome: what the structured criteria say about the strategy
         "criterion_outcome": criteria["overall"],
@@ -128,9 +173,13 @@ def _assemble(*, protocol, protocol_hash, protocol_registered_at, result, extend
             "universe_schedule": [list(u) for u in result.universe_schedule],
             "run_artifact_digest": content_digest(_files_for(result)),
             "journal_refs": journal_refs or {},
-            "journal_link_note": "string references only; research cannot import or write the journal (ADR-6)",
-        },  # fmt: skip
-        "uncertainty_notice": "Passing checks, PBO or a positive return is not evidence of sustainable future profit.",
+            ("journal_link_note"): (
+                "string references only; research cannot import or write the journal (ADR-6)"
+            ),
+        },
+        ("uncertainty_notice"): (
+            "Passing checks, PBO or a positive return is not evidence of sustainable future profit."
+        ),
     }
     if model_provenance is not None:  # additive: non-AI reports are byte-for-byte unchanged
         body["ai_model_provenance"] = model_provenance
@@ -140,11 +189,20 @@ def _assemble(*, protocol, protocol_hash, protocol_registered_at, result, extend
     return body
 
 
-def build_verified_report(*, evidence, protocol: ExperimentProtocol, result: ResearchRunResult,
-                          extended_metrics: dict, quality: dict, pbo: dict | None = None,
-                          regimes: dict | None = None, walk_forward: dict | None = None,
-                          purge: dict | None = None, journal_refs: dict | None = None,
-                          time_evidence: TimestampEvidence | None = None) -> dict:  # fmt: skip
+def build_verified_report(
+    *,
+    evidence,
+    protocol: ExperimentProtocol,
+    result: ResearchRunResult,
+    extended_metrics: dict,
+    quality: dict,
+    pbo: dict | None = None,
+    regimes: dict | None = None,
+    walk_forward: dict | None = None,
+    purge: dict | None = None,
+    journal_refs: dict | None = None,
+    time_evidence: TimestampEvidence | None = None,
+) -> dict:
     """Report whose protocol/holdout/ledger/artifact facts are RE-DERIVED from durable stores."""
     v = evidence.verify(protocol, time_evidence=time_evidence)
     reasons: list[str] = list(evidence.downgrade_reasons)
@@ -188,36 +246,69 @@ def build_verified_report(*, evidence, protocol: ExperimentProtocol, result: Res
             "EXPLORATORY_ONLY",
             f"holdout status {v['holdout_status']}; cannot be confirmatory",
         )
-    ta = {k: v[k] for k in ("trial_count", "trials_by_outcome", "unresolved_count", "event_count",
-                            "ledger_head_hash", "trial_denominator", "ledger_chain_ok")}  # fmt: skip
+    ta = {
+        k: v[k]
+        for k in (
+            "trial_count",
+            "trials_by_outcome",
+            "unresolved_count",
+            "event_count",
+            "ledger_head_hash",
+            "trial_denominator",
+            "ledger_chain_ok",
+        )
+    }
     ta["derived_from"] = "verified trial ledger"
     verification_status = "FAILED"
     if v["ok"]:
         verification_status = "VERIFIED" if v["protocol_commit_time"]["verified"] else "LOCAL_ONLY"
     return _assemble(
-        protocol=protocol, protocol_hash=evidence.protocol_hash, protocol_registered_at=v.get("protocol_registered_at"),
-        result=result, extended_metrics=extended_metrics, quality=quality, holdout_status=v["holdout_status"],
-        trial_accounting=ta, pbo=pbo, regimes=regimes, walk_forward=walk_forward, purge=purge,
-        journal_refs=journal_refs, verification={
-            "status": verification_status,
-            "problems": v["problems"]},
-        validity_override=override, reasons=reasons,
+        protocol=protocol,
+        protocol_hash=evidence.protocol_hash,
+        protocol_registered_at=v.get("protocol_registered_at"),
+        result=result,
+        extended_metrics=extended_metrics,
+        quality=quality,
+        holdout_status=v["holdout_status"],
+        trial_accounting=ta,
+        pbo=pbo,
+        regimes=regimes,
+        walk_forward=walk_forward,
+        purge=purge,
+        journal_refs=journal_refs,
+        verification={"status": verification_status, "problems": v["problems"]},
+        validity_override=override,
+        reasons=reasons,
         model_provenance=getattr(evidence, "model_provenance", None),
-        protocol_commit_time=v["protocol_commit_time"])  # fmt: skip
+        protocol_commit_time=v["protocol_commit_time"],
+    )
 
 
-def build_report(*, protocol: ExperimentProtocol, protocol_hash: str, protocol_registered_at: str | None,
-                 result: ResearchRunResult, extended_metrics: dict, quality: dict,
-                 holdout_status: str, trial_count: int, ledger_head_hash: str,
-                 pbo: dict | None, regimes: dict | None, walk_forward: dict | None,
-                 purge: dict | None, journal_refs: dict | None = None,
-                 additional_reasons: list[str] | None = None) -> dict:  # fmt: skip
+def build_report(
+    *,
+    protocol: ExperimentProtocol,
+    protocol_hash: str,
+    protocol_registered_at: str | None,
+    result: ResearchRunResult,
+    extended_metrics: dict,
+    quality: dict,
+    holdout_status: str,
+    trial_count: int,
+    ledger_head_hash: str,
+    pbo: dict | None,
+    regimes: dict | None,
+    walk_forward: dict | None,
+    purge: dict | None,
+    journal_refs: dict | None = None,
+    additional_reasons: list[str] | None = None,
+) -> dict:
     """LEGACY, UNVERIFIED path. Caller-supplied status/count/timestamp strings are recorded
     as-is but can never yield a confirmatory verdict: a completed run is capped at
     EXPLORATORY_ONLY (or INFRASTRUCTURE_ONLY for synthetic data)."""
     reasons = list(additional_reasons or [])
     reasons.append(
-        "LEGACY_UNVERIFIED_EVIDENCE: caller-supplied registration/holdout/trial values are not verified"
+        "LEGACY_UNVERIFIED_EVIDENCE: caller-supplied registration/holdo"
+        "ut/trial values are not verified"
     )
     override = (
         None
@@ -225,12 +316,27 @@ def build_report(*, protocol: ExperimentProtocol, protocol_hash: str, protocol_r
         else ("EXPLORATORY_ONLY", "legacy report builder cannot grant confirmatory status")
     )
     return _assemble(
-        protocol=protocol, protocol_hash=protocol_hash, protocol_registered_at=protocol_registered_at,
-        result=result, extended_metrics=extended_metrics, quality=quality, holdout_status=holdout_status,
-        trial_accounting={"trials_recorded_for_protocol_family": trial_count, "ledger_head_hash": ledger_head_hash,
-                          "derived_from": "CALLER_SUPPLIED_UNVERIFIED"},  # fmt: skip
-        pbo=pbo, regimes=regimes, walk_forward=walk_forward, purge=purge, journal_refs=journal_refs,
-        verification={"status": "LEGACY_UNVERIFIED", "problems": []}, validity_override=override, reasons=reasons)  # fmt: skip
+        protocol=protocol,
+        protocol_hash=protocol_hash,
+        protocol_registered_at=protocol_registered_at,
+        result=result,
+        extended_metrics=extended_metrics,
+        quality=quality,
+        holdout_status=holdout_status,
+        trial_accounting={
+            "trials_recorded_for_protocol_family": trial_count,
+            "ledger_head_hash": ledger_head_hash,
+            "derived_from": "CALLER_SUPPLIED_UNVERIFIED",
+        },
+        pbo=pbo,
+        regimes=regimes,
+        walk_forward=walk_forward,
+        purge=purge,
+        journal_refs=journal_refs,
+        verification={"status": "LEGACY_UNVERIFIED", "problems": []},
+        validity_override=override,
+        reasons=reasons,
+    )
 
 
 def write_report(report: dict, root: Path | str, attempt_id: str | None = None) -> Path:
@@ -271,14 +377,27 @@ def verify_stored_run(root: Path | str, run_id: str, expected_digest: str) -> No
         )
 
 
-def reproduce_run(root: Path | str, report_path: Path | str, *, harness, config, strategy,
-                  market_data, universe_schedule, baseline_ids=None) -> dict:  # fmt: skip
+def reproduce_run(
+    root: Path | str,
+    report_path: Path | str,
+    *,
+    harness,
+    config,
+    strategy,
+    market_data,
+    universe_schedule,
+    baseline_ids=None,
+) -> dict:
     """Recompute a run from caller-supplied stored inputs and compare artifact digests.
 
     Missing inputs (None) are a reproducibility failure; nothing is fetched from today's data."""
     report = json.loads(Path(report_path).read_text(encoding="utf-8"))
-    for name, v in (("market_data", market_data), ("universe_schedule", universe_schedule),
-                    ("config", config), ("strategy", strategy)):  # fmt: skip
+    for name, v in (
+        ("market_data", market_data),
+        ("universe_schedule", universe_schedule),
+        ("config", config),
+        ("strategy", strategy),
+    ):
         if v is None:
             raise ReproducibilityFailure("MISSING_INPUT", f"{name} not supplied")
     verify_stored_run(root, report["run_id"], report["links"]["run_artifact_digest"])

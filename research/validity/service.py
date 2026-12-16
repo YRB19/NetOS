@@ -91,8 +91,19 @@ class ResearchEvaluationService:
         return len(self.ledger.recover_unresolved(reason))
 
     # ------------------------------------------------------------------ helpers
-    def _preflight(self, protocol, config, strategy, market_data, universe_schedule, provenance,
-                   baseline_ids, dataset_hash, holdout_id, started_at) -> list[str]:  # fmt: skip
+    def _preflight(
+        self,
+        protocol,
+        config,
+        strategy,
+        market_data,
+        universe_schedule,
+        provenance,
+        baseline_ids,
+        dataset_hash,
+        holdout_id,
+        started_at,
+    ) -> list[str]:
         bad: list[str] = []
         try:
             self.protocols.verify_registered_before(protocol, started_at)
@@ -137,14 +148,26 @@ class ResearchEvaluationService:
         return bad
 
     # ------------------------------------------------------------------- main
-    def evaluate(self, *, protocol: ExperimentProtocol, config: ResearchConfig, strategy,
-                 market_data: list[MarketData], universe_schedule: list[PermittedUniverse],
-                 provenance: DatasetProvenance, availability: AvailabilityLedger | None = None,
-                 baseline_ids: tuple[str, ...] | None = None, baseline_result: ResearchRunResult | None = None,
-                 assumptions: ExecutionAssumptions | None = None, regime: RegimeDefinition | None = None,
-                 pbo_returns: dict | None = None, pbo_partitions: int = 8,
-                 journal_refs: dict | None = None, model_version=None,
-                 model_provenance: dict | None = None) -> EvaluationOutcome:  # fmt: skip
+    def evaluate(
+        self,
+        *,
+        protocol: ExperimentProtocol,
+        config: ResearchConfig,
+        strategy,
+        market_data: list[MarketData],
+        universe_schedule: list[PermittedUniverse],
+        provenance: DatasetProvenance,
+        availability: AvailabilityLedger | None = None,
+        baseline_ids: tuple[str, ...] | None = None,
+        baseline_result: ResearchRunResult | None = None,
+        assumptions: ExecutionAssumptions | None = None,
+        regime: RegimeDefinition | None = None,
+        pbo_returns: dict | None = None,
+        pbo_partitions: int = 8,
+        journal_refs: dict | None = None,
+        model_version=None,
+        model_provenance: dict | None = None,
+    ) -> EvaluationOutcome:
         started_at = ensure_utc(self._clock())
         p_hash = protocol.protocol_hash()
         confirmatory = protocol.mode is ExperimentMode.CONFIRMATORY
@@ -154,14 +177,26 @@ class ResearchEvaluationService:
             dataset_hash = compute_dataset_hash(market_data, availability)
         except Exception as e:  # noqa: BLE001 - invalid data is a recorded trial, not a lost exception
             dataset_hash = f"UNCOMPUTABLE:{type(e).__name__}"
-        hid = holdout_id_for(dataset_id=protocol.dataset_id, dataset_hash=dataset_hash,
-                             universe_versions=tuple(u.version for u in universe_schedule),
-                             test_start=config.split.test_start, test_end=config.split.test_end)  # fmt: skip
+        hid = holdout_id_for(
+            dataset_id=protocol.dataset_id,
+            dataset_hash=dataset_hash,
+            universe_versions=tuple(u.version for u in universe_schedule),
+            test_start=config.split.test_start,
+            test_end=config.split.test_end,
+        )
         window = f"{config.split.test_start.isoformat()}..{config.split.test_end.isoformat()}"
         universe = ",".join(sorted(u.version for u in universe_schedule))
-        base_kw = dict(protocol_id=protocol.protocol_id, protocol_hash=p_hash, strategy_id=strategy_id,
-                       mode=mode, dataset_hash=dataset_hash, window=window, universe=universe,
-                       cost_schedule_version=config.cost_schedule_version, holdout_id=hid)  # fmt: skip
+        base_kw = dict(
+            protocol_id=protocol.protocol_id,
+            protocol_hash=p_hash,
+            strategy_id=strategy_id,
+            mode=mode,
+            dataset_hash=dataset_hash,
+            window=window,
+            universe=universe,
+            cost_schedule_version=config.cost_schedule_version,
+            holdout_id=hid,
+        )
         # write-ahead START (durable before anything else happens)
         attempt_id = (
             "attempt_"
@@ -178,29 +213,57 @@ class ResearchEvaluationService:
         )
         started_at = ensure_utc(start_entry.recorded_at)
 
-        problems = self._preflight(protocol, config, strategy, market_data, universe_schedule, provenance,
-                                   baseline_ids, dataset_hash, hid, started_at)  # fmt: skip
+        problems = self._preflight(
+            protocol,
+            config,
+            strategy,
+            market_data,
+            universe_schedule,
+            provenance,
+            baseline_ids,
+            dataset_hash,
+            hid,
+            started_at,
+        )
         downgrade: list[str] = []
         timing = verify_commit_time(
-            self.time_evidence, protocol_commitment(protocol),
+            self.time_evidence,
+            protocol_commitment(protocol),
             min(protocol.split.test_start, started_at),
         )
         if confirmatory and not timing.verified:
             downgrade.append(f"COMMIT_TIME_UNVERIFIED: {timing.reason}")
-        # Slice 11: AI-enabled evaluations are confirmatory-eligible only with a linked ModelVersion and
-        # DOCUMENTED cutoff provenance that the test window does not overlap. Non-AI evaluations skip this
+        # Slice 11: AI-enabled evaluations are confirmatory-eligible only with a linked ModelVersion
+        # and
+        # DOCUMENTED cutoff provenance that the test window does not overlap. Non-AI evaluations
+        # skip this
         # block entirely (their validity semantics are unchanged).
         ai_assessment = None
-        _mv = model_version if model_version is not None else getattr(strategy, "model_version", None)
-        _is_ai = _mv is not None or model_provenance is not None or callable(getattr(strategy, "provenance_for", None))
+        _mv = (
+            model_version if model_version is not None else getattr(strategy, "model_version", None)
+        )
+        _is_ai = (
+            _mv is not None
+            or model_provenance is not None
+            or callable(getattr(strategy, "provenance_for", None))
+        )
         if _is_ai:
-            _prov = model_provenance if model_provenance is not None else getattr(strategy, "model_provenance", None)
+            _prov = (
+                model_provenance
+                if model_provenance is not None
+                else getattr(strategy, "model_provenance", None)
+            )
             ai_assessment = assess_ai_model(_mv, _prov, config.split)
             downgrade += [f"AI_MODEL: {r}" for r in ai_assessment.reasons]
         if problems:
             if confirmatory:
-                self.ledger.record(outcome=TrialOutcome.REJECTED, lifecycle="TERMINAL", attempt_id=attempt_id,
-                                   reason="; ".join(problems)[:1000], **base_kw)  # fmt: skip
+                self.ledger.record(
+                    outcome=TrialOutcome.REJECTED,
+                    lifecycle="TERMINAL",
+                    attempt_id=attempt_id,
+                    reason="; ".join(problems)[:1000],
+                    **base_kw,
+                )
                 return EvaluationOutcome("REJECTED_PREFLIGHT", attempt_id, tuple(problems))
             downgrade += [f"exploratory run with unverified correspondence: {p}" for p in problems]
         # holdout exposure (any run that evaluates the out-of-sample window exposes it)
@@ -243,11 +306,23 @@ class ResearchEvaluationService:
             result = harness.run(config, strategy, market_data, universe_schedule, baseline_ids)
         except BaseException as e:
             if isinstance(e, Exception):
-                self.ledger.record(outcome=TrialOutcome.FAILED, lifecycle="TERMINAL", attempt_id=attempt_id,
-                                   reason=f"unhandled {type(e).__name__}: {e}"[:500], holdout_exposed=exposed, **base_kw)  # fmt: skip
+                self.ledger.record(
+                    outcome=TrialOutcome.FAILED,
+                    lifecycle="TERMINAL",
+                    attempt_id=attempt_id,
+                    reason=f"unhandled {type(e).__name__}: {e}"[:500],
+                    holdout_exposed=exposed,
+                    **base_kw,
+                )
                 return EvaluationOutcome("FAILED", attempt_id, (f"unhandled {type(e).__name__}",))
-            self.ledger.record(outcome=TrialOutcome.INTERRUPTED, lifecycle="TERMINAL", attempt_id=attempt_id,
-                               reason=f"interrupted by {type(e).__name__}", holdout_exposed=exposed, **base_kw)  # fmt: skip
+            self.ledger.record(
+                outcome=TrialOutcome.INTERRUPTED,
+                lifecycle="TERMINAL",
+                attempt_id=attempt_id,
+                reason=f"interrupted by {type(e).__name__}",
+                holdout_exposed=exposed,
+                **base_kw,
+            )
             raise
         write_run(result, self.root)  # failure artifacts are preserved too
         digest = content_digest(_files_for(result))
@@ -268,34 +343,68 @@ class ResearchEvaluationService:
         # terminal outcome
         if not result.succeeded:
             cat = result.failure.category if result.failure else None
-            outcome = (TrialOutcome.INVALID_CONFIGURATION if cat is FailureCategory.INVALID_CONFIGURATION
-                       else TrialOutcome.EXCLUDED_VALIDITY_FAILURE if cat is FailureCategory.CONTAMINATION
-                       else TrialOutcome.FAILED)  # fmt: skip
+            outcome = (
+                TrialOutcome.INVALID_CONFIGURATION
+                if cat is FailureCategory.INVALID_CONFIGURATION
+                else TrialOutcome.EXCLUDED_VALIDITY_FAILURE
+                if cat is FailureCategory.CONTAMINATION
+                else TrialOutcome.FAILED
+            )
             reason = result.failure.message if result.failure else "run failed"
         elif post and confirmatory:
             outcome, reason = TrialOutcome.EXCLUDED_VALIDITY_FAILURE, "; ".join(post)
         else:
             outcome, reason = TrialOutcome.COMPLETED, None
-            if (baseline_result is not None and baseline_result.metrics is not None and result.metrics is not None
-                    and baseline_result.comparison_fingerprint == result.comparison_fingerprint
-                    and Decimal(result.metrics["total_return"]) < Decimal(baseline_result.metrics["total_return"])):  # fmt: skip
+            if (
+                baseline_result is not None
+                and baseline_result.metrics is not None
+                and result.metrics is not None
+                and baseline_result.comparison_fingerprint == result.comparison_fingerprint
+                and Decimal(result.metrics["total_return"])
+                < Decimal(baseline_result.metrics["total_return"])
+            ):
                 outcome = TrialOutcome.COMPLETED_WORSE_THAN_BASELINE
-        self.ledger.record(outcome=outcome, lifecycle="TERMINAL", attempt_id=attempt_id, reason=reason, run_id=result.run_id,
-                           holdout_exposed=exposed, holdout_reused=holdout_status == "REUSED_NON_CONFIRMATORY",
-                           artifact_refs={"run_id": result.run_id, "run_artifact_digest": digest}, **base_kw)  # fmt: skip
+        self.ledger.record(
+            outcome=outcome,
+            lifecycle="TERMINAL",
+            attempt_id=attempt_id,
+            reason=reason,
+            run_id=result.run_id,
+            holdout_exposed=exposed,
+            holdout_reused=holdout_status == "REUSED_NON_CONFIRMATORY",
+            artifact_refs={"run_id": result.run_id, "run_artifact_digest": digest},
+            **base_kw,
+        )
         evidence = EvaluationEvidence(
-            root=str(self.root), attempt_id=attempt_id, protocol_id=protocol.protocol_id, protocol_version=protocol.version,
-            protocol_hash=p_hash, evaluation_started_at=started_at, holdout_id=hid, exposure_recorded=exposed,
-            dataset_hash=dataset_hash, effective_confirmatory=confirmatory and not downgrade,
-            downgrade_reasons=tuple(downgrade), run_id=result.run_id, run_artifact_digest=digest,
-            model_provenance=ai_assessment.provenance if ai_assessment else None)  # fmt: skip
+            root=str(self.root),
+            attempt_id=attempt_id,
+            protocol_id=protocol.protocol_id,
+            protocol_version=protocol.version,
+            protocol_hash=p_hash,
+            evaluation_started_at=started_at,
+            holdout_id=hid,
+            exposure_recorded=exposed,
+            dataset_hash=dataset_hash,
+            effective_confirmatory=confirmatory and not downgrade,
+            downgrade_reasons=tuple(downgrade),
+            run_id=result.run_id,
+            run_artifact_digest=digest,
+            model_provenance=ai_assessment.provenance if ai_assessment else None,
+        )
         # analytics (only meaningful for a completed run)
         quality = assess_quality(market_data, universe_schedule, provenance)
-        metrics = (compute_extended_metrics(
-            result, cost_model=CostModel(), final_marks=final_marks_from_market_data(result, market_data),
-            assumptions=assumptions, baseline=baseline_result,
-            unique_trial_count=self.ledger.count(protocol_id=protocol.protocol_id)) if result.succeeded
-            else {"status": "UNAVAILABLE", "reason": "run did not complete"})  # fmt: skip
+        metrics = (
+            compute_extended_metrics(
+                result,
+                cost_model=CostModel(),
+                final_marks=final_marks_from_market_data(result, market_data),
+                assumptions=assumptions,
+                baseline=baseline_result,
+                unique_trial_count=self.ledger.count(protocol_id=protocol.protocol_id),
+            )
+            if result.succeeded
+            else {"status": "UNAVAILABLE", "reason": "run did not complete"}
+        )
         regimes = None
         if regime is not None and result.succeeded:
             idx = equal_weight_index(
@@ -304,8 +413,12 @@ class ResearchEvaluationService:
             regimes = segment_equity(list(result.equity_curve), classify(idx, regime), regime)
         pbo = compute_pbo(pbo_returns, pbo_partitions).to_dict() if pbo_returns else None
         try:
-            purge = validate_split_with_horizon(protocol.split, protocol.information_horizon_days,
-                                                protocol.embargo_days or 0, protocol.links.get("information_horizon_justification"))  # fmt: skip
+            purge = validate_split_with_horizon(
+                protocol.split,
+                protocol.information_horizon_days,
+                protocol.embargo_days or 0,
+                protocol.links.get("information_horizon_justification"),
+            )
         except ValueError as e:
             purge = {"split": {"status": "NOT_DECLARED", "reason": str(e)}}
         report = build_verified_report(
@@ -321,5 +434,12 @@ class ResearchEvaluationService:
             time_evidence=self.time_evidence,
         )
         path = write_report(report, self.root, attempt_id)
-        return EvaluationOutcome("COMPLETED" if result.succeeded else "FAILED", attempt_id, tuple(downgrade),
-                                 result, evidence, report, path)  # fmt: skip
+        return EvaluationOutcome(
+            "COMPLETED" if result.succeeded else "FAILED",
+            attempt_id,
+            tuple(downgrade),
+            result,
+            evidence,
+            report,
+            path,
+        )
