@@ -8,7 +8,12 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from intelligence.llm_component.provider import ModelProvider, ProviderUnavailable, StubProvider, neutral_no_signal
+from intelligence.llm_component.provider import (
+    ModelProvider,
+    ProviderUnavailable,
+    StubProvider,
+    neutral_no_signal,
+)
 from model_providers.anthropic_provider import AnthropicProvider
 from model_providers.nvidia_provider import NvidiaProvider
 
@@ -24,4 +29,6 @@ def select_provider(name: str, environ: Mapping[str, str]) -> ModelProvider:
         return AnthropicProvider.from_env(environ)
     if name == "nvidia":
         return NvidiaProvider.from_env(environ)
-    raise ProviderUnavailable(f"unknown provider {name!r}; choose one of {PROVIDERS} (no fallback exists)")
+    raise ProviderUnavailable(
+        f"unknown provider {name!r}; choose one of {PROVIDERS} (no fallback exists)"
+    )

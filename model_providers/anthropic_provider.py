@@ -41,7 +41,7 @@ def _urllib_transport(url: str, headers: dict, body: bytes, timeout: float) -> t
             return r.status, r.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read() or b""
-    except (TimeoutError, socket.timeout):
+    except TimeoutError:
         raise
     except urllib.error.URLError as e:
         if isinstance(e.reason, (TimeoutError, socket.timeout)):
@@ -53,8 +53,13 @@ class AnthropicProvider:
     provider_name = "ANTHROPIC"
     is_real_provider = True
 
-    def __init__(self, api_key: str, model_identifier: str, timeout_s: float = DEFAULT_TIMEOUT_S,
-                 transport: Transport | None = None) -> None:  # fmt: skip
+    def __init__(
+        self,
+        api_key: str,
+        model_identifier: str,
+        timeout_s: float = DEFAULT_TIMEOUT_S,
+        transport: Transport | None = None,
+    ) -> None:
         if not api_key or not model_identifier:
             raise ProviderUnavailable("ANTHROPIC_API_KEY and ANTHROPIC_MODEL are both required")
         self._api_key = api_key
@@ -77,17 +82,23 @@ class AnthropicProvider:
 
     def build_request_body(self, request: ProviderRequest) -> dict:
         return {
-            "model": self.model_identifier, "max_tokens": request.max_output_tokens, "temperature": 0,
-            "system": request.system, "messages": [{"role": "user", "content": request.user}],
+            "model": self.model_identifier,
+            "max_tokens": request.max_output_tokens,
+            "temperature": 0,
+            "system": request.system,
+            "messages": [{"role": "user", "content": request.user}],
         }  # fmt: skip (no `tools` key: the component has no tool capability)
 
     def complete(self, request: ProviderRequest) -> ProviderResponse:
-        headers = {"content-type": "application/json", "x-api-key": self._api_key,
-                   "anthropic-version": API_VERSION}  # fmt: skip
+        headers = {
+            "content-type": "application/json",
+            "x-api-key": self._api_key,
+            "anthropic-version": API_VERSION,
+        }
         body = json.dumps(self.build_request_body(request)).encode("utf-8")
         try:
             status, raw = self._transport(API_URL, headers, body, self.timeout_s)
-        except (TimeoutError, socket.timeout):
+        except TimeoutError:
             raise ProviderTimeout("request timed out") from None
         if status == 429:
             raise ProviderRateLimited("rate limited (HTTP 429)")
@@ -100,9 +111,11 @@ class AnthropicProvider:
             text = "".join(b["text"] for b in obj["content"] if b.get("type") == "text")
             usage = obj.get("usage") or {}
             return ProviderResponse(
-                text=text, model_identifier=(str(obj["model"]) if obj.get("model") else None),
-                input_tokens=usage.get("input_tokens"), output_tokens=usage.get("output_tokens"),
+                text=text,
+                model_identifier=(str(obj["model"]) if obj.get("model") else None),
+                input_tokens=usage.get("input_tokens"),
+                output_tokens=usage.get("output_tokens"),
                 provider_request_id=obj.get("id"),
-            )  # fmt: skip
+            )
         except (ValueError, KeyError, TypeError):
             raise ProviderError("malformed provider response envelope") from None
