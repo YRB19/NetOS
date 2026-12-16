@@ -1,16 +1,22 @@
 """Durable, append-only, hash-chained decision journal (Slice 8, ADR-14).
 
 Storage: one JSONL file per run stream at `<root>/<run_id>/journal.jsonl` (stdlib only, portable,
-reviewable). Each line is one immutable `JournalEvent` carrying a monotonic `sequence`, the previous
+reviewable). Each line is one immutable `JournalEvent` carrying a monotonic `sequence`, the\
+ previous
 event's hash and its own hash. An append is flushed and fsync'd before success is reported.
 
 Guarantees and limits (honest):
-  * SINGLE WRITER per run stream (one process). No multi-process locking is implemented or claimed.
-  * fsync gives durability against process crash on a normal local filesystem; it is not a claim about
+  * SINGLE WRITER per run stream (one process). No multi-process locking is implemented or\
+ claimed.
+  * fsync gives durability against process crash on a normal local filesystem; it is not a claim\
+ about
     power-loss behaviour of every storage stack.
-  * Corruption/truncation is DETECTED (fail closed on open and by `verify`), never silently repaired.
-  * After any failed write the journal object refuses further appends (JOURNAL_CLOSED_AFTER_FAILURE).
-  * Hash chaining is tamper-EVIDENT, not tamper-proof: someone who rewrites the whole file consistently
+  * Corruption/truncation is DETECTED (fail closed on open and by `verify`), never silently\
+ repaired.
+  * After any failed write the journal object refuses further appends\
+ (JOURNAL_CLOSED_AFTER_FAILURE).
+  * Hash chaining is tamper-EVIDENT, not tamper-proof: someone who rewrites the whole file\
+ consistently
     can forge a chain; anchor `head_hash` externally if that threat matters.
 """
 
@@ -95,7 +101,15 @@ def verify_lines(
             errs.append(
                 (
                     ErrorCode.JOURNAL_DUPLICATE_EVENT_ID.value,
-                    f"event_id {ev.event_id} repeated (sequences {seen[ev.event_id]}, {ev.sequence})",
+                    (
+                        f"event_id "
+                        f"{ev.event_id}"
+                        f" repeated (sequences "
+                        f"{seen[ev.event_id]}"
+                        f", "
+                        f"{ev.sequence}"
+                        f")"
+                    ),
                 )
             )
         seen.setdefault(ev.event_id, ev.sequence)
@@ -195,8 +209,12 @@ class DecisionJournal:
         return content_digest_of(self._events)
 
     def reference(self) -> dict:
-        return {"run_id": self.run_id, "event_count": len(self._events), "content_digest": self.content_digest(),
-                "schema_version": SCHEMA_VERSION}  # fmt: skip
+        return {
+            "run_id": self.run_id,
+            "event_count": len(self._events),
+            "content_digest": self.content_digest(),
+            "schema_version": SCHEMA_VERSION,
+        }
 
     # --- write --------------------------------------------------------------
     def append(
@@ -265,9 +283,24 @@ class DecisionJournal:
             "recorded_at": recorded,
             "prev_hash": prev,
         }
-        ev = JournalEvent(SCHEMA_VERSION, event_id, self.run_id, seq, event_type, decision_id, norm_links,  # type: ignore[arg-type]
-                          correlation_id, producer, producer_version, probe.event_time, probe.data_available_at,
-                          recorded, norm_payload, prev, compute_event_hash(hashable))  # fmt: skip
+        ev = JournalEvent(
+            SCHEMA_VERSION,
+            event_id,
+            self.run_id,
+            seq,
+            event_type,
+            decision_id,
+            norm_links,  # type: ignore[arg-type]
+            correlation_id,
+            producer,
+            producer_version,
+            probe.event_time,
+            probe.data_available_at,
+            recorded,
+            norm_payload,
+            prev,
+            compute_event_hash(hashable),
+        )
         try:
             self._persist(canonical_json(ev.to_dict()) + "\n")
         except Exception as e:  # noqa: BLE001 - any persistence failure is fatal for this journal object
@@ -291,7 +324,8 @@ def _iso(dt: datetime | None) -> str | None:
 
 
 class FileDecisionJournal(DecisionJournal):
-    """Production durable backend (JSONL + fsync). Re-opening verifies the whole chain and fails closed."""
+    """Production durable backend (JSONL + fsync). Re-opening verifies the whole chain and fails\
+ closed."""
 
     def __init__(
         self, root: Path | str, run_id: str, clock: Callable[[], datetime] = utc_now

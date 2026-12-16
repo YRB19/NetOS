@@ -1,11 +1,14 @@
 """Journal event envelope, controlled error taxonomy and canonicalisation (Slice 8, ADR-14).
 
 Canonicalisation (single definition, used for every event hash):
-  * payload/link values are first normalised by `research.harness.jsonio.jsonable`: Decimal -> exact
+  * payload/link values are first normalised by `research.harness.jsonio.jsonable`: Decimal ->\
+ exact
     string, float -> repr string, datetime -> UTC ISO-8601, Enum -> value, tuples/sets -> lists;
-  * the envelope is then serialised with sorted keys, separators (",", ":"), ensure_ascii=False;
+  * the envelope is then serialised with sorted keys, separators (\",\", \":\"),\
+ ensure_ascii=False;
   * hashes are SHA-256 hex via `shared.versioning.content_hash.hash_bytes`.
-`content_fingerprint` excludes sequence / recorded_at / prev_hash / event_hash, so an idempotent re-delivery
+`content_fingerprint` excludes sequence / recorded_at / prev_hash / event_hash, so an idempotent\
+ re-delivery
 of the same logical event is recognised even though it would be recorded at a different time.
 """
 
@@ -114,7 +117,8 @@ def _strip_enums(obj: object) -> object:
 
 
 def normalize(obj: object) -> object:
-    """jsonable(), then Enum -> its value at every depth (jsonable leaves str-mixin enums as enum objects, which
+    """jsonable(), then Enum -> its value at every depth (jsonable leaves str-mixin enums as enum\
+ objects, which
     would later stringify as 'Cls.MEMBER' under redaction)."""
     return _strip_enums(jsonable(obj))
 
@@ -135,7 +139,9 @@ class JournalEvent:
     sequence: int
     event_type: EventType
     decision_id: str | None
-    links: dict  # entity / correlation links (order ids, idempotency key, candidate, risk, fill, decision_ids, ...)
+    # entity / correlation links (order ids, idempotency key, candidate, risk, fill, decision_ids,
+    # ...)
+    links: dict
     correlation_id: str
     producer: str
     producer_version: str
@@ -150,12 +156,19 @@ class JournalEvent:
 
     def content_dict(self) -> dict:
         return {
-            "schema_version": self.schema_version, "event_id": self.event_id, "run_id": self.run_id,
-            "event_type": self.event_type.value, "decision_id": self.decision_id, "links": self.links,
-            "correlation_id": self.correlation_id, "producer": self.producer,
-            "producer_version": self.producer_version, "event_time": self.event_time,
-            "data_available_at": self.data_available_at, "payload": self.payload,
-        }  # fmt: skip
+            "schema_version": self.schema_version,
+            "event_id": self.event_id,
+            "run_id": self.run_id,
+            "event_type": self.event_type.value,
+            "decision_id": self.decision_id,
+            "links": self.links,
+            "correlation_id": self.correlation_id,
+            "producer": self.producer,
+            "producer_version": self.producer_version,
+            "event_time": self.event_time,
+            "data_available_at": self.data_available_at,
+            "payload": self.payload,
+        }
 
     def content_fingerprint(self) -> str:
         return hash_bytes(canonical_json(self.content_dict()).encode("utf-8"))
@@ -180,17 +193,29 @@ def event_from_dict(d: dict) -> JournalEvent:
         raise JournalError(ErrorCode.JOURNAL_CORRUPT, "journal record is not a JSON object")
     ver = d.get("schema_version")
     if ver != SCHEMA_VERSION:
-        raise JournalError(ErrorCode.JOURNAL_UNSUPPORTED_SCHEMA,
-                           f"unsupported journal schema_version {ver!r}; this reader supports {SCHEMA_VERSION}")  # fmt: skip
+        raise JournalError(
+            ErrorCode.JOURNAL_UNSUPPORTED_SCHEMA,
+            f"unsupported journal schema_version {ver!r}; this reader supports {SCHEMA_VERSION}",
+        )
     try:
         return JournalEvent(
-            schema_version=ver, event_id=d["event_id"], run_id=d["run_id"], sequence=int(d["sequence"]),
-            event_type=EventType(d["event_type"]), decision_id=d.get("decision_id"), links=dict(d["links"]),
-            correlation_id=d["correlation_id"], producer=d["producer"], producer_version=d["producer_version"],
-            event_time=d.get("event_time"), data_available_at=d.get("data_available_at"),
-            recorded_at=d["recorded_at"], payload=dict(d["payload"]), prev_hash=d["prev_hash"],
+            schema_version=ver,
+            event_id=d["event_id"],
+            run_id=d["run_id"],
+            sequence=int(d["sequence"]),
+            event_type=EventType(d["event_type"]),
+            decision_id=d.get("decision_id"),
+            links=dict(d["links"]),
+            correlation_id=d["correlation_id"],
+            producer=d["producer"],
+            producer_version=d["producer_version"],
+            event_time=d.get("event_time"),
+            data_available_at=d.get("data_available_at"),
+            recorded_at=d["recorded_at"],
+            payload=dict(d["payload"]),
+            prev_hash=d["prev_hash"],
             event_hash=d["event_hash"],
-        )  # fmt: skip
+        )
     except (KeyError, ValueError, TypeError) as e:
         raise JournalError(
             ErrorCode.JOURNAL_CORRUPT, f"malformed journal record: {type(e).__name__}: {e}"

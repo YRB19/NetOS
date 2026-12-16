@@ -1,4 +1,5 @@
-"""Ledger WRITER. Hash-chained JSONL: tamper-EVIDENT, not tamper-proof. Research must not import this."""
+"""Ledger WRITER. Hash-chained JSONL: tamper-EVIDENT, not tamper-proof. Research must not import\
+ this."""
 
 from __future__ import annotations
 
@@ -35,7 +36,10 @@ class PredictionLedger:
             for raw in self.path.read_text(encoding="utf-8").splitlines():
                 b = json.loads(raw)["body"]
                 self._last_recorded_at = datetime.fromisoformat(b["recorded_at"])
-                if b["event"] in (PredictionEventType.RECORDED.value, PredictionEventType.REJECTED_LATE.value):
+                if b["event"] in (
+                    PredictionEventType.RECORDED.value,
+                    PredictionEventType.REJECTED_LATE.value,
+                ):
                     r = PredictionRecord.from_dict(b["record"])
                     self._known[r.prediction_id] = r
                     if b["event"] == PredictionEventType.REJECTED_LATE.value:
@@ -59,7 +63,9 @@ class PredictionLedger:
         body["seq"] = self._seq
         h = line_hash(self._head, body)
         with open(self.path, "a", encoding="utf-8") as f:
-            f.write(json.dumps({"prev": self._head, "hash": h, "body": body}, sort_keys=True) + "\n")
+            f.write(
+                json.dumps({"prev": self._head, "hash": h, "body": body}, sort_keys=True) + "\n"
+            )
             f.flush()
             os.fsync(f.fileno())
         self._head, self._seq = h, self._seq + 1
@@ -77,22 +83,28 @@ class PredictionLedger:
             raise LedgerError("recording time precedes the previous committed event")
 
     def record(self, rec: PredictionRecord, recorded_at: datetime) -> PredictionEventType:
-        """Freeze a prediction. Must be committed at/before `valid_from` (before the outcome window)."""
+        "Freeze a prediction. Must be committed at/before `valid_from` (before the outcome window)."
         self._check_recording_time(recorded_at)
         self._check_lane(rec)
         if rec.prediction_id in self._known:
             raise LedgerError(f"duplicate prediction_id {rec.prediction_id}; use correct()")
         if recorded_at < rec.created_at:
             raise LedgerError("recording time precedes creation time")
-        ev = PredictionEventType.RECORDED if recorded_at <= rec.valid_from else PredictionEventType.REJECTED_LATE
-        committed = self._append({
-            "event": ev.value,
-            "recorded_at": recorded_at.isoformat(),
-            "record": rec.to_dict(),
-            "late_reason": (
-                "" if ev is PredictionEventType.RECORDED else "committed after valid_from"
-            ),
-        })
+        ev = (
+            PredictionEventType.RECORDED
+            if recorded_at <= rec.valid_from
+            else PredictionEventType.REJECTED_LATE
+        )
+        committed = self._append(
+            {
+                "event": ev.value,
+                "recorded_at": recorded_at.isoformat(),
+                "record": rec.to_dict(),
+                "late_reason": (
+                    "" if ev is PredictionEventType.RECORDED else "committed after valid_from"
+                ),
+            }
+        )
         assert committed is not None
         self._known[rec.prediction_id] = committed
         if ev is PredictionEventType.REJECTED_LATE:
@@ -110,22 +122,30 @@ class PredictionLedger:
             raise LedgerError("corrections after valid_from are forbidden; invalidate instead")
         if not reason:
             raise LedgerError("correction requires a reason")
-        committed = self._append({
-            "event": PredictionEventType.CORRECTED.value,
-            "recorded_at": recorded_at.isoformat(),
-            "record": rec.to_dict(),
-            "reason": reason,
-        })
+        committed = self._append(
+            {
+                "event": PredictionEventType.CORRECTED.value,
+                "recorded_at": recorded_at.isoformat(),
+                "record": rec.to_dict(),
+                "reason": reason,
+            }
+        )
         assert committed is not None
         self._known[rec.prediction_id] = committed
 
     def invalidate(self, prediction_id: str, recorded_at: datetime, reason: str) -> None:
-        """Marks a prediction invalid. The original record and the invalidation both remain visible."""
+        "Marks a prediction invalid. The original record and the invalidation both remain visible."
         self._check_recording_time(recorded_at)
         if prediction_id not in self._known:
             raise LedgerError("cannot invalidate an unknown prediction")
         if not reason:
             raise LedgerError("invalidation requires a reason")
-        self._append({"event": PredictionEventType.INVALIDATED.value, "recorded_at": recorded_at.isoformat(),
-                      "prediction_id": prediction_id, "reason": reason})  # fmt: skip
+        self._append(
+            {
+                "event": PredictionEventType.INVALIDATED.value,
+                "recorded_at": recorded_at.isoformat(),
+                "prediction_id": prediction_id,
+                "reason": reason,
+            }
+        )
         self._invalidated.add(prediction_id)

@@ -1,6 +1,7 @@
 """Journal verification command: `python -m observability.decision_log.verify <root> <run_id>`.
 
-Exit 0 = chain verified; exit 1 = problems reported (corruption, sequence gaps, hash mismatch, duplicate ids,
+Exit 0 = chain verified; exit 1 = problems reported (corruption, sequence gaps, hash mismatch,\
+ duplicate ids,
 truncation). Read-only: never repairs or rewrites the journal."""
 
 from __future__ import annotations

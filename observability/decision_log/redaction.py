@@ -14,7 +14,9 @@ REDACTED = "[REDACTED]"
 MAX_TEXT = 500
 _SENSITIVE_KEY = re.compile(
     r"(password|passwd|secret|token|api[_-]?key|authorization|credential|cookie|private[_-]?key|"
-    r"access[_-]?key|client[_-]?secret|totp|pin\b|session)", re.IGNORECASE)  # fmt: skip
+    r"access[_-]?key|client[_-]?secret|totp|pin\b|session)",
+    re.IGNORECASE,
+)
 _TEXT_PATTERNS = (
     re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}"),
     re.compile(

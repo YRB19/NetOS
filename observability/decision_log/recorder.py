@@ -14,7 +14,8 @@ def decision_id_for(
 ) -> str:
     """Decision-cycle key = (run, cycle timestamp, instrument, candidate-or-NO_CANDIDATE).
 
-    An empty strategy output is represented by the literal "NO_CANDIDATE" - no candidate is ever invented."""
+    An empty strategy output is represented by the literal \"NO_CANDIDATE\" - no candidate is\
+ ever invented."""
     return (
         "dec_"
         + hash_json_stable(
@@ -49,7 +50,14 @@ class JournalRecorder:
         data_available_at: datetime | None = None,
     ) -> JournalEvent:
         return self.journal.append(
-            event_type, self.event_id(event_type, decision_id, key), payload, decision_id=decision_id,
-            links=links, correlation_id=self.correlation_id, producer=self.producer,
-            producer_version=self.producer_version, event_time=event_time, data_available_at=data_available_at,
-        )  # fmt: skip
+            event_type,
+            self.event_id(event_type, decision_id, key),
+            payload,
+            decision_id=decision_id,
+            links=links,
+            correlation_id=self.correlation_id,
+            producer=self.producer,
+            producer_version=self.producer_version,
+            event_time=event_time,
+            data_available_at=data_available_at,
+        )

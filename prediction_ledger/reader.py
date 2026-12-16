@@ -91,14 +91,18 @@ class PredictionView:
 
     def commitment(self) -> Commitment:
         return Commitment(
-            "prediction-event-v1", self.record.lane.value,
-            self.record.prediction_id, self.event_hash,
+            "prediction-event-v1",
+            self.record.lane.value,
+            self.record.prediction_id,
+            self.event_hash,
         )
 
     def original_commitment(self) -> Commitment:
         return Commitment(
-            "prediction-event-v1", self.original.lane.value,
-            self.original.prediction_id, self.original_event_hash,
+            "prediction-event-v1",
+            self.original.lane.value,
+            self.original.prediction_id,
+            self.original_event_hash,
         )
 
     @property
@@ -127,12 +131,20 @@ class LedgerReader:
                 entry = json.loads(raw)
                 b = entry["body"]
                 ev = b["event"]
-                if ev in (PredictionEventType.RECORDED.value, PredictionEventType.REJECTED_LATE.value):
+                if ev in (
+                    PredictionEventType.RECORDED.value,
+                    PredictionEventType.REJECTED_LATE.value,
+                ):
                     r = PredictionRecord.from_dict(b["record"])
                     self._views[r.prediction_id] = {
-                        "orig": r, "eff": r, "n": 0, "inv": False,
-                        "late": ev == PredictionEventType.REJECTED_LATE.value, "why": "",
-                        "orig_hash": entry["hash"], "eff_hash": entry["hash"],
+                        "orig": r,
+                        "eff": r,
+                        "n": 0,
+                        "inv": False,
+                        "late": ev == PredictionEventType.REJECTED_LATE.value,
+                        "why": "",
+                        "orig_hash": entry["hash"],
+                        "eff_hash": entry["hash"],
                     }
                 elif ev == PredictionEventType.CORRECTED.value:
                     r = PredictionRecord.from_dict(b["record"])
@@ -148,7 +160,12 @@ class LedgerReader:
             PredictionView(
                 PredictionRecord.from_dict(copy.deepcopy(v["eff"].to_dict())),
                 PredictionRecord.from_dict(copy.deepcopy(v["orig"].to_dict())),
-                v["n"], v["inv"], v["late"], v["why"], v["eff_hash"], v["orig_hash"],
+                v["n"],
+                v["inv"],
+                v["late"],
+                v["why"],
+                v["eff_hash"],
+                v["orig_hash"],
             )
             for v in self._views.values()
         )

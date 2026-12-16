@@ -24,7 +24,9 @@ class Direction(str, Enum):  # noqa: UP042
 
 class ConfidenceSemantics(str, Enum):  # noqa: UP042
     UNDEFINED = "UNDEFINED"  # default: confidence is an ordinal score, NOT a probability
-    CALIBRATED_PROBABILITY_CLAIMED = "CALIBRATED_PROBABILITY_CLAIMED"  # P(direction) — must be tested
+    CALIBRATED_PROBABILITY_CLAIMED = (
+        "CALIBRATED_PROBABILITY_CLAIMED"  # P(direction) — must be tested
+    )
 
 
 class Designation(str, Enum):  # noqa: UP042
@@ -88,7 +90,14 @@ class PredictionRecord:
     def __post_init__(self) -> None:
         for n in ("created_at", "input_available_at", "valid_from", "valid_until"):
             _utc(n, getattr(self, n))
-        for n in ("prediction_id", "instrument_id", "session_id", "protocol_id", "currency", "benchmark_id"):
+        for n in (
+            "prediction_id",
+            "instrument_id",
+            "session_id",
+            "protocol_id",
+            "currency",
+            "benchmark_id",
+        ):
             if not getattr(self, n):
                 raise ValueError(f"{n} must be non-empty")
         if self.valid_until <= self.valid_from:

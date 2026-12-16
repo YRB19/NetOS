@@ -1,8 +1,11 @@
 """Read-only query / reconstruction interface over a persisted journal (Slice 8).
 
-A BACKEND contract for the future Operator Console (Slice 10). It imports no execution, sizing, risk,
-broker or strategy code and has no mutating method. Everything it returns comes from persisted events;
-a missing linked object is returned as an explicit `MissingReference`, never regenerated from current
+A BACKEND contract for the future Operator Console (Slice 10). It imports no execution, sizing,\
+ risk,
+broker or strategy code and has no mutating method. Everything it returns comes from persisted\
+ events;
+a missing linked object is returned as an explicit `MissingReference`, never regenerated from\
+ current
 configuration, market data or code.
 """
 
@@ -68,7 +71,8 @@ class DecisionChain:
 
 
 class JournalReader:
-    """Read-only view. Build with `from_file`/`from_journal`; refuses a journal that fails verification."""
+    """Read-only view. Build with `from_file`/`from_journal`; refuses a journal that fails\
+ verification."""
 
     def __init__(self, events: list[JournalEvent], report: VerificationReport, run_id: str) -> None:
         self._events = list(events)
@@ -108,8 +112,11 @@ class JournalReader:
         return tuple(self._events)
 
     def events_for_decision(self, decision_id: str) -> tuple[JournalEvent, ...]:
-        return tuple(e for e in self._events if e.decision_id == decision_id
-                     or decision_id in (e.links.get("decision_ids") or []))  # fmt: skip
+        return tuple(
+            e
+            for e in self._events
+            if e.decision_id == decision_id or decision_id in (e.links.get("decision_ids") or [])
+        )
 
     def list_decisions(self, limit: int = 100, offset: int = 0) -> list[DecisionSummary]:
         if limit < 1 or limit > MAX_PAGE or offset < 0:
@@ -134,11 +141,14 @@ class JournalReader:
         fin = next((e for e in evs if e.event_type is EventType.DECISION_FINALIZED), None)
         own = [e for e in evs if e.decision_id == decision_id]
         return DecisionSummary(
-            decision_id, start.payload.get("instrument_id") if start else None,
+            decision_id,
+            start.payload.get("instrument_id") if start else None,
             start.payload.get("cycle_timestamp") if start else None,
-            "FINALIZED" if fin else "INCOMPLETE", fin.payload["terminal_state"] if fin else None,
-            own[-1].event_type.value if own else "NONE", len(evs),
-        )  # fmt: skip
+            "FINALIZED" if fin else "INCOMPLETE",
+            fin.payload["terminal_state"] if fin else None,
+            own[-1].event_type.value if own else "NONE",
+            len(evs),
+        )
 
     # ---- reconstruction ---------------------------------------------------
     def decision_chain(self, decision_id: str) -> DecisionChain:
@@ -158,11 +168,23 @@ class JournalReader:
         recon, fin = of(EventType.RECONCILIATION_RESULT), of(EventType.DECISION_FINALIZED)
         record = fin[-1].payload["decision_record"] if fin else None
         sections = {
-            "started": started, "snapshot": snap, "candidate": cand, "candidate_rejected": rej, "risk": risk,
-            "sizing": siz, "order_intent": intent, "submission": sub, "order_transitions": trans,
-            "broker_events": brk, "fills": fills, "portfolio_settled": settled, "reconciliation": recon,
-            "finalized": fin, "failures": of(EventType.OPERATIONAL_FAILURE), "corrections": of(EventType.CORRECTION),
-        }  # fmt: skip
+            "started": started,
+            "snapshot": snap,
+            "candidate": cand,
+            "candidate_rejected": rej,
+            "risk": risk,
+            "sizing": siz,
+            "order_intent": intent,
+            "submission": sub,
+            "order_transitions": trans,
+            "broker_events": brk,
+            "fills": fills,
+            "portfolio_settled": settled,
+            "reconciliation": recon,
+            "finalized": fin,
+            "failures": of(EventType.OPERATIONAL_FAILURE),
+            "corrections": of(EventType.CORRECTION),
+        }
         versions: dict = {}
         if started:
             versions.update(started[0].payload.get("run_context", {}))
@@ -186,10 +208,20 @@ class JournalReader:
         caveats = [f"evidence_class={versions.get('evidence_class', 'UNKNOWN')}"]
         if not fin:
             caveats.append("decision is INCOMPLETE: no DECISION_FINALIZED event was persisted")
-        return DecisionChain(decision_id, self.run_id, "FINALIZED" if fin else "INCOMPLETE",
-                             fin[-1].payload["terminal_state"] if fin else None,
-                             own[-1].event_type.value if own else "NONE", recon_status, tuple(evs),
-                             {k: tuple(v) for k, v in sections.items()}, versions, record, tuple(missing), tuple(caveats))  # fmt: skip
+        return DecisionChain(
+            decision_id,
+            self.run_id,
+            "FINALIZED" if fin else "INCOMPLETE",
+            fin[-1].payload["terminal_state"] if fin else None,
+            own[-1].event_type.value if own else "NONE",
+            recon_status,
+            tuple(evs),
+            {k: tuple(v) for k, v in sections.items()},
+            versions,
+            record,
+            tuple(missing),
+            tuple(caveats),
+        )
 
     def _missing(self, decision_id: str, record: dict | None, sec: dict) -> list[MissingReference]:
         out: list[MissingReference] = []
@@ -239,9 +271,11 @@ class JournalReader:
 
 
 def decision_record_from_dict(d: dict):
-    """Rebuild a typed `DecisionRecord` from a persisted JSON dict (legacy Slice 5-7 artifacts included).
+    """Rebuild a typed `DecisionRecord` from a persisted JSON dict (legacy Slice 5-7 artifacts\
+ included).
 
-    Pure; accepts records without any Slice 8 field because DecisionRecord gained none (ADR-14)."""
+    Pure; accepts records without any Slice 8 field because DecisionRecord gained none\
+ (ADR-14)."""
     from datetime import datetime
     from decimal import Decimal  # noqa: F401
 
@@ -258,23 +292,47 @@ def decision_record_from_dict(d: dict):
         return None if v is None else datetime.fromisoformat(v)
 
     try:
-        fills = tuple(Fill(f["order_id"], float(f["quantity"]) if not isinstance(f["quantity"], str) else float(f["quantity"]),
-                           float(f["price"]), dt(f["timestamp"]), FillType(f["fill_type"]), f["fill_id"])
-                      for f in d.get("fills", []))  # fmt: skip
+        fills = tuple(
+            Fill(
+                f["order_id"],
+                float(f["quantity"])
+                if not isinstance(f["quantity"], str)
+                else float(f["quantity"]),
+                float(f["price"]),
+                dt(f["timestamp"]),
+                FillType(f["fill_type"]),
+                f["fill_id"],
+            )
+            for f in d.get("fills", [])
+        )
         return DecisionRecord(
-            instrument_id=d["instrument_id"], cycle_timestamp=dt(d["cycle_timestamp"]), autonomy_level=d["autonomy_level"],
+            instrument_id=d["instrument_id"],
+            cycle_timestamp=dt(d["cycle_timestamp"]),
+            autonomy_level=d["autonomy_level"],
             input_snapshot_id=d["input_snapshot_id"],
-            data_sources=tuple(DataSourceRef(s["source"], s["version"], dt(s["timestamp"])) for s in d["data_sources"]),
-            terminal_state=TerminalState(d["terminal_state"]), risk_rule_version_id=d["risk_rule_version_id"],
-            config_version_id=d["config_version_id"], decision_id=d["decision_id"],
-            candidate_trade_id=d.get("candidate_trade_id"), rationale=d.get("rationale"),
-            strategy_version_id=d.get("strategy_version_id"), model_version_id=d.get("model_version_id"),
-            cost_estimate_id=d.get("cost_estimate_id"), risk_decision_id=d.get("risk_decision_id"),
-            order_request_id=d.get("order_request_id"), order_id=d.get("order_id"), fills=fills,
+            data_sources=tuple(
+                DataSourceRef(s["source"], s["version"], dt(s["timestamp"]))
+                for s in d["data_sources"]
+            ),
+            terminal_state=TerminalState(d["terminal_state"]),
+            risk_rule_version_id=d["risk_rule_version_id"],
+            config_version_id=d["config_version_id"],
+            decision_id=d["decision_id"],
+            candidate_trade_id=d.get("candidate_trade_id"),
+            rationale=d.get("rationale"),
+            strategy_version_id=d.get("strategy_version_id"),
+            model_version_id=d.get("model_version_id"),
+            cost_estimate_id=d.get("cost_estimate_id"),
+            risk_decision_id=d.get("risk_decision_id"),
+            order_request_id=d.get("order_request_id"),
+            order_id=d.get("order_id"),
+            fills=fills,
             actual_cost_id=d.get("actual_cost_id"),
-            realized_pnl_delta=None if d.get("realized_pnl_delta") is None else float(d["realized_pnl_delta"]),
+            realized_pnl_delta=None
+            if d.get("realized_pnl_delta") is None
+            else float(d["realized_pnl_delta"]),
             finalized_at=dt(d.get("finalized_at")),
-        )  # fmt: skip
+        )
     except (KeyError, ValueError, TypeError) as e:
         raise JournalError(
             ErrorCode.JOURNAL_UNSUPPORTED_SCHEMA,
