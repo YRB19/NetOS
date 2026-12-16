@@ -1,0 +1,68 @@
+{
+  "schema": "paper-cas-closeout-amendment-v1",
+  "recorded_on": "2026-12-14",
+  "status": "OWNER_SELECTED_AWAITING_ACCOUNT_BINDING_AND_SIGNING",
+  "execution_authorized": false,
+  "executable_configuration": false,
+  "instrument_id": "SUNPHARMA",
+  "instrument_key": "NSE_EQ|INE044A01036",
+  "original_review_sha256": "27706006127e466942b16c3c735bcc2335312dbbe98c95520da89d6fdb006741",
+  "reason": "Retained current BOD metadata marks SUNPHARMA CAS eligible. Official Upstox CTS_CLOSE describes continuous trading closing around 15:15; the selected liquidation at 15:15 leaves no continuous-market closeout buffer.",
+  "source": "https://upstox.com/developer/api-documentation/appendix/market-status/",
+  "old_intraday_configuration": {
+    "entry_cutoff": "2026-12-15T05:30:05+00:00",
+    "flat_by": "2026-12-15T09:50:00+00:00",
+    "implementation": {
+      "module": "simulation.paper_intraday",
+      "source_sha256": "e5b08116663bfd9fae4580561979474c64431d50bf9a29a5e85360b561250381"
+    },
+    "liquidate_at": "2026-12-15T09:45:00+00:00",
+    "opens_at": "2026-12-15T03:45:00+00:00",
+    "policy": "governed-paper-intraday-v1"
+  },
+  "new_intraday_configuration": {
+    "policy": "governed-paper-intraday-v1",
+    "opens_at": "2026-12-15T03:45:00+00:00",
+    "entry_cutoff": "2026-12-15T05:30:05+00:00",
+    "liquidate_at": "2026-12-15T09:35:00+00:00",
+    "flat_by": "2026-12-15T09:40:00+00:00",
+    "implementation": {
+      "module": "simulation.paper_intraday",
+      "source_sha256": "e5b08116663bfd9fae4580561979474c64431d50bf9a29a5e85360b561250381"
+    }
+  },
+  "new_expires_at_UTC": "2026-12-15T09:45:00+00:00",
+  "local_times_IST": {
+    "last_signal_close": "11:00",
+    "entry_cutoff": "11:00:05",
+    "start_forced_liquidation": "15:05",
+    "confirm_flat_before": "15:10",
+    "authorization_expires": "15:15"
+  },
+  "unchanged_selected_limits": [
+    "INR 10000 capital",
+    "INR 5000 maximum position",
+    "INR 100 modeled trade loss",
+    "INR 200 reserve",
+    "one entry",
+    "2R target",
+    "INR 200 daily stop",
+    "INR 500 drawdown review",
+    "2-share authorization ceiling",
+    "128-action bounded rehearsal cap"
+  ],
+  "requirements": [
+    "Actual status must continue to be independently checked; no schedule can override CTS_CLOSE, CAS, unknown status or source-feed refusal.",
+    "New intraday/account/source composition must be rebound before signing. No old or incomplete configuration hash is authority.",
+    "Earlier closeout reduces planned overlap but cannot guarantee a fill or flatness; residuals still block another session.",
+    "15 December remains a reference date, not a scheduled or authorized session."
+  ],
+  "owner_selection": {
+    "selected_on": "2026-12-14",
+    "evidence": "Owner approved the earlier closeout times in this chat.",
+    "liquidate_at_IST": "15:05",
+    "flat_before_IST": "15:10",
+    "authorization_expires_IST": "15:15",
+    "execution_authorized": false
+  }
+}

@@ -1,0 +1,325 @@
+{
+  "schema": "operator-paper-component-selection-v1",
+  "confirmed_on": "2026-12-14",
+  "basis": "OWNER_APPROVED_REMAINING_PROPOSED_SETTINGS_IN_CHAT",
+  "review_path": "docs/operator-paper-configuration-review.json",
+  "review_sha256": "27706006127e466942b16c3c735bcc2335312dbbe98c95520da89d6fdb006741",
+  "instrument_id": "SUNPHARMA",
+  "instrument_key": "NSE_EQ|INE044A01036",
+  "execution_authorized": false,
+  "actual_feed_qualified": false,
+  "actual_account_binding_complete": false,
+  "operator_setup_instruction": "Owner initially reports existing isolated signer/store, then directs creation when asked for integration metadata. Treat deployment as unestablished; prepare separate Mac operator account bootstrap.",
+  "selected_component_values": {
+    "strategy_configuration": {
+      "contract": "captured-orb15-governed-execution-v1",
+      "instrument_id": "SUNPHARMA",
+      "policy_sha256": "ba590fe10f7e8b70070f1e655d74f85fe9303c6e70b952fba248001fa02045ee",
+      "strategy_version_id": "0872d9ca-8155-57ec-a325-f8bb47c95873"
+    },
+    "feature_configuration": {
+      "execution": {
+        "contract": "captured-orb15-governed-execution-v1",
+        "daily_loss": {
+          "baseline": "SIGNED_INITIAL_CASH",
+          "contract": "captured-orb-daily-loss-v1",
+          "implementation": {
+            "module": "simulation.paper_daily_loss",
+            "source_sha256": "be5d246d093441c04f8120b1f8bc46459763775d06396e60a54aefc06c91cc6d"
+          },
+          "limit_INR": "200",
+          "valuation": "CASH_PLUS_ADVERSE_BID_MARK_LESS_STANDALONE_EXIT_FEE"
+        },
+        "implementations": [
+          {
+            "module": "risk_execution.broker.adapters.paper_internal",
+            "source_sha256": "f1b438cc2a92baf714c7294cac9d5eba9e52ac677b3820168c1442f90742ea50"
+          },
+          {
+            "module": "risk_execution.broker.fill_limits",
+            "source_sha256": "809c545f1e4ca557eff998460ef1a7048069d381d420d936fe925ecf8a6b919f"
+          },
+          {
+            "module": "simulation.paper_orb_execution",
+            "source_sha256": "5d4f220a8c3d4cbc393d95673dbeab335c16c1da436753b6ef7340a285543a5f"
+          }
+        ]
+      },
+      "implementations": [
+        {
+          "module": "data.live.finalized_bar",
+          "source_sha256": "41e7636cd705581854423f5a2905b604300d19b68d2cc09cff6b0fe8bc8f8f36"
+        },
+        {
+          "module": "research.orb15",
+          "source_sha256": "3d645ce9daf73c0d5beed4e2f2f3327cc3347213921fc807cd4bad09709f2c44"
+        },
+        {
+          "module": "research.contamination.point_in_time",
+          "source_sha256": "3071aa485f208358355176182e8f498195cd9bfc5ac403db1337fb83b361979d"
+        },
+        {
+          "module": "research.contamination.point_in_time",
+          "source_sha256": "3071aa485f208358355176182e8f498195cd9bfc5ac403db1337fb83b361979d"
+        },
+        {
+          "module": "shared.costs.calculator",
+          "source_sha256": "21a97c5f2ae5a47695666604391e8acaf5c68772b6b163dca2a4e2dae7666771"
+        },
+        {
+          "module": "domain.models.feature_snapshot",
+          "source_sha256": "03fcf076cea8646ff4b52b76485799e1d8ffdfad86dcb5df5faa1a6d32264a26"
+        },
+        {
+          "module": "simulation.paper_orb15",
+          "source_sha256": "b45046824387b4edee98b5ef5df8c84fa1562bc23975468c90e0b4efcf9dc187"
+        },
+        {
+          "module": "shared.costs.schedule",
+          "source_sha256": "a496165fafa0211d4044af45590a5f7286204e2922c2495121471acb41bf4541"
+        },
+        {
+          "module": "shared.costs.neutral",
+          "source_sha256": "9f58bb8c1796c6da73d81a1fc31dd0535ee5434ed5fb811c971d97c4ff5da81f"
+        },
+        {
+          "module": "simulation.paper_feed_journal",
+          "source_sha256": "e034e094783bd071fe35f227f68bf21b21cee6687b3a0c40305c7de9247af846"
+        }
+      ],
+      "max_observations": 128,
+      "max_signal_delay_us": 3000000,
+      "policy": "captured-orb15-signal-only-v1",
+      "screen_cost_schedule": "a1b80c09e17b4988e14da2f4fdf997250cf8614b81776bb81be33c39b880cd06",
+      "screen_implementation": {
+        "module": "research.intraday_screen",
+        "source_sha256": "d4badf717ab70c483e72dc8b17a32ffa156aa87323eca4a1e64f599a8979edc6"
+      },
+      "session_open": "2026-12-15T03:45:00+00:00",
+      "spec": {
+        "instrument_id": "SUNPHARMA",
+        "last_signal_close": "2026-12-15T05:30:00+00:00",
+        "plan": {
+          "capital": "10000",
+          "cash_reserve": "200",
+          "cost_schedule_version": "india-equity-v2-2026-03-verified",
+          "delivery_lag_seconds": 2,
+          "modelled_loss_budget": "100",
+          "position_fraction": "0.5",
+          "scenario_slippage_bps": [
+            "0",
+            "5",
+            "10",
+            "25"
+          ],
+          "sizing_slippage_bps": "10",
+          "target_multiple": "2",
+          "tick_size": "0.10"
+        },
+        "source": "UPSTOX_V3",
+        "version": "orb15-range-low-actual-entry-v1"
+      },
+      "venue": "NSE"
+    },
+    "risk_configuration": {
+      "allow_exit_of_removed_instruments": true,
+      "effective_from": "2026-12-15T03:40:00+00:00",
+      "exposure_policy": "held-plus-pending-buys-v1",
+      "label": "sunpharma-paper-review-v1",
+      "max_drawdown_fraction": "1",
+      "max_gross_exposure_fraction": "0.5",
+      "max_leverage": "1",
+      "max_orders_per_window": 4,
+      "max_position_fraction": "0.5",
+      "order_rate_window_seconds": 60,
+      "permitted_account_scope": "netos-paper-sunpharma-20261215-PROPOSED"
+    },
+    "sizing_configuration": {
+      "cash_buffer": "0.02",
+      "label": "sunpharma-paper-review-v1",
+      "min_trade_notional": "0",
+      "order_type": "MARKET",
+      "reservation_policy": "pending-buys-only-whole-book-v1",
+      "rounding": "FLOOR_INTEGER_SHARES"
+    },
+    "broker_configuration": {
+      "assumptions": {
+        "allow_ltp_fallback": false,
+        "calibrated": false,
+        "extra_slippage_bps": "10",
+        "latency_seconds": "1",
+        "max_participation": "0.1",
+        "notes": "Proposed paper assumptions; no real-fill calibration or profitability claim.",
+        "order_ttl_seconds": "30",
+        "version_id": "sunpharma-paper-review-uncalibrated-v1"
+      },
+      "execution_quote_policy": {
+        "allowed_book_time_bases": [
+          "SOURCE_BOOK_UPDATE"
+        ],
+        "max_book_age": 2000000,
+        "max_book_delivery_lag": 2000000,
+        "max_ltp_age": 30000000,
+        "max_receive_age": 2000000,
+        "permitted_instruments": [
+          "SUNPHARMA"
+        ],
+        "permitted_venues": [
+          "NSE"
+        ],
+        "regular_session_only": true,
+        "schema": "execution-quote-policy-v1",
+        "version_id": "sunpharma-source-book-only-review-v1"
+      },
+      "initial_cash_INR": "10000",
+      "label": "netos-paper-sunpharma-20261215-PROPOSED",
+      "trade_type": "INTRADAY"
+    },
+    "fee_policy": {
+      "content_hash": "a1b80c09e17b4988e14da2f4fdf997250cf8614b81776bb81be33c39b880cd06",
+      "schedule_version": "india-equity-v2-2026-03-verified",
+      "status": "EXISTING_MODEL_PROPOSED_FOR_INTERNAL_PAPER_ONLY_NOT_REVERIFIED_CURRENT_PROVIDER_TARIFF"
+    },
+    "mapper_configuration": {
+      "currency": "INR",
+      "decode_error_policy": "LATCH_UNKNOWN_FOR_MAPPER_LIFETIME",
+      "decoded_session_extension_policy": "DENY_ONLY_FOR_MAPPER_LIFETIME",
+      "earliest_plausible": "2015-01-01T00:00:00+00:00",
+      "feed_entitlement": "UPSTOX_FEED_V3_FULL",
+      "instruments": {
+        "NSE_EQ|INE044A01036": {
+          "canonical_id": "SUNPHARMA",
+          "venue": "NSE"
+        }
+      },
+      "lane": "IN_EQUITIES",
+      "max_future_skew_microseconds": 0,
+      "provenance": "LIVE",
+      "provider_id": "UPSTOX_V3",
+      "schema": "upstox-v3-mapper-configuration-v3",
+      "timestamp_unit": "ms",
+      "transport_session_policy": "REQUIRE_NEW_SEGMENT_STATUS",
+      "unknown_session_extension_policy": "LATCH_UNKNOWN_FOR_MAPPER_LIFETIME"
+    },
+    "quality_configuration": {
+      "block_missing_fraction": "1.0",
+      "currency": "INR",
+      "degrade_missing_fraction": "1.0",
+      "lane": "IN_EQUITIES",
+      "max_event_to_available_lag_seconds": 65,
+      "max_feed_gap_seconds": 5,
+      "max_staleness_seconds": 65,
+      "required_instruments": [
+        "SUNPHARMA"
+      ],
+      "supported_instruments": [
+        "SUNPHARMA"
+      ]
+    },
+    "dispatch_configuration": {
+      "action_timeout_us": 10000000,
+      "clock_implementation": {
+        "module": "simulation.paper_dispatch_clock",
+        "source_sha256": "fb4ff2f7ed64ed027fdd20f58e21598310cd89c37845e70e19307ddd4c417965"
+      },
+      "heartbeat_interval_us": 500000,
+      "implementation": {
+        "module": "simulation.paper_dispatcher",
+        "source_sha256": "26b85c77ee6e964a11a2a9b015a51bc6eace3e66c417028a87cf53b95046f7b5"
+      },
+      "intraday": {
+        "entry_cutoff": "2026-12-15T05:30:05+00:00",
+        "flat_by": "2026-12-15T09:50:00+00:00",
+        "implementation": {
+          "module": "simulation.paper_intraday",
+          "source_sha256": "e5b08116663bfd9fae4580561979474c64431d50bf9a29a5e85360b561250381"
+        },
+        "liquidate_at": "2026-12-15T09:45:00+00:00",
+        "opens_at": "2026-12-15T03:45:00+00:00",
+        "policy": "governed-paper-intraday-v1"
+      },
+      "operating": {
+        "fresh_evidence_implementation": {
+          "module": "risk_execution.broker.startup_authority",
+          "source_sha256": "2c4931a0339730339f47bdda310d1ca406bb30023175dc31fc466e931c303eaf"
+        },
+        "implementation": {
+          "module": "simulation.paper_operating_limits",
+          "source_sha256": "66c85dea90ec9392eaeaeaa003c31a968c78d68e3606fe38f790940de9554702"
+        },
+        "max_actions": 128,
+        "max_duration_us": 22500000000,
+        "max_stop_latency_us": 5000000,
+        "min_free_bytes": 1073741824,
+        "policy": "paper-operating-limits-v1",
+        "reserve_bytes": 524288,
+        "reserve_records": 64,
+        "roots": {
+          "account": {
+            "device": 16777230,
+            "inode": 1003882479,
+            "path": "/Users/yoboxo/Library/Application Support/NetOS/account-registry",
+            "uid": 502
+          },
+          "controls": {
+            "device": 16777230,
+            "inode": 1003882478,
+            "path": "/Users/yoboxo/Library/Application Support/NetOS/controls",
+            "uid": 502
+          },
+          "ledger": {
+            "device": 16777230,
+            "inode": 1003882480,
+            "path": "/Users/yoboxo/Library/Application Support/NetOS/ledger",
+            "uid": 502
+          },
+          "monitor": {
+            "device": 16777230,
+            "inode": 1003882481,
+            "path": "/Users/yoboxo/Library/Application Support/NetOS/monitor-receipts",
+            "uid": 502
+          }
+        }
+      },
+      "policy": "paper-dispatch-policy-v3",
+      "risk_memory_implementation": {
+        "module": "simulation.paper_risk_journal",
+        "source_sha256": "53742df055967ea5a38708cc610e3ba9d310ce9929601c3f98093537d4e0d0a6"
+      },
+      "session_implementation": {
+        "module": "simulation.fresh_paper_session",
+        "source_sha256": "bed9fd212371bc29b581364d34dd2404013d53aeb9b72d6cc5173df3198254f5"
+      },
+      "supervision": {
+        "channel_id": "sunpharma-20261215-PROPOSED",
+        "implementation": {
+          "module": "simulation.paper_supervision",
+          "source_sha256": "b4a3bfb0133e6ce8a7e6d1603287c2e19efddc608570eeede54e33a9b69517b8"
+        },
+        "max_checks": 100000,
+        "policy": "deny-only-paper-supervision-v1",
+        "progress_timeout_us": 5000000,
+        "receipt_root": "/Users/yoboxo/Library/Application Support/NetOS/monitor-receipts",
+        "response_timeout_us": 1000000,
+        "root_device": 16777230,
+        "root_inode": 1003882481
+      },
+      "system_clock": "time.monotonic"
+    },
+    "proposed_max_order_quantity": 2,
+    "proposed_valid_from_UTC": "2026-12-15T03:40:00+00:00",
+    "proposed_expires_at_UTC": "2026-12-15T10:00:00+00:00",
+    "drawdown_review_procedure_PROPOSED": {
+      "action": "Withhold authorization for the next session at a peak-to-close decline of at least INR 500, unresolved accounting or residual positions; review fills, fees, slippage, feed faults and all decisions first.",
+      "automatic_fractional_guard": "RiskConfig requires an explicit fraction; proposed 1 means total-equity-loss backstop only. The separate INR 200 intraday latch remains enforced. INR 500 is not converted to an automatic fraction.",
+      "baseline": "Peak fee-inclusive closing equity across this dedicated paper account; aggregate independently retained session closeout records.",
+      "implementation_status": "MANUAL_OPERATOR_PROCEDURE_NOT_AUTOMATED",
+      "threshold_INR": "500"
+    }
+  },
+  "notes": [
+    "Approval selects configuration values and the manual drawdown-review procedure; it creates no grant, key, independent retained head or session.",
+    "The reviewed artifact remains frozen with its original proposed labels. Actual account/operator identifiers and key/root bindings must be constructed and rehashed before signing.",
+    "15 December is the selected reference date, not a scheduled session; if unresolved, obtain/rebind the next dated session instead of signing expired inputs."
+  ]
+}
