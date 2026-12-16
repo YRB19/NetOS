@@ -1,0 +1,9 @@
+{
+  "schema": "private-data-use-owner-confirmation-v1",
+  "provider": "UPSTOX",
+  "confirmed_on": "2026-12-14",
+  "basis": "OWNER_CONFIRMED_TERMS_OR_PROVIDER_REPLY",
+  "scope": ["CAPTURE_QUOTES_DEPTH", "RETAIN_QUOTES_DEPTH", "REPLAY_PRIVATE_RESEARCH_PAPER"],
+  "document_reviewed": false,
+  "execution_allowed": false
+}
