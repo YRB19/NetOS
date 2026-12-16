@@ -51,9 +51,11 @@ class PipelineConfig:
             "broker": self.broker.payload(),
             "feature_builder": self.feature_builder.identity(),
             "account_scope": self.account_scope,
-            "kill_switch": self.kill_switch.value if isinstance(self.kill_switch, KillSwitchState) else repr(self.kill_switch),
+            "kill_switch": self.kill_switch.value
+            if isinstance(self.kill_switch, KillSwitchState)
+            else repr(self.kill_switch),
             "pipeline": "strategy>risk>sizing>order>simulated_broker>portfolio",
-        }  # fmt: skip
+        }
 
 
 def capital_matches(config_capital: Decimal, broker: SimulatedBrokerConfig) -> bool:

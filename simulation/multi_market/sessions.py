@@ -1,4 +1,4 @@
-"""Session matrix: 2 lanes x 2 tiers x 2 execution branches = 8 sessions, each with its own identity."""
+"Session matrix: 2 lanes x 2 tiers x 2 execution branches = 8 sessions, each with its own identity."
 
 from __future__ import annotations
 
@@ -42,17 +42,37 @@ def build_session_matrix(readiness: dict[MarketLane, LaneReadiness]) -> list[Ses
         for tier in Tier:
             cfg = spec.tier1_config_id if tier is Tier.TIER1 else spec.tier2_config_id
             for br in Branch:
-                key = {"lane": lane.value, "tier": tier.value, "branch": br.value, "cfg": cfg, "spec": spec.identity()}
+                key = {
+                    "lane": lane.value,
+                    "tier": tier.value,
+                    "branch": br.value,
+                    "cfg": cfg,
+                    "spec": spec.identity(),
+                }
                 h = hash_json_stable(key)[:16]
                 if br is Branch.INTERNAL:
-                    status, reasons = rd.internal_execution_status.value, tuple(
-                        r for r in rd.reasons if "internal" in r or "cost" in r)  # fmt: skip
+                    status, reasons = (
+                        rd.internal_execution_status.value,
+                        tuple(r for r in rd.reasons if "internal" in r or "cost" in r),
+                    )
                 else:
                     status = rd.external_branch_status.value
                     reasons = tuple(r for r in rd.reasons if "external" in r)
-                out.append(SessionDefinition(lane, tier, br, f"sess_{lane.value}_{h}", f"exp_{lane.value}_{h}",
-                                             cfg, spec.currency, spec.benchmark_id, spec.cost_schedule_id,
-                                             status, reasons))  # fmt: skip
+                out.append(
+                    SessionDefinition(
+                        lane,
+                        tier,
+                        br,
+                        f"sess_{lane.value}_{h}",
+                        f"exp_{lane.value}_{h}",
+                        cfg,
+                        spec.currency,
+                        spec.benchmark_id,
+                        spec.cost_schedule_id,
+                        status,
+                        reasons,
+                    )
+                )
     return out
 
 

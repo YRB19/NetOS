@@ -124,6 +124,9 @@ class DecisionTraceReplay:
                     },
                     self.now,
                 )
+                from simulation.paper_daily_loss import with_daily_loss
+
+                execution_state = with_daily_loss(execution_state, memory.get("daily_loss"))
                 if execution_state["trigger"] is not None:
                     from simulation.paper_intraday import pending_rows
 

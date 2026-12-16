@@ -143,9 +143,12 @@ class PipelineHarness(ResearchHarness):
             data_version = "UNAVAILABLE"
         uni_sched = _safe_universe_schedule(universe_schedule)
         payload = experiment_payload(
-            config, strategy_version_id=sv, baseline_strategy_version_ids=baselines,
-            data_snapshot_version=data_version, universe_schedule=uni_sched,
-        )  # fmt: skip
+            config,
+            strategy_version_id=sv,
+            baseline_strategy_version_ids=baselines,
+            data_snapshot_version=data_version,
+            universe_schedule=uni_sched,
+        )
         try:
             p_payload = pipeline.payload()
         except Exception as e:  # noqa: BLE001
@@ -160,21 +163,48 @@ class PipelineHarness(ResearchHarness):
 
         st = _PState()
         try:
-            self._execute_pipeline(config, pipeline, strategy, market_data, universe_schedule,
-                                   run_id, st, broker_fault_injector, journal_factory, evidence_class)  # fmt: skip
+            self._execute_pipeline(
+                config,
+                pipeline,
+                strategy,
+                market_data,
+                universe_schedule,
+                run_id,
+                st,
+                broker_fault_injector,
+                journal_factory,
+                evidence_class,
+            )
             status, failure = RunStatus.COMPLETED, None
         except ResearchRunFailure as f:
             status, failure = RunStatus.FAILED, self._failure_record(f, st)
         except Exception as e:  # noqa: BLE001
             status = RunStatus.FAILED
             failure = self._failure_record(
-                ResearchRunFailure(FailureCategory.UNEXPECTED_ERROR, f"{type(e).__name__}: {e}",
-                                   exception_type=type(e).__name__), st)  # fmt: skip
+                ResearchRunFailure(
+                    FailureCategory.UNEXPECTED_ERROR,
+                    f"{type(e).__name__}: {e}",
+                    exception_type=type(e).__name__,
+                ),
+                st,
+            )
 
         if st.rj is not None and failure is not None:
             st.rj.failure(failure.category.value, failure.message, st.current_decision_ts)
-        base = self._assemble(config, payload, experiment_id, run_id, sv, baselines, data_version,
-                              uni_sched, status, failure, st, created)  # fmt: skip
+        base = self._assemble(
+            config,
+            payload,
+            experiment_id,
+            run_id,
+            sv,
+            baselines,
+            data_version,
+            uni_sched,
+            status,
+            failure,
+            st,
+            created,
+        )
         base = replace(
             base,
             comparison_fingerprint=hash_json_stable(
@@ -185,20 +215,26 @@ class PipelineHarness(ResearchHarness):
         summary = {
             "risk_vetoes": st.risk_vetoes,
             "orders_submitted": st.orders_submitted,
-            "orders_filled_or_partial": sum(1 for o in st.order_rows if o["final_state"] in ("FILLED", "PARTIALLY_FILLED")),
+            "orders_filled_or_partial": sum(
+                1 for o in st.order_rows if o["final_state"] in ("FILLED", "PARTIALLY_FILLED")
+            ),
             "no_op_candidates": st.no_op_candidates,
             "skipped_pending_order": st.skipped_pending,
             "risk_decisions": len(st.risk_rows),
             "fills": len(st.fill_rows),
-        }  # fmt: skip
+        }
         return PipelineRunResult(
-            run=base, pipeline_identity=payload["pipeline"],
-            risk_decisions=tuple(st.risk_rows), sizing_decisions=tuple(st.sizing_rows),
-            orders=tuple(st.order_rows), broker_fills=tuple(st.fill_rows),
-            reconciliations=tuple(st.recon_rows), summary=summary,
+            run=base,
+            pipeline_identity=payload["pipeline"],
+            risk_decisions=tuple(st.risk_rows),
+            sizing_decisions=tuple(st.sizing_rows),
+            orders=tuple(st.order_rows),
+            broker_fills=tuple(st.fill_rows),
+            reconciliations=tuple(st.recon_rows),
+            summary=summary,
             journal_ref=st.journal_obj.reference() if st.journal_obj is not None else None,
             telemetry=self._telemetry(st),
-        )  # fmt: skip
+        )
 
     @staticmethod
     def _telemetry(st: _PState) -> dict:
@@ -213,9 +249,11 @@ class PipelineHarness(ResearchHarness):
             "stage_seconds": dict(st.rj.stage_seconds) if st.rj is not None else {},
             "incomplete_input_snapshots": st.incomplete_snapshots,
             "reconciliation_checks": len(st.recon_rows),
-            "reconciliation_unresolved_mismatches": sum(1 for r in st.recon_rows if not r.get("ok", True)),
+            "reconciliation_unresolved_mismatches": sum(
+                1 for r in st.recon_rows if not r.get("ok", True)
+            ),
             "open_decisions": sorted(st.rj.open) if st.rj is not None else [],
-        }  # fmt: skip
+        }
 
     # ------------------------------------------------------------------ core
     def _execute_pipeline(
@@ -253,8 +291,10 @@ class PipelineHarness(ResearchHarness):
         st.window = (w_start, w_end)
         st.run_id = run_id
         if not callable(getattr(strategy, "generate_candidate_trades", None)):
-            raise ResearchRunFailure(FailureCategory.INVALID_CONFIGURATION,
-                                     "strategy must implement generate_candidate_trades(...)")  # fmt: skip
+            raise ResearchRunFailure(
+                FailureCategory.INVALID_CONFIGURATION,
+                "strategy must implement generate_candidate_trades(...)",
+            )
         sv = str(getattr(strategy, "strategy_version_id", ""))
         if not sv:
             raise ResearchRunFailure(
@@ -271,8 +311,14 @@ class PipelineHarness(ResearchHarness):
             )
         )
         report["checks_passed"].append("strategy_configuration_cutoff")
-        report.update(guards.check_cost_schedule_not_from_future(
-            schedule.effective_date, w_start, config.acknowledge_future_cost_schedule, schedule.version_id))  # fmt: skip
+        report.update(
+            guards.check_cost_schedule_not_from_future(
+                schedule.effective_date,
+                w_start,
+                config.acknowledge_future_cost_schedule,
+                schedule.version_id,
+            )
+        )
         report["checks_passed"].append("cost_schedule_not_from_future")
 
         timeline = UniverseTimeline(list(universes))
@@ -281,8 +327,15 @@ class PipelineHarness(ResearchHarness):
         replay.require_instruments(timeline.all_instrument_ids())
         cycles = replay.decision_timestamps(w_start, w_end)
         if not cycles:
-            raise ResearchRunFailure(FailureCategory.MISSING_DATA,
-                                     f"no observations inside evaluation window {w_start.isoformat()}..{w_end.isoformat()}")  # fmt: skip
+            raise ResearchRunFailure(
+                FailureCategory.MISSING_DATA,
+                (
+                    f"no observations inside evaluation window "
+                    f"{w_start.isoformat()}"
+                    f".."
+                    f"{w_end.isoformat()}"
+                ),
+            )
 
         portfolio = ResearchPortfolio(capital)
         st.portfolio = portfolio
@@ -292,14 +345,20 @@ class PipelineHarness(ResearchHarness):
         st.intraday_halt = False
         st.intraday_peak = capital
         risk_version_id = engine.risk_rule_version_id
-        legacy_fields = {k: v for k, v in config.__dict__.items()
-                         if k != "intraday" or v is not None}
+        legacy_fields = {
+            k: v for k, v in config.__dict__.items() if k != "intraday" or v is not None
+        }
         if config.intraday is not None:
             legacy_fields["intraday"] = {
-                "__type__": type(config.intraday).__qualname__, **config.intraday.payload()
+                "__type__": type(config.intraday).__qualname__,
+                **config.intraday.payload(),
             }
-        cfg_id = "cfg_" + hash_json_stable({"run_config": jsonable(legacy_fields),
-                                            "pipeline": pc.payload()})[:24]  # fmt: skip
+        cfg_id = (
+            "cfg_"
+            + hash_json_stable({"run_config": jsonable(legacy_fields), "pipeline": pc.payload()})[
+                :24
+            ]
+        )
         broker = SimulatedBrokerAdapter(pc.broker, cost_model=self._cost_model)
         session = broker.authenticate()
         staleness = timedelta(days=config.max_staleness_days)
@@ -312,8 +371,10 @@ class PipelineHarness(ResearchHarness):
         )  # Slice 7: lifecycle + halts
         st.lifecycle = mgr
         if journal_factory is None:
-            raise ResearchRunFailure(FailureCategory.JOURNAL_FAILURE,
-                                     "a durable decision journal is required; none was supplied (no silent downgrade)")  # fmt: skip
+            raise ResearchRunFailure(
+                FailureCategory.JOURNAL_FAILURE,
+                "a durable decision journal is required; none was supplied (no silent downgrade)",
+            )
         try:
             jr = journal_factory(run_id)
             if getattr(jr, "run_id", None) != run_id:
@@ -321,18 +382,29 @@ class PipelineHarness(ResearchHarness):
                     ErrorCode.JOURNAL_INVALID_EVENT, "journal run_id does not match the run"
                 )
         except JournalError as e:
-            raise ResearchRunFailure(FailureCategory.JOURNAL_FAILURE, f"journal could not be opened: {e}",
-                                     journal_error_code=e.code.value) from e  # fmt: skip
+            raise ResearchRunFailure(
+                FailureCategory.JOURNAL_FAILURE,
+                f"journal could not be opened: {e}",
+                journal_error_code=e.code.value,
+            ) from e
         st.journal_obj = jr
         version = PIPELINE_VERSION + (
             version_suffix(config.intraday) if config.trade_type is TradeType.INTRADAY else ""
         )
-        rj = RunJournal(JournalRecorder(jr, version, version),
-                        {"run_id": run_id, "config_version_id": cfg_id, "risk_rule_version_id": risk_version_id,
-                         "evidence_class": evidence_class, "pipeline_version": version,
-                         "cost_schedule_version": config.cost_schedule_version,
-                         "sizing_config_label": pc.sizing.label, "broker_config_label": pc.broker.label},
-                        version)  # fmt: skip
+        rj = RunJournal(
+            JournalRecorder(jr, version, version),
+            {
+                "run_id": run_id,
+                "config_version_id": cfg_id,
+                "risk_rule_version_id": risk_version_id,
+                "evidence_class": evidence_class,
+                "pipeline_version": version,
+                "cost_schedule_version": config.cost_schedule_version,
+                "sizing_config_label": pc.sizing.label,
+                "broker_config_label": pc.broker.label,
+            },
+            version,
+        )
         st.rj = rj
         opening = LedgerView(capital, {}, {})
         order_ts: list[datetime] = []
@@ -355,14 +427,33 @@ class PipelineHarness(ResearchHarness):
                             lv.request.side is Action.BUY
                             and lv.request.instrument_id in cancellations
                         ):
-                            replay.report["entry_cancellations"].append({
-                                "at": t, "instrument": lv.request.instrument_id,
-                                "remaining": lv.remaining, "order_id": lv.order_id,
-                                "reason": replay.entry_cancel_reason(
-                                    lv.request.instrument_id, portfolio, t)})
+                            replay.report["entry_cancellations"].append(
+                                {
+                                    "at": t,
+                                    "instrument": lv.request.instrument_id,
+                                    "remaining": lv.remaining,
+                                    "order_id": lv.order_id,
+                                    "reason": replay.entry_cancel_reason(
+                                        lv.request.instrument_id, portfolio, t
+                                    ),
+                                }
+                            )
                     broker.stop_intraday_entries(t, cancellations)
-            self._settle_pipeline(t, replay, broker, session, live, portfolio, config, cfg_id,
-                                  risk_version_id, st, injector, mgr, opening)  # fmt: skip
+            self._settle_pipeline(
+                t,
+                replay,
+                broker,
+                session,
+                live,
+                portfolio,
+                config,
+                cfg_id,
+                risk_version_id,
+                st,
+                injector,
+                mgr,
+                opening,
+            )
             if isinstance(replay, IntradayReplay):
                 replay.check_deadline(portfolio, t)
 
@@ -370,30 +461,53 @@ class PipelineHarness(ResearchHarness):
             guards.check_observations_not_from_future(visible, t, w_end)
             universe_t = timeline.at(t)
             if universe_t is None:
-                raise ResearchRunFailure(FailureCategory.MISSING_DATA,
-                                         f"no universe is in force at {t.isoformat()}")  # fmt: skip
+                raise ResearchRunFailure(
+                    FailureCategory.MISSING_DATA, f"no universe is in force at {t.isoformat()}"
+                )
             guards.check_universe_not_from_future(universe_t, t)
             _added, removed = universe_t.diff(prev_universe)
             targets = sorted(set(universe_t.instrument_ids) | set(removed))
             snap_version = compute_market_data_snapshot_version(visible)
             snapshots = pc.feature_builder.build(
-                visible, universe_t, t, market_data_snapshot_version=snap_version,
-                staleness_threshold=staleness, instrument_ids=targets)  # fmt: skip
+                visible,
+                universe_t,
+                t,
+                market_data_snapshot_version=snap_version,
+                staleness_threshold=staleness,
+                instrument_ids=targets,
+            )
             guards.check_snapshots_not_from_future(snapshots, t)
             st.feature_set_versions.add(pc.feature_builder.feature_set_id)
             candidates = self._invoke(strategy, snapshots, universe_t, prev_universe)
             if isinstance(replay, IntradayReplay):
                 self._validate_candidates(candidates, snapshots, universe_t, t, sv)
-                candidates = replay.candidates(candidates, snapshots, portfolio, t, sv,
-                    {lv.request.instrument_id for lv in live.values()})
+                candidates = replay.candidates(
+                    candidates,
+                    snapshots,
+                    portfolio,
+                    t,
+                    sv,
+                    {lv.request.instrument_id for lv in live.values()},
+                )
             st.incomplete_snapshots += sum(
                 1 for s_ in snapshots if getattr(s_, "incomplete", False)
             )
             try:
                 self._validate_candidates(candidates, snapshots, universe_t, t, sv)
             except ResearchRunFailure as vf:
-                self._journal_invalid(st, vf, snapshots, t, run_id, cfg_id, risk_version_id, sv, universe_t,
-                                      portfolio, last_marks)  # fmt: skip
+                self._journal_invalid(
+                    st,
+                    vf,
+                    snapshots,
+                    t,
+                    run_id,
+                    cfg_id,
+                    risk_version_id,
+                    sv,
+                    universe_t,
+                    portfolio,
+                    last_marks,
+                )
                 raise
 
             marks = self._marks(portfolio, replay, t, config.carry_forward_marks, st)
@@ -434,15 +548,30 @@ class PipelineHarness(ResearchHarness):
                     run_id, t, cand.instrument_id, cand.candidate_id, snap, pf_before, sv, uv
                 )
                 rj.candidate(did, cand, t)
-                _prov = getattr(strategy, "provenance_for", None)  # Slice 11: optional AI provenance hook
+                _prov = getattr(
+                    strategy, "provenance_for", None
+                )  # Slice 11: optional AI provenance hook
                 if callable(_prov):
                     _p = _prov(cand)
                     if _p:
                         rj.ai_signal(did, cand, _p, t)
 
-                def _no_order(state, why, _c=cand, _s=snap, _d=did, **kw) -> None:  # noqa: ANN001
-                    rj.finalize(_d, rj.no_order_record(state, t, _c.instrument_id, _s, _c, risk_version_id, cfg_id,
-                                                       kw.get("risk_decision_id")), t, {"reason": why})  # fmt: skip
+                def _no_order(state, why, _c=cand, _s=snap, _d=did, _t=t, **kw) -> None:  # noqa: ANN001
+                    rj.finalize(
+                        _d,
+                        rj.no_order_record(
+                            state,
+                            _t,
+                            _c.instrument_id,
+                            _s,
+                            _c,
+                            risk_version_id,
+                            cfg_id,
+                            kw.get("risk_decision_id"),
+                        ),
+                        _t,
+                        {"reason": why},
+                    )
 
                 if cand.action is Action.HOLD:
                     trace["outcome"] = "HOLD"
@@ -464,33 +593,63 @@ class PipelineHarness(ResearchHarness):
                         TerminalState.SKIPPED_PENDING_ORDER,
                         "an earlier order for this instrument is unfilled",
                     )
-                    st.rejections.append({"decision_timestamp": t, "instrument_id": cand.instrument_id,
-                                          "order_id": None, "kind": "SKIPPED_PENDING_ORDER_EXISTS",
-                                          "reason": "an earlier order for this instrument is unfilled"})  # fmt: skip
+                    st.rejections.append(
+                        {
+                            "decision_timestamp": t,
+                            "instrument_id": cand.instrument_id,
+                            "order_id": None,
+                            "kind": "SKIPPED_PENDING_ORDER_EXISTS",
+                            "reason": "an earlier order for this instrument is unfilled",
+                        }
+                    )
                     continue
 
-                pend = tuple(PendingIntent(lv.request.instrument_id, lv.request.side, lv.remaining)
-                             for lv in live.values() if lv.remaining > 0)  # fmt: skip
+                pend = tuple(
+                    PendingIntent(lv.request.instrument_id, lv.request.side, lv.remaining)
+                    for lv in live.values()
+                    if lv.remaining > 0
+                )
                 ctx = RiskContext(
-                    evaluated_at=t, portfolio=pf_state, equity=equity, peak_equity=peak,
-                    reference_prices=dict(prices), pending_intents=pend,
+                    evaluated_at=t,
+                    portfolio=pf_state,
+                    equity=equity,
+                    peak_equity=peak,
+                    reference_prices=dict(prices),
+                    pending_intents=pend,
                     permitted_instrument_ids=frozenset(universe_t.instrument_ids),
-                    universe_version=universe_t.version_id if hasattr(universe_t, "version_id") else None,
-                    account_scope=pc.account_scope, kill_switch=pc.kill_switch,
-                    drawdown_halt_latched=latched, recent_order_timestamps=tuple(order_ts),
-                    snapshot_ids=snap_ids, research_run_id=run_id, config_version_id=cfg_id,
+                    universe_version=universe_t.version_id
+                    if hasattr(universe_t, "version_id")
+                    else None,
+                    account_scope=pc.account_scope,
+                    kill_switch=pc.kill_switch,
+                    drawdown_halt_latched=latched,
+                    recent_order_timestamps=tuple(order_ts),
+                    snapshot_ids=snap_ids,
+                    research_run_id=run_id,
+                    config_version_id=cfg_id,
                     expected_risk_rule_version_id=risk_version_id,
-                )  # fmt: skip
+                )
                 rd = engine.evaluate(cand, ctx)
                 rj.risk(did, rd, t)
                 st.risk_rows.append(self._risk_row(t, cand, rd))
-                trace["risk"] = {"risk_decision_id": rd.risk_decision_id, "verdict": rd.final_verdict.value,
-                                 "reasons": list(rd.reasons), "risk_rule_version_id": rd.risk_rule_version_id}  # fmt: skip
+                trace["risk"] = {
+                    "risk_decision_id": rd.risk_decision_id,
+                    "verdict": rd.final_verdict.value,
+                    "reasons": list(rd.reasons),
+                    "risk_rule_version_id": rd.risk_rule_version_id,
+                }
                 if rd.final_verdict is not RiskVerdict.APPROVE:
                     st.risk_vetoes += 1
                     trace["outcome"] = "RISK_VETO"
-                    st.rejections.append({"decision_timestamp": t, "instrument_id": cand.instrument_id,
-                                          "order_id": None, "kind": "RISK_VETO", "reason": "; ".join(rd.reasons)})  # fmt: skip
+                    st.rejections.append(
+                        {
+                            "decision_timestamp": t,
+                            "instrument_id": cand.instrument_id,
+                            "order_id": None,
+                            "kind": "RISK_VETO",
+                            "reason": "; ".join(rd.reasons),
+                        }
+                    )
                     vr = self._veto_record(cand, snap, rd, t, cfg_id, run_id, risk_version_id)
                     st.decision_records.append(vr)
                     rj.finalize(
@@ -499,19 +658,31 @@ class PipelineHarness(ResearchHarness):
                     continue
 
                 inputs = SizingInputs(
-                    portfolio=pf_state, equity=equity, reference_price=prices.get(cand.instrument_id),
-                    pending_buy_qty=sum(lv.remaining for lv in live.values()
-                                        if lv.request.instrument_id == cand.instrument_id and lv.request.side is Action.BUY),
-                    pending_sell_qty=sum(lv.remaining for lv in live.values()
-                                         if lv.request.instrument_id == cand.instrument_id and lv.request.side is Action.SELL),
+                    portfolio=pf_state,
+                    equity=equity,
+                    reference_price=prices.get(cand.instrument_id),
+                    pending_buy_qty=sum(
+                        lv.remaining
+                        for lv in live.values()
+                        if lv.request.instrument_id == cand.instrument_id
+                        and lv.request.side is Action.BUY
+                    ),
+                    pending_sell_qty=sum(
+                        lv.remaining
+                        for lv in live.values()
+                        if lv.request.instrument_id == cand.instrument_id
+                        and lv.request.side is Action.SELL
+                    ),
                     research_run_id=run_id,
                     pending_buy_notional=sum(
-                        (Decimal(lv.remaining) * prices[lv.request.instrument_id]
-                         for lv in live.values()
-                         if lv.request.side is Action.BUY and lv.remaining > 0),
+                        (
+                            Decimal(lv.remaining) * prices[lv.request.instrument_id]
+                            for lv in live.values()
+                            if lv.request.side is Action.BUY and lv.remaining > 0
+                        ),
                         Decimal(0),
                     ),
-                )  # fmt: skip
+                )
                 sd = size_order(cand, rd, inputs, pc.sizing)
                 rj.sizing(did, sd, inputs, pc.sizing, rd.approved_qty, t)
                 st.sizing_rows.append(self._sizing_row(t, cand, sd))
@@ -557,23 +728,43 @@ class PipelineHarness(ResearchHarness):
                 try:
                     rj.submission(did, sub, sd.order_request.idempotency_key, t)
                 except ResearchRunFailure:
-                    mgr.halt_external("JOURNAL_FAILURE", "journal write failed after a possible broker submission; "
-                                      "outcome unresolved until broker lookup/reconciliation", sd.order_request.idempotency_key)  # fmt: skip
+                    mgr.halt_external(
+                        "JOURNAL_FAILURE",
+                        "journal write failed after a possible broker submission; "
+                        "outcome unresolved until broker lookup/reconciliation",
+                        sd.order_request.idempotency_key,
+                    )
                     raise
                 if (
                     sub.outcome not in (SubmitOutcome.ACCEPTED, SubmitOutcome.REJECTED_BY_BROKER)
                     and sub.record.order.broker_order_id is None
                 ):  # outcome truly unknown: nothing to track
-                    raise ResearchRunFailure(FailureCategory.RECONCILIATION_REQUIRED,
-                                             f"submission outcome {sub.outcome.value}: {sub.detail}")  # fmt: skip
+                    raise ResearchRunFailure(
+                        FailureCategory.RECONCILIATION_REQUIRED,
+                        f"submission outcome {sub.outcome.value}: {sub.detail}",
+                    )
                 status = broker.get_order_status(session, sub.record.order.broker_order_id)
                 st.orders_submitted += 1
                 order_ts.append(t)
                 st.intraday_order_timestamps.append(t)
-                lv = _Live(status.broker_order_id, status.order_id, sd.order_request, cand, snap,
-                           trace, rd, sd, t, decision_id=did)  # fmt: skip
-                trace.update(outcome="PENDING", order_id=status.order_id, side=sd.side.value if sd.side else None,
-                             target_quantity=sd.quantity)  # fmt: skip
+                lv = _Live(
+                    status.broker_order_id,
+                    status.order_id,
+                    sd.order_request,
+                    cand,
+                    snap,
+                    trace,
+                    rd,
+                    sd,
+                    t,
+                    decision_id=did,
+                )
+                trace.update(
+                    outcome="PENDING",
+                    order_id=status.order_id,
+                    side=sd.side.value if sd.side else None,
+                    target_quantity=sd.quantity,
+                )
                 if status.state is OrderState.REJECTED:
                     live[status.broker_order_id] = lv
                     self._on_broker_reject(lv, status, t, config, cfg_id, risk_version_id, st, live)
@@ -586,15 +777,34 @@ class PipelineHarness(ResearchHarness):
             ):  # strategy produced no candidate for this instrument: explicit NO_CANDIDATE decision
                 if s_.instrument_id not in cand_insts:
                     ndid = rj.start(run_id, t, s_.instrument_id, None, s_, pf_before, sv, uv)
-                    rj.finalize(ndid, rj.no_order_record(TerminalState.NO_CANDIDATE, t, s_.instrument_id, s_, None,
-                                                         risk_version_id, cfg_id), t, {"reason": "strategy emitted no candidate"})  # fmt: skip
+                    rj.finalize(
+                        ndid,
+                        rj.no_order_record(
+                            TerminalState.NO_CANDIDATE,
+                            t,
+                            s_.instrument_id,
+                            s_,
+                            None,
+                            risk_version_id,
+                            cfg_id,
+                        ),
+                        t,
+                        {"reason": "strategy emitted no candidate"},
+                    )
 
-            st.equity_curve.append({
-                "timestamp": t, "cash": portfolio.cash, "market_value": portfolio.market_value(marks),
-                "equity": equity, "cumulative_costs": portfolio.cumulative_costs,
-                "positions": portfolio.positions_snapshot(), "carried_marks": sorted(st.carried_this_cycle),
-                "peak_equity": peak, "drawdown_halt_latched": latched,
-            })  # fmt: skip
+            st.equity_curve.append(
+                {
+                    "timestamp": t,
+                    "cash": portfolio.cash,
+                    "market_value": portfolio.market_value(marks),
+                    "equity": equity,
+                    "cumulative_costs": portfolio.cumulative_costs,
+                    "positions": portfolio.positions_snapshot(),
+                    "carried_marks": sorted(st.carried_this_cycle),
+                    "peak_equity": peak,
+                    "drawdown_halt_latched": latched,
+                }
+            )
             st.carried_this_cycle = set()
             prev_universe = universe_t
 
@@ -604,22 +814,43 @@ class PipelineHarness(ResearchHarness):
             lv.trace["outcome"] = (
                 "UNEXECUTED_END_OF_WINDOW" if not lv.fills else "PARTIALLY_FILLED_END_OF_WINDOW"
             )
-            st.rejections.append({"decision_timestamp": lv.decision_ts, "instrument_id": lv.request.instrument_id,
-                                  "order_id": lv.order_id, "kind": lv.trace["outcome"],
-                                  "reason": "no subsequent observation inside the window to complete the order"})  # fmt: skip
+            st.rejections.append(
+                {
+                    "decision_timestamp": lv.decision_ts,
+                    "instrument_id": lv.request.instrument_id,
+                    "order_id": lv.order_id,
+                    "kind": lv.trace["outcome"],
+                    "reason": "no subsequent observation inside the window to complete the order",
+                }
+            )
             st.unexecuted += 1
             self._finalize(lv, status, cycles[-1], cfg_id, risk_version_id, st)
         live.clear()
         if mgr.halted:
-            raise ResearchRunFailure(FailureCategory.RECONCILIATION_REQUIRED,
-                                     "execution halted: " + "; ".join(mgr.can_submit()[1]))  # fmt: skip
+            raise ResearchRunFailure(
+                FailureCategory.RECONCILIATION_REQUIRED,
+                "execution halted: " + "; ".join(mgr.can_submit()[1]),
+            )
         st.current_decision_ts = None
-        st.metrics = compute_metrics(portfolio, last_marks, rejected_orders=st.rejected,
-                                     unexecuted_orders=st.unexecuted, decision_cycles=st.cycles)  # fmt: skip
-        st.metrics["pipeline"] = {"risk_vetoes": st.risk_vetoes, "orders_submitted": st.orders_submitted,
-                                  "no_op_candidates": st.no_op_candidates}  # fmt: skip
-        report["checks_passed"].extend(["observations_not_from_future", "snapshots_not_from_future",
-                                        "universe_not_from_future"])  # fmt: skip
+        st.metrics = compute_metrics(
+            portfolio,
+            last_marks,
+            rejected_orders=st.rejected,
+            unexecuted_orders=st.unexecuted,
+            decision_cycles=st.cycles,
+        )
+        st.metrics["pipeline"] = {
+            "risk_vetoes": st.risk_vetoes,
+            "orders_submitted": st.orders_submitted,
+            "no_op_candidates": st.no_op_candidates,
+        }
+        report["checks_passed"].extend(
+            [
+                "observations_not_from_future",
+                "snapshots_not_from_future",
+                "universe_not_from_future",
+            ]
+        )
 
     # --------------------------------------------------------------- settle
     def _settle_pipeline(
@@ -647,10 +878,14 @@ class PipelineHarness(ResearchHarness):
         touched = {lv.decision_id for lv in live.values() if lv.decision_id}
         caps = None
         if isinstance(replay, IntradayReplay):
-            caps = self._intraday_fill_caps(t, replay, live, portfolio, config, cfg_id,
-                                             risk_version_id, st)
-        reports = (broker.advance(t, opens) if caps is None
-                   else broker.advance(t, opens, execution=replay, caps=caps))
+            caps = self._intraday_fill_caps(
+                t, replay, live, portfolio, config, cfg_id, risk_version_id, st
+            )
+        reports = (
+            broker.advance(t, opens)
+            if caps is None
+            else broker.advance(t, opens, execution=replay, caps=caps)
+        )
         if injector is not None:
             injector(broker, t)
         for rep in reports:
@@ -658,14 +893,23 @@ class PipelineHarness(ResearchHarness):
             if (
                 lv0 is not None and lv0.decision_id
             ):  # persist the incoming evidence BEFORE processing it
-                rj.broker_event(lv0.decision_id, "FILL", rep.broker_order_id, rep.fill.fill_id, None, t,
-                                {"quantity": rep.fill.quantity, "price": rep.fill.price})  # fmt: skip
+                rj.broker_event(
+                    lv0.decision_id,
+                    "FILL",
+                    rep.broker_order_id,
+                    rep.fill.fill_id,
+                    None,
+                    t,
+                    {"quantity": rep.fill.quantity, "price": rep.fill.price},
+                )
             res = mgr.apply_event(event_from_fill_report(rep))
             if res.status is EventStatus.DUPLICATE_IGNORED:
                 continue  # already accounted: a re-delivered fill must never be booked twice
             if res.status is not EventStatus.APPLIED:
-                raise ResearchRunFailure(FailureCategory.RECONCILIATION_REQUIRED,
-                                         f"fill {rep.fill.fill_id} not applied: {res.status.value} {res.detail}")  # fmt: skip
+                raise ResearchRunFailure(
+                    FailureCategory.RECONCILIATION_REQUIRED,
+                    f"fill {rep.fill.fill_id} not applied: {res.status.value} {res.detail}",
+                )
             lv = live[rep.broker_order_id]
             rj.fill(lv.decision_id, rep, res.status.value, t)
             price = _dec(rep.fill.price)
@@ -681,8 +925,13 @@ class PipelineHarness(ResearchHarness):
                 source=rep.adapter_id,
             )
             mgr.mark_portfolio_applied(rep.fill.fill_id)
-            rj.settled(lv.decision_id, rep.fill.fill_id, portfolio_payload(portfolio, None, t, "post_settlement"),
-                       app.change is not None, t)  # fmt: skip
+            rj.settled(
+                lv.decision_id,
+                rep.fill.fill_id,
+                portfolio_payload(portfolio, None, t, "post_settlement"),
+                app.change is not None,
+                t,
+            )
             if (
                 app.change is None
             ):  # portfolio had already booked this fill (ADR-13): confirmed, no second effect
@@ -691,17 +940,28 @@ class PipelineHarness(ResearchHarness):
             lv.fills.append(rep)
             lv.pnl += change.realized_pnl_gross
             row = {
-                "order_id": lv.order_id, "broker_order_id": rep.broker_order_id, "fill_id": rep.fill.fill_id,
-                "decision_timestamp": lv.decision_ts, "instrument_id": lv.request.instrument_id,
-                "candidate_id": lv.candidate.candidate_id, "snapshot_id": lv.snapshot.snapshot_id,
+                "order_id": lv.order_id,
+                "broker_order_id": rep.broker_order_id,
+                "fill_id": rep.fill.fill_id,
+                "decision_timestamp": lv.decision_ts,
+                "instrument_id": lv.request.instrument_id,
+                "candidate_id": lv.candidate.candidate_id,
+                "snapshot_id": lv.snapshot.snapshot_id,
                 "feature_set_version": lv.snapshot.feature_set_version,
-                "strategy_version_id": lv.candidate.strategy_version_id, "risk_decision_id": rep.risk_decision_id,
-                "rationale": lv.candidate.rationale, "fill_timestamp": t, "fill_price": price, "quantity": qty,
-                "side": lv.request.side.value, "fill_type": rep.fill.fill_type.value,
+                "strategy_version_id": lv.candidate.strategy_version_id,
+                "risk_decision_id": rep.risk_decision_id,
+                "rationale": lv.candidate.rationale,
+                "fill_timestamp": t,
+                "fill_price": price,
+                "quantity": qty,
+                "side": lv.request.side.value,
+                "fill_type": rep.fill.fill_type.value,
                 "execution_assumption": config.execution_assumption,
-                "cost_estimate": rep.charges, "portfolio_change": change,
-                "adapter": f"{rep.adapter_id}/{rep.adapter_version}", "order_state_after": rep.state_after.value,
-            }  # fmt: skip
+                "cost_estimate": rep.charges,
+                "portfolio_change": change,
+                "adapter": f"{rep.adapter_id}/{rep.adapter_version}",
+                "order_state_after": rep.state_after.value,
+            }
             st.trades.append(row)
             st.fill_rows.append(row)
             lv.trace.update(outcome=rep.state_after.value, fill=row)
@@ -712,8 +972,14 @@ class PipelineHarness(ResearchHarness):
             if lv.decision_id:
                 mrec = mgr.record(lv.request.idempotency_key)
                 if status.state in (OrderState.REJECTED, OrderState.CANCELLED):
-                    rj.broker_event(lv.decision_id, status.state.value, lv.broker_order_id, f"{lv.order_id}:{status.state.value}",
-                                    status.last_response, t)  # fmt: skip
+                    rj.broker_event(
+                        lv.decision_id,
+                        status.state.value,
+                        lv.broker_order_id,
+                        f"{lv.order_id}:{status.state.value}",
+                        status.last_response,
+                        t,
+                    )
                 if mrec is not None:
                     rj.transitions(lv.decision_id, mrec.order, lv.request.idempotency_key)
             if status.state is OrderState.REJECTED:
@@ -721,11 +987,19 @@ class PipelineHarness(ResearchHarness):
             elif status.state is OrderState.RECONCILIATION_REQUIRED:
                 self._finalize(lv, status, t, cfg_id, risk_version_id, st)
                 live.pop(lv.broker_order_id, None)
-                rj.recon("order-blocked:" + lv.order_id, False, [f"order {lv.order_id}: broker response ambiguous"],
-                         {"kind": "order_reconciliation_required", "order_id": lv.order_id}, [lv.decision_id], t)  # fmt: skip
-                raise ResearchRunFailure(FailureCategory.RECONCILIATION_REQUIRED,
-                                         f"order {lv.order_id} requires reconciliation: {status.last_response}",
-                                         order_id=lv.order_id)  # fmt: skip
+                rj.recon(
+                    "order-blocked:" + lv.order_id,
+                    False,
+                    [f"order {lv.order_id}: broker response ambiguous"],
+                    {"kind": "order_reconciliation_required", "order_id": lv.order_id},
+                    [lv.decision_id],
+                    t,
+                )
+                raise ResearchRunFailure(
+                    FailureCategory.RECONCILIATION_REQUIRED,
+                    f"order {lv.order_id} requires reconciliation: {status.last_response}",
+                    order_id=lv.order_id,
+                )
             elif status.state in (OrderState.FILLED, OrderState.CANCELLED):
                 self._finalize(lv, status, t, cfg_id, risk_version_id, st)
                 live.pop(lv.broker_order_id, None)
@@ -733,17 +1007,37 @@ class PipelineHarness(ResearchHarness):
         ledger = broker.ledger_snapshot()
         pf_pos = {i: portfolio.quantity(i) for i in portfolio.held_instruments()}
         rec = reconcile(portfolio.cash, pf_pos, ledger["cash"], ledger["positions"])
-        st.recon_rows.append({"timestamp": t, "ok": rec.ok, "mismatches": list(rec.mismatches),
-                              "portfolio_cash": rec.portfolio_cash, "broker_cash": rec.broker_cash,
-                              "positions": rec.portfolio_positions})  # fmt: skip
+        st.recon_rows.append(
+            {
+                "timestamp": t,
+                "ok": rec.ok,
+                "mismatches": list(rec.mismatches),
+                "portfolio_cash": rec.portfolio_cash,
+                "broker_cash": rec.broker_cash,
+                "positions": rec.portfolio_positions,
+            }
+        )
         if touched or not rec.ok:
-            rj.recon("simple:" + t.isoformat(), rec.ok, list(rec.mismatches),
-                     {"kind": "portfolio_vs_broker_ledger", "portfolio_cash": rec.portfolio_cash, "broker_cash": rec.broker_cash,
-                      "portfolio_positions": rec.portfolio_positions}, list(touched), t)  # fmt: skip
+            rj.recon(
+                "simple:" + t.isoformat(),
+                rec.ok,
+                list(rec.mismatches),
+                {
+                    "kind": "portfolio_vs_broker_ledger",
+                    "portfolio_cash": rec.portfolio_cash,
+                    "broker_cash": rec.broker_cash,
+                    "portfolio_positions": rec.portfolio_positions,
+                },
+                list(touched),
+                t,
+            )
         if not rec.ok:
-            raise ResearchRunFailure(FailureCategory.RECONCILIATION_REQUIRED,
-                                     "portfolio/broker ledgers disagree: " + "; ".join(rec.mismatches))  # fmt: skip
-        # Slice 7: order/fill/position/cash reconciliation across lifecycle, internal books and broker
+            raise ResearchRunFailure(
+                FailureCategory.RECONCILIATION_REQUIRED,
+                "portfolio/broker ledgers disagree: " + "; ".join(rec.mismatches),
+            )
+        # Slice 7: order/fill/position/cash reconciliation across lifecycle, internal books and
+        # broker
         pf_avg = {
             p_["instrument_id"]: Decimal(p_["avg_cost"]) for p_ in portfolio.positions_snapshot()
         }
@@ -756,23 +1050,50 @@ class PipelineHarness(ResearchHarness):
             broker.get_fills(session),
         )
         halt = mgr.record_reconciliation(full)
-        st.recon_rows[-1].update(execution_reconciliation={"run_id": full.run_id, "outcome": full.outcome.value,
-                                                           "mismatches": [str(m) for m in full.mismatches]})  # fmt: skip
+        st.recon_rows[-1].update(
+            execution_reconciliation={
+                "run_id": full.run_id,
+                "outcome": full.outcome.value,
+                "mismatches": [str(m) for m in full.mismatches],
+            }
+        )
         if touched or not full.consistent or mgr.halted:
-            rj.recon("exec:" + t.isoformat(), bool(full.consistent) and not mgr.halted, [str(m) for m in full.mismatches],
-                     {"kind": "execution_reconciliation", "outcome": full.outcome.value, "reconciliation_run_id": full.run_id,
-                      "halted": mgr.halted, "halt_id": halt.halt_id if halt else None}, list(touched), t)  # fmt: skip
+            rj.recon(
+                "exec:" + t.isoformat(),
+                bool(full.consistent) and not mgr.halted,
+                [str(m) for m in full.mismatches],
+                {
+                    "kind": "execution_reconciliation",
+                    "outcome": full.outcome.value,
+                    "reconciliation_run_id": full.run_id,
+                    "halted": mgr.halted,
+                    "halt_id": halt.halt_id if halt else None,
+                },
+                list(touched),
+                t,
+            )
         if mgr.halted and full.consistent:
-            raise ResearchRunFailure(FailureCategory.RECONCILIATION_REQUIRED,
-                                     "execution halted: " + "; ".join(mgr.can_submit()[1]))  # fmt: skip
+            raise ResearchRunFailure(
+                FailureCategory.RECONCILIATION_REQUIRED,
+                "execution halted: " + "; ".join(mgr.can_submit()[1]),
+            )
         if not full.consistent:
-            raise ResearchRunFailure(FailureCategory.RECONCILIATION_REQUIRED,
-                                     f"execution reconciliation {full.outcome.value} (halt {halt.halt_id if halt else None}): "
-                                     + "; ".join(str(m) for m in full.mismatches))  # fmt: skip
+            raise ResearchRunFailure(
+                FailureCategory.RECONCILIATION_REQUIRED,
+                (
+                    f"execution reconciliation "
+                    f"{full.outcome.value}"
+                    f" (halt "
+                    f"{(halt.halt_id if halt else None)}"
+                    f"): "
+                )
+                + "; ".join(str(m) for m in full.mismatches),
+            )
 
     @staticmethod
     def _sync_terminal(mgr, lv, status: OrderStatus) -> None:  # noqa: ANN001
-        """Feed broker-side terminal outcomes to the lifecycle manager as ordinary (idempotent) events."""
+        """Feed broker-side terminal outcomes to the lifecycle manager as ordinary (idempotent)\
+ events."""
         rec = mgr.record(lv.request.idempotency_key)
         if rec is None or rec.order.state is status.state:
             return
@@ -790,8 +1111,10 @@ class PipelineHarness(ResearchHarness):
                 )
             )
             if res.status not in (EventStatus.APPLIED, EventStatus.DUPLICATE_IGNORED):
-                raise ResearchRunFailure(FailureCategory.RECONCILIATION_REQUIRED,
-                                         f"{kind.value} for {lv.order_id} not applied: {res.status.value} {res.detail}")  # fmt: skip
+                raise ResearchRunFailure(
+                    FailureCategory.RECONCILIATION_REQUIRED,
+                    f"{kind.value} for {lv.order_id} not applied: {res.status.value} {res.detail}",
+                )
 
     def _on_broker_reject(
         self, lv, status: OrderStatus, t, config, cfg_id, risk_version_id, st, live
@@ -799,14 +1122,24 @@ class PipelineHarness(ResearchHarness):
         lv.trace["outcome"] = "REJECTED_BY_BROKER"
         lv.trace["rejection_reason"] = status.last_response
         st.rejected += 1
-        st.rejections.append({"decision_timestamp": lv.decision_ts, "instrument_id": lv.request.instrument_id,
-                              "order_id": lv.order_id, "kind": "REJECTED_BY_BROKER",
-                              "reason": status.last_response})  # fmt: skip
+        st.rejections.append(
+            {
+                "decision_timestamp": lv.decision_ts,
+                "instrument_id": lv.request.instrument_id,
+                "order_id": lv.order_id,
+                "kind": "REJECTED_BY_BROKER",
+                "reason": status.last_response,
+            }
+        )
         self._finalize(lv, status, t, cfg_id, risk_version_id, st)
         live.pop(lv.broker_order_id, None)
         if config.order_rejection_policy is OrderRejectionPolicy.FAIL_RUN:
-            raise ResearchRunFailure(FailureCategory.BROKER_REJECTED, status.last_response,
-                                     order_id=lv.order_id, instrument_id=lv.request.instrument_id)  # fmt: skip
+            raise ResearchRunFailure(
+                FailureCategory.BROKER_REJECTED,
+                status.last_response,
+                order_id=lv.order_id,
+                instrument_id=lv.request.instrument_id,
+            )
 
     def _intraday_fill_caps(self, t, replay, live, portfolio, config, cfg_id, risk_version_id, st):
         """Re-evaluate risk and sizing against the exact current book before each fill."""
@@ -861,10 +1194,22 @@ class PipelineHarness(ResearchHarness):
             st.risk_rows.append(row)
             if rd.final_verdict is not RiskVerdict.APPROVE:
                 continue
-            inputs = SizingInputs(portfolio=pf, equity=equity, reference_price=price,
-                pending_buy_qty=0, pending_sell_qty=0, research_run_id=st.run_id,
-                pending_buy_notional=sum((Decimal(x.remaining) * prices[x.request.instrument_id]
-                    for x in others if x.request.side is Action.BUY), Decimal(0)))
+            inputs = SizingInputs(
+                portfolio=pf,
+                equity=equity,
+                reference_price=price,
+                pending_buy_qty=0,
+                pending_sell_qty=0,
+                research_run_id=st.run_id,
+                pending_buy_notional=sum(
+                    (
+                        Decimal(x.remaining) * prices[x.request.instrument_id]
+                        for x in others
+                        if x.request.side is Action.BUY
+                    ),
+                    Decimal(0),
+                ),
+            )
             sd = size_order(candidate, rd, inputs, pc.sizing)
             st.rj.sizing(lv.decision_id, sd, inputs, pc.sizing, rd.approved_qty, t, key=recheck_key)
             if sd.outcome is SizingOutcome.ORDER:
@@ -880,35 +1225,61 @@ class PipelineHarness(ResearchHarness):
             OrderState.REJECTED: TerminalState.REJECTED_BY_BROKER,
             OrderState.RECONCILIATION_REQUIRED: TerminalState.RECONCILIATION_REQUIRED,
         }.get(status.state, TerminalState.SUBMITTED)
-        st.order_rows.append({
-            "order_id": lv.order_id, "broker_order_id": lv.broker_order_id,
-            "idempotency_key": lv.request.idempotency_key, "instrument_id": lv.request.instrument_id,
-            "side": lv.request.side.value, "quantity": int(lv.request.quantity),
-            "filled_quantity": status.filled_quantity, "final_state": status.state.value,
-            "last_response": status.last_response, "risk_decision_id": lv.risk.risk_decision_id,
-            "candidate_id": lv.candidate.candidate_id, "decision_timestamp": lv.decision_ts,
-            "state_history": [{"from": h.from_state.value, "to": h.to_state.value, "at": h.at, "detail": h.detail}
-                              for h in status.state_history],
-        })  # fmt: skip
+        st.order_rows.append(
+            {
+                "order_id": lv.order_id,
+                "broker_order_id": lv.broker_order_id,
+                "idempotency_key": lv.request.idempotency_key,
+                "instrument_id": lv.request.instrument_id,
+                "side": lv.request.side.value,
+                "quantity": int(lv.request.quantity),
+                "filled_quantity": status.filled_quantity,
+                "final_state": status.state.value,
+                "last_response": status.last_response,
+                "risk_decision_id": lv.risk.risk_decision_id,
+                "candidate_id": lv.candidate.candidate_id,
+                "decision_timestamp": lv.decision_ts,
+                "state_history": [
+                    {
+                        "from": h.from_state.value,
+                        "to": h.to_state.value,
+                        "at": h.at,
+                        "detail": h.detail,
+                    }
+                    for h in status.state_history
+                ],
+            }
+        )
         snap = lv.snapshot
         fills = tuple(r.fill for r in lv.fills)
         cost_ids = (
             hash_json_stable(jsonable([r.charges for r in lv.fills]))[:24] if lv.fills else None
         )
         drec = DecisionRecord(
-            instrument_id=lv.request.instrument_id, cycle_timestamp=lv.decision_ts, autonomy_level=_AUTONOMY,
+            instrument_id=lv.request.instrument_id,
+            cycle_timestamp=lv.decision_ts,
+            autonomy_level=_AUTONOMY,
             input_snapshot_id=snap.snapshot_id,
-            data_sources=tuple(DataSourceRef(r.source, snap.data_snapshot_version or "UNKNOWN", r.timestamp)
-                               for r in snap.source_refs),
-            terminal_state=term, risk_rule_version_id=risk_version_id, config_version_id=cfg_id,
+            data_sources=tuple(
+                DataSourceRef(r.source, snap.data_snapshot_version or "UNKNOWN", r.timestamp)
+                for r in snap.source_refs
+            ),
+            terminal_state=term,
+            risk_rule_version_id=risk_version_id,
+            config_version_id=cfg_id,
             decision_id="dec_" + hash_json_stable({"run": st.run_id, "order": lv.order_id})[:24],
-            candidate_trade_id=lv.candidate.candidate_id, rationale=lv.candidate.rationale,
-            strategy_version_id=lv.candidate.strategy_version_id, model_version_id=lv.candidate.model_version_id,
+            candidate_trade_id=lv.candidate.candidate_id,
+            rationale=lv.candidate.rationale,
+            strategy_version_id=lv.candidate.strategy_version_id,
+            model_version_id=lv.candidate.model_version_id,
             cost_estimate_id=("cost_" + cost_ids) if cost_ids else None,
-            risk_decision_id=lv.risk.risk_decision_id, order_request_id=lv.request.idempotency_key,
-            order_id=lv.order_id, fills=fills,
-            realized_pnl_delta=float(lv.pnl) if lv.fills else None, finalized_at=t,
-        )  # fmt: skip
+            risk_decision_id=lv.risk.risk_decision_id,
+            order_request_id=lv.request.idempotency_key,
+            order_id=lv.order_id,
+            fills=fills,
+            realized_pnl_delta=float(lv.pnl) if lv.fills else None,
+            finalized_at=t,
+        )
         st.decision_records.append(drec)
         if lv.decision_id and st.rj is not None:
             mrec = (
@@ -918,10 +1289,17 @@ class PipelineHarness(ResearchHarness):
             )
             if mrec is not None:
                 st.rj.transitions(lv.decision_id, mrec.order, lv.request.idempotency_key)
-            st.rj.finalize(lv.decision_id, drec, t, {"order_final_state": status.state.value,
-                                                      "fill_ids": [r.fill.fill_id for r in lv.fills],
-                                                      "itemised_charges": [r.charges for r in lv.fills]},
-                           legacy_id=drec.decision_id)  # fmt: skip
+            st.rj.finalize(
+                lv.decision_id,
+                drec,
+                t,
+                {
+                    "order_final_state": status.state.value,
+                    "fill_ids": [r.fill.fill_id for r in lv.fills],
+                    "itemised_charges": [r.charges for r in lv.fills],
+                },
+                legacy_id=drec.decision_id,
+            )
 
     def _journal_invalid(
         self,
@@ -937,15 +1315,18 @@ class PipelineHarness(ResearchHarness):
         portfolio,
         marks,
     ) -> None:  # noqa: ANN001
-        """Record an invalid-candidate cycle in the journal (best effort is NOT acceptable: a journal failure
-        here replaces the failure with JOURNAL_FAILURE). Re-raising the original is the caller's job."""
+        """Record an invalid-candidate cycle in the journal (best effort is NOT acceptable: a\
+ journal failure
+        here replaces the failure with JOURNAL_FAILURE). Re-raising the original is the caller's\
+ job."""
         rj = st.rj
         if rj is None or vf.category is not FailureCategory.INVALID_CANDIDATE:
             return
         inst = vf.context.get("instrument_id")
         snap = next((s_ for s_ in snapshots if s_.instrument_id == inst), None)
         if snap is None:
-            return  # no attributable instrument/snapshot: the run-level OPERATIONAL_FAILURE records it
+            # no attributable instrument/snapshot: the run-level OPERATIONAL_FAILURE records it
+            return
         pf = portfolio_payload(portfolio, None, t, "pre_decision_marks_not_computed")
         did = rj.start(run_id, t, inst, None, snap, pf, sv, getattr(universe_t, "version", None))
         from observability.decision_log.events import EventType
@@ -956,43 +1337,77 @@ class PipelineHarness(ResearchHarness):
             did=did,
             at=t,
         )  # noqa: SLF001
-        rj.finalize(did, rj.no_order_record(TerminalState.REJECTED_INVALID_CANDIDATE, t, inst, snap, None, risk_version_id, cfg_id),
-                    t, {"reason": vf.message})  # fmt: skip
+        rj.finalize(
+            did,
+            rj.no_order_record(
+                TerminalState.REJECTED_INVALID_CANDIDATE,
+                t,
+                inst,
+                snap,
+                None,
+                risk_version_id,
+                cfg_id,
+            ),
+            t,
+            {"reason": vf.message},
+        )
 
     def _veto_record(self, cand, snap, rd, t, cfg_id, run_id, risk_version_id) -> DecisionRecord:  # noqa: ANN001
         return DecisionRecord(
-            instrument_id=cand.instrument_id, cycle_timestamp=t, autonomy_level=_AUTONOMY,
+            instrument_id=cand.instrument_id,
+            cycle_timestamp=t,
+            autonomy_level=_AUTONOMY,
             input_snapshot_id=snap.snapshot_id,
-            data_sources=tuple(DataSourceRef(r.source, snap.data_snapshot_version or "UNKNOWN", r.timestamp)
-                               for r in snap.source_refs),
-            terminal_state=TerminalState.REJECTED_AT_RISK, risk_rule_version_id=risk_version_id,
+            data_sources=tuple(
+                DataSourceRef(r.source, snap.data_snapshot_version or "UNKNOWN", r.timestamp)
+                for r in snap.source_refs
+            ),
+            terminal_state=TerminalState.REJECTED_AT_RISK,
+            risk_rule_version_id=risk_version_id,
             config_version_id=cfg_id,
-            decision_id="dec_" + hash_json_stable({"run": run_id, "veto": rd.risk_decision_id})[:24],
-            candidate_trade_id=cand.candidate_id, rationale=cand.rationale,
-            strategy_version_id=cand.strategy_version_id, model_version_id=cand.model_version_id,
-            risk_decision_id=rd.risk_decision_id, finalized_at=t,
-        )  # fmt: skip
+            decision_id="dec_"
+            + hash_json_stable({"run": run_id, "veto": rd.risk_decision_id})[:24],
+            candidate_trade_id=cand.candidate_id,
+            rationale=cand.rationale,
+            strategy_version_id=cand.strategy_version_id,
+            model_version_id=cand.model_version_id,
+            risk_decision_id=rd.risk_decision_id,
+            finalized_at=t,
+        )
 
     @staticmethod
     def _risk_row(t, cand, rd: RiskDecision) -> dict:  # noqa: ANN001
         return {
-            "decision_timestamp": t, "instrument_id": cand.instrument_id, "candidate_id": cand.candidate_id,
-            "risk_decision_id": rd.risk_decision_id, "verdict": rd.final_verdict.value,
-            "approved_qty_ceiling": rd.approved_qty, "risk_rule_version_id": rd.risk_rule_version_id,
+            "decision_timestamp": t,
+            "instrument_id": cand.instrument_id,
+            "candidate_id": cand.candidate_id,
+            "risk_decision_id": rd.risk_decision_id,
+            "verdict": rd.final_verdict.value,
+            "approved_qty_ceiling": rd.approved_qty,
+            "risk_rule_version_id": rd.risk_rule_version_id,
             "reasons": list(rd.reasons),
-            "checks": [{"check_id": c.check_id, "passed": c.passed, "detail": c.detail} for c in rd.checks_evaluated],
-        }  # fmt: skip
+            "checks": [
+                {"check_id": c.check_id, "passed": c.passed, "detail": c.detail}
+                for c in rd.checks_evaluated
+            ],
+        }
 
     @staticmethod
     def _sizing_row(t, cand, sd: SizingDecision) -> dict:  # noqa: ANN001
         return {
-            "decision_timestamp": t, "instrument_id": cand.instrument_id, "candidate_id": sd.candidate_id,
-            "risk_decision_id": sd.risk_decision_id, "outcome": sd.outcome.value, "reason": sd.reason,
-            "side": sd.side.value if sd.side else None, "quantity": sd.quantity,
-            "target_notional": sd.target_notional, "reference_price": sd.reference_price,
+            "decision_timestamp": t,
+            "instrument_id": cand.instrument_id,
+            "candidate_id": sd.candidate_id,
+            "risk_decision_id": sd.risk_decision_id,
+            "outcome": sd.outcome.value,
+            "reason": sd.reason,
+            "side": sd.side.value if sd.side else None,
+            "quantity": sd.quantity,
+            "target_notional": sd.target_notional,
+            "reference_price": sd.reference_price,
             "estimated_residual_cash_before_costs": sd.estimated_residual_cash,
             "idempotency_key": sd.order_request.idempotency_key if sd.order_request else None,
-        }  # fmt: skip
+        }
 
     @staticmethod
     def _portfolio_state(portfolio: ResearchPortfolio, marks, t) -> PortfolioState:  # noqa: ANN001
@@ -1001,5 +1416,9 @@ class PipelineHarness(ResearchHarness):
             pos.append(
                 Position(p["instrument_id"], float(p["quantity"]), float(Decimal(p["avg_cost"])))
             )
-        return PortfolioState(as_of_timestamp=t, positions=tuple(pos), cash_balance=float(portfolio.cash),
-                              source=PortfolioStateSource.SYSTEM_BELIEF)  # fmt: skip
+        return PortfolioState(
+            as_of_timestamp=t,
+            positions=tuple(pos),
+            cash_balance=float(portfolio.cash),
+            source=PortfolioStateSource.SYSTEM_BELIEF,
+        )

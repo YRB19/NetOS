@@ -15,6 +15,7 @@ from risk_execution.broker.adapters.paper_internal import InternalPaperBroker
 from risk_execution.broker.paper_journal import JournalHead, read_execution_journal, unpack_input
 from risk_execution.broker.startup_authority import verified_dispatch_windows
 from risk_execution.risk_engine import RiskEngine
+from simulation.paper_daily_loss import initial_daily_loss, observe_daily_loss, with_daily_loss
 from simulation.paper_decision_trace import DecisionTraceReplay
 from simulation.paper_feed_journal import POLICY as FEED_POLICY
 from simulation.paper_feed_journal import decode_input, read_feed_journal
@@ -70,6 +71,7 @@ class RecoveredRiskMemory:
     feature_provenance_qualified: bool = False
     intraday_outcome: bytes | None = None
     orb_execution: bytes | None = None
+    daily_loss: bytes | None = None
     execution_reopen_allowed: bool = field(default=False, init=False)
 
 
@@ -121,8 +123,13 @@ class _Replay:
         )
         return state, ledger
 
-    def valuation(self, payload, heads, now):
-        _require(set(payload) == {"now", "equity", "instruments"}, "invalid valuation schema")
+    def valuation(self, payload, heads, now, daily_loss=None):
+        _require(
+            set(payload)
+            == {"now", "equity", "instruments"}
+            | ({"daily_loss"} if daily_loss is not None else set()),
+            "invalid valuation schema",
+        )
         _require(_time(payload["now"]) == now, "valuation differs from logical action time")
         state, ledger = self.advance(heads)
         instruments = payload["instruments"]
@@ -146,6 +153,20 @@ class _Replay:
             (Decimal(q) * marks[i].price for i, q in ledger["positions"].items()), Decimal(0)
         )
         _require(str(equity) == payload["equity"], "recorded equity differs from replay")
+        if daily_loss is not None:
+            expected = observe_daily_loss(
+                self.components["feature_policy"],
+                self.config,
+                self.paper._neutral,
+                self.paper,
+                self.pipeline,
+                now,
+                daily_loss,
+            )
+            _require(
+                digest(payload["daily_loss"]) == digest(expected),
+                "daily loss observation differs from replay",
+            )
         return equity
 
 
@@ -270,10 +291,19 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
         "recent_order_timestamps": [],
         "previous_universe": None,
     }
+    daily = initial_daily_loss(replay.components.get("feature_policy"), replay.config)
+    if daily is not None:
+        memory["daily_loss"] = daily
     records, receipts, previous, covered = document["records"], [], None, set()
     traces = []
     intraday_outcome = None
-    safety_actions = {"cancel_all", "heartbeat", "intraday_cancel_entries", "intraday_close"}
+    safety_actions = {
+        "cancel_all",
+        "heartbeat",
+        "intraday_cancel_entries",
+        "intraday_close",
+        "daily_loss_cancel_entries",
+    }
     engine = RiskEngine(risk_config)
     last_now, last_physical = None, None
     last_control = 0
@@ -325,6 +355,7 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
                 "heartbeat",
                 "intraday_cancel_entries",
                 "intraday_close",
+                "daily_loss_cancel_entries",
             },
             "unknown risk action",
         )
@@ -384,6 +415,10 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
                         "invalid intraday order receipt",
                     )
                     request = replay.requests[order["key"]]
+                    _require(
+                        order["side"] != "BUY" or not memory.get("daily_loss", {}).get("latched"),
+                        "daily loss halt admitted a BUY",
+                    )
                     _require(
                         request.side.value == order["side"]
                         and request.instrument_id
@@ -447,7 +482,9 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
                 last_control, last_physical = sequence, physical
                 receipts.append(canonical_bytes(payload))
             elif kind == "VALUATION":
-                equity = replay.valuation(payload, heads, now)
+                equity = replay.valuation(payload, heads, now, memory.get("daily_loss"))
+                if "daily_loss" in memory:
+                    memory["daily_loss"] = payload["daily_loss"]
                 peak = max(Decimal(memory["peak_equity"]), equity)
                 memory["peak_equity"] = str(peak)
                 memory["drawdown_halt_latched"] |= engine.drawdown_breached(equity, peak)
@@ -529,10 +566,22 @@ def _reduce(document, tables, replay, risk_config, policy, windows):
                 sum(e["kind"] == "INTRADAY_CLOSE" for e in events) == 1,
                 "intraday close requires exactly one accounting observation",
             )
-        if action == "intraday_cancel_entries":
+        if action == "daily_loss_cancel_entries":
+            _require(memory.get("daily_loss", {}).get("latched"), "daily cancellation lacks halt")
             _require(
-                now >= deadline(policy["intraday"], "entry_cutoff"), "entry cancellation too early"
+                not any(
+                    r["request"]["side"] == "BUY"
+                    and r["history"][-1]["to"] not in {"FILLED", "CANCELLED", "REJECTED"}
+                    for r in state["lifecycle"]["body"]["records"]
+                ),
+                "daily cancellation leaves an active entry",
             )
+        if action in {"intraday_cancel_entries", "daily_loss_cancel_entries"}:
+            if action == "intraday_cancel_entries":
+                _require(
+                    now >= deadline(policy["intraday"], "entry_cutoff"),
+                    "entry cancellation too early",
+                )
             entries = {
                 r["broker_order_id"]
                 for r in start_state["lifecycle"]["body"]["records"]
@@ -761,8 +810,11 @@ def inspect_risk_memory(
                     from simulation.paper_orb_execution import execution_state
 
                     orb_execution = canonical_bytes(
-                        execution_state(
-                            feature_policy, broker._paper, bdoc, fdoc, config_clock(document)
+                        with_daily_loss(
+                            execution_state(
+                                feature_policy, broker._paper, bdoc, fdoc, config_clock(document)
+                            ),
+                            memory.get("daily_loss"),
                         )
                     )
                 return RecoveredRiskMemory(
@@ -787,6 +839,7 @@ def inspect_risk_memory(
                     feature_policy is not None and bool(traces),
                     intraday_outcome,
                     orb_execution,
+                    None if "daily_loss" not in memory else canonical_bytes(memory["daily_loss"]),
                 )
     except RiskMemoryError:
         raise

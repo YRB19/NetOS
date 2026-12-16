@@ -347,7 +347,19 @@ class PaperDispatcher:
                     self._record("heartbeat", now, self._session.reconcile_if_due, safety=True)
             orb_trigger = None
             if not self._fenced.is_set() and self._clock.fill_limits_required:
-                orb_trigger = self._session.orb_execution_state(now)["trigger"]
+                execution = self._session.orb_execution_state(now)
+                orb_trigger = execution["trigger"]
+                if (
+                    execution.get("daily_loss", {}).get("latched")
+                    and self._session.pending_entries()
+                ):
+                    with self._clock.sample(safety=True) as (sample, _):
+                        self._record(
+                            "daily_loss_cancel_entries",
+                            sample,
+                            self._session.cancel_entries,
+                            safety=True,
+                        )
             if (
                 self._intraday is not None
                 and not self._fenced.is_set()
@@ -591,6 +603,9 @@ class PaperDispatcher:
             return {
                 "supervision_bound": self._supervision is not None,
                 "intraday_bound": self._intraday is not None,
+                "daily_loss_state": deepcopy(
+                    getattr(getattr(self, "_session", None), "_daily_loss", None)
+                ),
                 "orb_execution_state": deepcopy(
                     getattr(getattr(self, "_session", None), "_orb_state", None)
                 ),

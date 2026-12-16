@@ -41,6 +41,7 @@ class CapturedOrb15Policy:
     max_observations: int
     max_signal_delay: timedelta
     execution: bool = False
+    daily_loss_limit: Decimal | None = None
 
     def __post_init__(self):
         _utc("ORB session open", self.session_open)
@@ -56,6 +57,13 @@ class CapturedOrb15Policy:
             or type(self.execution) is not bool
         ):
             raise ValueError("explicit valid bounded ORB-15 signal policy required")
+        if self.daily_loss_limit is not None and (
+            not self.execution
+            or not isinstance(self.daily_loss_limit, Decimal)
+            or not self.daily_loss_limit.is_finite()
+            or not Decimal(0) < self.daily_loss_limit <= self.spec.plan.capital
+        ):
+            raise ValueError("daily loss requires an explicit positive bounded execution limit")
 
     def configuration_payload(self):
         result = {
@@ -96,6 +104,16 @@ class CapturedOrb15Policy:
                     source_fingerprint(c) for c in (InternalPaperBroker, entry_cap, entry_limits)
                 ],
             }
+            if self.daily_loss_limit is not None:
+                from simulation.paper_daily_loss import POLICY, observe_daily_loss
+
+                result["execution"]["daily_loss"] = {
+                    "contract": POLICY,
+                    "limit_INR": str(self.daily_loss_limit),
+                    "baseline": "SIGNED_INITIAL_CASH",
+                    "valuation": "CASH_PLUS_ADVERSE_BID_MARK_LESS_STANDALONE_EXIT_FEE",
+                    "implementation": source_fingerprint(observe_daily_loss),
+                }
         return result
 
     @property

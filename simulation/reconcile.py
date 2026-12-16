@@ -32,5 +32,11 @@ def reconcile(
     mism = compare_cash_positions(
         portfolio_cash, portfolio_positions, broker_cash, broker_positions
     )
-    return ReconciliationResult(not mism, tuple(mism), portfolio_cash, broker_cash,
-                                dict(portfolio_positions), dict(broker_positions))  # fmt: skip
+    return ReconciliationResult(
+        not mism,
+        tuple(mism),
+        portfolio_cash,
+        broker_cash,
+        dict(portfolio_positions),
+        dict(broker_positions),
+    )

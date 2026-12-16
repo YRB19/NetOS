@@ -100,6 +100,9 @@ class FreshPaperSession:
         self._recent_orders = []
         self._peak = Decimal(config.initial_cash_inr)
         self._drawdown_latched = False
+        from simulation.paper_daily_loss import initial_daily_loss
+
+        self._daily_loss = initial_daily_loss(feature_policy, config)
         self._risk_observer = None
         # Validate before creating settlement/feed evidence (which marks ownership used).
         with self._permission():
@@ -180,7 +183,7 @@ class FreshPaperSession:
 
     def risk_memory(self):
         universe = self._previous_universe
-        return {
+        memory = {
             "peak_equity": str(self._peak),
             "drawdown_halt_latched": self._drawdown_latched,
             "recent_order_timestamps": [t.isoformat() for t in self._recent_orders],
@@ -192,6 +195,11 @@ class FreshPaperSession:
                 "effective_from": universe.effective_from.isoformat(),
             },
         }
+        if self._daily_loss is not None:
+            from copy import deepcopy
+
+            memory["daily_loss"] = deepcopy(self._daily_loss)
+        return memory
 
     def _risk_event(self, kind, payload):
         if self._risk_observer is not None:
@@ -214,12 +222,27 @@ class FreshPaperSession:
         )
         self._peak = max(self._peak, equity)
         self._drawdown_latched |= self._engine.drawdown_breached(equity, self._peak)
+        daily = {}
+        if self._daily_loss is not None:
+            from simulation.paper_daily_loss import observe_daily_loss
+
+            self._daily_loss = observe_daily_loss(
+                self._components["feature_policy"],
+                self._config,
+                self._model,
+                self._broker,
+                self._feed._pipeline,
+                now,
+                self._daily_loss,
+            )
+            daily["daily_loss"] = self._daily_loss
         self._risk_event(
             "VALUATION",
             {
                 "now": now.isoformat(),
                 "equity": str(equity),
                 "instruments": sorted(marks),
+                **daily,
             },
         )
         return portfolio, equity, marks, reservations
@@ -410,6 +433,9 @@ class FreshPaperSession:
                 if instrument_id not in current.instruments:
                     raise PaperSessionBlocked("CURRENT_SCOPE_MISMATCH")
                 _, _, _, pending = self._valuation(now, (instrument_id,))
+                if self._daily_loss is not None and self._daily_loss["latched"]:
+                    for key in self.pending_entries():
+                        self._settlement.cancel(key)
                 _check_pending(pending, self._components["risk_config"], current)
                 if any(r.quantity > current.max_order_quantity for r in pending.orders):
                     raise PaperSessionBlocked("CURRENT_SCOPE_MISMATCH")
@@ -452,7 +478,7 @@ class FreshPaperSession:
         self._feed._check()
         token = (self._feed._journal.head, self._broker._journal.head)
         if getattr(self, "_orb_token", None) != token:
-            self._orb_state = execution_state(
+            self._orb_base_state = execution_state(
                 fp,
                 self._broker,
                 self._broker._journal._document,
@@ -460,6 +486,9 @@ class FreshPaperSession:
                 self._now() if now is None else now,
             )
             self._orb_token = token
+        from simulation.paper_daily_loss import with_daily_loss
+
+        self._orb_state = with_daily_loss(self._orb_base_state, self._daily_loss)
         return self._orb_state
 
     def check_dispatch_quote(self, now, instrument_id):

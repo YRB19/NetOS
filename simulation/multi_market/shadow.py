@@ -1,4 +1,4 @@
-"""LaneShadowSession: one lane's observation capture, prediction recording and execution mirroring."""
+"LaneShadowSession: one lane's observation capture, prediction recording and execution mirroring."
 
 from __future__ import annotations
 
@@ -55,24 +55,41 @@ class LaneShadowSession:
         return ObservationReader(self.root, self.lane)
 
     def market_data(self, as_of: datetime) -> list[MarketData]:
-        """Canonical MarketData built ONLY from usable, point-in-time observations. Provenance is carried
+        """Canonical MarketData built ONLY from usable, point-in-time observations. Provenance is\
+ carried
         in `source` so a REPLAY/SYNTHETIC run can never be mistaken for live."""
         out = []
         for o in self.reader().usable_as_of(as_of):
-            out.append(MarketData(o.instrument_id, o.event_time, float(o.open), float(o.high), float(o.low),
-                                  float(o.close), o.volume, f"{o.provenance.value}:{o.provider_id}",
-                                  o.ingestion_time, f"obsstore-{self.reader().head_hash[:12]}"))  # fmt: skip
+            out.append(
+                MarketData(
+                    o.instrument_id,
+                    o.event_time,
+                    float(o.open),
+                    float(o.high),
+                    float(o.low),
+                    float(o.close),
+                    o.volume,
+                    f"{o.provenance.value}:{o.provider_id}",
+                    o.ingestion_time,
+                    f"obsstore-{self.reader().head_hash[:12]}",
+                )
+            )
         return out
 
     # ---- AI predictions: recorded separately; no path into strategies or orders ----
-    def record_prediction(self, rec: PredictionRecord, recorded_at: datetime) -> PredictionEventType:
+    def record_prediction(
+        self, rec: PredictionRecord, recorded_at: datetime
+    ) -> PredictionEventType:
         return self.ledger.record(rec, recorded_at)
 
     # ---- deterministic strategy execution: injected, existing PipelineHarness ----
-    def run_internal(self, tier: Tier, runner: Callable[[list[MarketData]], object], as_of: datetime):
+    def run_internal(
+        self, tier: Tier, runner: Callable[[list[MarketData]], object], as_of: datetime
+    ):
         if self.readiness.internal_execution_status is LaneStatus.BLOCKED:
             raise InternalPathBlocked(
-                f"{self.lane.value} internal simulated execution is BLOCKED: " + "; ".join(self.readiness.reasons)
+                f"{self.lane.value} internal simulated execution is BLOCKED: "
+                + "; ".join(self.readiness.reasons)
             )
         return runner(self.market_data(as_of))
 
@@ -84,11 +101,24 @@ class LaneShadowSession:
             ts = o["decision_timestamp"]
             ref = [x for x in rd.usable_as_of(ts, o["instrument_id"])]
             px = ref[-1].close if ref else None
-            out.append(ApprovedIntent(self.lane, o["instrument_id"], o["side"], int(o["quantity"]), "MARKET",
-                                      o["order_id"], o["idempotency_key"], o["risk_decision_id"], px))  # fmt: skip
+            out.append(
+                ApprovedIntent(
+                    self.lane,
+                    o["instrument_id"],
+                    o["side"],
+                    int(o["quantity"]),
+                    "MARKET",
+                    o["order_id"],
+                    o["idempotency_key"],
+                    o["risk_decision_id"],
+                    px,
+                )
+            )
         return out
 
-    def mirror(self, intents: Iterable[ApprovedIntent], mirror: ExternalMirror) -> list[ExternalOrderRecord]:
+    def mirror(
+        self, intents: Iterable[ApprovedIntent], mirror: ExternalMirror
+    ) -> list[ExternalOrderRecord]:
         return [mirror.mirror(i) for i in intents]
 
 
