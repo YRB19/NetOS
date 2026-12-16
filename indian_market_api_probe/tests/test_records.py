@@ -6,8 +6,17 @@ import qualification as q
 
 RECORDS = Path(__file__).resolve().parents[2] / "docs" / "provider-qualification" / "records"
 VOCAB = {v for k, v in vars(q).items() if k.isupper() and isinstance(v, str)}
-DIMS = ("authentication", "instrument_resolution", "rest_data", "websocket_authorization",
-        "websocket_connection", "websocket_payload", "active_session_quality", "use_rights", "overall")
+DIMS = (
+    "authentication",
+    "instrument_resolution",
+    "rest_data",
+    "websocket_authorization",
+    "websocket_connection",
+    "websocket_payload",
+    "active_session_quality",
+    "use_rights",
+    "overall",
+)
 
 
 class ProviderRecords(unittest.TestCase):
@@ -30,7 +39,9 @@ class ProviderRecords(unittest.TestCase):
 
     def test_no_provider_is_qualified_without_rights_and_active_review(self):
         for f in RECORDS.glob("*.json"):
-            self.assertNotEqual(json.loads(f.read_text())["overall"], q.QUALIFIED_FOR_PRIVATE_PAPER_RESEARCH)
+            self.assertNotEqual(
+                json.loads(f.read_text())["overall"], q.QUALIFIED_FOR_PRIVATE_PAPER_RESEARCH
+            )
 
     def test_no_secret_like_strings(self):
         for f in RECORDS.glob("*.json"):

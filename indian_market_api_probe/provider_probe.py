@@ -4,6 +4,7 @@
 This script never places, modifies, cancels or simulates orders. It captures provider
 responses for schema/field inspection and writes redacted JSON/NDJSON reports.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -11,23 +12,24 @@ import base64
 import hashlib
 import json
 import os
-import re
+import re as re
 import struct
-import sys
+import sys as sys
 import time
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+from datetime import timezone as timezone
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlencode
-
-import requests
+from urllib.parse import urlencode as urlencode
 
 import qualification as qual
+import requests
 from qualification import redact, redact_text  # noqa: F401 (redact re-exported for tests)
 
 try:
     from dotenv import load_dotenv
+
     load_dotenv()
 except ImportError:
     pass
@@ -35,15 +37,18 @@ except ImportError:
 VERSION = "1.1.0"
 DEFAULT_SYMBOLS = ["RELIANCE", "TCS", "INFY"]
 DEFAULT_UPSTOX_KEYS = ["NSE_EQ|INE002A01018", "NSE_INDEX|Nifty 50"]
+
+
 def now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def safe_json_response(response: requests.Response) -> dict[str, Any]:
     result: dict[str, Any] = {
         "http_status": response.status_code,
         "response_headers": {
-            k: v for k, v in response.headers.items()
+            k: v
+            for k, v in response.headers.items()
             if k.lower() not in {"set-cookie", "authorization", "proxy-authorization"}
         },
     }
@@ -75,15 +80,24 @@ def request_json(
         "url": url,
         "params": params or {},
         "request_headers": {
-            k: ("<REDACTED>" if k.lower() in {"authorization", "x-appkey", "x-sessiontoken", "x-checksum"} else v)
+            k: (
+                "<REDACTED>"
+                if k.lower() in {"authorization", "x-appkey", "x-sessiontoken", "x-checksum"}
+                else v
+            )
             for k, v in (headers or {}).items()
         },
         "started_at": now_iso(),
     }
     try:
         response = session.request(
-            method, url, params=params, headers=headers, json=json_body,
-            data=data, timeout=timeout,
+            method,
+            url,
+            params=params,
+            headers=headers,
+            json=json_body,
+            data=data,
+            timeout=timeout,
         )
         item.update(safe_json_response(response))
         body = item.get("body")
@@ -91,7 +105,11 @@ def request_json(
         if isinstance(body, dict) and body.get("Error") not in (None, "", [], {}):
             app_failed = True
         else:
-            app_failed = isinstance(app_status, str) and app_status.upper() in {"FAILURE", "FAILED", "ERROR"}
+            app_failed = isinstance(app_status, str) and app_status.upper() in {
+                "FAILURE",
+                "FAILED",
+                "ERROR",
+            }
         item["application_status"] = app_status
         item["ok"] = bool(response.ok and not app_failed)
     except Exception as exc:
@@ -156,24 +174,46 @@ def gro_w_auth_token(session: requests.Session, result: dict[str, Any]) -> str |
         safe_body = dict(body) if isinstance(body, dict) else body
         if isinstance(safe_body, dict) and "token" in safe_body:
             safe_body["token"] = "<REDACTED>"
-        result.setdefault("requests", []).append({
-            "name": "Generate daily Groww access token", "role": qual.ROLE_AUTH, "method": "POST",
-            "url": "https://api.groww.in/v1/token/api/access",
-            "request_body": {"key_type": "approval", "timestamp": timestamp, "checksum": "<REDACTED>"},
-            "started_at": started, "finished_at": now_iso(),
-            "http_status": response.status_code, "ok": response.ok, "body": safe_body,
-        })
+        result.setdefault("requests", []).append(
+            {
+                "name": "Generate daily Groww access token",
+                "role": qual.ROLE_AUTH,
+                "method": "POST",
+                "url": "https://api.groww.in/v1/token/api/access",
+                "request_body": {
+                    "key_type": "approval",
+                    "timestamp": timestamp,
+                    "checksum": "<REDACTED>",
+                },
+                "started_at": started,
+                "finished_at": now_iso(),
+                "http_status": response.status_code,
+                "ok": response.ok,
+                "body": safe_body,
+            }
+        )
         if response.ok and token_value:
-            result["notes"].append("Groww access token generated; token value intentionally not saved.")
+            result["notes"].append(
+                "Groww access token generated; token value intentionally not saved."
+            )
             return str(token_value)
     except Exception as exc:
-        result.setdefault("requests", []).append({
-            "name": "Generate daily Groww access token", "role": qual.ROLE_AUTH, "method": "POST",
-            "url": "https://api.groww.in/v1/token/api/access", "started_at": started,
-            "finished_at": now_iso(), "ok": False, "error": f"{type(exc).__name__}: {exc}",
-        })
+        result.setdefault("requests", []).append(
+            {
+                "name": "Generate daily Groww access token",
+                "role": qual.ROLE_AUTH,
+                "method": "POST",
+                "url": "https://api.groww.in/v1/token/api/access",
+                "started_at": started,
+                "finished_at": now_iso(),
+                "ok": False,
+                "error": f"{type(exc).__name__}: {exc}",
+            }
+        )
     result["status"] = "AUTH_FAILED"
-    result["notes"].append("Groww token generation failed. Check API subscription, daily key approval and credentials.")
+    result["notes"].append(
+        "Groww token generation failed. Check API subscription, daily key approval and credentials."
+    )
     return None
 
 
@@ -193,40 +233,60 @@ def run_groww(symbols: list[str], result: dict[str, Any]) -> None:
     )
     for symbol in symbols:
         request_json(
-            session, result, f"Live quote: NSE {symbol}", "GET",
+            session,
+            result,
+            f"Live quote: NSE {symbol}",
+            "GET",
             "https://api.groww.in/v1/live-data/quote",
             params={"exchange": "NSE", "segment": "CASH", "trading_symbol": symbol},
             headers=headers,
         )
     exchange_symbols = ",".join(f"NSE_{s}" for s in symbols[:50])
     request_json(
-        session, result, "Live LTP batch", "GET", "https://api.groww.in/v1/live-data/ltp",
-        params={"segment": "CASH", "exchange_symbols": exchange_symbols}, headers=headers,
+        session,
+        result,
+        "Live LTP batch",
+        "GET",
+        "https://api.groww.in/v1/live-data/ltp",
+        params={"segment": "CASH", "exchange_symbols": exchange_symbols},
+        headers=headers,
     )
     request_json(
-        session, result, "Live OHLC batch", "GET", "https://api.groww.in/v1/live-data/ohlc",
-        params={"segment": "CASH", "exchange_symbols": exchange_symbols}, headers=headers,
+        session,
+        result,
+        "Live OHLC batch",
+        "GET",
+        "https://api.groww.in/v1/live-data/ohlc",
+        params={"segment": "CASH", "exchange_symbols": exchange_symbols},
+        headers=headers,
     )
 
     # Historical sample: last 2 calendar days, 5-minute bars. API limits are provider-defined.
-    end_dt = datetime.now(timezone.utc)
+    end_dt = datetime.now(UTC)
     start_dt = end_dt - timedelta(days=2)
     for symbol in symbols[:2]:
         request_json(
-            session, result, f"Historical candles sample: NSE {symbol}", "GET",
+            session,
+            result,
+            f"Historical candles sample: NSE {symbol}",
+            "GET",
             "https://api.groww.in/v1/historical/candles",
             params={
-                "exchange": "NSE", "segment": "CASH", "groww_symbol": f"NSE-{symbol}",
+                "exchange": "NSE",
+                "segment": "CASH",
+                "groww_symbol": f"NSE-{symbol}",
                 "start_time": start_dt.strftime("%Y-%m-%d %H:%M:%S"),
                 "end_time": end_dt.strftime("%Y-%m-%d %H:%M:%S"),
                 "candle_interval": "5minute",
-            }, headers=headers,
+            },
+            headers=headers,
         )
     ok_count = sum(1 for x in result["requests"] if x.get("ok"))
     result["status"] = "TRANSPORT_OK" if ok_count else "REQUESTS_FAILED"
 
 
 # --- ICICI Breeze ---
+
 
 def run_icici(symbols: list[str], stream_seconds: int, result: dict[str, Any]) -> None:
     api_key = os.getenv("BREEZE_API_KEY", "").strip()
@@ -249,7 +309,9 @@ def run_icici(symbols: list[str], stream_seconds: int, result: dict[str, Any]) -
     try:
         cust_response = session.get(
             "https://api.icicidirect.com/breezeapi/api/v1/customerdetails",
-            headers={"Content-Type": "application/json"}, data=customer_payload, timeout=15,
+            headers={"Content-Type": "application/json"},
+            data=customer_payload,
+            timeout=15,
         )
         try:
             customer_body = cust_response.json()
@@ -258,46 +320,71 @@ def run_icici(symbols: list[str], stream_seconds: int, result: dict[str, Any]) -
         success = customer_body.get("Success") if isinstance(customer_body, dict) else None
         session_key = success.get("session_token") if isinstance(success, dict) else None
         safe_customer_body = redact(customer_body)
-        result.setdefault("requests", []).append({
-            "name": "Exchange Breeze API_Session for CustomerDetails session token", "role": qual.ROLE_AUTH,
-            "method": "GET", "url": "https://api.icicidirect.com/breezeapi/api/v1/customerdetails",
-            "request_body": {"SessionToken": "<REDACTED>", "AppKey": "<REDACTED>"},
-            "started_at": cust_started, "finished_at": now_iso(),
-            "http_status": cust_response.status_code, "ok": cust_response.ok,
-            "body": safe_customer_body,
-        })
+        result.setdefault("requests", []).append(
+            {
+                "name": "Exchange Breeze API_Session for CustomerDetails session token",
+                "role": qual.ROLE_AUTH,
+                "method": "GET",
+                "url": "https://api.icicidirect.com/breezeapi/api/v1/customerdetails",
+                "request_body": {"SessionToken": "<REDACTED>", "AppKey": "<REDACTED>"},
+                "started_at": cust_started,
+                "finished_at": now_iso(),
+                "http_status": cust_response.status_code,
+                "ok": cust_response.ok,
+                "body": safe_customer_body,
+            }
+        )
         cust_ok = cust_response.ok
     except Exception as exc:
         cust_ok, session_key = False, None
-        result.setdefault("requests", []).append({
-            "name": "Exchange Breeze API_Session for CustomerDetails session token", "role": qual.ROLE_AUTH,
-            "method": "GET", "url": "https://api.icicidirect.com/breezeapi/api/v1/customerdetails",
-            "started_at": cust_started, "finished_at": now_iso(), "ok": False,
-            "error": f"{type(exc).__name__}: {exc}",
-        })
+        result.setdefault("requests", []).append(
+            {
+                "name": "Exchange Breeze API_Session for CustomerDetails session token",
+                "role": qual.ROLE_AUTH,
+                "method": "GET",
+                "url": "https://api.icicidirect.com/breezeapi/api/v1/customerdetails",
+                "started_at": cust_started,
+                "finished_at": now_iso(),
+                "ok": False,
+                "error": f"{type(exc).__name__}: {exc}",
+            }
+        )
     if not (cust_ok and session_key):
         result["status"] = "AUTH_FAILED"
-        result["notes"].append("Could not obtain Breeze CustomerDetails session_token; inspect redacted response and login flow.")
+        result["notes"].append(
+            "Could not obtain Breeze CustomerDetails session_token; inspect"
+            " redacted response and login flow."
+        )
         return
 
-    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    timestamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     for symbol in symbols:
-        payload = json.dumps({
-            "stock_code": symbol,
-            "exchange_code": "NSE",
-            "product_type": "cash",
-            "expiry_date": "",
-            "right": "others",
-            "strike_price": "0",
-        }, separators=(",", ":"))
+        payload = json.dumps(
+            {
+                "stock_code": symbol,
+                "exchange_code": "NSE",
+                "product_type": "cash",
+                "expiry_date": "",
+                "right": "others",
+                "strike_price": "0",
+            },
+            separators=(",", ":"),
+        )
         checksum = hashlib.sha256((timestamp + payload + secret).encode("utf-8")).hexdigest()
         request_json(
-            session, result, f"Breeze quote: NSE {symbol}", "GET",
+            session,
+            result,
+            f"Breeze quote: NSE {symbol}",
+            "GET",
             "https://api.icicidirect.com/breezeapi/api/v1/quotes",
             headers={
-                "Content-Type": "application/json", "X-Checksum": "token " + checksum,
-                "X-Timestamp": timestamp, "X-AppKey": api_key, "X-SessionToken": session_key,
-            }, data=payload,
+                "Content-Type": "application/json",
+                "X-Checksum": "token " + checksum,
+                "X-Timestamp": timestamp,
+                "X-AppKey": api_key,
+                "X-SessionToken": session_key,
+            },
+            data=payload,
         )
 
     # Optional live OHLCV stream requires a provider script-code mapping (scrip ID).
@@ -305,16 +392,21 @@ def run_icici(symbols: list[str], stream_seconds: int, result: dict[str, Any]) -
     if not script_codes or stream_seconds <= 0:
         result["stream"] = {
             "status": "SKIPPED_NEEDS_SCRIPT_CODES" if not script_codes else "SKIPPED_BY_DURATION",
-            "required_input": "BREEZE_SCRIPT_CODES, e.g. 4.1!1594; map the instrument via ICICI's StockScriptNew.csv",
+            ("required_input"): (
+                "BREEZE_SCRIPT_CODES, e.g. 4.1!1594; map the instrument via ICI"
+                "CI's StockScriptNew.csv"
+            ),
             "channel": os.getenv("BREEZE_CHANNEL", "1SEC"),
         }
         result["notes"].append(
-            "Breeze's documented Candle Stream requires the ICICI script code (ExchangeType.Qualifier!ScripId), "
-            "the CustomerDetails session token and a Socket.IO connection."
+            "Breeze's documented Candle Stream requires the ICICI script co"
+            "de (ExchangeType.Qualifier!ScripId), the CustomerDetails sessi"
+            "on token and a Socket.IO connection."
         )
     else:
         try:
             import base64 as _base64
+
             import socketio
 
             decoded = _base64.b64decode(str(session_key)).decode("ascii")
@@ -328,10 +420,12 @@ def run_icici(symbols: list[str], stream_seconds: int, result: dict[str, Any]) -
 
             sio.on(channel, on_ticks)
             sio.connect(
-                "https://breezeapi.icicidirect.com/", socketio_path="ohlcvstream",
+                "https://breezeapi.icicidirect.com/",
+                socketio_path="ohlcvstream",
                 headers={"User-Agent": "python-socketio[client]/socket"},
                 auth={"user": user_id, "token": stream_token},
-                transports=["websocket"], wait_timeout=10,
+                transports=["websocket"],
+                wait_timeout=10,
             )
             if sio.connected:
                 sio.emit("join", script_codes)
@@ -348,8 +442,6 @@ def run_icici(symbols: list[str], stream_seconds: int, result: dict[str, Any]) -
             }
         except Exception as exc:
             message = redact_text(str(exc))
-            if "uri" in locals() and uri:
-                message = message.replace(uri, qual.REDACTED_URL)
             result["stream"] = {"status": "FAILED", "error": f"{type(exc).__name__}: {message}"}
 
     ok_count = sum(1 for x in result["requests"] if x.get("ok"))
@@ -362,22 +454,76 @@ def run_icici(symbols: list[str], stream_seconds: int, result: dict[str, Any]) -
 ENUMS = {
     "type": {0: "initial_feed", 1: "live_feed", 2: "market_info"},
     "requestMode": {0: "ltpc", 1: "full_d5", 2: "option_greeks", 3: "full_d30"},
-    "value": {0: "PRE_OPEN_START", 1: "PRE_OPEN_END", 2: "NORMAL_OPEN", 3: "NORMAL_CLOSE", 4: "CLOSING_START", 5: "CLOSING_END"},
+    "value": {
+        0: "PRE_OPEN_START",
+        1: "PRE_OPEN_END",
+        2: "NORMAL_OPEN",
+        3: "NORMAL_CLOSE",
+        4: "CLOSING_START",
+        5: "CLOSING_END",
+    },
 }
 SCHEMA: dict[str, dict[int, tuple[str, str]]] = {
     "LTPC": {1: ("ltp", "double"), 2: ("ltt", "int64"), 3: ("ltq", "int64"), 4: ("cp", "double")},
-    "Quote": {1: ("bidQ", "int64"), 2: ("bidP", "double"), 3: ("askQ", "int64"), 4: ("askP", "double")},
+    "Quote": {
+        1: ("bidQ", "int64"),
+        2: ("bidP", "double"),
+        3: ("askQ", "int64"),
+        4: ("askP", "double"),
+    },
     "MarketLevel": {1: ("bidAskQuote", "Quote[]")},
-    "OHLC": {1: ("interval", "string"), 2: ("open", "double"), 3: ("high", "double"), 4: ("low", "double"), 5: ("close", "double"), 6: ("vol", "int64"), 7: ("ts", "int64")},
+    "OHLC": {
+        1: ("interval", "string"),
+        2: ("open", "double"),
+        3: ("high", "double"),
+        4: ("low", "double"),
+        5: ("close", "double"),
+        6: ("vol", "int64"),
+        7: ("ts", "int64"),
+    },
     "MarketOHLC": {1: ("ohlc", "OHLC[]")},
-    "OptionGreeks": {1: ("delta", "double"), 2: ("theta", "double"), 3: ("gamma", "double"), 4: ("vega", "double"), 5: ("rho", "double")},
-    "MarketFullFeed": {1: ("ltpc", "LTPC"), 2: ("marketLevel", "MarketLevel"), 3: ("optionGreeks", "OptionGreeks"), 4: ("marketOHLC", "MarketOHLC"), 5: ("atp", "double"), 6: ("vtt", "int64"), 7: ("oi", "double"), 8: ("iv", "double"), 9: ("tbq", "double"), 10: ("tsq", "double")},
+    "OptionGreeks": {
+        1: ("delta", "double"),
+        2: ("theta", "double"),
+        3: ("gamma", "double"),
+        4: ("vega", "double"),
+        5: ("rho", "double"),
+    },
+    "MarketFullFeed": {
+        1: ("ltpc", "LTPC"),
+        2: ("marketLevel", "MarketLevel"),
+        3: ("optionGreeks", "OptionGreeks"),
+        4: ("marketOHLC", "MarketOHLC"),
+        5: ("atp", "double"),
+        6: ("vtt", "int64"),
+        7: ("oi", "double"),
+        8: ("iv", "double"),
+        9: ("tbq", "double"),
+        10: ("tsq", "double"),
+    },
     "IndexFullFeed": {1: ("ltpc", "LTPC"), 2: ("marketOHLC", "MarketOHLC")},
     "FullFeed": {1: ("marketFF", "MarketFullFeed"), 2: ("indexFF", "IndexFullFeed")},
-    "FirstLevelWithGreeks": {1: ("ltpc", "LTPC"), 2: ("firstDepth", "Quote"), 3: ("optionGreeks", "OptionGreeks"), 4: ("vtt", "int64"), 5: ("oi", "double"), 6: ("iv", "double")},
-    "Feed": {1: ("ltpc", "LTPC"), 2: ("fullFeed", "FullFeed"), 3: ("firstLevelWithGreeks", "FirstLevelWithGreeks"), 4: ("requestMode", "enum")},
+    "FirstLevelWithGreeks": {
+        1: ("ltpc", "LTPC"),
+        2: ("firstDepth", "Quote"),
+        3: ("optionGreeks", "OptionGreeks"),
+        4: ("vtt", "int64"),
+        5: ("oi", "double"),
+        6: ("iv", "double"),
+    },
+    "Feed": {
+        1: ("ltpc", "LTPC"),
+        2: ("fullFeed", "FullFeed"),
+        3: ("firstLevelWithGreeks", "FirstLevelWithGreeks"),
+        4: ("requestMode", "enum"),
+    },
     "MarketInfo": {1: ("segmentStatus", "map<string,enum>")},
-    "FeedResponse": {1: ("type", "enum"), 2: ("feeds", "map<string,Feed>"), 3: ("currentTs", "int64"), 4: ("marketInfo", "MarketInfo")},
+    "FeedResponse": {
+        1: ("type", "enum"),
+        2: ("feeds", "map<string,Feed>"),
+        3: ("currentTs", "int64"),
+        4: ("marketInfo", "MarketInfo"),
+    },
 }
 
 
@@ -406,16 +552,19 @@ def protobuf_fields(data: bytes):
         if wire == 0:
             value, offset = read_varint(data, offset)
         elif wire == 1:
-            if offset + 8 > len(data): raise ValueError("Truncated fixed64")
+            if offset + 8 > len(data):
+                raise ValueError("Truncated fixed64")
             value = struct.unpack_from("<d", data, offset)[0]
             offset += 8
         elif wire == 2:
             length, offset = read_varint(data, offset)
-            if offset + length > len(data): raise ValueError("Truncated length-delimited field")
-            value = data[offset:offset + length]
+            if offset + length > len(data):
+                raise ValueError("Truncated length-delimited field")
+            value = data[offset : offset + length]
             offset += length
         elif wire == 5:
-            if offset + 4 > len(data): raise ValueError("Truncated fixed32")
+            if offset + 4 > len(data):
+                raise ValueError("Truncated fixed32")
             value = struct.unpack_from("<f", data, offset)[0]
             offset += 4
         else:
@@ -482,11 +631,23 @@ def decode_upstox_frame(payload: bytes) -> dict[str, Any]:
     return decode_message(payload, "FeedResponse")
 
 
-def run_upstox(symbols: list[str], instrument_keys: list[str], stream_seconds: int, result: dict[str, Any], output_dir: Path) -> None:
-    token = os.getenv("UPSTOX_ANALYTICS_TOKEN", "").strip() or os.getenv("UPSTOX_ACCESS_TOKEN", "").strip()
+def run_upstox(
+    symbols: list[str],
+    instrument_keys: list[str],
+    stream_seconds: int,
+    result: dict[str, Any],
+    output_dir: Path,
+) -> None:
+    token = (
+        os.getenv("UPSTOX_ANALYTICS_TOKEN", "").strip()
+        or os.getenv("UPSTOX_ACCESS_TOKEN", "").strip()
+    )
     if not token:
         result["status"] = "MISSING_CREDENTIALS"
-        result["notes"].append("Set UPSTOX_ANALYTICS_TOKEN (recommended read-only, one-year token) or UPSTOX_ACCESS_TOKEN.")
+        result["notes"].append(
+            "Set UPSTOX_ANALYTICS_TOKEN (recommended read-only, one-year to"
+            "ken) or UPSTOX_ACCESS_TOKEN."
+        )
         return
     session = requests.Session()
     headers = {"Accept": "application/json", "Authorization": f"Bearer {token}"}
@@ -497,33 +658,58 @@ def run_upstox(symbols: list[str], instrument_keys: list[str], stream_seconds: i
         result["instrument_resolution"] = []
         for symbol in symbols:
             search_item = request_json(
-                session, result, f"Resolve NSE equity instrument key: {symbol}", "GET",
+                session,
+                result,
+                f"Resolve NSE equity instrument key: {symbol}",
+                "GET",
                 "https://api.upstox.com/v2/instruments/search",
-                params={"query": symbol, "exchanges": "NSE", "segments": "EQ",
-                        "instrument_types": "EQ", "page_number": 1, "records": 20},
-                headers=headers, role=qual.ROLE_INSTRUMENT,
+                params={
+                    "query": symbol,
+                    "exchanges": "NSE",
+                    "segments": "EQ",
+                    "instrument_types": "EQ",
+                    "page_number": 1,
+                    "records": 20,
+                },
+                headers=headers,
+                role=qual.ROLE_INSTRUMENT,
             )
             search_body = search_item.get("body", {})
             matches = search_body.get("data", []) if isinstance(search_body, dict) else []
-            exact = [m for m in matches if isinstance(m, dict)
-                     and str(m.get("trading_symbol", "")).upper() == symbol.upper()
-                     and m.get("segment") == "NSE_EQ"]
+            exact = [
+                m
+                for m in matches
+                if isinstance(m, dict)
+                and str(m.get("trading_symbol", "")).upper() == symbol.upper()
+                and m.get("segment") == "NSE_EQ"
+            ]
             chosen = exact[0] if exact else None
             if chosen and chosen.get("instrument_key"):
                 resolved.append(str(chosen["instrument_key"]))
-                result["instrument_resolution"].append({
-                    "requested_symbol": symbol, "selected_instrument": chosen,
-                    "selection_rule": "exact trading_symbol match in NSE_EQ segment",
-                })
+                result["instrument_resolution"].append(
+                    {
+                        "requested_symbol": symbol,
+                        "selected_instrument": chosen,
+                        "selection_rule": "exact trading_symbol match in NSE_EQ segment",
+                    }
+                )
             else:
-                result["instrument_resolution"].append({
-                    "requested_symbol": symbol, "selected_instrument": None,
-                    "note": "No exact NSE_EQ trading_symbol match found; supply an exact key manually if needed.",
-                })
+                result["instrument_resolution"].append(
+                    {
+                        "requested_symbol": symbol,
+                        "selected_instrument": None,
+                        ("note"): (
+                            "No exact NSE_EQ trading_symbol match found; supply an exact ke"
+                            "y manually if needed."
+                        ),
+                    }
+                )
         instrument_keys = resolved
     else:
-        result["instrument_resolution"] = [{"source": "UPSTOX_INSTRUMENT_KEYS/--upstox-keys", "instrument_key": k}
-                                             for k in instrument_keys]
+        result["instrument_resolution"] = [
+            {"source": "UPSTOX_INSTRUMENT_KEYS/--upstox-keys", "instrument_key": k}
+            for k in instrument_keys
+        ]
 
     result["resolved_instrument_keys"] = instrument_keys
     if not instrument_keys:
@@ -540,8 +726,13 @@ def run_upstox(symbols: list[str], instrument_keys: list[str], stream_seconds: i
         ]:
             params = {"instrument_key": key, **extra}
             request_json(
-                session, result, f"{label}: {key}", "GET",
-                f"https://api.upstox.com/v3/market-quote/{endpoint}", params=params, headers=headers,
+                session,
+                result,
+                f"{label}: {key}",
+                "GET",
+                f"https://api.upstox.com/v3/market-quote/{endpoint}",
+                params=params,
+                headers=headers,
             )
 
     if stream_seconds <= 0:
@@ -549,32 +740,49 @@ def run_upstox(symbols: list[str], instrument_keys: list[str], stream_seconds: i
     else:
         try:
             from websockets.sync.client import connect
+
             auth_started = now_iso()
             auth_response = session.get(
                 "https://api.upstox.com/v3/feed/market-data-feed/authorize",
-                headers=headers, timeout=15,
+                headers=headers,
+                timeout=15,
             )
             try:
                 auth_body = auth_response.json()
             except Exception:
                 auth_body = {"body_text": auth_response.text[:10000]}
-            uri = ((auth_body.get("data") or {}).get("authorized_redirect_uri")
-                   if isinstance(auth_body, dict) else None)
+            uri = (
+                (auth_body.get("data") or {}).get("authorized_redirect_uri")
+                if isinstance(auth_body, dict)
+                else None
+            )
             safe_auth_body = redact(auth_body)
             if isinstance(safe_auth_body, dict):
                 safe_data = safe_auth_body.get("data")
                 if isinstance(safe_data, dict) and "authorized_redirect_uri" in safe_data:
                     safe_data["authorized_redirect_uri"] = "<REDACTED_ONE_TIME_WEBSOCKET_URL>"
-            result.setdefault("requests", []).append({
-                "name": "Authorize Upstox Market Data Feed V3", "role": qual.ROLE_WS_AUTH, "method": "GET",
-                "url": "https://api.upstox.com/v3/feed/market-data-feed/authorize",
-                "request_headers": {"Accept": "application/json", "Authorization": "<REDACTED>"},
-                "started_at": auth_started, "finished_at": now_iso(),
-                "http_status": auth_response.status_code, "ok": auth_response.ok,
-                "body": safe_auth_body,
-            })
+            result.setdefault("requests", []).append(
+                {
+                    "name": "Authorize Upstox Market Data Feed V3",
+                    "role": qual.ROLE_WS_AUTH,
+                    "method": "GET",
+                    "url": "https://api.upstox.com/v3/feed/market-data-feed/authorize",
+                    "request_headers": {
+                        "Accept": "application/json",
+                        "Authorization": "<REDACTED>",
+                    },
+                    "started_at": auth_started,
+                    "finished_at": now_iso(),
+                    "http_status": auth_response.status_code,
+                    "ok": auth_response.ok,
+                    "body": safe_auth_body,
+                }
+            )
             if not (auth_response.ok and uri):
-                result["stream"] = {"status": "AUTH_FAILED", "detail": "No authorized_redirect_uri returned."}
+                result["stream"] = {
+                    "status": "AUTH_FAILED",
+                    "detail": "No authorized_redirect_uri returned.",
+                }
             else:
                 ws_file = output_dir / "upstox_market_data_v3.ndjson"
                 run_id = str(uuid.uuid4())
@@ -587,7 +795,10 @@ def run_upstox(symbols: list[str], instrument_keys: list[str], stream_seconds: i
                     "method": "sub",
                     "data": {"mode": "full", "instrumentKeys": instrument_keys},
                 }
-                with connect(uri, open_timeout=15, close_timeout=5, max_size=None) as ws, ws_file.open("a", encoding="utf-8") as fp:
+                with (
+                    connect(uri, open_timeout=15, close_timeout=5, max_size=None) as ws,
+                    ws_file.open("a", encoding="utf-8") as fp,
+                ):
                     ws.send(json.dumps(request).encode("utf-8"))
                     while time.monotonic() < deadline:
                         remaining = deadline - time.monotonic()
@@ -603,9 +814,13 @@ def run_upstox(symbols: list[str], instrument_keys: list[str], stream_seconds: i
                             try:
                                 decoded = decode_upstox_frame(raw)
                             except Exception as decode_exc:
-                                decoded = {"decode_error": f"{type(decode_exc).__name__}: {decode_exc}"}
+                                decoded = {
+                                    "decode_error": f"{type(decode_exc).__name__}: {decode_exc}"
+                                }
                         decoded = redact(decoded)
-                        summary_frames.append({"received_monotonic": time.monotonic(), "decoded": decoded})
+                        summary_frames.append(
+                            {"received_monotonic": time.monotonic(), "decoded": decoded}
+                        )
                         event = {
                             "run_id": run_id,
                             "received_at": now_iso(),
@@ -628,7 +843,11 @@ def run_upstox(symbols: list[str], instrument_keys: list[str], stream_seconds: i
                     "frame_count": frame_count,
                     "raw_bytes_captured": raw_byte_count,
                     "capture_file": str(ws_file),
-                    "decoded_schema_note": "Known V3 fields are decoded; unknown field numbers are retained in decoded._unknown_fields and complete original frames are preserved as base64/hex.",
+                    ("decoded_schema_note"): (
+                        "Known V3 fields are decoded; unknown field numbers are retaine"
+                        "d in decoded._unknown_fields and complete original frames are "
+                        "preserved as base64/hex."
+                    ),
                 }
         except Exception as exc:
             message = redact_text(str(exc))
@@ -641,13 +860,37 @@ def run_upstox(symbols: list[str], instrument_keys: list[str], stream_seconds: i
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Read-only market-data probe: Groww, ICICI Breeze, Upstox")
-    parser.add_argument("--providers", default="groww,icici,upstox", help="Comma-separated providers or 'all'")
-    parser.add_argument("--symbols", default=",".join(DEFAULT_SYMBOLS), help="NSE stock trading symbols for Groww/Breeze")
-    parser.add_argument("--upstox-keys", default=os.getenv("UPSTOX_INSTRUMENT_KEYS", ""), help="Optional comma-separated exact Upstox instrument keys; otherwise symbols are resolved via Upstox Instrument Search")
-    parser.add_argument("--stream-seconds", type=int, default=20, help="WebSocket capture duration; 0 disables streaming")
-    parser.add_argument("--output-dir", default="reports", help="Directory for JSON and NDJSON output")
-    parser.add_argument("--print-payloads", action="store_true", help="Print full response payloads to stdout")
+    parser = argparse.ArgumentParser(
+        description="Read-only market-data probe: Groww, ICICI Breeze, Upstox"
+    )
+    parser.add_argument(
+        "--providers", default="groww,icici,upstox", help="Comma-separated providers or 'all'"
+    )
+    parser.add_argument(
+        "--symbols",
+        default=",".join(DEFAULT_SYMBOLS),
+        help="NSE stock trading symbols for Groww/Breeze",
+    )
+    parser.add_argument(
+        "--upstox-keys",
+        default=os.getenv("UPSTOX_INSTRUMENT_KEYS", ""),
+        help=(
+            "Optional comma-separated exact Upstox instrument keys; otherwi"
+            "se symbols are resolved via Upstox Instrument Search"
+        ),
+    )
+    parser.add_argument(
+        "--stream-seconds",
+        type=int,
+        default=20,
+        help="WebSocket capture duration; 0 disables streaming",
+    )
+    parser.add_argument(
+        "--output-dir", default="reports", help="Directory for JSON and NDJSON output"
+    )
+    parser.add_argument(
+        "--print-payloads", action="store_true", help="Print full response payloads to stdout"
+    )
     args = parser.parse_args()
     if args.stream_seconds < 0 or args.stream_seconds > 600:
         parser.error("--stream-seconds must be between 0 and 600")
@@ -682,8 +925,22 @@ def main() -> int:
         "providers": {},
     }
     plans = {
-        "groww": ("Groww", ["GROWW_ACCESS_TOKEN or GROWW_API_KEY + GROWW_API_SECRET", "Active Groww Trading API subscription"]),
-        "icici": ("ICICI Breeze", ["BREEZE_API_KEY", "BREEZE_API_SECRET", "BREEZE_API_SESSION from browser login", "Optional BREEZE_SCRIPT_CODES for live candle stream"]),
+        "groww": (
+            "Groww",
+            [
+                "GROWW_ACCESS_TOKEN or GROWW_API_KEY + GROWW_API_SECRET",
+                "Active Groww Trading API subscription",
+            ],
+        ),
+        "icici": (
+            "ICICI Breeze",
+            [
+                "BREEZE_API_KEY",
+                "BREEZE_API_SECRET",
+                "BREEZE_API_SESSION from browser login",
+                "Optional BREEZE_SCRIPT_CODES for live candle stream",
+            ],
+        ),
         "upstox": ("Upstox", ["UPSTOX_ANALYTICS_TOKEN", "UPSTOX_INSTRUMENT_KEYS (exact keys)"]),
     }
     for provider in providers:
@@ -710,11 +967,36 @@ def main() -> int:
         result["status"] = result["qualification"]["overall"]
         request_ok = sum(1 for r in result.get("requests", []) if r.get("ok"))
         q = result["qualification"]
-        print(f"[{name}] overall={q['overall']} auth={q['authentication']} rest={q['rest_data']} ws={q['websocket_connection']}/{q['websocket_payload']} active_session={q['active_session_quality']} rights={q['use_rights']} | successful HTTP requests={request_ok}/{len(result.get('requests', []))} | stream={result.get('stream', {}).get('status')}")
+        print(
+            f"["
+            f"{name}"
+            f"] overall="
+            f"{q['overall']}"
+            f" auth="
+            f"{q['authentication']}"
+            f" rest="
+            f"{q['rest_data']}"
+            f" ws="
+            f"{q['websocket_connection']}"
+            f"/"
+            f"{q['websocket_payload']}"
+            f" active_session="
+            f"{q['active_session_quality']}"
+            f" rights="
+            f"{q['use_rights']}"
+            f" | successful HTTP requests="
+            f"{request_ok}"
+            f"/"
+            f"{len(result.get('requests', []))}"
+            f" | stream="
+            f"{result.get('stream', {}).get('status')}"
+        )
 
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     report_path = output_dir / f"provider_probe_{stamp}.json"
-    report_path.write_text(json.dumps(redact(report), indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+    report_path.write_text(
+        json.dumps(redact(report), indent=2, ensure_ascii=False, default=str), encoding="utf-8"
+    )
     print(f"\nReport saved: {report_path}")
     print("No orders were placed. Credentials and session tokens were not written to the report.")
     if args.print_payloads:

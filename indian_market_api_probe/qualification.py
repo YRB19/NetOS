@@ -4,6 +4,7 @@ Pure functions only: no network, no file I/O. They turn raw probe results into S
 status dimensions so that "token generation worked" can never be mistaken for "market data
 is usable". Technical readiness and use-rights readiness are kept independent.
 """
+
 from __future__ import annotations
 
 import re
@@ -173,7 +174,7 @@ def summarize_frames(frames: list[dict[str, Any]]) -> dict[str, Any]:
                 for q in (ff.get("marketLevel") or {}).get("bidAskQuote", []) or []:
                     if not (q.get("bidQ") or q.get("askQ") or q.get("bidP") or q.get("askP")):
                         empty_depth += 1
-    gaps = [b - a for a, b in zip(times, times[1:])]
+    gaps = [b - a for a, b in zip(times, times[1:], strict=False)]
     return {
         "market_info_frame_count": market_info,
         "market_data_frame_count": data_frames,
@@ -182,11 +183,20 @@ def summarize_frames(frames: list[dict[str, Any]]) -> dict[str, Any]:
         "segment_status_observed": segment_status,
         "market_session_state": derive_session_state(segment_status),
         "distinct_current_ts_count": len(current_ts),
-        "ltp_change_count": {k: sum(1 for a, b in zip(v, v[1:]) if a != b) for k, v in ltps.items()},
+        "ltp_change_count": {
+            k: sum(1 for a, b in zip(v, v[1:], strict=False) if a != b) for k, v in ltps.items()
+        },
         "empty_depth_level_count": empty_depth,
         "message_interval_seconds": (
-            {"min": min(gaps), "median": statistics.median(gaps), "max": max(gaps), "count": len(gaps)}
-            if gaps else None),
+            {
+                "min": min(gaps),
+                "median": statistics.median(gaps),
+                "max": max(gaps),
+                "count": len(gaps),
+            }
+            if gaps
+            else None
+        ),
         "note": "Observations only. No freshness/quality threshold has been applied.",
     }
 
@@ -218,25 +228,37 @@ def classify_stream(result: dict[str, Any]) -> tuple[str, str]:
 def overall_status(dims: dict[str, str]) -> str:
     """Overall technical+rights status. Never QUALIFIED without confirmed rights AND a
     human-reviewed active-session verification."""
-    if dims["authentication"] in {NOT_TESTED, MISSING_CREDENTIALS, AUTHENTICATION_FAILED,
-                                  ACCOUNT_VERIFICATION_PENDING}:
+    if dims["authentication"] in {
+        NOT_TESTED,
+        MISSING_CREDENTIALS,
+        AUTHENTICATION_FAILED,
+        ACCOUNT_VERIFICATION_PENDING,
+    }:
         return NOT_QUALIFIED
     if dims["rest_data"] in {REST_DATA_BLOCKED, NOT_TESTED}:
         return NOT_QUALIFIED
-    if (dims["active_session_quality"] == ACTIVE_SESSION_STREAM_VERIFIED
-            and dims["use_rights"] == USE_RIGHTS_CONFIRMED
-            and dims["rest_data"] == REST_DATA_OK):
+    if (
+        dims["active_session_quality"] == ACTIVE_SESSION_STREAM_VERIFIED
+        and dims["use_rights"] == USE_RIGHTS_CONFIRMED
+        and dims["rest_data"] == REST_DATA_OK
+    ):
         return QUALIFIED_FOR_PRIVATE_PAPER_RESEARCH
     payload = dims["websocket_payload"]
     if dims["rest_data"] == REST_DATA_OK and payload in {
-            AFTER_HOURS_FEED_PAYLOAD_OBSERVED, ACTIVE_SESSION_DATA_OBSERVED,
-            FEED_PAYLOAD_OBSERVED_SESSION_UNKNOWN}:
+        AFTER_HOURS_FEED_PAYLOAD_OBSERVED,
+        ACTIVE_SESSION_DATA_OBSERVED,
+        FEED_PAYLOAD_OBSERVED_SESSION_UNKNOWN,
+    }:
         return PROVISIONAL_PRIMARY_CANDIDATE
     return PROVISIONAL_CANDIDATE
 
 
-def qualify(result: dict[str, Any], *, use_rights: str = USE_RIGHTS_PENDING,
-            active_session_review: str = ACTIVE_SESSION_QUALITY_PENDING) -> dict[str, str]:
+def qualify(
+    result: dict[str, Any],
+    *,
+    use_rights: str = USE_RIGHTS_PENDING,
+    active_session_review: str = ACTIVE_SESSION_QUALITY_PENDING,
+) -> dict[str, str]:
     """Separate status dimensions for one provider result. Never a single Boolean."""
     ws_conn, ws_payload = classify_stream(result)
     dims = {
@@ -259,19 +281,29 @@ _RANK = {  # best-evidence-wins ordering per dimension, for merging several runs
     "rest_data": [REST_DATA_BLOCKED, NOT_TESTED, REST_DATA_PARTIAL, REST_DATA_OK],
     "websocket_authorization": [WEBSOCKET_AUTH_FAILED, NOT_TESTED, WEBSOCKET_AUTH_OK],
     "websocket_connection": [WEBSOCKET_FAILED, NOT_TESTED, WEBSOCKET_CONNECTED],
-    "websocket_payload": [NOT_TESTED, WEBSOCKET_CONNECTED_NO_PAYLOAD,
-                          FEED_PAYLOAD_OBSERVED_SESSION_UNKNOWN, AFTER_HOURS_FEED_PAYLOAD_OBSERVED,
-                          ACTIVE_SESSION_DATA_OBSERVED],
+    "websocket_payload": [
+        NOT_TESTED,
+        WEBSOCKET_CONNECTED_NO_PAYLOAD,
+        FEED_PAYLOAD_OBSERVED_SESSION_UNKNOWN,
+        AFTER_HOURS_FEED_PAYLOAD_OBSERVED,
+        ACTIVE_SESSION_DATA_OBSERVED,
+    ],
 }
 
 
-def merge_runs(runs: list[dict[str, str]], *, use_rights: str = USE_RIGHTS_PENDING,
-               active_session_review: str = ACTIVE_SESSION_QUALITY_PENDING) -> dict[str, str]:
+def merge_runs(
+    runs: list[dict[str, str]],
+    *,
+    use_rights: str = USE_RIGHTS_PENDING,
+    active_session_review: str = ACTIVE_SESSION_QUALITY_PENDING,
+) -> dict[str, str]:
     """Combine several probe runs (e.g. REST run + after-hours WebSocket run) per dimension."""
     merged: dict[str, str] = {}
     for dim, order in _RANK.items():
         seen = [r[dim] for r in runs if dim in r]
-        merged[dim] = max(seen, key=lambda s: order.index(s) if s in order else -1) if seen else NOT_TESTED
+        merged[dim] = (
+            max(seen, key=lambda s: order.index(s) if s in order else -1) if seen else NOT_TESTED
+        )
     merged["active_session_quality"] = active_session_review
     merged["use_rights"] = use_rights
     merged["overall"] = overall_status(merged)
@@ -281,12 +313,29 @@ def merge_runs(runs: list[dict[str, str]], *, use_rights: str = USE_RIGHTS_PENDI
 _URL_RE = re.compile(r"wss?://[^\s\"'<>]+", re.I)
 _QS_RE = re.compile(
     r"(?i)([?&](?:code|token|access_token|apisession|api_session|session_token|sessiontoken|"
-    r"requestid)=)[^&\s\"'<>]+")
+    r"requestid)=)[^&\s\"'<>]+"
+)
 _BEARER_RE = re.compile(r"(?i)(Bearer\s+)[A-Za-z0-9._~+/=-]+")
 _SENSITIVE_KEYS = {
-    "token", "accesstoken", "authorization", "apikey", "apisecret", "secret", "secretkey",
-    "sessiontoken", "apisession", "xsessiontoken", "xappkey", "xchecksum", "checksum",
-    "authorizedredirecturi", "cookie", "setcookie", "proxyauthorization", "totp", "totpsecret",
+    "token",
+    "accesstoken",
+    "authorization",
+    "apikey",
+    "apisecret",
+    "secret",
+    "secretkey",
+    "sessiontoken",
+    "apisession",
+    "xsessiontoken",
+    "xappkey",
+    "xchecksum",
+    "checksum",
+    "authorizedredirecturi",
+    "cookie",
+    "setcookie",
+    "proxyauthorization",
+    "totp",
+    "totpsecret",
 }
 REDACTED = "<REDACTED>"
 REDACTED_URL = "<REDACTED_ONE_TIME_WEBSOCKET_URL>"

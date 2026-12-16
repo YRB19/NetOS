@@ -13,7 +13,9 @@ class MarketInfoDecoding(unittest.TestCase):
     def test_closing_end_market_info_decodes_and_classifies_after_hours(self):
         dec = decode_upstox_frame(self._info_frame(5))
         self.assertEqual(dec["marketInfo"]["segmentStatus"]["NSE_EQ"], "CLOSING_END")
-        self.assertEqual(q.derive_session_state(dec["marketInfo"]["segmentStatus"]), "AFTER_HOURS_OR_CLOSED")
+        self.assertEqual(
+            q.derive_session_state(dec["marketInfo"]["segmentStatus"]), "AFTER_HOURS_OR_CLOSED"
+        )
 
     def test_normal_open_classifies_active(self):
         dec = decode_upstox_frame(self._info_frame(2))
