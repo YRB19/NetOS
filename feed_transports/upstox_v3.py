@@ -1,8 +1,12 @@
-"""Upstox Market Data Feed V3 transport (Slice 13B). READ-ONLY market data; it can never place orders.
+"""Upstox Market Data Feed V3 transport (Slice 13B). READ-ONLY market data; it can never place\
+ orders.
 
-Network and credentials live here and nowhere else. Everything is injectable so the logic is unit-testable
-offline: `authorize` (token -> one-time wss URL), `connect` (URL -> socket object with recv/send/close).
-The one-time authorization URL is held in a local variable only: it is never logged, stored, put in an
+Network and credentials live here and nowhere else. Everything is injectable so the logic is\
+ unit-testable
+offline: `authorize` (token -> one-time wss URL), `connect` (URL -> socket object with\
+ recv/send/close).
+The one-time authorization URL is held in a local variable only: it is never logged, stored, put\
+ in an
 event detail or an exception message. Exception text is redacted before it leaves this module.
 """
 
@@ -15,8 +19,13 @@ from datetime import UTC, datetime
 from typing import Any, Protocol
 
 from data.live.feed_contract import (
-    FeedFrame, ReconnectPolicy, TransportEvent, TransportEventKind, Unrecoverable, reconnecting_items,
-)  # fmt: skip
+    FeedFrame,
+    ReconnectPolicy,
+    TransportEvent,
+    TransportEventKind,
+    Unrecoverable,
+    reconnecting_items,
+)
 from data.live.upstox_v3 import FEED_URL_AUTHORIZE, build_subscribe_message
 
 _REDACT = re.compile(r"(?i)(wss?://\S+|([?&](?:code|token|access_token)=)[^&\s]+|bearer\s+\S+)")
@@ -40,7 +49,11 @@ def default_authorize(token: str, *, timeout: float = 15.0) -> str:
     import requests  # lazy: keeps import of this module free of network deps
 
     try:
-        r = requests.get(FEED_URL_AUTHORIZE, headers={"Authorization": f"Bearer {token}", "Accept": "application/json"}, timeout=timeout)
+        r = requests.get(
+            FEED_URL_AUTHORIZE,
+            headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
+            timeout=timeout,
+        )
     except requests.RequestException as exc:
         raise ConnectionError(redact(type(exc).__name__)) from None
     if r.status_code in (401, 403):
@@ -77,7 +90,12 @@ class UpstoxV3Transport:
     ):
         if not instrument_keys:
             raise ValueError("instrument_keys must be non-empty")
-        self._token, self._keys, self._policy, self._mode = token_provider, list(instrument_keys), reconnect, mode
+        self._token, self._keys, self._policy, self._mode = (
+            token_provider,
+            list(instrument_keys),
+            reconnect,
+            mode,
+        )
         self._auth, self._connect, self._clock = authorize, connect, clock
         self._stop, self._recv_timeout = should_stop, recv_timeout
         self.run_id = run_id or str(uuid.uuid4())
@@ -87,7 +105,9 @@ class UpstoxV3Transport:
         self._sleep = sleep or time.sleep
 
     def items(self) -> Iterator[FeedFrame | TransportEvent]:
-        return reconnecting_items(self._one_connection, self._policy, self.run_id, sleep=self._sleep, clock=self._clock)
+        return reconnecting_items(
+            self._one_connection, self._policy, self.run_id, sleep=self._sleep, clock=self._clock
+        )
 
     def _one_connection(self) -> Iterator[FeedFrame | TransportEvent]:
         token = self._token()
@@ -98,13 +118,20 @@ class UpstoxV3Transport:
             ws = self._connect(url)
         except Unrecoverable:
             raise
-        except Exception as exc:  # message may contain the one-time URL: re-raise redacted, drop the chain
+        except (
+            Exception
+        ) as exc:  # message may contain the one-time URL: re-raise redacted, drop the chain
             raise ConnectionError(redact(f"{type(exc).__name__}: {exc}")) from None
         del url
         try:
             yield TransportEvent(TransportEventKind.CONNECTED, self._clock(), self.run_id)
             ws.send(build_subscribe_message(self._keys, self._mode))  # BINARY frame
-            yield TransportEvent(TransportEventKind.SUBSCRIBED, self._clock(), self.run_id, f"mode={self._mode} keys={len(self._keys)}")
+            yield TransportEvent(
+                TransportEventKind.SUBSCRIBED,
+                self._clock(),
+                self.run_id,
+                f"mode={self._mode} keys={len(self._keys)}",
+            )
             while not self._stop():
                 try:
                     msg = ws.recv(timeout=self._recv_timeout)
