@@ -11,7 +11,8 @@ Behaviour per decision cycle (all state arrives via FeatureSnapshots):
       - k = max(1, ceil(selection_fraction * n_eligible)); never zero when n_eligible >= 1
       - top-k  -> BUY, size_hint = 1/k (equal-weight target fraction of equity)
       - rest   -> SELL, size_hint = 0.0 (target allocation 0)
-      - permitted but momentum missing / incomplete snapshot -> HOLD (never liquidated on missing data)
+      - permitted but momentum missing / incomplete snapshot -> HOLD (never liquidated on missing\
+ data)
       - zero eligible -> HOLD all, with an explicit rationale.
   * Instrument removed from the permitted universe -> SELL (exit), any date.
 
@@ -61,9 +62,12 @@ class Tier2MomentumConfig:
         return errs
 
     def payload(self) -> dict:
-        return {"selection_fraction": self.selection_fraction, **self.features.payload(),
-                "ranking": "momentum desc, instrument_id asc",
-                "rebalance": "first observation timestamp of each calendar month"}  # fmt: skip
+        return {
+            "selection_fraction": self.selection_fraction,
+            **self.features.payload(),
+            "ranking": "momentum desc, instrument_id asc",
+            "rebalance": "first observation timestamp of each calendar month",
+        }
 
 
 def selected_count(n_eligible: int, fraction: float) -> int:
@@ -140,16 +144,25 @@ class Tier2Momentum12_1:  # noqa: N801 - name mirrors the strategy label
                 raise ValueError(f"Tier2Momentum: no FeatureSnapshot for removed instrument {i!r}")
 
         flag = next(
-            (by_inst[i].feature_values.get(FEATURE_REBALANCE) for i in permitted
-             if FEATURE_REBALANCE in by_inst[i].feature_values), None)  # fmt: skip
+            (
+                by_inst[i].feature_values.get(FEATURE_REBALANCE)
+                for i in permitted
+                if FEATURE_REBALANCE in by_inst[i].feature_values
+            ),
+            None,
+        )
         out: list[CandidateTrade] = []
 
         if flag is None:
-            out += [self._hold(by_inst[i], "rebalance flag unavailable; holding (fail safe)", 0.0)
-                    for i in permitted]  # fmt: skip
+            out += [
+                self._hold(by_inst[i], "rebalance flag unavailable; holding (fail safe)", 0.0)
+                for i in permitted
+            ]
         elif flag != 1.0:
-            out += [self._hold(by_inst[i], "not a monthly rebalance date; no trade", 1.0)
-                    for i in permitted]  # fmt: skip
+            out += [
+                self._hold(by_inst[i], "not a monthly rebalance date; no trade", 1.0)
+                for i in permitted
+            ]
         else:
             out += self._rebalance(by_inst, permitted)
 
@@ -182,19 +195,34 @@ class Tier2Momentum12_1:  # noqa: N801 - name mirrors the strategy label
                 f"select top {k} (fraction {self.config.selection_fraction})."
             )
             if rank <= k:
-                out.append(self._cand(s, Action.BUY, 1.0 / k, conf,
-                                      base + f" SELECTED: equal-weight target {1.0 / k:.6f}."))  # fmt: skip
+                out.append(
+                    self._cand(
+                        s,
+                        Action.BUY,
+                        1.0 / k,
+                        conf,
+                        base + f" SELECTED: equal-weight target {1.0 / k:.6f}.",
+                    )
+                )
             else:
-                out.append(self._cand(s, Action.SELL, 0.0, conf,
-                                      base + " NOT selected: target allocation 0.0."))  # fmt: skip
+                out.append(
+                    self._cand(
+                        s, Action.SELL, 0.0, conf, base + " NOT selected: target allocation 0.0."
+                    )
+                )
         return out
 
     def _hold(self, s: FeatureSnapshot, why: str, conf: float) -> CandidateTrade:
         return self._cand(s, Action.HOLD, None, conf, f"Tier-2 ({STRATEGY_LABEL}): {why}.")
 
     def _exit(self, s: FeatureSnapshot) -> CandidateTrade:
-        return self._cand(s, Action.SELL, 0.0, 1.0,
-                          f"Tier-2 ({STRATEGY_LABEL}): instrument removed from permitted universe; exit.")  # fmt: skip
+        return self._cand(
+            s,
+            Action.SELL,
+            0.0,
+            1.0,
+            f"Tier-2 ({STRATEGY_LABEL}): instrument removed from permitted universe; exit.",
+        )
 
     def _cand(self, s, action, hint, conf, rationale) -> CandidateTrade:
         digest = content_hash([s.snapshot_id, self.strategy_version_id, action.value])

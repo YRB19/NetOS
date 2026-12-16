@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from dataclasses import field as field
 from datetime import UTC, datetime
 from enum import Enum
 
@@ -86,7 +87,8 @@ class SignalRecord:
     estimated_cost_usd: float | None = None
     response_hash: str | None = None
     attempts: int = 0
-    # `model_identifier` is the CONFIGURED/requested id (may be an alias). The id the provider actually
+    # `model_identifier` is the CONFIGURED/requested id (may be an alias). The id the provider
+    # actually
     # returned is kept separately; if the provider returned none it is None and status UNAVAILABLE.
     resolved_model_identifier: str | None = None
     resolved_identifier_status: str = "NOT_CALLED"  # NOT_CALLED | RETURNED | UNAVAILABLE
@@ -105,21 +107,30 @@ class SignalRecord:
 
     def to_payload(self) -> dict:
         return {
-            "instrument_id": self.instrument_id, "decision_timestamp": self.decision_timestamp,
-            "context_hash": self.context_hash, "input_snapshot_id": self.input_snapshot_id,
-            "provider_status": self.provider_status.value, "detail": self.detail,
-            "provider_name": self.provider_name, "model_identifier": self.model_identifier,
+            "instrument_id": self.instrument_id,
+            "decision_timestamp": self.decision_timestamp,
+            "context_hash": self.context_hash,
+            "input_snapshot_id": self.input_snapshot_id,
+            "provider_status": self.provider_status.value,
+            "detail": self.detail,
+            "provider_name": self.provider_name,
+            "model_identifier": self.model_identifier,
             "requested_model_identifier": self.model_identifier,
             "resolved_model_identifier": self.resolved_model_identifier,
             "resolved_model_identifier_status": self.resolved_identifier_status,
-            "prompt_hash": self.prompt_hash, "output_schema_version": self.output_schema_version,
-            "document_ids": list(self.document_ids), "requested_at": self.requested_at,
+            "prompt_hash": self.prompt_hash,
+            "output_schema_version": self.output_schema_version,
+            "document_ids": list(self.document_ids),
+            "requested_at": self.requested_at,
             "completed_at": self.completed_at,
             # NOTE: not named "*_tokens": the journal redactor masks any key containing "token".
-            "usage_input_units": self.input_tokens, "usage_output_units": self.output_tokens, "estimated_cost_usd": self.estimated_cost_usd,
-            "response_hash": self.response_hash, "attempts": self.attempts,
+            "usage_input_units": self.input_tokens,
+            "usage_output_units": self.output_tokens,
+            "estimated_cost_usd": self.estimated_cost_usd,
+            "response_hash": self.response_hash,
+            "attempts": self.attempts,
             "interpretation": self.interpretation.to_dict() if self.interpretation else None,
-        }  # fmt: skip
+        }
 
 
 class SignalStore:
@@ -139,9 +150,13 @@ class SignalStore:
 
 
 class SignalService:
-    def __init__(self, provider: ModelProvider | None, config: SignalConfig,
-                 clock: Callable[[], datetime] | None = None,
-                 sleep: Callable[[float], None] = time.sleep) -> None:  # fmt: skip
+    def __init__(
+        self,
+        provider: ModelProvider | None,
+        config: SignalConfig,
+        clock: Callable[[], datetime] | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
         self.provider = provider
         self.config = config
         self._clock = clock or (lambda: datetime.now(UTC))
@@ -155,23 +170,33 @@ class SignalService:
     def model_identifier(self) -> str:
         return getattr(self.provider, "model_identifier", "NONE")
 
-    def _rec(self, ctx: DisclosureContext, status: ProviderStatus, detail: str, **kw) -> SignalRecord:  # noqa: ANN003
+    def _rec(
+        self, ctx: DisclosureContext, status: ProviderStatus, detail: str, **kw
+    ) -> SignalRecord:  # noqa: ANN003
         self.status_counts[status.value] = self.status_counts.get(status.value, 0) + 1
         return SignalRecord(
-            instrument_id=ctx.instrument_id, decision_timestamp=ctx.decision_timestamp,
-            context_hash=ctx.context_hash, input_snapshot_id=ctx.input_snapshot_id,
-            provider_status=status, detail=detail, interpretation=kw.pop("interpretation", None),
+            instrument_id=ctx.instrument_id,
+            decision_timestamp=ctx.decision_timestamp,
+            context_hash=ctx.context_hash,
+            input_snapshot_id=ctx.input_snapshot_id,
+            provider_status=status,
+            detail=detail,
+            interpretation=kw.pop("interpretation", None),
             provider_name=getattr(self.provider, "provider_name", "NONE"),
-            model_identifier=self.model_identifier, prompt_hash=prompt_hash(),
-            document_ids=ctx.document_ids, **kw,
-        )  # fmt: skip
+            model_identifier=self.model_identifier,
+            prompt_hash=prompt_hash(),
+            document_ids=ctx.document_ids,
+            **kw,
+        )
 
     def evaluate(self, ctx: DisclosureContext) -> SignalRecord:
         cfg = self.config
         if not cfg.enabled or self.provider is None:
             return self._rec(ctx, ProviderStatus.DISABLED, "AI overlay disabled; no provider call")
         if ctx.is_empty:
-            return self._rec(ctx, ProviderStatus.EMPTY_CONTEXT, "no available disclosures; no provider call")
+            return self._rec(
+                ctx, ProviderStatus.EMPTY_CONTEXT, "no available disclosures; no provider call"
+            )
         request = render_request(ctx, cfg.max_output_tokens)
         started = self._clock()
         attempts = 0
@@ -179,8 +204,13 @@ class SignalService:
             if self.requests_made >= cfg.max_requests or (
                 cfg.max_total_tokens is not None and self.tokens_used >= cfg.max_total_tokens
             ):
-                return self._rec(ctx, ProviderStatus.BUDGET_EXHAUSTED, "request/token budget reached; no provider call",
-                                 requested_at=started, attempts=attempts)  # fmt: skip
+                return self._rec(
+                    ctx,
+                    ProviderStatus.BUDGET_EXHAUSTED,
+                    "request/token budget reached; no provider call",
+                    requested_at=started,
+                    attempts=attempts,
+                )
             self.requests_made += 1
             attempts += 1
             try:
@@ -188,30 +218,63 @@ class SignalService:
                 break
             except ProviderRateLimited:
                 if attempts > cfg.max_retries:
-                    return self._rec(ctx, ProviderStatus.RATE_LIMITED, "rate limited; retries exhausted",
-                                     requested_at=started, completed_at=self._clock(), attempts=attempts)  # fmt: skip
+                    return self._rec(
+                        ctx,
+                        ProviderStatus.RATE_LIMITED,
+                        "rate limited; retries exhausted",
+                        requested_at=started,
+                        completed_at=self._clock(),
+                        attempts=attempts,
+                    )
                 self._sleep(cfg.retry_backoff_s * attempts)
             except ProviderTimeout:
-                return self._rec(ctx, ProviderStatus.TIMEOUT, "provider timeout", requested_at=started,
-                                 completed_at=self._clock(), attempts=attempts)  # fmt: skip
+                return self._rec(
+                    ctx,
+                    ProviderStatus.TIMEOUT,
+                    "provider timeout",
+                    requested_at=started,
+                    completed_at=self._clock(),
+                    attempts=attempts,
+                )
             except ProviderUnavailable as e:
-                return self._rec(ctx, ProviderStatus.UNAVAILABLE, str(e)[:120], requested_at=started,
-                                 completed_at=self._clock(), attempts=attempts)  # fmt: skip
+                return self._rec(
+                    ctx,
+                    ProviderStatus.UNAVAILABLE,
+                    str(e)[:120],
+                    requested_at=started,
+                    completed_at=self._clock(),
+                    attempts=attempts,
+                )
             except ProviderError as e:
-                return self._rec(ctx, ProviderStatus.PROVIDER_ERROR, str(e)[:120], requested_at=started,
-                                 completed_at=self._clock(), attempts=attempts)  # fmt: skip
+                return self._rec(
+                    ctx,
+                    ProviderStatus.PROVIDER_ERROR,
+                    str(e)[:120],
+                    requested_at=started,
+                    completed_at=self._clock(),
+                    attempts=attempts,
+                )
         done = self._clock()
         tin, tout = resp.input_tokens, resp.output_tokens
         self.tokens_used += (tin or 0) + (tout or 0)
         cost = None
         if cfg.pricing and tin is not None and tout is not None:
-            cost = (tin * cfg.pricing.usd_per_million_input_tokens
-                    + tout * cfg.pricing.usd_per_million_output_tokens) / 1_000_000  # fmt: skip
+            cost = (
+                tin * cfg.pricing.usd_per_million_input_tokens
+                + tout * cfg.pricing.usd_per_million_output_tokens
+            ) / 1_000_000
             self.total_cost_usd += cost
-        common = dict(requested_at=started, completed_at=done, input_tokens=tin, output_tokens=tout,
-                      estimated_cost_usd=cost, response_hash=hash_json_stable(resp.text), attempts=attempts,
-                      resolved_model_identifier=resp.model_identifier or None,
-                      resolved_identifier_status="RETURNED" if resp.model_identifier else "UNAVAILABLE")  # fmt: skip
+        common = dict(
+            requested_at=started,
+            completed_at=done,
+            input_tokens=tin,
+            output_tokens=tout,
+            estimated_cost_usd=cost,
+            response_hash=hash_json_stable(resp.text),
+            attempts=attempts,
+            resolved_model_identifier=resp.model_identifier or None,
+            resolved_identifier_status="RETURNED" if resp.model_identifier else "UNAVAILABLE",
+        )
         try:
             interp = parse_interpretation(resp.text, ctx.document_ids)
         except SchemaError as e:

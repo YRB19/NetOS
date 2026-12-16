@@ -26,7 +26,9 @@ UNKNOWN_CUTOFF_SENTINEL = datetime(9999, 12, 31, tzinfo=UTC)
 
 
 class CutoffBasis(str, Enum):  # noqa: UP042
-    PROVIDER_DOCUMENTED = "PROVIDER_DOCUMENTED"  # operator cites authoritative provider documentation
+    PROVIDER_DOCUMENTED = (
+        "PROVIDER_DOCUMENTED"  # operator cites authoritative provider documentation
+    )
     UNKNOWN = "UNKNOWN"
 
 
@@ -52,12 +54,28 @@ class CutoffDeclaration:
         return self.basis is CutoffBasis.PROVIDER_DOCUMENTED
 
 
-def build_model_version(provider_name: str, model_identifier: str, cutoff: CutoffDeclaration,
-                        parent_strategy_version_id: str) -> ModelVersion:  # fmt: skip
+def build_model_version(
+    provider_name: str,
+    model_identifier: str,
+    cutoff: CutoffDeclaration,
+    parent_strategy_version_id: str,
+) -> ModelVersion:
     backbone = f"{provider_name}:{model_identifier}"
     p_hash = prompt_hash()
-    vid = hash_json_stable([backbone, p_hash, OUTPUT_SCHEMA_VERSION, cutoff.effective_cutoff.isoformat(),
-                            cutoff.basis.value, parent_strategy_version_id])[:32]  # fmt: skip
-    return ModelVersion(backbone_identifier=backbone, prompt_or_weight_hash=p_hash,
-                        knowledge_cutoff=cutoff.effective_cutoff,
-                        parent_strategy_version=parent_strategy_version_id, version_id=vid)  # fmt: skip
+    vid = hash_json_stable(
+        [
+            backbone,
+            p_hash,
+            OUTPUT_SCHEMA_VERSION,
+            cutoff.effective_cutoff.isoformat(),
+            cutoff.basis.value,
+            parent_strategy_version_id,
+        ]
+    )[:32]
+    return ModelVersion(
+        backbone_identifier=backbone,
+        prompt_or_weight_hash=p_hash,
+        knowledge_cutoff=cutoff.effective_cutoff,
+        parent_strategy_version=parent_strategy_version_id,
+        version_id=vid,
+    )

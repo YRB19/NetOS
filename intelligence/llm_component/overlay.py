@@ -14,7 +14,8 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
+from dataclasses import field as field
 from datetime import datetime
 from uuid import UUID
 
@@ -42,8 +43,11 @@ class ConfidenceAdjustmentConfig:
 
     def validate(self) -> list[str]:
         errs = []
-        if not (isinstance(self.max_delta, (int, float)) and math.isfinite(self.max_delta)
-                and 0.0 <= self.max_delta <= 0.5):  # fmt: skip
+        if not (
+            isinstance(self.max_delta, (int, float))
+            and math.isfinite(self.max_delta)
+            and 0.0 <= self.max_delta <= 0.5
+        ):
             errs.append("max_delta must be within [0, 0.5]")
         if not (0.0 <= self.min_model_confidence <= 1.0):
             errs.append("min_model_confidence must be within [0, 1]")
@@ -53,8 +57,12 @@ class ConfidenceAdjustmentConfig:
         return errs
 
     def payload(self) -> dict:
-        return {"max_delta": self.max_delta, "min_model_confidence": self.min_model_confidence,
-                "materiality_weights": [list(x) for x in self.materiality_weights], "version": self.version}  # fmt: skip
+        return {
+            "max_delta": self.max_delta,
+            "min_model_confidence": self.min_model_confidence,
+            "materiality_weights": [list(x) for x in self.materiality_weights],
+            "version": self.version,
+        }
 
     def weight(self, m: Materiality) -> float:
         return dict(self.materiality_weights).get(m.value, 0.0)
@@ -70,9 +78,12 @@ class AdjustmentOutcome:
 
 
 def adjust_candidate(
-    cand: CandidateTrade, rec: SignalRecord | None, cfg: ConfidenceAdjustmentConfig,
-    model_version: ModelVersion, overlay_strategy_version_id: str,
-) -> tuple[CandidateTrade, AdjustmentOutcome]:  # fmt: skip
+    cand: CandidateTrade,
+    rec: SignalRecord | None,
+    cfg: ConfidenceAdjustmentConfig,
+    model_version: ModelVersion,
+    overlay_strategy_version_id: str,
+) -> tuple[CandidateTrade, AdjustmentOutcome]:
     """Pure. Returns (candidate, outcome); the original object when nothing is applied."""
 
     def _no(reason: str):  # noqa: ANN202
@@ -105,17 +116,23 @@ def adjust_candidate(
     new_conf = min(1.0, max(0.0, cand.confidence + delta))
     if new_conf == cand.confidence:
         return _no("CLAMPED_NO_CHANGE")
-    digest = content_hash([cand.candidate_id, model_version.version_id, rec.context_hash, cfg.payload()])
+    digest = content_hash(
+        [cand.candidate_id, model_version.version_id, rec.context_hash, cfg.payload()]
+    )
     new = replace(
         cand,
         candidate_id=str(UUID((digest * 2)[:32])),
         confidence=new_conf,
-        rationale=(f"{cand.rationale} | AI research signal (RESEARCH SIGNAL ONLY; confidence "
-                   f"{cand.confidence:.4f}->{new_conf:.4f}, {it.sentiment.value}/{it.materiality.value}, "
-                   f"docs={len(it.source_document_refs)}, {cfg.version})"),  # fmt: skip
+        rationale=(
+            f"{cand.rationale} | AI research signal (RESEARCH SIGNAL ONLY; confidence "
+            f"{cand.confidence:.4f}->{new_conf:.4f}, {it.sentiment.value}/{it.materiality.value}, "
+            f"docs={len(it.source_document_refs)}, {cfg.version})"
+        ),
         model_version_id=model_version.version_id,
     )
-    return new, AdjustmentOutcome(True, "APPLIED", cand.confidence, new_conf, new_conf - cand.confidence)
+    return new, AdjustmentOutcome(
+        True, "APPLIED", cand.confidence, new_conf, new_conf - cand.confidence
+    )
 
 
 class DisclosureOverlayStrategy:
@@ -128,16 +145,25 @@ class DisclosureOverlayStrategy:
         if errs:
             raise ValueError("invalid ConfidenceAdjustmentConfig: " + "; ".join(errs))
         if model_version.parent_strategy_version != base.strategy_version_id:
-            raise ValueError("ModelVersion.parent_strategy_version must equal the base strategy_version_id")
+            raise ValueError(
+                "ModelVersion.parent_strategy_version must equal the base strategy_version_id"
+            )
         self.base, self._lookup, self.cfg, self.model_version = base, lookup, cfg, model_version
         self.base_strategy_version_id = base.strategy_version_id
-        # The pipeline requires candidate.strategy_version_id == the run's strategy id, and baseline provenance
-        # must be preserved, so the run-facing id stays the BASE id. The overlay's own distinct identity
-        # (base + model version + adjustment config) is `overlay_version_id`, journaled with every signal.
+        # The pipeline requires candidate.strategy_version_id == the run's strategy id, and baseline
+        # provenance
+        # must be preserved, so the run-facing id stays the BASE id. The overlay's own distinct
+        # identity
+        # (base + model version + adjustment config) is `overlay_version_id`, journaled with every
+        # signal.
         self.strategy_version_id = base.strategy_version_id
         self.overlay_version_id = make_version_id(
             "ai_disclosure_overlay_v1",
-            {"base": base.strategy_version_id, "model_version": model_version.version_id, "adjustment": cfg.payload()},
+            {
+                "base": base.strategy_version_id,
+                "model_version": model_version.version_id,
+                "adjustment": cfg.payload(),
+            },
         )
         self.expected_feature_set_id = getattr(base, "expected_feature_set_id", None)
         self._prov: dict[str, dict] = {}
@@ -146,24 +172,42 @@ class DisclosureOverlayStrategy:
     def strategy_version(self):  # noqa: ANN201
         from domain.models.versions import Plane2Type, StrategyVersion
 
-        return StrategyVersion(Plane2Type.LLM, self.overlay_version_id, version_id=self.overlay_version_id,
-                               parent_version=self.base_strategy_version_id)  # fmt: skip
+        return StrategyVersion(
+            Plane2Type.LLM,
+            self.overlay_version_id,
+            version_id=self.overlay_version_id,
+            parent_version=self.base_strategy_version_id,
+        )
 
-    def generate_candidate_trades(self, snapshots: list[FeatureSnapshot], universe: PermittedUniverse,
-                                  previous_universe: PermittedUniverse | None) -> list[CandidateTrade]:  # fmt: skip
+    def generate_candidate_trades(
+        self,
+        snapshots: list[FeatureSnapshot],
+        universe: PermittedUniverse,
+        previous_universe: PermittedUniverse | None,
+    ) -> list[CandidateTrade]:
         out: list[CandidateTrade] = []
         for cand in self.base.generate_candidate_trades(snapshots, universe, previous_universe):
             rec = self._lookup(cand.instrument_id, cand.timestamp)
-            new, outcome = adjust_candidate(cand, rec, self.cfg, self.model_version, self.overlay_version_id)
+            new, outcome = adjust_candidate(
+                cand, rec, self.cfg, self.model_version, self.overlay_version_id
+            )
             self._prov[new.candidate_id] = {
-                "original_candidate_id": cand.candidate_id, "baseline_strategy_version_id": self.base_strategy_version_id,
-                "overlay_strategy_version_id": self.overlay_version_id, "model_version_id": self.model_version.version_id,
-                "adjustment_version": self.cfg.version, "adjustment_config": self.cfg.payload(),
-                "applied": outcome.applied, "outcome_reason": outcome.reason,
-                "original_confidence": outcome.original_confidence, "adjusted_confidence": outcome.adjusted_confidence,
-                "confidence_delta": outcome.delta, "original_action": cand.action, "original_size_hint": cand.size_hint,
-                "signal": rec.to_payload() if rec else None, "label": "RESEARCH SIGNAL ONLY",
-            }  # fmt: skip
+                "original_candidate_id": cand.candidate_id,
+                "baseline_strategy_version_id": self.base_strategy_version_id,
+                "overlay_strategy_version_id": self.overlay_version_id,
+                "model_version_id": self.model_version.version_id,
+                "adjustment_version": self.cfg.version,
+                "adjustment_config": self.cfg.payload(),
+                "applied": outcome.applied,
+                "outcome_reason": outcome.reason,
+                "original_confidence": outcome.original_confidence,
+                "adjusted_confidence": outcome.adjusted_confidence,
+                "confidence_delta": outcome.delta,
+                "original_action": cand.action,
+                "original_size_hint": cand.size_hint,
+                "signal": rec.to_payload() if rec else None,
+                "label": "RESEARCH SIGNAL ONLY",
+            }
             out.append(new)
         return out
 

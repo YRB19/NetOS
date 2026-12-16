@@ -72,10 +72,20 @@ class EventCategory(str, Enum):  # noqa: UP042
     UNKNOWN = "UNKNOWN"
 
 
-REQUIRED_KEYS = frozenset({
-    "status", "sentiment", "materiality", "confidence", "confidence_adjustment", "uncertainty",
-    "event_category", "source_document_refs", "rationale", "output_schema_version",
-})  # fmt: skip
+REQUIRED_KEYS = frozenset(
+    {
+        "status",
+        "sentiment",
+        "materiality",
+        "confidence",
+        "confidence_adjustment",
+        "uncertainty",
+        "event_category",
+        "source_document_refs",
+        "rationale",
+        "output_schema_version",
+    }
+)
 
 _ADJ_FOR_SENTIMENT = {
     Sentiment.POSITIVE: Adjustment.INCREASE,
@@ -99,13 +109,17 @@ class DisclosureInterpretation:
 
     def to_dict(self) -> dict:
         return {
-            "status": self.status.value, "sentiment": self.sentiment.value,
-            "materiality": self.materiality.value, "confidence": self.confidence,
+            "status": self.status.value,
+            "sentiment": self.sentiment.value,
+            "materiality": self.materiality.value,
+            "confidence": self.confidence,
             "confidence_adjustment": self.confidence_adjustment.value,
-            "uncertainty": self.uncertainty.value, "event_category": self.event_category.value,
-            "source_document_refs": list(self.source_document_refs), "rationale": self.rationale,
+            "uncertainty": self.uncertainty.value,
+            "event_category": self.event_category.value,
+            "source_document_refs": list(self.source_document_refs),
+            "rationale": self.rationale,
             "output_schema_version": self.output_schema_version,
-        }  # fmt: skip
+        }
 
 
 class SchemaError(ValueError):
@@ -119,11 +133,15 @@ def _enum(cls, v, name):  # noqa: ANN001
         raise SchemaError(f"{name}: unknown value {str(v)[:40]!r}") from None
 
 
-def parse_interpretation(raw: str | dict, valid_document_ids: tuple[str, ...]) -> DisclosureInterpretation:
+def parse_interpretation(
+    raw: str | dict, valid_document_ids: tuple[str, ...]
+) -> DisclosureInterpretation:
     """Strictly validate raw model output against the schema and the exact input documents."""
     if isinstance(raw, str):
         text = raw.strip()
-        if text.startswith("```"):  # tolerate a fenced block ONLY; content is still strictly validated
+        if text.startswith(
+            "```"
+        ):  # tolerate a fenced block ONLY; content is still strictly validated
             text = text.strip("`")
             text = text[4:] if text[:4].lower() == "json" else text
         try:
@@ -184,7 +202,13 @@ def parse_interpretation(raw: str | dict, valid_document_ids: tuple[str, ...]) -
         if status is Status.UNKNOWN and sentiment is not Sentiment.UNKNOWN:
             raise SchemaError("UNKNOWN requires sentiment UNKNOWN")
     return DisclosureInterpretation(
-        status=status, sentiment=sentiment, materiality=materiality, confidence=float(conf),
-        confidence_adjustment=adj, uncertainty=unc, event_category=cat,
-        source_document_refs=tuple(refs), rationale=rationale.strip(),
-    )  # fmt: skip
+        status=status,
+        sentiment=sentiment,
+        materiality=materiality,
+        confidence=float(conf),
+        confidence_adjustment=adj,
+        uncertainty=unc,
+        event_category=cat,
+        source_document_refs=tuple(refs),
+        rationale=rationale.strip(),
+    )

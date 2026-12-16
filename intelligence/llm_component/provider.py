@@ -34,7 +34,9 @@ class ProviderRateLimited(ProviderError):
 @dataclass(frozen=True)
 class ProviderResponse:
     text: str
-    model_identifier: str | None  # the identifier the PROVIDER returned; None if it did not return one
+    model_identifier: (
+        str | None
+    )  # the identifier the PROVIDER returned; None if it did not return one
     input_tokens: int | None = None
     output_tokens: int | None = None
     provider_request_id: str | None = None
@@ -54,8 +56,11 @@ class StubProvider:
     provider_name = "STUB"
     is_real_provider = False
 
-    def __init__(self, responder: Callable[[ProviderRequest], str] | dict | str | None = None,
-                 model_identifier: str = "stub-model-v1") -> None:  # fmt: skip
+    def __init__(
+        self,
+        responder: Callable[[ProviderRequest], str] | dict | str | None = None,
+        model_identifier: str = "stub-model-v1",
+    ) -> None:
         self.model_identifier = model_identifier
         self._responder = responder
         self.calls = 0
@@ -71,21 +76,47 @@ class StubProvider:
             text = json.dumps(r)
         else:
             text = r
-        return ProviderResponse(text=text, model_identifier=self.model_identifier,
-                                input_tokens=len(request.user) // 4, output_tokens=len(text) // 4)  # fmt: skip
+        return ProviderResponse(
+            text=text,
+            model_identifier=self.model_identifier,
+            input_tokens=len(request.user) // 4,
+            output_tokens=len(text) // 4,
+        )
 
 
 def neutral_no_signal() -> dict:
-    return {"status": "NO_SIGNAL", "sentiment": "UNKNOWN", "materiality": "NONE", "confidence": 0.5,
-            "confidence_adjustment": "NO_SIGNAL", "uncertainty": "HIGH", "event_category": "UNKNOWN",
-            "source_document_refs": [], "rationale": "", "output_schema_version": "disclosure_interpretation_v1"}  # fmt: skip
+    return {
+        "status": "NO_SIGNAL",
+        "sentiment": "UNKNOWN",
+        "materiality": "NONE",
+        "confidence": 0.5,
+        "confidence_adjustment": "NO_SIGNAL",
+        "uncertainty": "HIGH",
+        "event_category": "UNKNOWN",
+        "source_document_refs": [],
+        "rationale": "",
+        "output_schema_version": "disclosure_interpretation_v1",
+    }
 
 
-def stub_signal(context: DisclosureContext, sentiment: str, materiality: str = "HIGH",
-                confidence: float = 0.9, category: str = "EARNINGS_RESULTS") -> dict:  # fmt: skip
+def stub_signal(
+    context: DisclosureContext,
+    sentiment: str,
+    materiality: str = "HIGH",
+    confidence: float = 0.9,
+    category: str = "EARNINGS_RESULTS",
+) -> dict:
     """Build a schema-valid SIGNAL payload citing every document in `context` (test helper)."""
     adj = {"POSITIVE": "INCREASE", "NEGATIVE": "DECREASE", "NEUTRAL": "NO_CHANGE"}[sentiment]
-    return {"status": "SIGNAL", "sentiment": sentiment, "materiality": materiality, "confidence": confidence,
-            "confidence_adjustment": adj, "uncertainty": "LOW", "event_category": category,
-            "source_document_refs": list(context.document_ids), "rationale": f"Stub classification: {sentiment}.",
-            "output_schema_version": "disclosure_interpretation_v1"}  # fmt: skip
+    return {
+        "status": "SIGNAL",
+        "sentiment": sentiment,
+        "materiality": materiality,
+        "confidence": confidence,
+        "confidence_adjustment": adj,
+        "uncertainty": "LOW",
+        "event_category": category,
+        "source_document_refs": list(context.document_ids),
+        "rationale": f"Stub classification: {sentiment}.",
+        "output_schema_version": "disclosure_interpretation_v1",
+    }
