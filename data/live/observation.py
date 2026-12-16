@@ -64,7 +64,8 @@ class LiveObservation:
             raise ValueError("revision must be >= 0")
         if not isinstance(self.provenance, DataProvenance):
             raise ValueError("provenance must be a DataProvenance")
-        # Prices are NOT range-validated here on purpose: invalid values must reach the quality engine
+        # Prices are NOT range-validated here on purpose: invalid values must reach the quality
+        # engine
         # and be recorded as rejected, not vanish in a constructor exception. Types are enforced.
         for n in ("open", "high", "low", "close"):
             if not isinstance(getattr(self, n), (int, float)) or isinstance(getattr(self, n), bool):
@@ -90,16 +91,28 @@ class LiveObservation:
             return datetime.fromisoformat(x) if x else None
 
         return LiveObservation(
-            lane=MarketLane(d["lane"]), provider_id=d["provider_id"], instrument_id=d["instrument_id"],
-            venue=d["venue"], event_time=dt(d["event_time"]), available_time=dt(d["available_time"]),
-            ingestion_time=dt(d["ingestion_time"]), open=d["open"], high=d["high"], low=d["low"],
-            close=d["close"], volume=d["volume"], currency=d["currency"],
-            provenance=DataProvenance(d["provenance"]), session=SessionPhase(d["session"]),
-            publication_time=dt(d.get("publication_time")), sequence=d.get("sequence"),
-            revision=d.get("revision", 0), source_ref=d.get("source_ref", ""),
+            lane=MarketLane(d["lane"]),
+            provider_id=d["provider_id"],
+            instrument_id=d["instrument_id"],
+            venue=d["venue"],
+            event_time=dt(d["event_time"]),
+            available_time=dt(d["available_time"]),
+            ingestion_time=dt(d["ingestion_time"]),
+            open=d["open"],
+            high=d["high"],
+            low=d["low"],
+            close=d["close"],
+            volume=d["volume"],
+            currency=d["currency"],
+            provenance=DataProvenance(d["provenance"]),
+            session=SessionPhase(d["session"]),
+            publication_time=dt(d.get("publication_time")),
+            sequence=d.get("sequence"),
+            revision=d.get("revision", 0),
+            source_ref=d.get("source_ref", ""),
             feed_entitlement=d.get("feed_entitlement", "UNSPECIFIED"),
             source_limitations=tuple(d.get("source_limitations", ())),
-        )  # fmt: skip
+        )
 
     def content_hash(self) -> str:
         return hash_json_stable(self.to_dict())

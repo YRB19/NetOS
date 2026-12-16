@@ -79,19 +79,29 @@ class QualityEngine:
     def _assess(self, o: LiveObservation) -> QualityDecision:
         p = self.policy
         if o.lane is not p.lane:
-            return QualityDecision(QualityVerdict.WRONG_LANE, f"{o.lane.value} observation in {p.lane.value}")
+            return QualityDecision(
+                QualityVerdict.WRONG_LANE, f"{o.lane.value} observation in {p.lane.value}"
+            )
         if o.currency != p.currency:
-            return QualityDecision(QualityVerdict.CURRENCY_MISMATCH, f"{o.currency} != {p.currency}")
+            return QualityDecision(
+                QualityVerdict.CURRENCY_MISMATCH, f"{o.currency} != {p.currency}"
+            )
         if o.instrument_id not in p.supported_instruments:
             return QualityDecision(QualityVerdict.UNSUPPORTED_INSTRUMENT, o.instrument_id)
         if o.available_time < o.event_time or (
             o.publication_time is not None and o.publication_time > o.available_time
         ):
-            return QualityDecision(QualityVerdict.INVALID_TIMESTAMP, "availability precedes event/publication")
+            return QualityDecision(
+                QualityVerdict.INVALID_TIMESTAMP, "availability precedes event/publication"
+            )
         if o.ingestion_time < o.available_time:
-            return QualityDecision(QualityVerdict.INVALID_TIMESTAMP, "ingestion precedes availability")
+            return QualityDecision(
+                QualityVerdict.INVALID_TIMESTAMP, "ingestion precedes availability"
+            )
         if not o.price_valid():
-            return QualityDecision(QualityVerdict.INVALID_PRICE, "non-positive/non-finite/inconsistent OHLC")
+            return QualityDecision(
+                QualityVerdict.INVALID_PRICE, "non-positive/non-finite/inconsistent OHLC"
+            )
         prev = self._seen.get(o.identity)
         if prev is not None and o.revision <= prev:
             return QualityDecision(
@@ -107,7 +117,9 @@ class QualityEngine:
         latest = self._latest_event.get(o.instrument_id)
         self._touch(o)
         if latest is not None and o.event_time < latest:
-            return QualityDecision(QualityVerdict.OUT_OF_ORDER, "event_time earlier than latest accepted")
+            return QualityDecision(
+                QualityVerdict.OUT_OF_ORDER, "event_time earlier than latest accepted"
+            )
         return QualityDecision(QualityVerdict.ACCEPTED)
 
     def _touch(self, o: LiveObservation) -> None:
@@ -133,8 +145,11 @@ class QualityEngine:
         stale = self.stale_instruments(now)
         frac = len(stale) / len(p.required_instruments) if p.required_instruments else 0.0
         open_disc = self._open_disconnect(now)
-        detail = {"missing_or_stale": list(stale), "missing_fraction": frac,
-                  "open_disconnect_seconds": open_disc}  # fmt: skip
+        detail = {
+            "missing_or_stale": list(stale),
+            "missing_fraction": frac,
+            "open_disconnect_seconds": open_disc,
+        }
         if frac >= p.block_missing_fraction and p.required_instruments:
             return SessionHealth.BLOCKED, detail
         if open_disc is not None and open_disc > p.max_feed_gap.total_seconds():

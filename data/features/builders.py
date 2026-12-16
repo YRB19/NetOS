@@ -53,9 +53,11 @@ class ContextFeatureBuilder:
         instrument_ids=None,
     ):  # noqa: ANN001
         return build_feature_snapshots(
-            visible, universe, as_of,
+            visible,
+            universe,
+            as_of,
             market_data_snapshot_version=market_data_snapshot_version,
             feature_set_id=self.feature_set_id,
             staleness_threshold=staleness_threshold,
             instrument_ids=instrument_ids,
-        )  # fmt: skip
+        )

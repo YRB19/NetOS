@@ -1,6 +1,7 @@
 """Market-data adapter contract + engineering-only adapters (Slice 13 §4.1).
 
-No network adapter ships in this slice: no provider was verified for data rights. `UnverifiedSourceAdapter`
+No network adapter ships in this slice: no provider was verified for data rights.\
+ `UnverifiedSourceAdapter`
 fails closed. Replay/synthetic adapters label every observation REPLAY/SYNTHETIC so they can never
 satisfy live-data-shadow acceptance.
 """
@@ -49,5 +50,7 @@ class ReplayAdapter:
         if self._done:
             return []
         self._done = True
-        return [replace(i, provenance=self._prov) if isinstance(i, LiveObservation) else i
-                for i in self._items]  # fmt: skip
+        return [
+            replace(i, provenance=self._prov) if isinstance(i, LiveObservation) else i
+            for i in self._items
+        ]

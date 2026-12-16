@@ -1,8 +1,11 @@
 """Append-only, hash-chained raw-frame capture and replay (Slice 13B).
 
-Raw provider bytes are stored BEFORE any mapping so a captured session can be re-mapped later and must
-reproduce identical observations (raw/replay parity). Tamper-EVIDENT, not tamper-proof; single writer.
-Capture never stores credentials: transport event details are checked and refused if they look like a
+Raw provider bytes are stored BEFORE any mapping so a captured session can be re-mapped later and\
+ must
+reproduce identical observations (raw/replay parity). Tamper-EVIDENT, not tamper-proof; single\
+ writer.
+Capture never stores credentials: transport event details are checked and refused if they look\
+ like a
 one-time URL, token query parameter or bearer token.
 """
 
@@ -52,8 +55,11 @@ def verify_capture(path: Path | str) -> CaptureVerification:
                 errs.append(f"line {i}: broken chain")
             if rec["hash"] != line_hash(rec["prev"], rec["body"]):
                 errs.append(f"line {i}: hash mismatch")
-            if rec["body"]["kind"] == "frame" and hashlib.sha256(
-                    base64.b64decode(rec["body"]["payload_b64"])).hexdigest() != rec["body"]["payload_sha256"]:
+            if (
+                rec["body"]["kind"] == "frame"
+                and hashlib.sha256(base64.b64decode(rec["body"]["payload_b64"])).hexdigest()
+                != rec["body"]["payload_sha256"]
+            ):
                 errs.append(f"line {i}: payload digest mismatch")
             prev = rec["hash"]
         except (ValueError, KeyError) as exc:
@@ -82,12 +88,28 @@ class FrameCaptureWriter:
         self._head, self._n = h, self._n + 1
 
     def write_frame(self, fr: FeedFrame) -> None:
-        self._append({"kind": "frame", "run_id": fr.run_id, "seq": fr.seq, "receive_time": fr.receive_time.isoformat(),
-                      "payload_b64": base64.b64encode(fr.payload).decode(), "payload_sha256": hashlib.sha256(fr.payload).hexdigest()})  # fmt: skip
+        self._append(
+            {
+                "kind": "frame",
+                "run_id": fr.run_id,
+                "seq": fr.seq,
+                "receive_time": fr.receive_time.isoformat(),
+                "payload_b64": base64.b64encode(fr.payload).decode(),
+                "payload_sha256": hashlib.sha256(fr.payload).hexdigest(),
+            }
+        )
 
     def write_event(self, ev: TransportEvent) -> None:
         _check_clean(ev.detail)
-        self._append({"kind": "event", "run_id": ev.run_id, "event": ev.kind.value, "at": ev.at.isoformat(), "detail": ev.detail})
+        self._append(
+            {
+                "kind": "event",
+                "run_id": ev.run_id,
+                "event": ev.kind.value,
+                "at": ev.at.isoformat(),
+                "detail": ev.detail,
+            }
+        )
 
 
 def read_capture(path: Path | str) -> Iterator[FeedFrame | TransportEvent]:
@@ -101,6 +123,16 @@ def read_capture(path: Path | str) -> Iterator[FeedFrame | TransportEvent]:
     for raw in p.read_text(encoding="utf-8").splitlines():
         b = json.loads(raw)["body"]
         if b["kind"] == "frame":
-            yield FeedFrame(datetime.fromisoformat(b["receive_time"]), base64.b64decode(b["payload_b64"]), b["run_id"], b["seq"])
+            yield FeedFrame(
+                datetime.fromisoformat(b["receive_time"]),
+                base64.b64decode(b["payload_b64"]),
+                b["run_id"],
+                b["seq"],
+            )
         else:
-            yield TransportEvent(TransportEventKind(b["event"]), datetime.fromisoformat(b["at"]), b["run_id"], b["detail"])
+            yield TransportEvent(
+                TransportEventKind(b["event"]),
+                datetime.fromisoformat(b["at"]),
+                b["run_id"],
+                b["detail"],
+            )

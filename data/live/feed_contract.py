@@ -1,7 +1,10 @@
-"""Provider-neutral feed contracts: frames, transport events, reconnect policy, supervisor (Slice 13B).
+"""Provider-neutral feed contracts: frames, transport events, reconnect policy, supervisor (Slice\
+ 13B).
 
-No provider names, no network code. A transport yields raw `FeedFrame`s and `TransportEvent`s; a mapper
-(provider specific) turns frames into canonical observations. The supervisor decides - fail closed - whether
+No provider names, no network code. A transport yields raw `FeedFrame`s and `TransportEvent`s; a\
+ mapper
+(provider specific) turns frames into canonical observations. The supervisor decides - fail\
+ closed - whether
 the feed is usable right now.
 """
 
@@ -54,7 +57,8 @@ class TransportEvent:
 
 @dataclass(frozen=True)
 class SessionStatusEvent:
-    """Provider-neutral segment status change (e.g. NSE_EQ NORMAL_OPEN) with the raw provider label kept."""
+    """Provider-neutral segment status change (e.g. NSE_EQ NORMAL_OPEN) with the raw provider\
+ label kept."""
 
     lane: MarketLane
     provider_id: str
@@ -93,7 +97,7 @@ class FeedTransport(Protocol):
     def items(self) -> Iterable[FeedFrame | TransportEvent]: ...
 
 
-# ---------------------------------------------------------------------------------------------------
+# --------------------------------------------------------------------------------------------------
 @dataclass(frozen=True)
 class ReconnectPolicy:
     """Explicit and bounded. No default: the operator must choose the retry budget."""
@@ -125,12 +129,15 @@ def reconnecting_items(
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> Iterator[FeedFrame | TransportEvent]:
-    """Drive `connect()` with bounded reconnects. The retry counter resets after a frame is delivered.
+    """Drive `connect()` with bounded reconnects. The retry counter resets after a frame is\
+ delivered.
 
-    `connect()` must itself yield items and either return (clean end), raise `Unrecoverable`, or raise
-    any other exception (treated as a disconnect). Reconnection is never silent: every outage emits
+    `connect()` must itself yield items and either return (clean end), raise `Unrecoverable`, or\
+ raise
+    any other exception (treated as a disconnect). Reconnection is never silent: every outage\
+ emits
     DISCONNECTED and RECONNECTING events, and exhaustion emits FAILED and stops.
-    """
+\x20\x20\x20\x20"""
     attempts = 0
     while True:
         try:
@@ -140,19 +147,27 @@ def reconnecting_items(
                 yield item
             return  # clean end (e.g. stop requested)
         except Unrecoverable as exc:
-            yield TransportEvent(TransportEventKind.AUTH_FAILED, clock(), run_id, type(exc).__name__)
+            yield TransportEvent(
+                TransportEventKind.AUTH_FAILED, clock(), run_id, type(exc).__name__
+            )
             return
         except Exception as exc:  # noqa: BLE001 - any transport failure is a disconnect
-            yield TransportEvent(TransportEventKind.DISCONNECTED, clock(), run_id, type(exc).__name__)
+            yield TransportEvent(
+                TransportEventKind.DISCONNECTED, clock(), run_id, type(exc).__name__
+            )
             attempts += 1
             if attempts > policy.max_attempts:
-                yield TransportEvent(TransportEventKind.FAILED, clock(), run_id, "retry budget exhausted")
+                yield TransportEvent(
+                    TransportEventKind.FAILED, clock(), run_id, "retry budget exhausted"
+                )
                 return
-            yield TransportEvent(TransportEventKind.RECONNECTING, clock(), run_id, f"attempt {attempts}")
+            yield TransportEvent(
+                TransportEventKind.RECONNECTING, clock(), run_id, f"attempt {attempts}"
+            )
             sleep(policy.delay(attempts))
 
 
-# ---------------------------------------------------------------------------------------------------
+# --------------------------------------------------------------------------------------------------
 class FeedState(str, Enum):  # noqa: UP042
     NOT_STARTED = "NOT_STARTED"
     CONNECTED_AWAITING_DATA = "CONNECTED_AWAITING_DATA"
@@ -201,7 +216,9 @@ class FeedSupervisor:
         self._state = FeedState.LIVE
 
     def state(self, now: datetime) -> FeedState:
-        if self._state is FeedState.LIVE and (self._last_frame is None or now - self._last_frame > self.max_silence):
+        if self._state is FeedState.LIVE and (
+            self._last_frame is None or now - self._last_frame > self.max_silence
+        ):
             return FeedState.STALE
         return self._state
 
@@ -212,7 +229,9 @@ class FeedSupervisor:
         self._state, self._last_frame = FeedState.NOT_STARTED, None
 
 
-def to_quality_feed_event(e: TransportEvent, lane: MarketLane, provider_id: str) -> FeedEvent | None:
+def to_quality_feed_event(
+    e: TransportEvent, lane: MarketLane, provider_id: str
+) -> FeedEvent | None:
     """Bridge transport events to the existing QualityEngine feed-gap mechanism."""
     if e.kind is TransportEventKind.DISCONNECTED:
         return FeedEvent(lane, provider_id, FeedEventKind.DISCONNECT, e.at)

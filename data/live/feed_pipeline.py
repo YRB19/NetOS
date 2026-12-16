@@ -15,7 +15,7 @@ from data.live.feed_contract import (
     TransportEvent,
     TransportEventKind,
     to_quality_feed_event,
-)  # fmt: skip
+)
 from data.live.quality import QualityEngine
 from data.live.quote import QuoteObservation, quote_problems
 from markets.lane import SessionPhase

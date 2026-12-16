@@ -85,8 +85,11 @@ class MomentumFeatureBuilder:
         self.feature_set_id = momentum_feature_set_id(self.config)
 
     def identity(self) -> dict:
-        return {"builder": "MomentumFeatureBuilder", "feature_set_id": self.feature_set_id,
-                **self.config.payload()}  # fmt: skip
+        return {
+            "builder": "MomentumFeatureBuilder",
+            "feature_set_id": self.feature_set_id,
+            **self.config.payload(),
+        }
 
     def build(
         self,

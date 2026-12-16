@@ -1,14 +1,17 @@
 """Upstox Market Data Feed V3 — pure Protobuf decoder and canonical mapper (Slice 13B).
 
-PURE: no network, no credentials, no clock reads (the clock is injected). Provider vocabulary stops here:
+PURE: no network, no credentials, no clock reads (the clock is injected). Provider vocabulary\
+ stops here:
 everything leaving `UpstoxV3Mapper.map_frame` is a provider-neutral `QuoteObservation` /
 `SessionStatusEvent` / `MapRejection`. Field numbers are taken from the Slice 13A operator probe
 (`indian_market_api_probe/provider_probe.py`) and official V3 documentation/proto checked
 5 December 2026. A 4 December closing-auction capture exercises the extension decoder;
 continuous-market execution and transitions remain unqualified. Unknown fields are retained.
 
-Unverified (kept as explicit source limitations on every quote): timestamp unit of `ltt`/`ts` (assumed
-epoch milliseconds, configurable), candle `ts` start-vs-end semantics, depth quality in an active session.
+Unverified (kept as explicit source limitations on every quote): timestamp unit of `ltt`/`ts`\
+ (assumed
+epoch milliseconds, configurable), candle `ts` start-vs-end semantics, depth quality in an active\
+ session.
 """
 
 from __future__ import annotations
@@ -38,35 +41,95 @@ FEED_URL_AUTHORIZE = "https://api.upstox.com/v3/feed/market-data-feed/authorize"
 ENUMS: dict[str, dict[int, str]] = {
     "type": {0: "initial_feed", 1: "live_feed", 2: "market_info"},
     "requestMode": {0: "ltpc", 1: "full_d5", 2: "option_greeks", 3: "full_d30"},
-    "value": {0: "PRE_OPEN_START", 1: "PRE_OPEN_END", 2: "NORMAL_OPEN", 3: "NORMAL_CLOSE", 4: "CLOSING_START", 5: "CLOSING_END"},
+    "value": {
+        0: "PRE_OPEN_START",
+        1: "PRE_OPEN_END",
+        2: "NORMAL_OPEN",
+        3: "NORMAL_CLOSE",
+        4: "CLOSING_START",
+        5: "CLOSING_END",
+    },
 }
 SCHEMA: dict[str, dict[int, tuple[str, str]]] = {
     "DoubleValue": {1: ("value", "double")},
-    "LTPC": {1: ("ltp", "double"), 2: ("ltt", "int64"), 3: ("ltq", "int64"), 4: ("cp", "double"),
-             5: ("iep", "DoubleValue")},
-    "Quote": {1: ("bidQ", "int64"), 2: ("bidP", "double"), 3: ("askQ", "int64"), 4: ("askP", "double")},
+    "LTPC": {
+        1: ("ltp", "double"),
+        2: ("ltt", "int64"),
+        3: ("ltq", "int64"),
+        4: ("cp", "double"),
+        5: ("iep", "DoubleValue"),
+    },
+    "Quote": {
+        1: ("bidQ", "int64"),
+        2: ("bidP", "double"),
+        3: ("askQ", "int64"),
+        4: ("askP", "double"),
+    },
     "MarketLevel": {1: ("bidAskQuote", "Quote[]")},
-    "OHLC": {1: ("interval", "string"), 2: ("open", "double"), 3: ("high", "double"), 4: ("low", "double"),
-             5: ("close", "double"), 6: ("vol", "int64"), 7: ("ts", "int64")},
+    "OHLC": {
+        1: ("interval", "string"),
+        2: ("open", "double"),
+        3: ("high", "double"),
+        4: ("low", "double"),
+        5: ("close", "double"),
+        6: ("vol", "int64"),
+        7: ("ts", "int64"),
+    },
     "MarketOHLC": {1: ("ohlc", "OHLC[]")},
-    "OptionGreeks": {1: ("delta", "double"), 2: ("theta", "double"), 3: ("gamma", "double"), 4: ("vega", "double"), 5: ("rho", "double")},
-    "MarketFullFeed": {1: ("ltpc", "LTPC"), 2: ("marketLevel", "MarketLevel"), 3: ("optionGreeks", "OptionGreeks"),
-                       4: ("marketOHLC", "MarketOHLC"), 5: ("atp", "double"), 6: ("vtt", "int64"), 7: ("oi", "double"),
-                       8: ("iv", "double"), 9: ("tbq", "double"), 10: ("tsq", "double"),
-                       11: ("iep", "double"), 12: ("rp", "double"), 13: ("ieq", "int64"),
-                       14: ("iiqTotal", "int64"), 15: ("iiqM", "int64"),
-                       16: ("casEligible", "bool")},
+    "OptionGreeks": {
+        1: ("delta", "double"),
+        2: ("theta", "double"),
+        3: ("gamma", "double"),
+        4: ("vega", "double"),
+        5: ("rho", "double"),
+    },
+    "MarketFullFeed": {
+        1: ("ltpc", "LTPC"),
+        2: ("marketLevel", "MarketLevel"),
+        3: ("optionGreeks", "OptionGreeks"),
+        4: ("marketOHLC", "MarketOHLC"),
+        5: ("atp", "double"),
+        6: ("vtt", "int64"),
+        7: ("oi", "double"),
+        8: ("iv", "double"),
+        9: ("tbq", "double"),
+        10: ("tsq", "double"),
+        11: ("iep", "double"),
+        12: ("rp", "double"),
+        13: ("ieq", "int64"),
+        14: ("iiqTotal", "int64"),
+        15: ("iiqM", "int64"),
+        16: ("casEligible", "bool"),
+    },
     "IndexFullFeed": {1: ("ltpc", "LTPC"), 2: ("marketOHLC", "MarketOHLC")},
     "FullFeed": {1: ("marketFF", "MarketFullFeed"), 2: ("indexFF", "IndexFullFeed")},
-    "FirstLevelWithGreeks": {1: ("ltpc", "LTPC"), 2: ("firstDepth", "Quote"), 3: ("optionGreeks", "OptionGreeks"),
-                             4: ("vtt", "int64"), 5: ("oi", "double"), 6: ("iv", "double")},
-    "Feed": {1: ("ltpc", "LTPC"), 2: ("fullFeed", "FullFeed"), 3: ("firstLevelWithGreeks", "FirstLevelWithGreeks"), 4: ("requestMode", "enum")},
+    "FirstLevelWithGreeks": {
+        1: ("ltpc", "LTPC"),
+        2: ("firstDepth", "Quote"),
+        3: ("optionGreeks", "OptionGreeks"),
+        4: ("vtt", "int64"),
+        5: ("oi", "double"),
+        6: ("iv", "double"),
+    },
+    "Feed": {
+        1: ("ltpc", "LTPC"),
+        2: ("fullFeed", "FullFeed"),
+        3: ("firstLevelWithGreeks", "FirstLevelWithGreeks"),
+        4: ("requestMode", "enum"),
+    },
     "StatusInfo": {1: ("status", "string"), 2: ("updatedTime", "int64")},
-    "MarketInfo": {1: ("segmentStatus", "map<string,enum>"),
-                   2: ("casMarketStatus", "map<string,StatusInfo>"),
-                   3: ("preOpenSessionStatus", "map<string,StatusInfo>")},
-    "FeedResponse": {1: ("type", "enum"), 2: ("feeds", "map<string,Feed>"), 3: ("currentTs", "int64"), 4: ("marketInfo", "MarketInfo")},
-}  # fmt: skip
+    "MarketInfo": {
+        1: ("segmentStatus", "map<string,enum>"),
+        2: ("casMarketStatus", "map<string,StatusInfo>"),
+        3: ("preOpenSessionStatus", "map<string,StatusInfo>"),
+    },
+    "FeedResponse": {
+        1: ("type", "enum"),
+        2: ("feeds", "map<string,Feed>"),
+        3: ("currentTs", "int64"),
+        4: ("marketInfo", "MarketInfo"),
+    },
+}
 
 _MAX_DEPTH = 8  # protobuf nesting guard for malformed input
 
@@ -103,7 +166,7 @@ def _fields(data: bytes):
             length, off = _varint(data, off)
             if off + length > len(data):
                 raise ValueError("truncated length-delimited field")
-            value = data[off:off + length]
+            value = data[off : off + length]
             off += length
         elif wire == 5:
             if off + 4 > len(data):
@@ -137,16 +200,19 @@ def decode_message(data: bytes, name: str, _depth: int = 0) -> dict[str, Any]:
             if target.keys() & entry.keys():
                 raise ValueError(f"duplicate provider map key in {name}.{fname}")
             target.update(entry)
-            unknown.extend({**u, "map_field": fname, "map_key": next(iter(entry))}
-                           for u in entry_unknown)
+            unknown.extend(
+                {**u, "map_field": fname, "map_key": next(iter(entry))} for u in entry_unknown
+            )
             continue
         repeated = kind.endswith("[]")
         inner = kind[:-2] if repeated else kind
         if not repeated and fname in out:
             raise ValueError(f"duplicate provider field {name}.{fname}")
-        expected_wire = 2 if inner in SCHEMA or inner == "string" else {
-            "double": 1, "int64": 0, "enum": 0, "bool": 0
-        }[inner]
+        expected_wire = (
+            2
+            if inner in SCHEMA or inner == "string"
+            else {"double": 1, "int64": 0, "enum": 0, "bool": 0}[inner]
+        )
         if wire != expected_wire:
             raise ValueError(f"wrong wire type for {name}.{fname}")
         if inner in SCHEMA:
@@ -173,7 +239,7 @@ def decode_message(data: bytes, name: str, _depth: int = 0) -> dict[str, Any]:
 
 
 def _map_entry(data: bytes, kind: str, depth: int) -> tuple[dict[str, Any], list[dict]]:
-    inner = kind[len("map<string,"):-1]
+    inner = kind[len("map<string,") : -1]
     key, val, unknown = "", (ENUMS["value"][0] if inner == "enum" else {}), []
     seen = set()
     for number, wire, raw, encoded in _fields(data):
@@ -188,8 +254,11 @@ def _map_entry(data: bytes, kind: str, depth: int) -> tuple[dict[str, Any], list
         elif number == 2:
             if wire != (0 if inner == "enum" else 2):
                 raise ValueError("wrong map value wire type")
-            val = (ENUMS["value"].get(int(raw), int(raw)) if inner == "enum"
-                   else decode_message(raw, inner, depth + 1))
+            val = (
+                ENUMS["value"].get(int(raw), int(raw))
+                if inner == "enum"
+                else decode_message(raw, inner, depth + 1)
+            )
         else:
             unknown.append({"field_number": number, "wire_type": wire, "raw_hex": encoded.hex()})
     if not key:
@@ -209,19 +278,32 @@ def count_unknown(node: Any) -> int:
     return 0
 
 
-def build_subscribe_message(instrument_keys: list[str], mode: str = "full", guid: str | None = None) -> bytes:
+def build_subscribe_message(
+    instrument_keys: list[str], mode: str = "full", guid: str | None = None
+) -> bytes:
     """V3 subscribe request. Must be sent as a BINARY frame."""
     if not instrument_keys:
         raise ValueError("instrument_keys must be non-empty")
-    return json.dumps({"guid": guid or str(uuid.uuid4()), "method": "sub",
-                       "data": {"mode": mode, "instrumentKeys": list(instrument_keys)}}).encode("utf-8")
+    return json.dumps(
+        {
+            "guid": guid or str(uuid.uuid4()),
+            "method": "sub",
+            "data": {"mode": mode, "instrumentKeys": list(instrument_keys)},
+        }
+    ).encode("utf-8")
 
 
-# provider status -> provider-neutral SessionPhase. CLOSING_START (closing auction) is NOT mapped to a phase
+# provider status -> provider-neutral SessionPhase. CLOSING_START (closing auction) is NOT mapped to
+# a phase
 # because its regular/post-market classification is unverified.
-_SESSION = {"PRE_OPEN_START": SessionPhase.PRE_MARKET, "PRE_OPEN_END": SessionPhase.PRE_MARKET,
-            "NORMAL_OPEN": SessionPhase.REGULAR, "CLOSING_START": SessionPhase.UNKNOWN,
-            "NORMAL_CLOSE": SessionPhase.CLOSED, "CLOSING_END": SessionPhase.CLOSED}  # fmt: skip
+_SESSION = {
+    "PRE_OPEN_START": SessionPhase.PRE_MARKET,
+    "PRE_OPEN_END": SessionPhase.PRE_MARKET,
+    "NORMAL_OPEN": SessionPhase.REGULAR,
+    "CLOSING_START": SessionPhase.UNKNOWN,
+    "NORMAL_CLOSE": SessionPhase.CLOSED,
+    "CLOSING_END": SessionPhase.CLOSED,
+}
 
 LIMITATIONS = (
     "ltt/ts epoch unit assumed (configurable), unverified",
@@ -249,7 +331,9 @@ def _ts(value: Any, unit: str) -> datetime | None:
 class UpstoxV3Mapper:
     def __init__(
         self,
-        instruments: Mapping[str, InstrumentRef],  # provider key (e.g. NSE_EQ|INE...) -> InstrumentRef
+        instruments: Mapping[
+            str, InstrumentRef
+        ],  # provider key (e.g. NSE_EQ|INE...) -> InstrumentRef
         provenance: DataProvenance,
         *,
         lane: MarketLane = MarketLane.IN_EQUITIES,
@@ -263,10 +347,17 @@ class UpstoxV3Mapper:
         if timestamp_unit not in ("ms", "s"):
             raise ValueError("timestamp_unit must be 'ms' or 's'")
         self.provider_id = PROVIDER_ID
-        self._inst, self._prov, self._lane, self._cur = dict(instruments), provenance, lane, currency
+        self._inst, self._prov, self._lane, self._cur = (
+            dict(instruments),
+            provenance,
+            lane,
+            currency,
+        )
         self._clock, self._unit, self._ent = clock, timestamp_unit, feed_entitlement
         self._earliest, self._skew = earliest_plausible, max_future_skew
-        self._session = SessionPhase.UNKNOWN  # last NSE_EQ status seen on THIS mapper instance (stateful by design)
+        self._session = (
+            SessionPhase.UNKNOWN
+        )  # last NSE_EQ status seen on THIS mapper instance (stateful by design)
         self._unqualified_market_info = False
 
     def on_transport_event(self, event: TransportEvent) -> None:
@@ -306,16 +397,23 @@ class UpstoxV3Mapper:
             res.rejections.append(MapRejection("DECODE_ERROR", str(exc)[:120], ref))
             self._unqualified_market_info = True
             self._session = SessionPhase.UNKNOWN
-            res.session_events.append(SessionStatusEvent(
-                self._lane, self.provider_id, "NSE_EQ", "UNDECODABLE_FRAME",
-                SessionPhase.UNKNOWN.value, frame.receive_time, ref))
+            res.session_events.append(
+                SessionStatusEvent(
+                    self._lane,
+                    self.provider_id,
+                    "NSE_EQ",
+                    "UNDECODABLE_FRAME",
+                    SessionPhase.UNKNOWN.value,
+                    frame.receive_time,
+                    ref,
+                )
+            )
             return res
         res.unknown_field_count = count_unknown(dec)
         market_info = dec.get("marketInfo") or {}
         # Decoding is evidence, not eligibility/transition qualification. Keep v2's
         # lifetime fence for known extensions too; a partial update cannot clear it.
-        extensions = (("casMarketStatus", "CLOSING_AUCTION"),
-                      ("preOpenSessionStatus", "PRE_OPEN"))
+        extensions = (("casMarketStatus", "CLOSING_AUCTION"), ("preOpenSessionStatus", "PRE_OPEN"))
         if count_unknown(market_info) or any(name in market_info for name, _ in extensions):
             self._unqualified_market_info = True
         # Indicative prices may arrive before MarketInfo. Never use them as proof
@@ -323,33 +421,60 @@ class UpstoxV3Mapper:
         for feed in (dec.get("feeds") or {}).values():
             full = (feed.get("fullFeed") or {}).get("marketFF") or {}
             level = feed.get("firstLevelWithGreeks") or {}
-            trades = (full.get("ltpc") or feed.get("ltpc") or level.get("ltpc") or {})
+            trades = full.get("ltpc") or feed.get("ltpc") or level.get("ltpc") or {}
             if "iep" in trades or any(
                 field in full for field in ("iep", "rp", "ieq", "iiqTotal", "iiqM")
             ):
                 self._unqualified_market_info = True
         info = market_info.get("segmentStatus") or {}
         for seg, status in sorted(info.items()):
-            res.session_events.append(SessionStatusEvent(
-                self._lane, self.provider_id, str(seg), str(status),
-                (SessionPhase.UNKNOWN if seg == "NSE_EQ" and self._unqualified_market_info
-                 else _SESSION.get(str(status), SessionPhase.UNKNOWN)).value,
-                frame.receive_time, ref))
+            res.session_events.append(
+                SessionStatusEvent(
+                    self._lane,
+                    self.provider_id,
+                    str(seg),
+                    str(status),
+                    (
+                        SessionPhase.UNKNOWN
+                        if seg == "NSE_EQ" and self._unqualified_market_info
+                        else _SESSION.get(str(status), SessionPhase.UNKNOWN)
+                    ).value,
+                    frame.receive_time,
+                    ref,
+                )
+            )
         if info.get("NSE_EQ"):
             self._session = _SESSION.get(str(info["NSE_EQ"]), SessionPhase.UNKNOWN)
         if self._unqualified_market_info:
             self._session = SessionPhase.UNKNOWN
             if "NSE_EQ" not in info:
-                res.session_events.append(SessionStatusEvent(
-                    self._lane, self.provider_id, "NSE_EQ", "UNMODELLED_MARKET_INFO",
-                    SessionPhase.UNKNOWN.value, frame.receive_time, ref))
+                res.session_events.append(
+                    SessionStatusEvent(
+                        self._lane,
+                        self.provider_id,
+                        "NSE_EQ",
+                        "UNMODELLED_MARKET_INFO",
+                        SessionPhase.UNKNOWN.value,
+                        frame.receive_time,
+                        ref,
+                    )
+                )
         for name, scope in extensions:
             for segment, value in sorted((market_info.get(name) or {}).items()):
                 updated = _ts(value.get("updatedTime"), "ms")
-                res.session_events.append(SessionStatusEvent(
-                    self._lane, self.provider_id, segment,
-                    str(value.get("status") or "MISSING_STATUS"), SessionPhase.UNKNOWN.value,
-                    frame.receive_time, ref, scope, updated))
+                res.session_events.append(
+                    SessionStatusEvent(
+                        self._lane,
+                        self.provider_id,
+                        segment,
+                        str(value.get("status") or "MISSING_STATUS"),
+                        SessionPhase.UNKNOWN.value,
+                        frame.receive_time,
+                        ref,
+                        scope,
+                        updated,
+                    )
+                )
         session = self._session
         for key, feed in sorted((dec.get("feeds") or {}).items()):
             self._map_feed(key, feed or {}, frame, ref, sha, session, res)
@@ -358,7 +483,9 @@ class UpstoxV3Mapper:
     def _map_feed(self, key, feed, frame, ref, sha, session, res) -> None:
         inst = self._inst.get(key)
         if inst is None:
-            res.rejections.append(MapRejection("UNKNOWN_INSTRUMENT", "no instrument-map entry", ref, key))
+            res.rejections.append(
+                MapRejection("UNKNOWN_INSTRUMENT", "no instrument-map entry", ref, key)
+            )
             return
         ff = (feed.get("fullFeed") or {}).get("marketFF") or {}
         ltpc = ff.get("ltpc") or feed.get("ltpc") or {}
@@ -367,25 +494,61 @@ class UpstoxV3Mapper:
             return
         event = _ts(ltpc.get("ltt"), self._unit)
         if event is None:
-            res.rejections.append(MapRejection("NO_LAST_TRADE_TIME", "ltt missing/zero/unparseable", ref, key))
+            res.rejections.append(
+                MapRejection("NO_LAST_TRADE_TIME", "ltt missing/zero/unparseable", ref, key)
+            )
             return
         if event < self._earliest or event > frame.receive_time + self._skew:
-            res.rejections.append(MapRejection("EVENT_TIME_IMPLAUSIBLE", event.isoformat(), ref, key))
+            res.rejections.append(
+                MapRejection("EVENT_TIME_IMPLAUSIBLE", event.isoformat(), ref, key)
+            )
             return
-        depth = tuple(DepthLevel(int(q.get("bidQ", 0)), float(q.get("bidP", 0.0)), int(q.get("askQ", 0)), float(q.get("askP", 0.0)))
-                      for q in (ff.get("marketLevel") or {}).get("bidAskQuote", []) or [])  # fmt: skip
+        depth = tuple(
+            DepthLevel(
+                int(q.get("bidQ", 0)),
+                float(q.get("bidP", 0.0)),
+                int(q.get("askQ", 0)),
+                float(q.get("askP", 0.0)),
+            )
+            for q in (ff.get("marketLevel") or {}).get("bidAskQuote", []) or []
+        )
         candles = tuple(
-            CandleObservation(str(c.get("interval", "")), float(c.get("open", 0.0)), float(c.get("high", 0.0)),
-                              float(c.get("low", 0.0)), float(c.get("close", 0.0)), int(c.get("vol", 0)),
-                              _ts(c.get("ts"), self._unit))
+            CandleObservation(
+                str(c.get("interval", "")),
+                float(c.get("open", 0.0)),
+                float(c.get("high", 0.0)),
+                float(c.get("low", 0.0)),
+                float(c.get("close", 0.0)),
+                int(c.get("vol", 0)),
+                _ts(c.get("ts"), self._unit),
+            )
             for c in (ff.get("marketOHLC") or {}).get("ohlc", []) or []
-        )  # fmt: skip
-        res.quotes.append(QuoteObservation(
-            lane=self._lane, provider_id=self.provider_id, instrument_id=inst.canonical_id,
-            provider_instrument_key=key, venue=inst.venue, event_time=event, available_time=frame.receive_time,
-            ingestion_time=max(self._clock(), frame.receive_time), ltp=float(ltpc["ltp"]), currency=self._cur,
-            provenance=self._prov, ltq=ltpc.get("ltq"), prev_close=ltpc.get("cp"), avg_traded_price=ff.get("atp"),
-            volume=ff.get("vtt"), total_buy_qty=ff.get("tbq"), total_sell_qty=ff.get("tsq"), depth=depth,
-            candles=candles, session=session, source_ref=ref, frame_sha256=sha, feed_entitlement=self._ent,
-            source_limitations=LIMITATIONS,
-        ))  # fmt: skip
+        )
+        res.quotes.append(
+            QuoteObservation(
+                lane=self._lane,
+                provider_id=self.provider_id,
+                instrument_id=inst.canonical_id,
+                provider_instrument_key=key,
+                venue=inst.venue,
+                event_time=event,
+                available_time=frame.receive_time,
+                ingestion_time=max(self._clock(), frame.receive_time),
+                ltp=float(ltpc["ltp"]),
+                currency=self._cur,
+                provenance=self._prov,
+                ltq=ltpc.get("ltq"),
+                prev_close=ltpc.get("cp"),
+                avg_traded_price=ff.get("atp"),
+                volume=ff.get("vtt"),
+                total_buy_qty=ff.get("tbq"),
+                total_sell_qty=ff.get("tsq"),
+                depth=depth,
+                candles=candles,
+                session=session,
+                source_ref=ref,
+                frame_sha256=sha,
+                feed_entitlement=self._ent,
+                source_limitations=LIMITATIONS,
+            )
+        )

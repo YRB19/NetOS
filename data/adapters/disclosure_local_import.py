@@ -86,8 +86,14 @@ class LocalDisclosureImport:
 
     def load_into(self, store: DisclosureStore, instruments: InstrumentMap) -> dict:
         """Parse, validate, map and add. Returns an honest import report (no silent drops)."""
-        report = {"source_id": self.source_id, "read": 0, "added": 0, "idempotent": 0,
-                  "by_status": {}, "rejections": []}  # fmt: skip
+        report = {
+            "source_id": self.source_id,
+            "read": 0,
+            "added": 0,
+            "idempotent": 0,
+            "by_status": {},
+            "rejections": [],
+        }
         ingest_default = self._clock()
         for item in self.read_raw():
             report["read"] += 1
@@ -97,12 +103,18 @@ class LocalDisclosureImport:
             report["by_status"][rec.status.value] = report["by_status"].get(rec.status.value, 0) + 1
             if rec.status in (DisclosureStatus.REJECTED, DisclosureStatus.UNMAPPED):
                 report["rejections"].append(
-                    {"document_id": rec.document_id, "status": rec.status.value, "warnings": list(rec.warnings)}
+                    {
+                        "document_id": rec.document_id,
+                        "status": rec.status.value,
+                        "warnings": list(rec.warnings),
+                    }
                 )
         return report
 
     # ------------------------------------------------------------------
-    def _to_record(self, item: dict, instruments: InstrumentMap, ingest_default: datetime) -> DisclosureRecord:
+    def _to_record(
+        self, item: dict, instruments: InstrumentMap, ingest_default: datetime
+    ) -> DisclosureRecord:
         errs: list[str] = []
         src_id = str(item.get("source_document_id") or "").strip()
         text = item.get("text")
@@ -117,7 +129,9 @@ class LocalDisclosureImport:
         if published is None and not any(e.startswith("published_at") for e in errs):
             errs.append("published_at missing")
         event = _ts(item.get("event_time"), "event_time", errs)
-        ingested = _ts(item.get("ingested_at"), "ingested_at", errs) or ingest_default.astimezone(UTC)
+        ingested = _ts(item.get("ingested_at"), "ingested_at", errs) or ingest_default.astimezone(
+            UTC
+        )
         avail = _ts(item.get("available_at"), "available_at", errs)
         if published is not None:
             floor = max(published, ingested)
@@ -130,23 +144,51 @@ class LocalDisclosureImport:
         content = text_hash(text) if text else text_hash("")
         doc_id = "disc_" + hash_json_stable([LOCAL_SOURCE_ID, src_id, content])[:24]
         revises = item.get("revises_source_document_id")
-        # revises refers to a SOURCE doc id; the store resolves it to the original record's document_id
+        # revises refers to a SOURCE doc id; the store resolves it to the original record's
+        # document_id
         common = dict(
-            document_id=doc_id, source_id=LOCAL_SOURCE_ID, source_document_id=src_id or "UNKNOWN",
-            exchange=exch, symbol=sym, isin=isin, event_time=event, published_at=published, ingested_at=ingested,
-            content_hash=content, text=text, source_reference=item.get("source_reference"),
-            title=str(item.get("title") or ""), retention_note=str(item.get("retention_note") or ""),
-        )  # fmt: skip
+            document_id=doc_id,
+            source_id=LOCAL_SOURCE_ID,
+            source_document_id=src_id or "UNKNOWN",
+            exchange=exch,
+            symbol=sym,
+            isin=isin,
+            event_time=event,
+            published_at=published,
+            ingested_at=ingested,
+            content_hash=content,
+            text=text,
+            source_reference=item.get("source_reference"),
+            title=str(item.get("title") or ""),
+            retention_note=str(item.get("retention_note") or ""),
+        )
         if errs:
-            return DisclosureRecord(**{**common, "available_at": None, "instrument_id": None, "text": None,
-                                       "content_hash": content}, status=DisclosureStatus.REJECTED,
-                                    warnings=tuple(errs))  # fmt: skip
+            return DisclosureRecord(
+                **{
+                    **common,
+                    "available_at": None,
+                    "instrument_id": None,
+                    "text": None,
+                    "content_hash": content,
+                },
+                status=DisclosureStatus.REJECTED,
+                warnings=tuple(errs),
+            )
         if inst is None:
             why = warns or ("instrument not mapped by exact isin or exchange/symbol",)
-            return DisclosureRecord(**{**common, "available_at": None, "instrument_id": None, "text": None},
-                                    status=DisclosureStatus.UNMAPPED, warnings=tuple(why))  # fmt: skip
+            return DisclosureRecord(
+                **{**common, "available_at": None, "instrument_id": None, "text": None},
+                status=DisclosureStatus.UNMAPPED,
+                warnings=tuple(why),
+            )
         # A revision names the SOURCE document it revises; the store links by source_document_id.
         revises_doc = f"src:{revises}" if revises else None
         dup = "dup_" + hash_json_stable([inst, content])[:16]
-        return DisclosureRecord(**common, available_at=avail, instrument_id=inst, status=DisclosureStatus.VALID,
-                                duplicate_group_id=dup, revises_document_id=revises_doc)  # fmt: skip
+        return DisclosureRecord(
+            **common,
+            available_at=avail,
+            instrument_id=inst,
+            status=DisclosureStatus.VALID,
+            duplicate_group_id=dup,
+            revises_document_id=revises_doc,
+        )

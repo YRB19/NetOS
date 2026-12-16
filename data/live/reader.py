@@ -1,4 +1,4 @@
-"""READ-ONLY observation access + chain verification (Slice 13). Safe for the independent evaluator."""
+"READ-ONLY observation access + chain verification (Slice 13). Safe for the independent evaluator."
 
 from __future__ import annotations
 
@@ -84,8 +84,14 @@ class ObservationReader:
         if self._path.exists():
             for raw in self._path.read_text(encoding="utf-8").splitlines():
                 b = json.loads(raw)["body"]
-                self._rows.append(StoredObservation(b["seq"], LiveObservation.from_dict(b["obs"]),
-                                                    QualityVerdict(b["verdict"]), b["reason"]))  # fmt: skip
+                self._rows.append(
+                    StoredObservation(
+                        b["seq"],
+                        LiveObservation.from_dict(b["obs"]),
+                        QualityVerdict(b["verdict"]),
+                        b["reason"],
+                    )
+                )
 
     def all(self) -> tuple[StoredObservation, ...]:
         return tuple(self._rows)
@@ -93,7 +99,9 @@ class ObservationReader:
     def provenances(self) -> frozenset[DataProvenance]:
         return frozenset(r.obs.provenance for r in self._rows if r.usable)
 
-    def usable_as_of(self, as_of: datetime, instrument_id: str | None = None) -> list[LiveObservation]:
+    def usable_as_of(
+        self, as_of: datetime, instrument_id: str | None = None
+    ) -> list[LiveObservation]:
         """Point-in-time: only usable observations AVAILABLE at `as_of`; latest revision wins."""
         best: dict = {}
         for r in self._rows:
