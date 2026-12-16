@@ -115,7 +115,7 @@ def _owning_package(file_path: Path, root: Path) -> str | None:
 
 def _iter_python_files(root: Path):
     for path in root.rglob("*.py"):
-        if any(part in EXCLUDED_DIR_NAMES for part in path.parts):
+        if any(part in EXCLUDED_DIR_NAMES for part in path.relative_to(root).parts):
             continue
         yield path
 

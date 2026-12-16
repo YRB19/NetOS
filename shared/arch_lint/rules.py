@@ -267,9 +267,12 @@ RULES = RULES + _SLICE7_RULES
 # ---------------------------------------------------------------------------
 # Slice 10 additions — Operator Console read API (ADR-21)
 # ---------------------------------------------------------------------------
-# `console_api` is a READ-ONLY leaf. It may read persisted artifacts and use the journal's read/verify
-# contract, but it can never reach execution, strategy, risk, sizing, broker, simulation, governance,
-# data-adapter or research code, nor the journal's write-path recorder; and nothing may depend on it.
+# `console_api` is a READ-ONLY leaf. It may read persisted artifacts and use the journal's
+# read/verify
+# contract, but it can never reach execution, strategy, risk, sizing, broker, simulation,
+# governance,
+# data-adapter or research code, nor the journal's write-path recorder; and nothing may depend on
+# it.
 _S10 = "Slice 10 / ADR-21: "
 _SLICE10_RULES: tuple[ForbiddenImportRule, ...] = tuple(
     ForbiddenImportRule("console_api", target, _S10 + why)
@@ -307,18 +310,42 @@ RULES = RULES + _SLICE10_RULES
 # ---------------------------------------------------------------------------
 # `model_providers` is the ONLY package allowed to open a network connection to an LLM API. It is a
 # leaf: no plane may import it (it is wired by an explicit composition script), and it may consume
-# only the provider/prompt *types* of `intelligence.llm_component`. It holds no broker/risk/governance
+# only the provider/prompt *types* of `intelligence.llm_component`. It holds no
+# broker/risk/governance
 # access. The Slice 6 invariant "no network modules inside intelligence/" is therefore preserved.
 _S11 = "Slice 11 / ADR-22: "
 _SLICE11_RULES: tuple[ForbiddenImportRule, ...] = tuple(
-    ForbiddenImportRule(src, "model_providers", _S11 + "model providers are a leaf; compose explicitly")
-    for src in ("domain", "data", "intelligence", "risk_execution", "observability", "research",
-                "shared", "governance", "simulation", "console_api")  # fmt: skip
+    ForbiddenImportRule(
+        src, "model_providers", _S11 + "model providers are a leaf; compose explicitly"
+    )
+    for src in (
+        "domain",
+        "data",
+        "intelligence",
+        "risk_execution",
+        "observability",
+        "research",
+        "shared",
+        "governance",
+        "simulation",
+        "console_api",
+    )
 ) + tuple(
-    ForbiddenImportRule("model_providers", target, _S11 + "providers hold no execution/risk/governance/data access")
-    for target in ("risk_execution", "governance", "research", "data", "observability", "simulation",
-                   "console_api", "intelligence.baseline", "intelligence.llm_component.signals",
-                   "intelligence.llm_component.overlay")  # fmt: skip
+    ForbiddenImportRule(
+        "model_providers", target, _S11 + "providers hold no execution/risk/governance/data access"
+    )
+    for target in (
+        "risk_execution",
+        "governance",
+        "research",
+        "data",
+        "observability",
+        "simulation",
+        "console_api",
+        "intelligence.baseline",
+        "intelligence.llm_component.signals",
+        "intelligence.llm_component.overlay",
+    )
 )
 RULES = RULES + _SLICE11_RULES
 
@@ -327,36 +354,116 @@ RULES = RULES + _SLICE11_RULES
 # Slice 13 additions — multi-market live-data shadow (ADR-25..ADR-28)
 # ---------------------------------------------------------------------------
 _S13 = "Slice 13 / ADR-25..28: "
-_S13_PLANES = ("domain", "data", "intelligence", "risk_execution", "observability", "research", "simulation",
-               "governance", "console_api", "model_providers")  # fmt: skip
+_S13_PLANES = (
+    "domain",
+    "data",
+    "intelligence",
+    "risk_execution",
+    "observability",
+    "research",
+    "simulation",
+    "governance",
+    "console_api",
+    "model_providers",
+)
 _SLICE13_RULES: tuple[ForbiddenImportRule, ...] = (
-    tuple(ForbiddenImportRule("markets", t, _S13 + "lane definitions are a pure leaf (shared only)") for t in _S13_PLANES)
-    + tuple(ForbiddenImportRule("prediction_ledger", t, _S13 + "read-only ledger contracts are a leaf (markets/shared only)")
-            for t in _S13_PLANES)
-    + tuple(
-        ForbiddenImportRule("research", t, _S13 + "the evaluator is read-only: no writers, adapters or execution")
-        for t in ("data.live.store", "data.live.adapters", "observability.prediction_ledger.ledger",
-                  "risk_execution.external_paper", "simulation.multi_market")  # fmt: skip
+    tuple(
+        ForbiddenImportRule("markets", t, _S13 + "lane definitions are a pure leaf (shared only)")
+        for t in _S13_PLANES
     )
     + tuple(
-        ForbiddenImportRule("intelligence", t, _S13 + "AI has no path to the prediction writer, observations or external paper")
-        for t in ("observability.prediction_ledger", "prediction_ledger", "risk_execution.external_paper", "data.live", "markets")
+        ForbiddenImportRule(
+            "prediction_ledger",
+            t,
+            _S13 + "read-only ledger contracts are a leaf (markets/shared only)",
+        )
+        for t in _S13_PLANES
     )
     + tuple(
-        ForbiddenImportRule("risk_execution.external_paper", t, _S13 + "external comparator holds no strategy/AI/evaluation access")
-        for t in ("research", "intelligence", "data", "observability", "simulation", "model_providers")
+        ForbiddenImportRule(
+            "research", t, _S13 + "the evaluator is read-only: no writers, adapters or execution"
+        )
+        for t in (
+            "data.live.store",
+            "data.live.adapters",
+            "observability.prediction_ledger.ledger",
+            "risk_execution.external_paper",
+            "simulation.multi_market",
+        )
     )
     + tuple(
-        ForbiddenImportRule("observability.prediction_ledger", t, _S13 + "ledger is independent of strategies, AI, execution and data adapters")
-        for t in ("intelligence", "risk_execution", "simulation", "research", "data", "model_providers")
+        ForbiddenImportRule(
+            "intelligence",
+            t,
+            _S13 + "AI has no path to the prediction writer, observations or external paper",
+        )
+        for t in (
+            "observability.prediction_ledger",
+            "prediction_ledger",
+            "risk_execution.external_paper",
+            "data.live",
+            "markets",
+        )
     )
     + tuple(
-        ForbiddenImportRule("data.live", t, _S13 + "observation capture is independent of AI, strategies, execution and evaluation")
-        for t in ("intelligence", "risk_execution", "research", "observability", "simulation", "model_providers")
+        ForbiddenImportRule(
+            "risk_execution.external_paper",
+            t,
+            _S13 + "external comparator holds no strategy/AI/evaluation access",
+        )
+        for t in (
+            "research",
+            "intelligence",
+            "data",
+            "observability",
+            "simulation",
+            "model_providers",
+        )
     )
     + tuple(
-        ForbiddenImportRule(src, "risk_execution.external_paper", _S13 + "external comparator is wired only by simulation composition")
-        for src in ("domain", "data", "observability", "governance", "console_api", "model_providers")
+        ForbiddenImportRule(
+            "observability.prediction_ledger",
+            t,
+            _S13 + "ledger is independent of strategies, AI, execution and data adapters",
+        )
+        for t in (
+            "intelligence",
+            "risk_execution",
+            "simulation",
+            "research",
+            "data",
+            "model_providers",
+        )
+    )
+    + tuple(
+        ForbiddenImportRule(
+            "data.live",
+            t,
+            _S13 + "observation capture is independent of AI, strategies, execution and evaluation",
+        )
+        for t in (
+            "intelligence",
+            "risk_execution",
+            "research",
+            "observability",
+            "simulation",
+            "model_providers",
+        )
+    )
+    + tuple(
+        ForbiddenImportRule(
+            src,
+            "risk_execution.external_paper",
+            _S13 + "external comparator is wired only by simulation composition",
+        )
+        for src in (
+            "domain",
+            "data",
+            "observability",
+            "governance",
+            "console_api",
+            "model_providers",
+        )
     )
 )
 RULES = RULES + _SLICE13_RULES
@@ -365,31 +472,87 @@ RULES = RULES + _SLICE13_RULES
 # ---------------------------------------------------------------------------
 # Slice 13B additions — feed transports (ADR-29)
 # ---------------------------------------------------------------------------
-# `feed_transports` is a leaf like `model_providers` (ADR-22): the ONLY package that opens market-data
-# sockets/HTTP. No plane imports it (composition scripts wire it). It may use only the provider-neutral
-# `data.live` contracts, `markets` and `shared`. Provider decoding/mapping (`data.live.upstox_v3`) is pure and
+# `feed_transports` is a leaf like `model_providers` (ADR-22): the ONLY package that opens
+# market-data
+# sockets/HTTP. No plane imports it (composition scripts wire it). It may use only the
+# provider-neutral
+# `data.live` contracts, `markets` and `shared`. Provider decoding/mapping (`data.live.upstox_v3`)
+# is pure and
 # must not be reachable from strategy, risk, research, execution, governance or console code.
 _S13B = "Slice 13B / ADR-29: "
 _SLICE13B_RULES: tuple[ForbiddenImportRule, ...] = (
-    tuple(ForbiddenImportRule(src, "feed_transports", _S13B + "transports are a leaf; compose explicitly")
-          for src in ("domain", "data", "intelligence", "risk_execution", "observability", "research", "shared",
-                      "governance", "simulation", "console_api", "model_providers", "markets", "prediction_ledger"))
-    + tuple(ForbiddenImportRule("feed_transports", t, _S13B + "transports hold no strategy/risk/execution/evaluation access")
-            for t in ("intelligence", "risk_execution", "observability", "research", "governance", "simulation",
-                      "console_api", "model_providers", "prediction_ledger", "domain"))
-    + tuple(ForbiddenImportRule(src, "data.live.upstox_v3", _S13B + "provider schema must not leak past the mapper")
-            for src in ("intelligence", "risk_execution", "observability", "research", "governance", "simulation",
-                        "console_api", "domain", "markets", "prediction_ledger", "model_providers"))
+    tuple(
+        ForbiddenImportRule(
+            src, "feed_transports", _S13B + "transports are a leaf; compose explicitly"
+        )
+        for src in (
+            "domain",
+            "data",
+            "intelligence",
+            "risk_execution",
+            "observability",
+            "research",
+            "shared",
+            "governance",
+            "simulation",
+            "console_api",
+            "model_providers",
+            "markets",
+            "prediction_ledger",
+        )
+    )
+    + tuple(
+        ForbiddenImportRule(
+            "feed_transports",
+            t,
+            _S13B + "transports hold no strategy/risk/execution/evaluation access",
+        )
+        for t in (
+            "intelligence",
+            "risk_execution",
+            "observability",
+            "research",
+            "governance",
+            "simulation",
+            "console_api",
+            "model_providers",
+            "prediction_ledger",
+            "domain",
+        )
+    )
+    + tuple(
+        ForbiddenImportRule(
+            src, "data.live.upstox_v3", _S13B + "provider schema must not leak past the mapper"
+        )
+        for src in (
+            "intelligence",
+            "risk_execution",
+            "observability",
+            "research",
+            "governance",
+            "simulation",
+            "console_api",
+            "domain",
+            "markets",
+            "prediction_ledger",
+            "model_providers",
+        )
+    )
 )
 RULES = RULES + _SLICE13B_RULES
 
 # ---------------------------------------------------------------------------
 # Slice 13C additions — internal paper broker (ADR-30)
 # ---------------------------------------------------------------------------
-# The broker consumes provider-neutral ticks defined in risk_execution; only `simulation` composition converts
+# The broker consumes provider-neutral ticks defined in risk_execution; only `simulation`
+# composition converts
 # data-layer quotes into ticks. The broker never sees feed code, transports or the data layer.
 _S13C = "Slice 13C / ADR-30: "
 RULES = RULES + tuple(
-    ForbiddenImportRule("risk_execution", t, _S13C + "execution must not import the data/feed layer; simulation composes")
+    ForbiddenImportRule(
+        "risk_execution",
+        t,
+        _S13C + "execution must not import the data/feed layer; simulation composes",
+    )
     for t in ("data.live", "feed_transports")
 )

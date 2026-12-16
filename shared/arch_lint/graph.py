@@ -13,7 +13,7 @@ code-review convention:
                   (no write path to live execution or Plane 0, Stage 3 §11/§16)
   - no import cycles anywhere in the first-party module graph
 
-Usage: python3 tools/check_import_graph.py
+Usage: python -m shared.arch_lint.cli [ROOT]
 Exit code 0 = no violations. Non-zero = violations found (printed).
 """
 

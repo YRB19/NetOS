@@ -29,7 +29,7 @@ def source_fingerprint(component):
     )
     module = inspect.getmodule(target)
     path = getattr(module, "__file__", None)
-    if not isinstance(path, str) or not path.endswith(".py"):
+    if module is None or not isinstance(path, str) or not path.endswith(".py"):
         raise ArtifactError("a local Python source artifact is required")
     try:
         fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)

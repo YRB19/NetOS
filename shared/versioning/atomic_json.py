@@ -12,14 +12,16 @@ def write_json_atomic(path: Path, value: dict) -> None:
     """Readers see the old complete document or the new one, never a partial write.
 
     Flush file contents before replacement and fsync the directory where supported,
-    matching the existing checkpoint stores. Callers must serialize concurrent writers.
+    matching the existing checkpoint stores. Stream encoder chunks so large journals
+    do not require an additional full-document string or chunk list in memory.
+    Callers must serialize concurrent writers.
     """
-    payload = json.dumps(value, sort_keys=True, indent=1, allow_nan=False)
+    encoder = json.JSONEncoder(sort_keys=True, indent=1, allow_nan=False)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
-            stream.write(payload)
+            stream.writelines(encoder.iterencode(value))
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)
