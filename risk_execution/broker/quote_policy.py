@@ -9,7 +9,10 @@ from typing import Any
 
 from shared.versioning.content_hash import hash_json_stable
 
-BOOK_TIME_BASES = frozenset({"SOURCE_BOOK_UPDATE", "SYNTHETIC_DECLARED"})
+# Local arrival time standing in for an unknown book time. It proves nothing about when the
+# exchange book changed, so only the ungoverned trial lane may use it, and never mixed.
+TRIAL_RECEIPT_BASIS = "LOCAL_RECEIPT_TRIAL"
+BOOK_TIME_BASES = frozenset({"SOURCE_BOOK_UPDATE", "SYNTHETIC_DECLARED", TRIAL_RECEIPT_BASIS})
 
 
 def _aware(value: object) -> bool:
@@ -42,10 +45,16 @@ class ExecutionQuotePolicy:
                 raise ValueError(f"{name} must be a nonempty frozenset of strings")
         if not self.allowed_book_time_bases <= BOOK_TIME_BASES:
             raise ValueError("unknown book-time basis in quote policy")
+        if self.trial_receipt_clock and len(self.allowed_book_time_bases) != 1:
+            raise ValueError("the trial receipt basis cannot be mixed with another basis")
         for name in ("max_receive_age", "max_book_age", "max_book_delivery_lag", "max_ltp_age"):
             value = getattr(self, name)
             if not isinstance(value, timedelta) or value < timedelta(0):
                 raise ValueError(f"{name} must be a nonnegative timedelta")
+
+    @property
+    def trial_receipt_clock(self) -> bool:
+        return TRIAL_RECEIPT_BASIS in self.allowed_book_time_bases
 
     def payload(self) -> dict:
         values: dict[str, object] = {}
@@ -106,6 +115,8 @@ def _problems(tick: Any, now: datetime | None, policy: ExecutionQuotePolicy) -> 
         issues.append("BOOK_TIME_BASIS_NOT_PERMITTED")
     if tick.book_time_basis == "SYNTHETIC_DECLARED" and tick.provenance != "SYNTHETIC":
         issues.append("SYNTHETIC_BOOK_TIME_ON_NON_SYNTHETIC_QUOTE")
+    if tick.book_time_basis == TRIAL_RECEIPT_BASIS and tick.book_time != tick.available_time:
+        issues.append("TRIAL_BOOK_TIME_IS_NOT_RECEIPT")
     if now - tick.available_time > policy.max_receive_age:
         issues.append("RECEIVE_STALE")
     if now - tick.book_time > policy.max_book_age:

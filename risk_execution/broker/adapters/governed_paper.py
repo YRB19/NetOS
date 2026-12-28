@@ -56,6 +56,9 @@ class GovernedPaperBroker(InternalPaperBroker):
     ):
         if not isinstance(authority, PaperSessionAuthority) or not callable(clock):
             raise ValueError("a read-only session authority and explicit clock are required")
+        policy = config.quote_policy
+        if policy is not None and policy.trial_receipt_clock:
+            raise ValueError("governed paper sessions refuse the trial receipt clock")
         super().__init__(config, cost_model)
         self._authority, self._processing_clock = authority, clock
         self.last_authority_denial: str | None = None
