@@ -1,7 +1,7 @@
 """Composition script (Slice 13B): capture or replay an Upstox V3 feed through the neutral\
  pipeline.
 
-    # during an NSE session (read-only; needs UPSTOX_ANALYTICS_TOKEN in the environment):
+    # during an NSE session (read-only; token from UPSTOX_ANALYTICS_TOKEN or the Keychain):
     python tools/upstox_feed_capture.py capture --out data/live/captures/in_2026-11-16.ndjson \\
         --keys \"NSE_EQ|INE002A01018,NSE_EQ|INE467B01029,NSE_EQ|INE009A01021\" \\
         --ids RELIANCE,TCS,INFY --seconds 300 --max-silence-seconds 30 --reconnect-attempts 3\
@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import time
 from datetime import UTC as UTC
@@ -36,6 +35,7 @@ from data.live.feed_contract import FeedSupervisor, ReconnectPolicy
 from data.live.feed_pipeline import FeedPipeline  # noqa: E402
 from data.live.upstox_v3 import InstrumentRef, UpstoxV3Mapper  # noqa: E402
 from markets.lane import DataProvenance  # noqa: E402
+from tools.local_credentials import upstox_token  # noqa: E402
 
 
 def summarize(pipe: FeedPipeline) -> dict:
@@ -114,7 +114,7 @@ def main() -> int:
             a.reconnect_attempts, tuple(float(x) for x in a.backoff.split(",") if x)
         )
         transport = UpstoxV3Transport(
-            lambda: os.environ.get("UPSTOX_ANALYTICS_TOKEN"),
+            upstox_token,
             keys,
             policy,
             should_stop=lambda: time.monotonic() >= deadline,
