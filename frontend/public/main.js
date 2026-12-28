@@ -1,3 +1,4 @@
+import { pageAge } from "./paper.js";
 import { makeApi } from "./api.js";
 import { createApp } from "./app.js";
 import { buildHash, parseHash } from "./format.js";
@@ -52,11 +53,32 @@ document.addEventListener("click", (e) => {
 });
 render(false);
 
+// Some browser extensions blank out visibilityState, so only an explicit "hidden" pauses a refresh.
+// Keep the paper session page current, also after a missed read. Focus returns to the same link.
+let refreshingPaper = false;
+setInterval(async () => {
+  if (refreshingPaper || document.visibilityState === "hidden" || parseHash(location.hash || "#/").path !== "/paper") return;
+  refreshingPaper = true;
+  try {
+    const focused = document.activeElement?.getAttribute?.("href");
+    await app.go(location.hash, { background: true });
+    if (focused && document.activeElement === document.body) [...document.querySelectorAll("a")].find((a) => a.getAttribute("href") === focused)?.focus({ preventScroll: true });
+  } finally { refreshingPaper = false; }
+}, 2000);
+// The age ticks by itself, so a page that stopped refreshing cannot keep looking current.
+setInterval(() => {
+  const age = document.querySelector("[data-updated-at]"); if (!age) return;
+  const note = pageAge(age.dataset.updatedAt, Date.now());
+  age.textContent = note.text;
+  const now = document.querySelector(".now");
+  if (note.stale && now) { now.className = "now now-bad"; now.innerHTML = `<h3>This page is out of date</h3><p>Reload it. If that does not help, check that the Mac is awake and the session is running.</p>`; }
+}, 1000);
+
 // Refresh actual market observations inside the existing command centre only.
 // Recorded-run pages retain their original navigation and replay behavior.
 let refreshingMarket = false;
 setInterval(async () => {
-  if (refreshingMarket || document.visibilityState !== "visible" || !document.querySelector("[data-market-observation]")) return;
+  if (refreshingMarket || document.visibilityState === "hidden" || !document.querySelector("[data-market-observation]")) return;
   refreshingMarket = true;
   try {
     const { path, params } = parseHash(location.hash || "#/");

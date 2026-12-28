@@ -163,3 +163,18 @@ code,td,.kv dd{overflow-wrap:anywhere;word-break:break-word}code{word-break:brea
 .ai-panel { margin: 1rem 0; }
 .ai-panel .badge { border: 1px solid currentColor; padding: 0 .4rem; border-radius: 3px; font-size: .7rem; letter-spacing: .05em; }
 .ai-panel .chips { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; }
+
+/* Paper session page */
+.now{background:var(--panel2);border:1px solid var(--line2);border-radius:4px;padding:.9rem 1.1rem;margin:0 0 .8rem}.now h3{margin:0;font-size:1.45rem;letter-spacing:.02em;color:#fff}.now p{margin:.3rem 0 0}
+.now-ok{border-color:rgba(61,255,176,.45)}.now-warn{border-color:rgba(255,178,62,.5)}.now-bad{border-color:var(--red);background:rgba(255,93,122,.1)}
+.kpis-paper{grid-template-columns:repeat(5,minmax(0,1fr))}.kpis-paper .kpi small,.kpis-paper .kpi-l{font-size:.75rem;color:var(--muted)}.kpi-good{border-top-color:var(--mint)}.kpi-good .kpi-v{color:var(--mint)}
+.cc-paper{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.ev-plain{grid-template-columns:4.6rem minmax(0,1fr)}.ev-plain .ev-t,.plan .is-done .ev-x{color:var(--muted)}.cc-paper .term,.plan{font-size:.82rem}
+.paperchart .axis,.lt{font-family:var(--mono);font-size:12px;fill:var(--muted)}.range{fill:rgba(39,215,242,.13)}.pl{fill:none;stroke:var(--cyan);stroke-width:2}
+.lv{stroke:var(--muted);stroke-dasharray:5 5}.lv-up{stroke:var(--mint)}.lt-up{fill:var(--mint)}.lv-stop{stroke:var(--amber)}.lt-stop{fill:var(--amber)}.lt-paid{fill:var(--fg)}
+@media (max-width:1100px){.cc-paper{grid-template-columns:minmax(0,1fr)}.kpis-paper{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:768px){.kpis-paper{grid-template-columns:repeat(2,minmax(0,1fr))}.ev-plain{grid-template-columns:4.6rem minmax(0,1fr)}.ev-plain .ev-t,.ev-plain .ev-x{grid-column:auto}}
+.lv-now{stroke:var(--cyan);opacity:.5}.lt-now{fill:var(--cyan);font-weight:700}
+.cs-up{fill:var(--mint);stroke:var(--mint)}.cs-down{fill:var(--red);stroke:var(--red)}.cs line{stroke-width:1.2}.cs rect{stroke:none}
+.paperchart .mk-buy{fill:#fff;stroke:var(--void);stroke-width:1.5}.paperchart .mk-sell{fill:var(--amber);stroke:var(--void);stroke-width:1.5}
+.res-up{color:var(--mint)}.res-down{color:var(--red)}.ev-x b{color:var(--fg)}

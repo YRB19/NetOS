@@ -7,6 +7,7 @@ export const short = (s, n = 18) => (s && s.length > n ? s.slice(0, n) + "\u2026
 
 export const NAV = [
   ["/", "COMMAND CENTRE", ["/"]],
+  ["/paper", "PAPER SESSION", ["/paper"]],
   ["/runs", "RUNS & EXPERIMENTS", ["/runs", "/run"]],
   ["/decisions", "DECISION HISTORY", ["/decisions", "/decision"]],
   ["/risk", "RISK & EXECUTION", ["/risk", "/orders"]],
@@ -18,7 +19,7 @@ const NEEDS_RUN = ["/decisions", "/risk", "/orders", "/health", "/"];
 
 const chip = (text, kind = "dim", title = "") => `<li class="chip chip-${esc(kind)}"${title ? ` title="${esc(title)}"` : ""}>${esc(text)}</li>`;
 
-export function shell({ health, current, run, content, env = "", mode = "RECORDED REPLAY" }) {
+export function shell({ health, current, run, content, env = "", mode = "RECORDED REPLAY", advisor = null }) {
   // The marker describes recorded runs; actual observations have independent provenance.
   const demo = health && health.demo && mode === "RECORDED REPLAY"
     ? `<div class="banner banner-demo" role="status"><strong>DEMO MODE \u2014 SYNTHETIC DATA.</strong> ${esc(health.demo_warning || "Not market evidence.")}</div>` : "";
@@ -37,7 +38,7 @@ export function shell({ health, current, run, content, env = "", mode = "RECORDE
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="brand-block"><svg class="logo" viewBox="0 0 32 32" role="img" aria-label="NetOS"><polygon class="logo-hex" points="16,2 28,9 28,23 16,30 4,23 4,9" fill="none" stroke-width="1.5"/><circle class="logo-core" cx="16" cy="16" r="4.2"/><path class="logo-arm" d="M16 2v6M28 9l-5.2 3M28 23l-5.2-3M16 30v-6M4 23l5.2-3M4 9l5.2 3" fill="none" stroke-width="1.2"/></svg>
 <h1 class="brand">NETOS <span class="brand-sub">Operator Console</span></h1></div>
-<ul class="sysbar" aria-label="System status">${chip(apiText, apiKind)}${chip("MODE: " + mode, "cyan", mode === "RECORDED REPLAY" ? "This view replays persisted artifacts." : "Actual provider observations; no trading workflow is running.")}${run ? chip("RUN " + short(run, 22), "dim", run) : ""}${env}${chip("INTELLIGENCE PROVIDER: " + prov, prov === "NOT CONNECTED" ? "violet-off" : "violet")}${chip("EXECUTION: NONE FROM THIS CONSOLE", "dim", "This console cannot submit, modify or cancel orders.")}
+<ul class="sysbar" aria-label="System status">${chip(apiText, apiKind)}${chip("MODE: " + mode, "cyan", mode === "RECORDED REPLAY" ? "This view replays persisted artifacts." : mode === "PAPER TRIAL" ? "Virtual money only. The session runs in Terminal, not here." : "Actual provider observations; no trading workflow is running.")}${run ? chip("RUN " + short(run, 22), "dim", run) : ""}${env}${mode === "PAPER TRIAL" ? (advisor ? chip("STRATEGY: FIXED RULES + " + advisor, "violet", "Claude approves or refuses each buy and can sell early. Fixed rules set every limit.") : chip("STRATEGY: FIXED RULES, NO AI", "cyan", "This session follows fixed rules. No AI model takes part.")) : chip("INTELLIGENCE PROVIDER: " + prov, prov === "NOT CONNECTED" ? "violet-off" : "violet")}${chip("EXECUTION: NONE FROM THIS CONSOLE", "dim", "This console cannot submit, modify or cancel orders.")}
 <li class="chip chip-readonly" title="No order, risk, strategy or broker controls exist in this application">READ-ONLY \u2014 no trading authority</li></ul></header>
 ${demo}<nav aria-label="Primary"><ul class="nav">${nav}</ul></nav>${sub}
 <main id="main" tabindex="-1">${content}</main>

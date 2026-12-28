@@ -3,11 +3,13 @@ import { parseHash, esc } from "./format.js";
 import { ApiFailure } from "./api.js";
 import * as V from "./views.js";
 import * as CC from "./command.js";
+import { extendTrail, noPaperSession, paperPage } from "./paper.js";
+import { bookPage } from "./paperbook.js";
 
 export function createApp({ root, api, setTitle = () => {} }) {
   let seq = 0;
   let healthCache = null;
-  const state = { path: "/", run: null };
+  const state = { path: "/", run: null, trail: null };
 
   async function health() { return (healthCache ||= await api.get("/health")); }
 
@@ -17,7 +19,7 @@ export function createApp({ root, api, setTitle = () => {} }) {
     return runs.items.length ? runs.items[0].run_id : null;
   }
 
-  const noRuns = () => `<section class="state" role="status"><h2>No runs available</h2><p>The artifact directory contains no persisted runs. Nothing is shown rather than substituting synthetic data. To try the demo, build the explicit synthetic set (see docs/operator-console.md).</p></section>`;
+  const noRuns = () => `<section class="state" role="status"><h2>No runs available</h2><p>The artifact directory contains no persisted runs. Nothing is shown rather than substituting synthetic data. To try the demo, build the explicit synthetic set (see docs/operator-console.md).</p><p><a href="#/paper">Open the paper session</a></p></section>`;
 
   async function page(path, segments, params) {
     const unv = params.allow_unverified ? { allow_unverified: 1 } : {};
@@ -45,6 +47,16 @@ export function createApp({ root, api, setTitle = () => {} }) {
         const detail = decisionId ? await settle(api.get(`/runs/${q}/decisions/${encodeURIComponent(decisionId)}`, unvq)) : null;
         return { title: "Command centre", cur: "/", run, env: CC.envChips({ ov: ovr, detail }),
           content: CC.commandCentre({ ov: ovr, runs, health: healthCache, aux: { orders, recon, ai, detail, decisionId, runId: run }, selectedStage: params.stage }) };
+      }
+      case "/paper": {
+        const out = { title: "Paper session", cur: "/paper", mode: "PAPER TRIAL" };
+        try {
+          const session = await api.get("/trial-session", { session: params.session, stock: params.stock });
+          const picked = (session.stocks || []).find((x) => x.name === session.selected);
+          state.trail = extendTrail(state.trail, picked ? { ...session, ...picked, chosen: `${session.chosen} ${picked.name}` } : session);
+          return { ...out, advisor: session.ai ? "CLAUDE" : null, content: (session.instrument_id && session.max_buys > 1 ? bookPage : paperPage)({ session, now: Date.now(), trail: state.trail.points }) };
+        }
+        catch (e) { if (e instanceof ApiFailure && e.code === "NO_TRIAL_SESSION") return { ...out, content: noPaperSession() }; throw e; }
       }
       case "/runs": {
         const q = { ...params }; delete q.offset;
@@ -106,7 +118,7 @@ export function createApp({ root, api, setTitle = () => {} }) {
       return { error: f };
     }
     if (my !== seq) return;
-    root.innerHTML = V.shell({ health: h, current: out.cur, run: out.mode ? null : out.run || state.run, content: out.content, env: out.env || "", mode: out.mode });
+    root.innerHTML = V.shell({ health: h, current: out.cur, run: out.mode ? null : out.run || state.run, content: out.content, env: out.env || "", mode: out.mode, advisor: out.advisor });
     setTitle(`${out.title} \u2014 NetOS Operator Console`);
     return { ok: true, title: out.title };
   }
