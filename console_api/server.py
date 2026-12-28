@@ -19,6 +19,7 @@ from console_api import exports
 from console_api import readmodel as R
 from console_api.errors import ApiError, page_args, valid_id
 from console_api.store import ArtifactStore
+from console_api.trial import trial_session
 from observability.decision_log.redaction import sanitize
 
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
@@ -50,6 +51,8 @@ def route(store: ArtifactStore, path: str, q: dict):
         if not observation or observation.get("schema") != "netos-market-observation-v1":
             raise ApiError(404, "NO_MARKET_OBSERVATION", "no current provider observation recorded")
         return "json", {**observation, "execution_authorized": False}
+    if seg == ["trial-session"]:
+        return "json", trial_session(store, q.get("session"), q.get("stock"))
     if seg == ["runs"]:
         lim, off = page_args(q)
         return "json", R.list_runs(store, q, lim, off)
