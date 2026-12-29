@@ -110,7 +110,7 @@ class TrialConfig:
                 scenario_slippage_bps=tuple(Decimal(x) for x in ("0", "5", "10", "25")),
                 tick_size=self.stock.tick_size,
                 delivery_lag_seconds=self.decision_lag,
-                cost_schedule_version="india-equity-v2-2026-03-verified",
+                cost_schedule_version="india-equity-v3-2026-12-upstox",
             ),
         )
         problems = spec.errors(self.session_open)
