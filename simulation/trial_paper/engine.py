@@ -47,7 +47,9 @@ class TrialEngine:
         self.spec = config.spec()
         self.plan = self.spec.plan
         self.feed = gate
-        self.bars = MinuteBars(config.session_open, config.last_signal_close, config.bar_grace)
+        self.bars = MinuteBars(
+            config.session_open, config.last_signal_close, config.bar_settle, config.bar_wait
+        )
         self.model = IndiaNeutralCostModel(self.plan.cost_schedule_version)
         self.broker = InternalPaperBroker(config.broker(), self.model)
         self.session = self.broker.authenticate()
@@ -67,7 +69,6 @@ class TrialEngine:
         self.minutes: list = []  # the last price of each minute, for the AI's review
         self._minute: datetime | None = None
         self._ceiling = config.max_shares
-        self._decide_at: datetime | None = None
         self._orders: list[datetime] = []
         self._next_exit_try: datetime | None = None
         self._fills_logged = 0
@@ -123,13 +124,8 @@ class TrialEngine:
     def _advance(self, now: datetime) -> None:
         for status in self.broker.heartbeat(now):
             self.journal.write("ORDER_EXPIRED", now, filled=status.filled_quantity)
-        if self.bars.close_due(now, self.symbol, SOURCE):
-            self._decide_at = now + timedelta(seconds=self.plan.delivery_lag_seconds)
-            self._decide_at -= self.config.bar_grace
-        if self.entry == "WAITING":
-            if self._decide_at is not None and now >= self._decide_at:
-                self._decide_at = None
-                self._decide(now)
+        if self.bars.close_due(now, self.symbol, SOURCE) and self.entry == "WAITING":
+            self._decide(now)
         if self.entry == ASKING and self._answer_by is not None and now >= self._answer_by:
             self.journal.write("AI_NO_ANSWER", now)
             self._buy(now)
@@ -196,8 +192,13 @@ class TrialEngine:
         if not self.bars.final:
             self._no_entry(now, f"MINUTE_MISSING:{self.bars.missing[0][1]}")
             return
+        # The rule resolves each minute at a fixed deadline. A minute closed here is final, so
+        # it is judged as of that deadline without waiting for it.
         screen = self.spec.screen(
-            AvailabilityLedger(self.bars.final), self.config.session_open, now, CostModel()
+            AvailabilityLedger(self.bars.final),
+            self.config.session_open,
+            self.bars.judged_until,
+            CostModel(),
         )
         status = screen["status"]
         if status in ("BLOCKED", "NO_SIGNAL", "UNAFFORDABLE"):
@@ -207,11 +208,11 @@ class TrialEngine:
         elif status == "CANDIDATE":
             signal = screen["signal"]
             self.signal = {
-                name: signal[name]
-                for name in ("decision_at", "range_high", "range_low", "reference_close")
+                name: signal[name] for name in ("range_high", "range_low", "reference_close")
             }
+            self.signal["decision_at"] = now
             self.journal.write("SIGNAL", now, **self.signal)
-            if now - signal["decision_at"] > self.config.max_signal_delay:
+            if self.bars.closed_late_by > self.config.max_signal_delay:
                 self._no_entry(now, "SIGNAL_TOO_LATE")
                 return
             if not self.permit():

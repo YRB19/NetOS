@@ -51,11 +51,10 @@ class TrialConfig:
     max_shares: int = 2
     daily_loss_limit: Decimal = Decimal("200")
     max_signal_delay: timedelta = timedelta(seconds=3)
-    # On 28 December 2026 every candle arrived within 5.2 s and was corrected by 6.9 s at most.
-    bar_grace: timedelta = timedelta(seconds=9)
+    # A finished candle is used once unchanged for bar_settle, or at the bar_wait deadline.
+    bar_settle: timedelta = timedelta(seconds=2)
+    bar_wait: timedelta = timedelta(seconds=55)
     exit_retry: timedelta = timedelta(seconds=20)
-    # Seconds after a minute ends when it is judged; the gap to bar_grace is processing room.
-    decision_lag: int = 10
     capital: Decimal = Decimal("10000")
     position_fraction: Decimal = Decimal("0.5")
     cash_reserve: Decimal = Decimal("200")
@@ -109,7 +108,7 @@ class TrialConfig:
                 sizing_slippage_bps=Decimal("10"),
                 scenario_slippage_bps=tuple(Decimal(x) for x in ("0", "5", "10", "25")),
                 tick_size=self.stock.tick_size,
-                delivery_lag_seconds=self.decision_lag,
+                delivery_lag_seconds=int(self.bar_wait.total_seconds()),
                 cost_schedule_version="india-equity-v3-2026-12-upstox",
             ),
         )
@@ -176,7 +175,8 @@ class TrialConfig:
             "max_shares": self.max_shares,
             "daily_loss_limit": self.daily_loss_limit,
             "max_signal_delay_seconds": self.max_signal_delay.total_seconds(),
-            "bar_grace_seconds": self.bar_grace.total_seconds(),
+            "bar_settle_seconds": self.bar_settle.total_seconds(),
+            "bar_wait_seconds": self.bar_wait.total_seconds(),
             "exit_retry_seconds": self.exit_retry.total_seconds(),
             "ai_wait_seconds": self.ai_wait.total_seconds(),
             "entry_cutoff": self.entry_cutoff,
@@ -218,7 +218,6 @@ class BookConfig:
             position_fraction=Decimal("0.98"),
             cash_reserve=share * Decimal("0.02"),
             loss_budget=self.daily_loss_limit / self.max_buys,
-            decision_lag=13,
             ai_wait=timedelta(seconds=30 if self.ai else 0),
         )
 
