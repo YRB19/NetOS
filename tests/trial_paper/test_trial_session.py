@@ -169,3 +169,16 @@ def test_a_forming_candle_is_ignored_and_a_correction_counts_until_the_decision(
     assert bars.close_due(start + timedelta(seconds=69), "X", "Y")
     send(75, 5.0)
     assert bars.final[0].market_data.close == 4.0 and bars.late_corrections == 1
+
+
+def test_an_opening_price_outside_its_own_first_candle_does_not_halt():
+    """29 December 2026: ten stocks halted at 09:16 on exactly this."""
+
+    def auction(at):
+        start = at.replace(second=0, microsecond=0) - timedelta(minutes=1)
+        if start != CONFIG.session_open:
+            return {}
+        return {"candles": [("I1", 1911.0, 1908.0, 1902.0, 1906.0, 500, ms(start))]}
+
+    engine = run(day(change=auction, until=CONFIG.at(9, 50)))
+    assert engine.halted is None and engine.signal["range_high"] == 1911

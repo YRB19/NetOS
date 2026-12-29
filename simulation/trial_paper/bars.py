@@ -32,7 +32,10 @@ class MinuteBars:
                 continue
             if received < start + MINUTE:
                 continue  # still forming
-            values = (candle.open, candle.high, candle.low, candle.close, candle.volume)
+            # The first live candle can leave its own open, set by the pre-open auction, outside
+            # its high and low. Upstox's history widens them to include it, and so does this.
+            prices = (candle.open, candle.high, candle.low, candle.close)
+            values = (candle.open, max(prices), min(prices), candle.close, candle.volume)
             if start >= self._next:
                 self._received[start] = values
             elif self._received.get(start) not in (None, values):
