@@ -699,6 +699,23 @@ class TestHistoricalScheduleReproducibility(unittest.TestCase):
         self.assertEqual(est_v1.schedule_version, SCHEDULE_V1)
         self.assertEqual(est_v2.schedule_version, SCHEDULE_V2)
 
+    def test_v3_charges_the_brokerage_on_upstox_own_price_list(self):
+        def buy(trade_type, quantity):
+            return CostModel().estimate(
+                make_inputs(
+                    side=TransactionSide.BUY,
+                    trade_type=trade_type,
+                    quantity=quantity,
+                    price=Decimal("500.00"),
+                    schedule_version="india-equity-v3-2026-12-upstox",
+                )
+            )
+
+        # Intraday: 0.1% of Rs 1,000 is Re 1; of Rs 50,000 it is Rs 50, so the Rs 20 cap applies.
+        self.assertEqual(buy(TradeType.INTRADAY, 2).brokerage, Decimal("1.00"))
+        self.assertEqual(buy(TradeType.INTRADAY, 100).brokerage, Decimal("20.00"))
+        self.assertEqual(buy(TradeType.DELIVERY, 2).brokerage, Decimal("20.00"))
+
 
 if __name__ == "__main__":
     unittest.main()

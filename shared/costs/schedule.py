@@ -80,7 +80,7 @@ trail, including exact excerpts, URLs, and verification date):
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 
 
@@ -245,6 +245,31 @@ INDIA_EQUITY_SCHEDULE_V2_VERIFIED = IndiaEquityCostSchedule(
 )
 
 
+INDIA_EQUITY_SCHEDULE_V3_UPSTOX = replace(
+    INDIA_EQUITY_SCHEDULE_V2_VERIFIED,
+    version_id="india-equity-v3-2026-12-upstox",
+    source=(
+        INDIA_EQUITY_SCHEDULE_V2_VERIFIED.source
+        + " Brokerage replaced on 29 Dec 2026 with Upstox's published price list "
+        "(https://upstox.com/pricing)."
+    ),
+    brokerage_delivery_flat=Decimal("20"),
+    brokerage_intraday_flat=Decimal("20"),
+    brokerage_intraday_pct=Decimal("0.001"),
+    notes={
+        **INDIA_EQUITY_SCHEDULE_V2_VERIFIED.notes,
+        "brokerage": (
+            "Upstox price list read 29 Dec 2026: Rs 20 per delivery order; intraday Rs 20 or "
+            "0.1% per order, whichever is lower. NOT included: the Rs 20 + GST depository charge "
+            "per share and day on delivery sells."
+        ),
+        "verification_status": (
+            "Statutory components as in V2; brokerage from Upstox's own page, 29 Dec 2026."
+        ),
+    },
+)
+
+
 class ScheduleRegistry:
     """A simple, explicit lookup of schedule_version -> IndiaEquityCostSchedule.
 
@@ -283,5 +308,6 @@ def default_registry() -> ScheduleRegistry:
         {
             INDIA_EQUITY_SCHEDULE_V1_UNVERIFIED.version_id: INDIA_EQUITY_SCHEDULE_V1_UNVERIFIED,
             INDIA_EQUITY_SCHEDULE_V2_VERIFIED.version_id: INDIA_EQUITY_SCHEDULE_V2_VERIFIED,
+            INDIA_EQUITY_SCHEDULE_V3_UPSTOX.version_id: INDIA_EQUITY_SCHEDULE_V3_UPSTOX,
         }
     )
