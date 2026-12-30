@@ -156,7 +156,7 @@ def test_a_forming_candle_is_ignored_and_a_correction_counts_until_the_decision(
     from simulation.trial_paper.bars import MinuteBars
 
     start = CONFIG.session_open
-    bars = MinuteBars(start, CONFIG.last_signal_close, CONFIG.bar_grace)
+    bars = MinuteBars(start, CONFIG.last_signal_close, CONFIG.bar_settle, CONFIG.bar_wait)
 
     def send(seconds, close):
         candle = Row(interval="I1", ts=start, open=1.0, high=9.0, low=1.0, close=close, volume=5)
@@ -164,8 +164,47 @@ def test_a_forming_candle_is_ignored_and_a_correction_counts_until_the_decision(
 
     send(30, 2.0)
     send(62, 3.0)
-    send(66, 4.0)
-    assert not bars.close_due(start + timedelta(seconds=68), "X", "Y")
-    assert bars.close_due(start + timedelta(seconds=69), "X", "Y")
+    send(63, 4.0)
+    assert not bars.close_due(start + timedelta(seconds=64), "X", "Y")
+    assert bars.close_due(start + timedelta(seconds=65), "X", "Y")
     send(75, 5.0)
     assert bars.final[0].market_data.close == 4.0 and bars.late_corrections == 1
+
+
+def held_back(minute, seconds):
+    """Frames whose candle for one minute only shows up `seconds` after that minute ended."""
+
+    def change(at):
+        start = at.replace(second=0, microsecond=0) - timedelta(minutes=1)
+        late = start == minute and at < start + timedelta(minutes=1, seconds=seconds)
+        return {"candles": []} if late else {}
+
+    return change
+
+
+@pytest.mark.parametrize("minute", [CONFIG.at(9, 20), CONFIG.at(9, 35)])
+def test_a_slow_candle_is_waited_for_and_a_missing_one_blocks(minute):
+    """29 December 2026: candles up to 48 seconds late blocked 14 stocks."""
+    slow = run(day(change=held_back(minute, 45), until=CONFIG.at(9, 50)))
+    assert minute not in [t for t, _ in slow.bars.missing] and slow.entry == "SUBMITTED"
+    never = run(day(change=held_back(minute, 60), until=CONFIG.at(9, 50)))
+    assert "NO_PROVIDER_CANDLE" in never.entry and never.report()["fills"] == []
+
+
+def test_an_ordinary_candle_is_judged_soon_after_it_arrives():
+    engine = run(day(until=CONFIG.at(9, 50)))
+    after = engine.signal["decision_at"] - CONFIG.at(9, 41)
+    assert timedelta(0) < after < timedelta(seconds=8)
+
+
+def test_an_opening_price_outside_its_own_first_candle_does_not_halt():
+    """29 December 2026: ten stocks halted at 09:16 on exactly this."""
+
+    def auction(at):
+        start = at.replace(second=0, microsecond=0) - timedelta(minutes=1)
+        if start != CONFIG.session_open:
+            return {}
+        return {"candles": [("I1", 1911.0, 1908.0, 1902.0, 1906.0, 500, ms(start))]}
+
+    engine = run(day(change=auction, until=CONFIG.at(9, 50)))
+    assert engine.halted is None and engine.signal["range_high"] == 1911
