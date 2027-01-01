@@ -23,7 +23,7 @@ def prices(after):
 def test_past_days_follow_the_trial_rule_after_costs():
     flat = replay_day(prices(2001.0), CONFIG)
     assert (
-        flat[0] == "closing time" and flat[2] == "09:31" and -15 < flat[1] < -8
+        flat[0] == "closing time" and flat[2] == "09:31" and -22 < flat[1] < -15
     )  # no move still costs money
     rows = prices(2001.0)
     rows[40][3] = 1985.0

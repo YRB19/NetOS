@@ -78,7 +78,11 @@ def load_config(day: date) -> TrialConfig | BookConfig:
     if chosen["date"] != day.isoformat():
         raise SystemExit(f"{path} is for another date.")
     stocks = [Stock(s["symbol"], s["key"], Decimal(s["tick_size"])) for s in chosen["stocks"]]
-    return BookConfig(day, tuple(stocks), max_buys=chosen["max_buys"], ai=chosen["ai"])
+    # A day's file may set its own account; anything it leaves out keeps the usual limit.
+    limits = {n: Decimal(str(chosen[n])) for n in ("capital", "daily_loss_limit") if n in chosen}
+    if "max_shares" in chosen:
+        limits["max_shares"] = chosen["max_shares"]
+    return BookConfig(day, tuple(stocks), chosen["max_buys"], ai=chosen["ai"], **limits)
 
 
 def build_gate(clock: TrialConfig, stocks, provenance: DataProvenance) -> UpstoxTrialGate:

@@ -200,3 +200,33 @@ def test_the_console_shows_every_stock_and_one_chart(tmp_path):
     assert shown(stock="TEST05")["candles"] == rows["TEST05"]
     assert shown(stock="../x")["selected"] == "TEST02"
     assert "REDACTED" not in json.dumps(page)
+
+
+def test_one_stock_can_have_the_whole_of_a_larger_account():
+    one = BookConfig(
+        date(2026, 12, 28),
+        STOCKS[:1],
+        max_buys=1,
+        capital=Decimal("90000"),
+        daily_loss_limit=Decimal("1800"),
+        max_shares=4500,
+    )
+    book, questions = drive(
+        one,
+        frames(lambda n: lambda m: 1912.0),
+        lambda q: read_answer(q, '{"score": 6, "reason": "ok"}', "m", 1.0),
+    )
+    report = book.report()
+    buys = [f for f in report["fills"] if f["side"] == "BUY"]
+    spent = sum(f["quantity"] * f["price"] for f in buys)
+    assert report["halted"] is None and report["open_shares"] == 0
+    assert 80000 < spent <= 88200 and sum(f["quantity"] for f in buys) > 100
+    # Upstox's fee stops at Rs 20 an order, so the larger trade is told a lower cost.
+    assert '"round_trip_cost_percent": 0.3' in questions[0].text
+    assert "about 0.3 percent" in questions[0].text
+
+
+@pytest.mark.parametrize("bad", [{"max_shares": 0}, {"daily_loss_limit": Decimal("501")}])
+def test_a_day_cannot_set_unsafe_limits(bad):
+    with pytest.raises(ValueError):
+        config(**bad)

@@ -12,6 +12,9 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Decimal
+
+from shared.costs import TradeType, TransactionSide
 
 VERDICTS = {"ENTRY": ("BUY", "SKIP"), "REVIEW": ("HOLD", "SELL")}
 MAX_REASON = 200
@@ -22,7 +25,7 @@ PASS_SCORE = 4
 RULES = """You advise a virtual paper-trading test on Indian shares. No real money is involved.
 A share is bought only on a one-minute close above its first 15 minutes' high, before 11:00,
 and is sold the same day at a stop (the range low), at a target (twice the risk), or at 15:05.
-A round trip costs about 0.3 percent, and over six months this rule lost money on average
+A round trip costs about COST percent, and over six months this rule lost money on average
 because most breakouts were too small to pay that cost. All numbers are derived: percent
 moves and ratios. Stocks are numbered, not named. Judge only from what is given. Do not guess
 news. Say plainly when the evidence is weak."""
@@ -104,6 +107,26 @@ def group_mood(engines) -> dict:
     }
 
 
+def round_trip_cost(engine) -> float:
+    """Fees and assumed slippage for a full-size trade: a larger one pays a smaller share."""
+    config, price = engine.config, float(engine.signal["reference_close"])
+    room = float(config.capital * config.position_fraction)
+    shares = max(1, min(config.max_shares, int(room / price)))
+    fees = sum(
+        float(
+            engine.model.estimate(side, TradeType.INTRADAY, shares, Decimal(str(price))).total_cost
+        )
+        for side in (TransactionSide.BUY, TransactionSide.SELL)
+    )
+    slip = 2 * float(engine.broker.paper_config.assumptions.extra_slippage_bps) / 10000
+    return round(100 * (fees / (shares * price) + slip), 1)
+
+
+def _ask(kind: str, cost: float, task: str, body: dict, numbers: dict) -> Question:
+    rules = RULES.replace("COST", str(cost))
+    return Question(kind, numbers, f"{rules}\n\n{task}\n\n{json.dumps(body)}")
+
+
 def entry_question(engine, engines, now: datetime) -> Question:
     bars = [o.market_data for o in engine.bars.final]
     high, low = engine.signal["range_high"], engine.signal["range_low"]
@@ -117,11 +140,11 @@ def entry_question(engine, engines, now: datetime) -> Question:
         "volume_now_vs_earlier": _volume_ratio(bars),
         "stop_distance_percent": round(risk, 2),
         "target_distance_percent": round(2 * risk, 2),
-        "round_trip_cost_percent": 0.3,
+        "round_trip_cost_percent": round_trip_cost(engine),
         "move_since_open_percent": _percent(close, bars[0].open),
         "group": group_mood(engines),
     }
-    return Question("ENTRY", {1: engine.symbol}, f"{RULES}\n\n{ENTRY}\n\n{json.dumps(body)}")
+    return _ask("ENTRY", body["round_trip_cost_percent"], ENTRY, body, {1: engine.symbol})
 
 
 def review_question(held, engines, now: datetime) -> Question:
@@ -141,7 +164,7 @@ def review_question(held, engines, now: datetime) -> Question:
         )
     left = int((engines[0].config.liquidate_at - now).total_seconds() // 60)
     body = {"minutes_left": left, "group": group_mood(engines), "positions": rows}
-    return Question("REVIEW", numbers, f"{RULES}\n\n{REVIEW}\n\n{json.dumps(body)}")
+    return _ask("REVIEW", round_trip_cost(held[0]), REVIEW, body, numbers)
 
 
 def read_answer(question: Question, text: str, model: str, seconds: float) -> list[Advice]:
