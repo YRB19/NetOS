@@ -198,12 +198,17 @@ class BookConfig:
     max_buys: int = 10
     capital: Decimal = Decimal("10000")
     daily_loss_limit: Decimal = Decimal("200")
+    max_shares: int = 2  # of each stock
     ai: bool = True
     review_every: timedelta = timedelta(minutes=10)
 
     def __post_init__(self) -> None:
         if not self.max_buys <= len(self.stocks) <= 60 or self.max_buys < 1:
             raise ValueError("watch at least as many stocks as may be bought, and 60 at most")
+        if type(self.max_shares) is not int or self.max_shares < 1:
+            raise ValueError("max_shares must be a whole number of at least one")
+        if not 0 < self.daily_loss_limit <= self.capital / 20:
+            raise ValueError("the daily loss stop must be above zero and at most 5% of the account")
         for name in ("symbol", "key"):
             if len({getattr(s, name) for s in self.stocks}) != len(self.stocks):
                 raise ValueError(f"the same stock {name} appears twice")
@@ -213,6 +218,7 @@ class BookConfig:
         return TrialConfig(
             self.session_date,
             stock,
+            max_shares=self.max_shares,
             daily_loss_limit=self.daily_loss_limit,
             capital=share,
             position_fraction=Decimal("0.98"),
@@ -235,6 +241,7 @@ class BookConfig:
             "max_buys": self.max_buys,
             "capital": self.capital,
             "daily_loss_limit": self.daily_loss_limit,
+            "max_shares": self.max_shares,
             "ai": self.ai,
             "review_every_seconds": self.review_every.total_seconds(),
             "stocks": [self.slot(stock).payload() for stock in self.stocks],

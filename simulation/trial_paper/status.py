@@ -58,7 +58,9 @@ class StatusFile:
             "updated_at": now,
             "record_only": self._record_only,
             "trading_day": config.session_date.isoformat(),
-            "instrument_id": f"{len(whole.stocks)} stocks" if book else config.stock.symbol,
+            "instrument_id": f"{len(whole.stocks)} stocks"
+            if book and len(whole.stocks) > 1
+            else config.stock.symbol,
             "virtual_money_only": True,
             "times": {
                 "connect": config.at(9, 0),
